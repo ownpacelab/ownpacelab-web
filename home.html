@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&amp;display=swap">
 <title>오운랩 홈페이지 검수</title>
 <style>
 :root{--paper:#f5f0df;--ink:#171717;--green:#006248;--line:#d9d0b8;--muted:#5b574d}
@@ -56,12 +55,14 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
 #class-form input {min-height:2.8rem;inline-size:100%;min-width:0;font:inherit;color:var(--ink);background:#fffaf0;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem}
 .schedule-fields {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
 #class-form button {justify-self:start;border:0}
-.hero h1{font-family:"Noto Serif KR",Batang,serif;font-weight:650;letter-spacing:-.055em;max-width:13ch}
+.hero h1{font-family:Montserrat,"Noto Sans KR",system-ui,sans-serif;font-weight:750;letter-spacing:-.065em;max-width:14ch}
 .hero {padding:clamp(3.5rem,10vw,6rem) 0 2.5rem}
 .hero .cta {border-radius:1.5rem}
 #manage-page>.cta{margin-top:1rem}
+body{font-family:"Noto Sans KR",system-ui,sans-serif}
 </style>
 <link rel="stylesheet" href="./shell.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
 <header class="site-header">
@@ -85,9 +86,8 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
 <main>
   <div id="home-page" hidden>
     <section class="hero" id="visitor-home">
-      <h1>복싱을 배우고,<br>즐기고, 오래 이어갑니다.</h1>
-      <p>신청 가능한 수업을 찾거나, 오운랩 복습 레터를 먼저 읽어보세요.</p>
-      <a class="cta" href="./classes.html">신청 가능한 수업 보기</a>
+      <h1 lang="en">Boxing At Your Own Pace</h1>
+      <a class="cta" href="./classes.html">클래스 보기</a>
     </section>
     <section class="hero" id="member-home" hidden>
       <h1 id="task-title">내 수업</h1>
@@ -163,6 +163,7 @@ login.disabled = true;
 const file = location.pathname.split('/').at(-1);
 const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
 get(route + '-page').hidden = false;
+if (new URLSearchParams(location.search).get('login') === 'failed') notice.textContent = '로그인이 완료되지 않았어요. 카카오 로그인을 다시 눌러주세요.';
 if (route !== 'home') document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 try {
   const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
@@ -239,11 +240,9 @@ try {
   login.addEventListener('click', async () => {
     login.disabled = true;
     try {
-      if (['create', 'manage', 'account'].includes(route)) {
-        try { sessionStorage.setItem('ownpace-login-return', route); } catch {}
-      }
+      sessionStorage.setItem('ownpace-login-return', ['create', 'manage', 'account'].includes(route) ? route : 'home');
       const {error} = await db.auth.signInWithOAuth({provider:'kakao',options:{
-        redirectTo:new URL('pilot.html',location.href).href,
+        redirectTo:new URL('../kakao/?page=letter',location.href).href,
         queryParams:{scope:'profile_nickname'}
       }});
       if (error) throw error;
