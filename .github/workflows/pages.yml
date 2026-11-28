@@ -18,9 +18,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/kakao-login
+          path: kakao-preview-source
       - run: |
-          mkdir site
+          mkdir -p site/preview/kakao
           cp index.html site/
+          cp kakao-preview-source/index.html site/preview/kakao/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
