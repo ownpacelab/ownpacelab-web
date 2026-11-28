@@ -65,6 +65,11 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
 .stamp[data-issued="false"] {color:#575757;border-color:#8d8d8d;background:#e9e6de;transform:none}
 .stamp[data-issued="false"] span {filter:grayscale(1);opacity:.65}
 #coach-fields label + label {margin-top:.75rem}
+#season-editor form {display:grid;gap:.65rem;margin:.4rem 0 1rem}
+#season-editor fieldset {border:1px solid var(--line);min-width:0}
+#season-date-list label {display:flex;gap:.6rem;align-items:center;font-weight:400}
+#season-date-list input {width:1.1rem;flex:none;min-height:1.1rem}
+#season-editor #save-season {justify-self:start}
 </style>
 </head>
 <body>
@@ -81,6 +86,21 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
     <p id="cycle" class="muted"></p>
     <p id="check-in-window" class="muted"></p>
     <div class="fields" id="coach-fields">
+      <label for="season-choice">시즌<select id="season-choice"><option value="">기존 시즌</option></select></label>
+      <details id="season-editor">
+        <summary>새 시즌 열기</summary>
+        <form id="season-form">
+          <p>현재 시즌의 주차별 레터 설정을 가져와요. 첫 수업 날짜의 요일로 매주 회차를 만들어요.</p>
+          <label for="season-name">시즌 이름<input id="season-name" required maxlength="60" placeholder="예: 봄 복싱반"></label>
+          <label for="season-start">첫 수업 날짜<input id="season-start" type="date" required></label>
+          <label for="season-time">시작 시간<input id="season-time" type="time" value="19:00" required></label>
+          <label for="season-count">수업 횟수<input id="season-count" type="number" min="1" max="16" value="12" required></label>
+          <button type="button" id="preview-season">일정 확인</button>
+          <fieldset id="season-dates" hidden><legend>열릴 회차를 확인하세요</legend><div id="season-date-list"></div></fieldset>
+          <button type="submit" id="save-season" disabled>시즌 저장</button>
+          <p id="season-status" role="status"></p>
+        </form>
+      </details>
       <label for="demo-phase">출석 상태 테스트<select id="demo-phase"><option value="before">수업 전</option><option value="open">출석 가능</option><option value="closed">출석 마감</option></select></label>
       <label for="class">담당 반<select id="class"><option value="center">문화센터 복싱반</option><option value="studio">오운랩 자체 수업</option></select></label>
       <details id="history"><summary>다른 날짜 보기</summary><label for="date">수업 날짜<input id="date" type="date" required></label><button type="button" id="back-today" class="link-button">오늘로 돌아가기</button></details>
@@ -153,6 +173,45 @@ const letter = document.getElementById('letter');
 const openLetter = document.getElementById('open-letter');
 const saveStatus = document.getElementById('save-status');
 const today = '2026-11-24';
+const seasonChoice = get('season-choice');
+const seasonForm = get('season-form');
+const seasonDates = get('season-dates');
+const seasonStatus = get('season-status');
+let savedSeasons = [];
+try {
+  const read = JSON.parse(localStorage.getItem('ownpace-seasons-demo') || '[]');
+  if (Array.isArray(read)) savedSeasons = read;
+} catch {
+  seasonStatus.textContent = '저장된 시즌을 불러오지 못했어요.';
+}
+let pendingDates = [];
+function currentCourse() {
+  return savedSeasons.find(season => season.classId === classInput.value && season.id === seasonChoice.value) || courses[classInput.value];
+}
+
+function showSeasons(selected = '') {
+  seasonChoice.replaceChildren();
+  const original = document.createElement('option');
+  original.value = '';
+  original.textContent = courses[classInput.value].name;
+  seasonChoice.append(original);
+  for (const season of savedSeasons.filter(item => item.classId === classInput.value)) {
+    const option = document.createElement('option');
+    option.value = season.id;
+    option.textContent = season.name;
+    seasonChoice.append(option);
+  }
+  seasonChoice.value = selected;
+}
+
+function resetSeasonPreview() {
+  pendingDates = [];
+  seasonDates.hidden = true;
+  get('save-season').disabled = true;
+  seasonStatus.textContent = '';
+}
+
+showSeasons();
 date.value = today;
 let attendance = {};
 let reviewRequested = false;
@@ -162,7 +221,7 @@ let editingPlan = false;
 const reason = get('reason');
 
 function storageKey() {
-  return 'ownpace-attendance-demo:' + classInput.value + ':' + date.value;
+  return 'ownpace-attendance-demo:' + classInput.value + ':' + (seasonChoice.value ? seasonChoice.value + ':' : '') + date.value;
 }
 
 function updateSummary() {
@@ -170,9 +229,9 @@ function updateSummary() {
   count.textContent = '출석 ' + values.filter(value => value === 'present').length + '명 / ' +
     rosters[classInput.value].length + '명';
   get('breakdown').textContent = '미확인 ' + values.filter(value => value === 'unmarked').length + '명, 결석 ' + values.filter(value => value === 'absent').length + '명';
-  const course = courses[classInput.value];
-  get('session-title').textContent = date.value === today ? '오늘 수업' : '지난 수업';
-  get('session-line').textContent = classInput.options[classInput.selectedIndex].text + ' (' + date.value.slice(5).replace('-', '/') + ')';
+  const course = currentCourse();
+  get('session-title').textContent = date.value === today ? '오늘 수업' : date.value > today ? '예정 수업' : '지난 수업';
+  get('session-line').textContent = classInput.options[classInput.selectedIndex].text + ' (' + date.value.slice(5).replace('-', '/') + (course.time ? ' ' + course.time : '') + ')';
   get('rsvp-yes').setAttribute('aria-pressed', String(plan === 'yes'));
   get('rsvp-no').setAttribute('aria-pressed', String(plan === 'no'));
   get('reason-field').hidden = plan !== 'no';
@@ -185,7 +244,7 @@ function updateSummary() {
   get('review-count').hidden = !reviewRequested;
   get('review-count').textContent = reviewRequested ? '출석 확인 요청 1건' : '';
   const week = Math.floor((Date.parse(date.value) - Date.parse(course.start)) / 604800000) + 1;
-  const withinCourse = week >= 1 && week <= 12;
+  const withinCourse = course.sessions ? course.sessions.includes(date.value) : week >= 1 && week <= 12;
   get('check-in-window').textContent = {before:'수업 시작 시간에 출석이 열려요.', open:'지금 출석할 수 있어요.', closed:'이 회차의 출석이 마감됐어요.'}[phase];
   get('cycle').textContent = withinCourse ? course.name + ' ' + week + '주차' : course.name + ' 기간 밖';
   const activeLetter = letter.value || (withinCourse ? course.weeks[week] : '');
@@ -264,7 +323,7 @@ function loadSession() {
     select.value = Object.hasOwn(statuses, previous) ? previous : 'unmarked';
     attendance[name] = select.value;
     select.dataset.status = select.value;
-    select.disabled = phase === 'before';
+    select.disabled = phase === 'before' || Boolean(currentCourse().sessions && !currentCourse().sessions.includes(date.value));
     select.addEventListener('change', () => {
       attendance[name] = select.value;
       if (name === rosters[classInput.value][0]) reviewRequested = false;
@@ -282,7 +341,69 @@ phaseInput.addEventListener('change', () => {
   save();
   loadSession();
 });
-classInput.addEventListener('change', loadSession);
+classInput.addEventListener('change', () => {
+  showSeasons();
+  resetSeasonPreview();
+  date.value = today;
+  loadSession();
+});
+seasonChoice.addEventListener('change', () => {
+  resetSeasonPreview();
+  date.value = currentCourse().sessions?.[0] || today;
+  loadSession();
+});
+for (const id of ['season-name', 'season-start', 'season-time', 'season-count']) {
+  get(id).addEventListener('input', resetSeasonPreview);
+}
+get('preview-season').addEventListener('click', () => {
+  if (!seasonForm.reportValidity()) return;
+  const first = Date.parse(get('season-start').value);
+  const count = Number(get('season-count').value);
+  const list = get('season-date-list');
+  list.replaceChildren();
+  pendingDates = Array.from({length:count}, (_, index) => {
+    const day = new Date(first + index * 604800000).toISOString().slice(0, 10);
+    const row = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = true;
+    row.append(input, day);
+    list.append(row);
+    return {day, input};
+  });
+  seasonDates.hidden = false;
+  get('save-season').disabled = false;
+  seasonStatus.textContent = '휴강일은 체크를 해제하세요.';
+});
+seasonForm.addEventListener('submit', event => {
+  event.preventDefault();
+  if (isStudent || !pendingDates.length || !seasonForm.reportValidity()) return;
+  const sessions = pendingDates.filter(item => item.input.checked).map(item => item.day);
+  const name = get('season-name').value.trim();
+  if (!name || !sessions.length) {
+    seasonStatus.textContent = '시즌 이름과 수업 날짜를 한 개 이상 확인해주세요.';
+    return;
+  }
+  const previous = currentCourse();
+  const season = {
+    id: crypto.randomUUID(), classId: classInput.value, name,
+    start: get('season-start').value, time: get('season-time').value,
+    weeks: previous.weeks, sessions
+  };
+  try {
+    localStorage.setItem('ownpace-seasons-demo', JSON.stringify([...savedSeasons, season]));
+  } catch {
+    seasonStatus.textContent = '브라우저에 시즌을 저장할 수 없어요.';
+    return;
+  }
+  savedSeasons.push(season);
+  showSeasons(season.id);
+  date.value = sessions[0];
+  resetSeasonPreview();
+  seasonForm.reset();
+  loadSession();
+  seasonStatus.textContent = season.name + '을 이 브라우저에 저장했어요. 수업 ' + sessions.length + '회';
+});
 date.addEventListener('change', loadSession);
 get('back-today').addEventListener('click', () => {
   date.value = today;
