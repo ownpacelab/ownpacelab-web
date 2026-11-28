@@ -49,9 +49,22 @@ jobs:
           cp review-letter-source/attendance.html site/preview/first-letter/attendance.html
           cp review-letter-source/pilot.html site/preview/first-letter/pilot.html
           cp review-letter-source/home.html site/preview/first-letter/home.html
-          for page in classes letters account manage; do
+          cp review-letter-source/shell.css site/preview/first-letter/shell.css
+          for page in classes letters account manage create; do
             cp review-letter-source/home.html "site/preview/first-letter/${page}.html"
           done
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('site/preview/first-letter')
+          shell = (root / 'home.html').read_text()
+          pilot = root / 'pilot.html'
+          content = pilot.read_text()
+          for tag in ('header', 'footer'):
+              markup = re.search(r'<'+tag+r' class="site-'+tag+r'">.*?</'+tag+r'>', shell, re.S).group()
+              content = content.replace('<!-- site-'+tag+' -->', markup)
+          pilot.write_text(content)
+          PY
           sed '/<section class="account"/,/<\/section>/d; /<script type="module">/,/<\/script>/d; s|href="\./"|href="./home.html"|g; /<head>/a <meta name="robots" content="noindex">' review-letter-source/index.html > site/preview/first-letter/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
