@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>내 수업 | 오운랩</title>
+<style>
+:root{--paper:#f5f0df;--ink:#171717;--green:#006248;--line:#d9d0b8;--muted:#5b574d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+main{max-width:36rem;margin:auto;padding:1.5rem 1rem 3rem}
+header,section{padding:1.1rem 0;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0 0 .55rem}
+h1{font-size:2rem;letter-spacing:-.055em}
+h2{font-size:1.25rem}
+.brand{font-size:.85rem;font-weight:800;letter-spacing:.12em}
+.muted{color:var(--muted)}
+button,select,textarea{font:inherit}
+button{min-height:2.75rem;padding:.45rem .85rem;border:1px solid var(--green);border-radius:.35rem;background:transparent;color:var(--green);font-weight:700;cursor:pointer}
+button.primary{background:var(--green);color:white}
+button:disabled{opacity:.65;cursor:wait}
+select,textarea{width:100%;padding:.45rem;border:1px solid #a59c87;border-radius:.35rem;background:#fffaf0}
+textarea{margin:.35rem 0 .55rem}
+a{color:var(--green)}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+#notice{min-height:1.55em;margin-top:.65rem}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
+.person{padding:.75rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.stamp{width:6.5rem;aspect-ratio:1;border:3px double currentColor;border-radius:50%;display:grid;place-content:center;text-align:center;
+font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transform:rotate(-7deg);margin:.5rem 0 .8rem}
+#account-id{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header><p class="brand">OWN PACE LAB</p><h1 id="title">내 수업</h1><p class="muted">개발용 출석 파일럿</p></header>
+  <section id="login-panel" hidden><button class="primary" id="login">카카오로 시작하기</button></section>
+  <section id="no-class" hidden>
+    <h2>연결된 수업이 없어요</h2><p>파일럿에 참여하려면 아래 계정 ID를 운영자에게 알려주세요.</p><code id="account-id"></code>
+  </section>
+  <section id="session-panel" hidden>
+    <label for="session">수업 회차</label><select id="session"></select>
+    <p id="session-info" class="muted"></p>
+  </section>
+  <section id="student-panel" hidden>
+    <h2 id="student-heading">수업에 오시나요?</h2>
+    <div id="rsvp" hidden>
+      <p id="plan"></p>
+      <label for="reason">불참 사유 (선택)</label><textarea id="reason" maxlength="160" rows="2"></textarea>
+      <div class="actions"><button id="going">갈 예정이에요</button><button id="not-going">이번엔 못 가요</button></div>
+    </div>
+    <div id="stamp" class="stamp" hidden>CHECKED IN</div>
+    <p id="attendance-status"></p><button class="primary" id="check-in" hidden>출석하기</button>
+  </section>
+  <section id="coach-panel" hidden><h2>수강생 출석</h2><p id="counts" class="muted"></p><div id="roster"></div></section>
+  <section id="letter-panel" hidden><a id="letter">복습 레터 보기</a></section>
+  <p id="notice" role="status"></p>
+  <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button><button id="logout">로그아웃</button></div>
+</main>
+<script type="module">
+const get = id => document.getElementById(id);
+const page = new URL(location.href);
+const dateFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'});
+const previewRoot = new URL('./', page);
+let db, user, sessions = [], active;
+let busy = false;
+let revision = 0;
+
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+
+async function data(request) {
+  const result = await request;
+  if (result.error) throw result.error;
+  return result.data;
+}
+
+function hideContent() {
+  for (const id of ['login-panel','no-class','session-panel','student-panel','coach-panel','letter-panel','session-actions']) get(id).hidden = true;
+}
+
+async function showAccount() {
+  hideContent();
+  const result = await db.auth.getUser();
+  user = result.data.user;
+  if (!user) {
+    get('login-panel').hidden = false;
+    return;
+  }
+  get('session-actions').hidden = false;
+  const [classes, seasons, available] = await Promise.all([
+    data(db.from('pilot_classes').select('id,name,coach_id')),
+    data(db.from('pilot_seasons').select('id,class_id,name')),
+    data(db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'))
+  ]);
+  const seasonById = new Map(seasons.map(row => [row.id,row]));
+  const classById = new Map(classes.map(row => [row.id,row]));
+  sessions = available.map(row => {
+    const season = seasonById.get(row.season_id);
+    return {...row, course: classById.get(season?.class_id)};
+  }).filter(row => row.course);
+  if (!sessions.length) {
+    get('no-class').hidden = false;
+    get('account-id').textContent = user.id;
+    return;
+  }
+  get('session').replaceChildren(...sessions.map(row => {
+    const option = element('option', row.course.name + ' (' + dateFormat.format(new Date(row.starts_at)) + ')');
+    option.value = row.id;
+    return option;
+  }));
+  const nearest = sessions.find(row => new Date(row.check_in_closes_at).getTime() > Date.now()) || sessions.at(-1);
+  get('session').value = sessions.some(row => row.id === active?.id) ? active.id : nearest.id;
+  get('session-panel').hidden = false;
+  await showSession();
+}
+
+function showLetter(path) {
+  get('letter-panel').hidden = true;
+  if (!path) return;
+  const url = new URL(path, previewRoot);
+  if (url.origin !== previewRoot.origin || !url.pathname.startsWith(previewRoot.pathname)) return;
+  get('letter').href = url.href;
+  get('letter-panel').hidden = false;
+}
+
+async function showSession() {
+  const request = ++revision;
+  const session = sessions.find(row => row.id === get('session').value);
+  if (!session) return;
+  const coach = session.course.coach_id === user.id;
+  get('student-panel').hidden = true;
+  get('coach-panel').hidden = true;
+  const calls = [data(db.from('pilot_attendance').select('student_id,rsvp,reason,status').eq('session_id',session.id))];
+  if (coach) calls.push(data(db.from('pilot_enrollments').select('student_id,display_name').eq('season_id',session.season_id).order('display_name')));
+  const [records, roster] = await Promise.all(calls);
+  if (request !== revision) return;
+  active = session;
+  get('title').textContent = coach ? '수업 출석' : '내 수업';
+  get('session-info').textContent = dateFormat.format(new Date(session.starts_at));
+  if (coach) {
+    const byStudent = new Map(records.map(row => [row.student_id,row]));
+    get('counts').textContent = '참석 예정 ' + records.filter(row => row.rsvp === 'yes').length + '명, 실제 출석 ' + records.filter(row => row.status === 'present').length + '명 / ' + roster.length + '명';
+    get('roster').replaceChildren(...roster.map(member => {
+      const record = byStudent.get(member.student_id);
+      const row = element('div','');
+      row.className = 'person';
+      row.append(element('strong',member.display_name));
+      const planned = record?.rsvp === 'yes' ? '참석 예정' : record?.rsvp === 'no' ? '불참 예정' : '미응답';
+      row.append(element('p',planned + (record?.reason ? ' (' + record.reason + ')' : '')));
+      const select = element('select','');
+      select.setAttribute('aria-label',member.display_name + '의 출석 상태');
+      for (const [value,label] of [['','미확인'],['present','출석'],['absent','결석']]) {
+        const option = element('option',label);
+        option.value = value;
+        option.disabled = !value;
+        select.append(option);
+      }
+      select.value = record?.status || '';
+      select.disabled = Date.now() < new Date(session.starts_at).getTime();
+      select.addEventListener('change',async () => {
+        select.disabled = true;
+        await action(() => data(db.rpc('pilot_correct_attendance',{p_session:session.id,p_student:member.student_id,p_status:select.value})));
+        if (select.isConnected) {
+          select.value = record?.status || '';
+          select.disabled = false;
+        }
+      });
+      row.append(select);
+      return row;
+    }));
+  } else {
+    const record = records.find(row => row.student_id === user.id);
+    const now = Date.now();
+    const before = now < new Date(session.starts_at).getTime();
+    const open = !before && now < new Date(session.check_in_closes_at).getTime();
+    get('student-heading').textContent = before ? '수업에 오시나요?' : '내 출석';
+    get('rsvp').hidden = !before;
+    get('plan').textContent = record?.rsvp === 'yes' ? '참석 예정이에요.' : record?.rsvp === 'no' ? '불참 예정이에요.' : '아직 답변하지 않았어요.';
+    get('reason').value = record?.reason || '';
+    get('check-in').hidden = !open || Boolean(record?.status);
+    get('stamp').hidden = record?.status !== 'present';
+    get('attendance-status').textContent = record?.status === 'present' ? '출석했어요.' : record?.status === 'absent' ? '결석으로 기록됐어요. 변경이 필요하면 강사에게 알려주세요.' : open ? '지금 출석할 수 있어요.' : before ? '출석은 수업 시작 시간에 열려요.' : '출석 시간이 끝났어요.';
+  }
+  get(coach ? 'coach-panel' : 'student-panel').hidden = false;
+  showLetter(session.letter_path);
+}
+
+async function action(write, button) {
+  if (!active || busy) return;
+  busy = true;
+  if (button) button.disabled = true;
+  try {
+    await write();
+    await showSession();
+    get('notice').textContent = '저장했어요.';
+  } catch {
+    get('notice').textContent = '변경을 저장하지 못했어요. 새로고침 후 다시 확인해주세요.';
+  } finally {
+    busy = false;
+    if (button) button.disabled = false;
+  }
+}
+
+try {
+  const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
+  db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
+  get('login').addEventListener('click',async () => {
+    get('login').disabled = true;
+    try {
+      await data(db.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:new URL(page.pathname,page.origin).href,queryParams:{scope:'profile_nickname'}}}));
+    } catch {
+      get('notice').textContent = '카카오 로그인을 시작할 수 없어요.';
+      get('login').disabled = false;
+    }
+  });
+  get('logout').addEventListener('click',async () => {
+    try {await data(db.auth.signOut({scope:'local'})); location.reload();}
+    catch {get('notice').textContent = '로그아웃하지 못했어요. 다시 시도해주세요.';}
+  });
+  const refresh = async () => {
+    try {get('notice').textContent = ''; await showAccount();}
+    catch {get('notice').textContent = '수업 정보를 불러오지 못했어요.';}
+  };
+  get('refresh').addEventListener('click',refresh);
+  get('session').addEventListener('change',async () => {
+    try {await showSession();} catch {get('notice').textContent = '회차 정보를 불러오지 못했어요.';}
+  });
+  for (const [id,plan] of [['going','yes'],['not-going','no']]) {
+    get(id).addEventListener('click', () => action(() => data(db.rpc('pilot_save_rsvp',{p_session:active.id,p_plan:plan,p_reason:plan === 'no' ? get('reason').value.trim() : null})),get(id)));
+  }
+  get('check-in').addEventListener('click', () => action(() => data(db.rpc('pilot_check_in',{p_session:active.id})),get('check-in')));
+  await refresh();
+} catch {
+  get('notice').textContent = '출석 화면을 불러오지 못했어요. 페이지를 다시 열어주세요.';
+}
+</script>
+</body>
+</html>
