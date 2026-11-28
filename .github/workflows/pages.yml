@@ -49,7 +49,7 @@ jobs:
           cp review-letter-source/attendance.html site/preview/first-letter/attendance.html
           cp review-letter-source/pilot.html site/preview/first-letter/pilot.html
           cp review-letter-source/home.html site/preview/first-letter/home.html
-          sed '/<section class="account"/,/<\/section>/d; /<script type="module">/,/<\/script>/d; /<head>/a <meta name="robots" content="noindex">' review-letter-source/index.html > site/preview/first-letter/index.html
+          sed '/<section class="account"/,/<\/section>/d; /<script type="module">/,/<\/script>/d; s|href="\./"|href="./home.html"|g; /<head>/a <meta name="robots" content="noindex">' review-letter-source/index.html > site/preview/first-letter/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
