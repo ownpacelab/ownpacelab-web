@@ -1,0 +1,10 @@
+name: Prepare letter preview
+on:
+  push:
+    branches: [feat/first-review-letter]
+permissions: {}
+jobs:
+  request-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Review branch updated"
