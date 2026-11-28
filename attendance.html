@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>수업 출석 | 오운랩</title>
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Allura&display=swap");
 :root {--paper:#f5f0df;--ink:#171717;--muted:#605a4c;--line:#d9d0b8;--green:#006248}
 * {box-sizing:border-box}
 body {margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 "Noto Sans KR",system-ui,sans-serif}
@@ -70,6 +71,22 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
 #season-date-list label {display:flex;gap:.6rem;align-items:center;font-weight:400}
 #season-date-list input {width:1.1rem;flex:none;min-height:1.1rem}
 #season-editor #save-season {justify-self:start}
+.session {background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:0 0 1.1rem}
+.session .fields {display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+#coach-fields label + label {margin-top:0}
+.reason-card {border-left:0;background:#eee7d4;padding:.65rem .85rem;border-radius:.4rem}
+.season-management {border-top:1px solid var(--line);padding-top:1rem}
+#season-editor summary {cursor:pointer;color:var(--green);padding:.6rem 0;font-weight:700}
+.copy-season {background:#eee7d4;border-radius:.4rem;padding:.65rem .85rem}
+.copy-season strong {display:block}
+.copy-season .link-button {text-align:left}
+.stamp {width:9rem;gap:.1rem;position:relative;border:2px solid currentColor;outline:1px dashed currentColor;outline-offset:-7px;background:#f1ebd8;margin:1rem 0 1.15rem}
+.stamp .stamp-brand {font-size:.57rem;font-weight:800;letter-spacing:.16em}
+.stamp .stamp-glove {font-size:1.5rem}
+.stamp .stamp-script {font:2.2rem/.9 Allura,"URW Chancery L",cursive}
+.stamp strong {font-size:.78rem}
+.stamp[data-issued="false"] .stamp-brand,.stamp[data-issued="false"] .stamp-script {opacity:1}
+@media(max-width:25rem) {.session .fields {grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -87,20 +104,6 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
     <p id="check-in-window" class="muted"></p>
     <div class="fields" id="coach-fields">
       <label for="season-choice">시즌<select id="season-choice"><option value="">기존 시즌</option></select></label>
-      <details id="season-editor">
-        <summary>새 시즌 열기</summary>
-        <form id="season-form">
-          <p>현재 시즌의 주차별 레터 설정을 가져와요. 첫 수업 날짜의 요일로 매주 회차를 만들어요.</p>
-          <label for="season-name">시즌 이름<input id="season-name" required maxlength="60" placeholder="예: 봄 복싱반"></label>
-          <label for="season-start">첫 수업 날짜<input id="season-start" type="date" required></label>
-          <label for="season-time">시작 시간<input id="season-time" type="time" value="19:00" required></label>
-          <label for="season-count">수업 횟수<input id="season-count" type="number" min="1" max="16" value="12" required></label>
-          <button type="button" id="preview-season">일정 확인</button>
-          <fieldset id="season-dates" hidden><legend>열릴 회차를 확인하세요</legend><div id="season-date-list"></div></fieldset>
-          <button type="submit" id="save-season" disabled>시즌 저장</button>
-          <p id="season-status" role="status"></p>
-        </form>
-      </details>
       <label for="demo-phase">출석 상태 테스트<select id="demo-phase"><option value="before">수업 전</option><option value="open">출석 가능</option><option value="closed">출석 마감</option></select></label>
       <label for="class">담당 반<select id="class"><option value="center">문화센터 복싱반</option><option value="studio">오운랩 자체 수업</option></select></label>
       <details id="history"><summary>다른 날짜 보기</summary><label for="date">수업 날짜<input id="date" type="date" required></label><button type="button" id="back-today" class="link-button">오늘로 돌아가기</button></details>
@@ -121,7 +124,7 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
   </section>
   <section id="student-panel" hidden aria-labelledby="student-title">
     <h2 id="student-title">내 출석</h2>
-    <div id="stamp" class="stamp" data-issued="false"><span aria-hidden="true">🥊</span><strong id="stamp-label">도장 미발급</strong></div>
+    <div id="stamp" class="stamp" data-issued="false"><span class="stamp-brand" aria-hidden="true">OWN PACE LAB</span><span class="stamp-glove" aria-hidden="true">🥊</span><span class="stamp-script" id="stamp-script" aria-hidden="true">Own Pace</span><strong id="stamp-label">도장 미발급</strong></div>
     <p id="student-status" aria-live="polite"></p>
     <button type="button" id="check-in">출석하기</button>
     <button type="button" id="request-review" class="link-button" hidden>출석 확인 요청</button>
@@ -141,6 +144,28 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
     <p><a id="open-letter" href="./?page=letter" hidden>연결한 레터 보기</a></p>
   </section>
   <p id="save-status" role="status"></p>
+  <section id="season-management" class="season-management" aria-labelledby="season-title">
+    <h2 id="season-title">시즌 관리</h2>
+      <details id="season-editor">
+        <summary>새 시즌 열기</summary>
+        <form id="season-form">
+          <div class="copy-season">
+            <p>가져올 시즌 <strong id="season-copy-source"></strong></p>
+            <button type="button" id="copy-season" class="link-button">이 시즌 설정 가져오기</button>
+            <p id="copied-settings" class="muted" role="status"></p>
+          </div>
+          <p>첫 수업 날짜의 요일로 매주 회차를 만들어요.</p>
+          <label for="season-name">시즌 이름<input id="season-name" required maxlength="60" placeholder="예: 봄 복싱반"></label>
+          <label for="season-start">첫 수업 날짜<input id="season-start" type="date" required></label>
+          <label for="season-time">시작 시간<input id="season-time" type="time" value="19:00" required></label>
+          <label for="season-count">수업 횟수<input id="season-count" type="number" min="1" max="16" value="12" required></label>
+          <button type="button" id="preview-season">일정 확인</button>
+          <fieldset id="season-dates" hidden><legend>열릴 회차를 확인하세요</legend><div id="season-date-list"></div></fieldset>
+          <button type="submit" id="save-season" disabled>시즌 저장</button>
+          <p id="season-status" role="status"></p>
+        </form>
+      </details>
+  </section>
 </main>
 <script>
 const rosters = {
@@ -149,8 +174,8 @@ const rosters = {
 };
 // Sample mappings for two cohorts. Production mappings belong to the course.
 const courses = {
-  center: {name:'문화센터 가을 과정', start:'2026-11-23', weeks:{1:'straight-week'}},
-  studio: {name:'오운랩 겨울 과정', start:'2026-11-16', weeks:{2:'straight-week'}}
+  center: {name:'문화센터 가을 과정', start:'2026-11-23', time:'19:00', plannedCount:12, weeks:{1:'straight-week'}},
+  studio: {name:'오운랩 겨울 과정', start:'2026-11-16', time:'19:00', plannedCount:12, weeks:{2:'straight-week'}}
 };
 const letters = {'straight-week':'1주차 스트레이트 위크'};
 const isStudent = new URLSearchParams(location.search).get('view') === 'student';
@@ -164,6 +189,7 @@ get('rsvp-panel').hidden = !isStudent;
 get('coach-panel').hidden = isStudent;
 get('override').hidden = isStudent;
 get('coach-fields').hidden = isStudent;
+get('season-management').hidden = isStudent;
 const statuses = { unmarked: '미확인', present: '출석', absent: '결석' };
 const classInput = document.getElementById('class');
 const date = document.getElementById('date');
@@ -209,6 +235,7 @@ function resetSeasonPreview() {
   seasonDates.hidden = true;
   get('save-season').disabled = true;
   seasonStatus.textContent = '';
+  get('copied-settings').textContent = '';
 }
 
 showSeasons();
@@ -230,6 +257,7 @@ function updateSummary() {
     rosters[classInput.value].length + '명';
   get('breakdown').textContent = '미확인 ' + values.filter(value => value === 'unmarked').length + '명, 결석 ' + values.filter(value => value === 'absent').length + '명';
   const course = currentCourse();
+  get('season-copy-source').textContent = course.name;
   get('session-title').textContent = date.value === today ? '오늘 수업' : date.value > today ? '예정 수업' : '지난 수업';
   get('session-line').textContent = classInput.options[classInput.selectedIndex].text + ' (' + date.value.slice(5).replace('-', '/') + (course.time ? ' ' + course.time : '') + ')';
   get('rsvp-yes').setAttribute('aria-pressed', String(plan === 'yes'));
@@ -260,6 +288,7 @@ function updateSummary() {
     phase === 'closed' ? '아직 확인된 출석 기록이 없어요.' : '참석 예정 응답은 출석 처리와 별도로 저장돼요.';
   get('stamp').dataset.issued = String(issued);
   get('stamp-label').textContent = issued ? '출석 도장' : '도장 미발급';
+  get('stamp-script').textContent = issued ? 'Round Complete' : 'Own Pace';
   checkIn.hidden = phase !== 'open' || state !== 'unmarked';
   checkIn.disabled = checkIn.hidden || !withinCourse || date.value !== today;
   get('request-review').hidden = state !== 'absent' || reviewRequested;
@@ -353,8 +382,20 @@ seasonChoice.addEventListener('change', () => {
   loadSession();
 });
 for (const id of ['season-name', 'season-start', 'season-time', 'season-count']) {
-  get(id).addEventListener('input', resetSeasonPreview);
+  get(id).addEventListener('input', () => {
+    const copyStatus = get('copied-settings').textContent;
+    resetSeasonPreview();
+    get('copied-settings').textContent = copyStatus;
+  });
 }
+get('copy-season').addEventListener('click', () => {
+  const source = currentCourse();
+  get('season-time').value = source.time || '19:00';
+  get('season-count').value = source.plannedCount || source.sessions?.length || 12;
+  resetSeasonPreview();
+  get('copied-settings').textContent = '시간, 회차 수, 주차별 레터 설정을 가져왔어요. 새 이름과 첫 수업 날짜를 입력하세요.';
+  get('season-name').focus();
+});
 get('preview-season').addEventListener('click', () => {
   if (!seasonForm.reportValidity()) return;
   const first = Date.parse(get('season-start').value);
@@ -388,7 +429,7 @@ seasonForm.addEventListener('submit', event => {
   const season = {
     id: crypto.randomUUID(), classId: classInput.value, name,
     start: get('season-start').value, time: get('season-time').value,
-    weeks: previous.weeks, sessions
+    weeks: previous.weeks, plannedCount: pendingDates.length, sessions
   };
   try {
     localStorage.setItem('ownpace-seasons-demo', JSON.stringify([...savedSeasons, season]));
