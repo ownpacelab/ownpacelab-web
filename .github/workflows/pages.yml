@@ -1,7 +1,11 @@
 name: Deploy website to GitHub Pages
 on:
   push:
-    branches: [main, feat/first-review-letter]
+    branches: [main]
+  workflow_run:
+    workflows: [Prepare letter preview]
+    branches: [feat/first-review-letter]
+    types: [completed]
   workflow_dispatch:
     inputs:
       review_letter_preview:
@@ -17,6 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -33,12 +38,12 @@ jobs:
           mkdir -p site/preview/kakao
           cp index.html site/
           cp kakao-preview-source/index.html site/preview/kakao/
-      - if: github.event_name == 'push' || inputs.review_letter_preview
+      - if: github.event_name != 'workflow_dispatch' || inputs.review_letter_preview
         uses: actions/checkout@v4
         with:
           ref: feat/first-review-letter
           path: review-letter-source
-      - if: github.event_name == 'push' || inputs.review_letter_preview
+      - if: github.event_name != 'workflow_dispatch' || inputs.review_letter_preview
         run: |
           mkdir -p site/preview/first-letter
           cp review-letter-source/attendance.html site/preview/first-letter/attendance.html
@@ -48,5 +53,5 @@ jobs:
           path: site
       - id: deployment
         uses: actions/deploy-pages@v4
-      - if: github.event_name == 'push' || inputs.review_letter_preview
+      - if: github.event_name != 'workflow_dispatch' || inputs.review_letter_preview
         run: printf '%s\n' '[Open the first letter preview](https://ownpacelab.github.io/ownpacelab-web/preview/first-letter/?page=letter)' >> "$GITHUB_STEP_SUMMARY"
