@@ -39,61 +39,71 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
 :focus-visible{outline:3px solid var(--green);outline-offset:3px}
 [hidden]{display:none!important}
 @media(min-width:42rem){.locations,.manage{grid-template-columns:1fr 1fr}}
+.page {padding:clamp(2rem,6vw,4rem) 0 1rem}
+.page h1 {font-size:clamp(2rem,6vw,3rem);margin-bottom:1rem}
+.page .section + .section {margin-top:.8rem}
+.account-actions {display:flex;gap:1rem;align-items:center;margin-top:1rem}
 </style>
 </head>
 <body>
 <header>
   <a class="brand" href="home.html">OWN PACE LAB</a>
   <button id="login" class="login" type="button">카카오 로그인</button>
-  <a id="account" href="#my-page" hidden>마이페이지</a>
+  <a id="account" href="./account.html" hidden>마이페이지</a>
   <details class="menu" id="menu">
     <summary><span aria-hidden="true">☰</span> 메뉴</summary>
     <nav aria-label="주 메뉴">
-      <a href="#classes">수업 일정</a>
-      <a href="./?page=letter">복습 레터</a>
-      <a href="#my-page">마이페이지</a>
-      <a id="staff-link" href="#manage" hidden>관리자</a>
+      <a href="./classes.html">클래스</a>
+      <a href="./letters.html">복습 레터</a>
+      <a id="my-class-link" href="./pilot.html" hidden>내 수업</a>
+      <a href="./account.html">마이페이지</a>
+      <a id="staff-link" href="./manage.html" hidden>관리자</a>
     </nav>
   </details>
 </header>
 <main>
-  <section class="hero">
-    <h1>복싱을 배우고,<br>즐기고, 오래 이어갑니다.</h1>
-    <p>오운랩 수업을 찾아보고, 배운 움직임을 내 페이스로 복습해요.</p>
-    <a class="cta" href="#classes">수업 보기</a>
-  </section>
-  <section id="classes" class="section" aria-labelledby="classes-title">
-    <h2 id="classes-title">수업 일정</h2>
-    <p class="section-note">수업 지역과 장소예요. 확정된 다음 일정과 신청 정보는 준비되는 회차부터 표시할 예정이에요.</p>
-    <div class="locations">
-      <article>
-        <p class="region">양재</p><h3>오운랩 자체 수업</h3>
-        <a href="https://map.naver.com/p/search/%EC%96%91%EC%9E%AC%EC%97%AD" target="_blank" rel="noopener noreferrer">양재역 주변 지도</a>
-      </article>
-      <article>
-        <p class="region">언남</p><h3>언남문화체육센터 복싱 수업</h3>
-        <a href="https://map.naver.com/p/search/%EC%96%B8%EB%82%A8%EB%AC%B8%ED%99%94%EC%B2%B4%EC%9C%A1%EC%84%BC%ED%84%B0" target="_blank" rel="noopener noreferrer">센터 위치 보기</a>
-      </article>
+  <div id="home-page" hidden>
+    <section class="hero" id="visitor-home">
+      <h1>복싱을 배우고,<br>즐기고, 오래 이어갑니다.</h1>
+      <p>신청 가능한 수업을 찾거나, 오운랩 복습 레터를 먼저 읽어보세요.</p>
+      <a class="cta" href="./classes.html">신청 가능한 수업 보기</a>
+    </section>
+    <section class="hero" id="member-home" hidden>
+      <h1 id="task-title">내 수업</h1>
+      <p id="task-detail"></p>
+      <a id="task-action" class="cta" href="./pilot.html">내 수업 열기</a>
+    </section>
+    <section class="section"><h2>복습 레터 맛보기</h2><a href="./?page=letter">원투를 하고도 다시 움직일 수 있나요?</a></section>
+  </div>
+  <div id="classes-page" class="page" hidden>
+    <h1>클래스</h1>
+    <section class="section"><h2>신청 가능한 수업</h2><p class="section-note">아직 홈페이지에 공개된 모집 일정이 없어요.</p></section>
+  </div>
+  <div id="letters-page" class="page" hidden>
+    <h1>복습 레터</h1>
+    <section class="section">
+      <p class="section-note">1주차 스트레이트 위크</p>
+      <h2><a href="./?page=letter">원투를 하고도 다시 움직일 수 있나요?</a></h2>
+      <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
+    </section>
+  </div>
+  <div id="account-page" class="page" hidden>
+    <h1>마이페이지</h1>
+    <p id="account-status" class="section-note">카카오로 로그인하면 내 계정과 수업을 확인할 수 있어요.</p>
+    <div class="account-actions">
+      <a id="open-class" href="./pilot.html" hidden>내 수업 열기</a>
+      <button id="logout" class="login" type="button" hidden>로그아웃</button>
     </div>
-  </section>
-  <section class="section" aria-labelledby="letter-title">
-    <h2 id="letter-title">복습 레터</h2>
-    <a href="./?page=letter">원투를 하고도 다시 움직일 수 있나요?</a>
-  </section>
-  <section id="my-page" class="section" aria-labelledby="account-title">
-    <h2 id="account-title">마이페이지</h2>
-    <p id="account-status" class="section-note">로그인하면 내 수업과 출석을 확인할 수 있어요.</p>
-    <a id="open-class" href="./pilot.html">내 수업 열기</a>
-    <button id="logout" class="login" type="button" hidden>로그아웃</button>
-  </section>
-  <section id="manage" class="section" aria-labelledby="manage-title" hidden>
-    <h2 id="manage-title">관리자</h2>
-    <div class="manage">
-      <article><h3>클래스 관리</h3><p>담당 반의 회차와 출석을 확인해요.</p><a href="./pilot.html">담당 수업 열기</a></article>
-      <article><h3>수강생 관리</h3><p>회차별 명단과 사전 응답을 확인해요.</p><a href="./pilot.html#coach-panel">수강생 명단 열기</a></article>
-      <article><h3>관리자 관리</h3><p>현재 파일럿에서는 담당 강사 권한을 사용해요. 관리자 초대와 권한 편집은 준비 중이에요.</p></article>
-    </div>
-  </section>
+  </div>
+  <div id="manage-page" class="page" hidden>
+    <h1>수업 운영</h1>
+    <p id="manage-status" class="section-note">담당 강사로 로그인하면 오늘 수업을 확인할 수 있어요.</p>
+    <section class="section" id="manage" hidden>
+      <h2>담당 수업</h2>
+      <a class="cta" href="./pilot.html">회차와 출석 열기</a>
+      <p class="section-note">회차를 열면 수강생 명단과 사전 응답을 함께 확인할 수 있어요.</p>
+    </section>
+  </div>
   <p id="notice" role="status"></p>
 </main>
 <footer><a href="mailto:ownpacelab@gmail.com">오운랩 문의</a></footer>
@@ -104,6 +114,10 @@ const login = get('login');
 const menu = get('menu');
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
 login.disabled = true;
+const file = location.pathname.split('/').at(-1);
+const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage'}[file] || 'home';
+get(route + '-page').hidden = false;
+if (route !== 'home') document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 try {
   const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
   const db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
@@ -114,8 +128,31 @@ try {
   get('logout').hidden = !user;
   if (user) {
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
-    const {data,error} = await db.from('pilot_classes').select('id').eq('coach_id',user.id).limit(1);
-    get('staff-link').hidden = get('manage').hidden = Boolean(error || !data?.length);
+    const [classes, sessions] = await Promise.all([
+      db.from('pilot_classes').select('id,name,coach_id'),
+      db.from('pilot_sessions').select('id,starts_at,check_in_closes_at').order('starts_at')
+    ]);
+    if (classes.error || sessions.error) {
+      notice.textContent = '연결된 수업 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
+    } else {
+      const staff = classes.data.some(row => row.coach_id === user.id);
+      const registered = classes.data.length > 0;
+      get('staff-link').hidden = get('manage').hidden = !staff;
+      get('my-class-link').hidden = get('open-class').hidden = !registered;
+      get('manage-status').hidden = staff;
+      if (registered) {
+        get('visitor-home').hidden = true;
+        get('member-home').hidden = false;
+        const now = Date.now();
+        const next = sessions.data.find(row => new Date(row.check_in_closes_at).getTime() > now);
+        const date = next ? new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(next.starts_at)) : '';
+        get('task-title').textContent = staff ? '담당 수업' : '내 수업';
+        get('task-detail').textContent = date ? '다음 회차는 ' + date + '이에요.' : '예정된 회차가 없어요. 지난 수업은 수업 화면에서 볼 수 있어요.';
+        const task = get('task-action');
+        task.href = staff ? './manage.html' : './pilot.html';
+        task.textContent = staff ? '수업 운영 열기' : !next ? '지난 수업 보기' : new Date(next.starts_at).getTime() > now ? '참석 여부 답하기' : '출석 화면 열기';
+      }
+    }
   }
   login.addEventListener('click', async () => {
     login.disabled = true;
