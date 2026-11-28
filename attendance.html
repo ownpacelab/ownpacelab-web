@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>수업 출석 | 오운랩</title>
+<style>
+:root {--paper:#f5f0df;--ink:#171717;--muted:#605a4c;--line:#d9d0b8;--green:#006248}
+* {box-sizing:border-box}
+body {margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 "Noto Sans KR",system-ui,sans-serif}
+main {max-width:36rem;margin:auto;padding:1.5rem 1rem 3rem}
+header {border-bottom:1px solid var(--line);padding-bottom:1rem}
+header strong {letter-spacing:.08em}
+h1 {font-size:2rem;margin:.7rem 0 .2rem;letter-spacing:-.05em}
+h2 {font-size:1.25rem;margin:0}
+p {margin:.3rem 0}
+.muted {color:var(--muted)}
+.fields {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.75rem;margin:1.25rem 0}
+.fields label,.letter label {display:grid;gap:.3rem;font-weight:700;min-width:0}
+select,input {font:inherit;color:var(--ink);width:100%;min-width:0;min-height:2.75rem;border:1px solid #a59c87;border-radius:.35rem;padding:.45rem;background:#fffaf0}
+:focus-visible {outline:3px solid var(--green);outline-offset:3px}
+.heading {display:flex;justify-content:space-between;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+#count {color:var(--green);font-weight:700}
+ul {list-style:none;padding:0;margin:.5rem 0 1.25rem;border-block:1px solid var(--line)}
+li {display:grid;grid-template-columns:1fr minmax(7rem,9rem);min-height:3.75rem;align-items:center;gap:1rem}
+li + li {border-top:1px solid var(--line)}
+li select[data-status="present"] {color:var(--green);border-color:var(--green);font-weight:700}
+.letter {border-top:1px solid var(--line);padding-top:1rem}
+a {color:var(--green);text-underline-offset:.2em}
+#save-status {min-height:1.55em;margin-top:1rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <strong>OWN PACE LAB</strong>
+    <h1>수업 출석</h1>
+    <p class="muted">검수용 예시 명단입니다. 변경은 현재 브라우저에 저장돼요.</p>
+  </header>
+  <div class="fields">
+    <label for="class">반 선택<select id="class"><option value="center">문화센터 복싱반</option><option value="studio">오운랩 자체 수업</option></select></label>
+    <label for="date">수업 날짜<input id="date" type="date" required></label>
+  </div>
+  <section aria-labelledby="roster-title">
+    <div class="heading"><h2 id="roster-title">출석 체크</h2><p id="count" aria-live="polite"></p></div>
+    <ul id="roster"></ul>
+  </section>
+  <section class="letter" aria-label="복습 레터 연결">
+    <label for="letter">복습 레터 연결<select id="letter"><option value="">선택 안 함</option><option value="straight-week">1주차 스트레이트 위크</option></select></label>
+    <p><a id="open-letter" href="./?page=letter" hidden>연결한 레터 보기</a></p>
+  </section>
+  <p id="save-status" role="status"></p>
+</main>
+<script>
+const rosters = {
+  center: ['수강생 01', '수강생 02', '수강생 03', '수강생 04', '수강생 05'],
+  studio: ['수강생 06', '수강생 07', '수강생 08']
+};
+const statuses = { unmarked: '미확인', present: '출석', absent: '결석' };
+const classInput = document.getElementById('class');
+const date = document.getElementById('date');
+const roster = document.getElementById('roster');
+const count = document.getElementById('count');
+const letter = document.getElementById('letter');
+const openLetter = document.getElementById('open-letter');
+const saveStatus = document.getElementById('save-status');
+const today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date());
+date.value = today;
+let attendance = {};
+
+function storageKey() {
+  return 'ownpace-attendance-demo:' + classInput.value + ':' + date.value;
+}
+
+function updateSummary() {
+  const values = Object.values(attendance);
+  count.textContent = '출석 ' + values.filter(value => value === 'present').length + '명 / ' +
+    rosters[classInput.value].length + '명';
+  openLetter.hidden = letter.value !== 'straight-week';
+}
+
+function save() {
+  updateSummary();
+  try {
+    localStorage.setItem(storageKey(), JSON.stringify({attendance, letter:letter.value}));
+    saveStatus.textContent = '이 브라우저에 저장했어요.';
+  } catch {
+    saveStatus.textContent = '브라우저에 저장할 수 없어요. 이 화면을 닫으면 변경이 사라져요.';
+  }
+}
+
+function loadSession() {
+  if (!date.value) date.value = today;
+  let stored = {};
+  saveStatus.textContent = '';
+  try {
+    stored = JSON.parse(localStorage.getItem(storageKey()) || '{}') || {};
+  } catch {
+    saveStatus.textContent = '이 회차의 저장 기록을 읽을 수 없어요.';
+  }
+  attendance = {};
+  letter.value = stored.letter === 'straight-week' ? 'straight-week' : '';
+  roster.replaceChildren();
+  for (const name of rosters[classInput.value]) {
+    const row = document.createElement('li');
+    const label = document.createElement('label');
+    label.htmlFor = name.replace(' ', '-');
+    label.textContent = name;
+    const select = document.createElement('select');
+    select.id = label.htmlFor;
+    select.setAttribute('aria-label', name + ' 출석 상태');
+    for (const [value, text] of Object.entries(statuses)) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = text;
+      select.append(option);
+    }
+    const previous = stored.attendance?.[name];
+    select.value = Object.hasOwn(statuses, previous) ? previous : 'unmarked';
+    attendance[name] = select.value;
+    select.dataset.status = select.value;
+    select.addEventListener('change', () => {
+      attendance[name] = select.value;
+      select.dataset.status = select.value;
+      save();
+    });
+    row.append(label, select);
+    roster.append(row);
+  }
+  updateSummary();
+}
+
+classInput.addEventListener('change', loadSession);
+date.addEventListener('change', loadSession);
+letter.addEventListener('change', save);
+loadSession();
+</script>
+</body>
+</html>
