@@ -59,6 +59,24 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 [hidden] { display:none !important }
 @media(max-width:35rem) { .feature { flex-direction:column; align-items:flex-start } }
 </style>
+<script>
+(() => {
+  let pending;
+  try { pending = sessionStorage.getItem('ownpace-login-return'); } catch {}
+  if (!['home', 'pilot', 'create', 'manage', 'account'].includes(pending)) return;
+  const incoming = new URL(location.href);
+  const errors = new URLSearchParams(incoming.hash.slice(1));
+  const fields = ['code', 'error', 'error_code', 'error_description'];
+  if (!fields.some(field => incoming.searchParams.has(field) || errors.has(field))) return;
+  const callback = new URL('./preview/kakao/?page=letter', incoming);
+  for (const field of fields) {
+    const value = incoming.searchParams.get(field) ?? (field === 'code' ? null : errors.get(field));
+    if (value !== null) callback.searchParams.set(field, value);
+  }
+  window.ownpaceForwardingPreviewAuth = true;
+  location.replace(callback.href);
+})();
+</script>
 </head>
 <body>
 <header>
@@ -217,7 +235,7 @@ if (page === 'timer') {
 </script>
 <script type="module">
 const pageUrl = new URL(location.href);
-if (pageUrl.searchParams.get('page') === 'letter') {
+if (!window.ownpaceForwardingPreviewAuth && pageUrl.searchParams.get('page') === 'letter') {
   const login = document.getElementById('kakao-login');
   const logout = document.getElementById('kakao-logout');
   const status = document.getElementById('auth-status');
