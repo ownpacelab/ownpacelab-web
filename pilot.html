@@ -96,6 +96,15 @@ async function showAccount() {
   get('login').hidden = Boolean(user);
   get('account').hidden = !user;
   if (!user) return;
+  let returnTo;
+  try {
+    returnTo = sessionStorage.getItem('ownpace-login-return');
+    sessionStorage.removeItem('ownpace-login-return');
+  } catch {}
+  if (['create', 'manage', 'account'].includes(returnTo)) {
+    location.replace('./' + returnTo + '.html');
+    return;
+  }
   get('session-actions').hidden = false;
   const [classes, seasons, available] = await Promise.all([
     data(db.from('pilot_classes').select('id,name,coach_id')),
