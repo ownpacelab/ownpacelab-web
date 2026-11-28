@@ -239,12 +239,16 @@ try {
   login.addEventListener('click', async () => {
     login.disabled = true;
     try {
+      if (['create', 'manage', 'account'].includes(route)) {
+        try { sessionStorage.setItem('ownpace-login-return', route); } catch {}
+      }
       const {error} = await db.auth.signInWithOAuth({provider:'kakao',options:{
         redirectTo:new URL('pilot.html',location.href).href,
         queryParams:{scope:'profile_nickname'}
       }});
       if (error) throw error;
     } catch {
+      try { sessionStorage.removeItem('ownpace-login-return'); } catch {}
       notice.textContent = '카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.';
       login.disabled = false;
     }
