@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>수업 출석 | 오운랩</title>
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Allura&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap");
 :root {--paper:#f5f0df;--ink:#171717;--muted:#605a4c;--line:#d9d0b8;--green:#006248}
 * {box-sizing:border-box}
 body {margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 "Noto Sans KR",system-ui,sans-serif}
@@ -82,11 +82,29 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
 .copy-season .link-button {text-align:left}
 .stamp {width:9rem;gap:.1rem;position:relative;border:2px solid currentColor;outline:1px dashed currentColor;outline-offset:-7px;background:#f1ebd8;margin:1rem 0 1.15rem}
 .stamp .stamp-brand {font-size:.57rem;font-weight:800;letter-spacing:.16em}
-.stamp .stamp-glove {font-size:1.5rem}
-.stamp .stamp-script {font:2.2rem/.9 Allura,"URW Chancery L",cursive}
 .stamp strong {font-size:.78rem}
-.stamp[data-issued="false"] .stamp-brand,.stamp[data-issued="false"] .stamp-script {opacity:1}
 @media(max-width:25rem) {.session .fields {grid-template-columns:1fr}}
+.preview-footer {margin-top:2rem;padding-top:.9rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.preview-footer .preview-nav {margin-top:.35rem}
+.session {margin:1.4rem 0 1.15rem}
+.session-settings {margin-top:.75rem}
+.session-settings > summary,.reason-card summary {cursor:pointer;color:var(--green);font-weight:700}
+.session-settings .fields {margin:.5rem 0 0}
+.rsvp-actions button {flex:1}
+#student-panel[data-phase="before"] {display:flex;align-items:center;gap:.8rem}
+#student-panel[data-phase="before"] .stamp {width:4.7rem;margin:0}
+#student-panel[data-phase="before"] .stamp-label {font-size:.65rem}
+#student-panel[data-phase="before"] .stamp-brand,#student-panel[data-phase="before"] .stamp-mark {display:none}
+.stamp {width:min(100%,10rem);aspect-ratio:1;border:4px solid currentColor;outline:2px solid currentColor;outline-offset:-10px;
+  background:transparent;color:#006248;transform:rotate(-7deg);gap:.22rem;padding:.75rem}
+.stamp .stamp-brand {font-size:.58rem;font-weight:800;letter-spacing:.15em}
+.stamp .stamp-mark {font:clamp(.8rem,4vw,1rem)/1 "Archivo Black",Georgia,serif;letter-spacing:-.035em;border-block:2px solid;padding:.25rem 0}
+.stamp strong {font-size:.7rem}
+.stamp[data-issued="true"] {background:
+  radial-gradient(circle at 14% 26%,var(--paper) 0 1px,transparent 2px),
+  radial-gradient(circle at 80% 66%,var(--paper) 0 1px,transparent 2px),
+  radial-gradient(circle at 47% 92%,var(--paper) 0 1.5px,transparent 2px)}
+.stamp[data-issued="false"] {color:#68665e;background:transparent;transform:none}
 </style>
 </head>
 <body>
@@ -94,20 +112,21 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
   <header>
     <strong>OWN PACE LAB</strong>
     <h1 id="view-title">수업 출석</h1>
-    <p class="muted">검수용 예시 명단입니다. 변경은 현재 브라우저에 저장돼요.</p>
   </header>
-  <nav class="preview-nav" aria-label="검수 화면 선택"><a href="?view=coach" id="coach-view">강사 화면</a> <a href="?view=student" id="student-view">수강생 화면</a></nav>
   <section class="session" aria-labelledby="session-title">
     <h2 id="session-title">오늘 수업</h2>
     <p id="session-line"></p>
     <p id="cycle" class="muted"></p>
     <p id="check-in-window" class="muted"></p>
-    <div class="fields" id="coach-fields">
+    <details id="coach-fields" class="session-settings">
+      <summary>반과 회차 설정</summary>
+      <div class="fields">
       <label for="season-choice">시즌<select id="season-choice"><option value="">기존 시즌</option></select></label>
       <label for="demo-phase">출석 상태 테스트<select id="demo-phase"><option value="before">수업 전</option><option value="open">출석 가능</option><option value="closed">출석 마감</option></select></label>
       <label for="class">담당 반<select id="class"><option value="center">문화센터 복싱반</option><option value="studio">오운랩 자체 수업</option></select></label>
       <details id="history"><summary>다른 날짜 보기</summary><label for="date">수업 날짜<input id="date" type="date" required></label><button type="button" id="back-today" class="link-button">오늘로 돌아가기</button></details>
-    </div>
+      </div>
+    </details>
   </section>
   <section id="rsvp-panel" class="rsvp" hidden aria-labelledby="rsvp-title">
     <h2 id="rsvp-title">수업에 오시나요?</h2>
@@ -124,14 +143,18 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
   </section>
   <section id="student-panel" hidden aria-labelledby="student-title">
     <h2 id="student-title">내 출석</h2>
-    <div id="stamp" class="stamp" data-issued="false"><span class="stamp-brand" aria-hidden="true">OWN PACE LAB</span><span class="stamp-glove" aria-hidden="true">🥊</span><span class="stamp-script" id="stamp-script" aria-hidden="true">Own Pace</span><strong id="stamp-label">도장 미발급</strong></div>
+    <div id="stamp" class="stamp" data-issued="false">
+      <span class="stamp-brand" aria-hidden="true">OWN PACE LAB</span>
+      <span class="stamp-mark" aria-hidden="true">CHECKED IN</span>
+      <strong id="stamp-label">도장 미발급</strong>
+    </div>
     <p id="student-status" aria-live="polite"></p>
     <button type="button" id="check-in">출석하기</button>
     <button type="button" id="request-review" class="link-button" hidden>출석 확인 요청</button>
   </section>
   <section id="coach-panel" aria-labelledby="roster-title">
     <p id="coach-rsvp" class="muted"></p>
-    <section class="reason-card" aria-labelledby="coach-reason-title"><h3 id="coach-reason-title">불참 사유</h3><p id="coach-reason"></p></section>
+    <details class="reason-card" id="reasons"><summary id="reason-summary">불참 사유</summary><p id="coach-reason"></p></details>
     <div class="heading"><h2 id="roster-title">출석 체크</h2><p id="count" aria-live="polite"></p></div>
     <p id="breakdown" class="muted"></p>
     <p id="review-count" class="muted" hidden></p>
@@ -166,6 +189,9 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
         </form>
       </details>
   </section>
+  <footer class="preview-footer"><p>검수용 예시 데이터</p>
+  <nav class="preview-nav" aria-label="검수 화면 선택"><a href="?view=coach" id="coach-view">강사 화면</a> <a href="?view=student" id="student-view">수강생 화면</a></nav>
+  </footer>
 </main>
 <script>
 const rosters = {
@@ -286,9 +312,14 @@ function updateSummary() {
     (reviewRequested ? '강사에게 확인을 요청했어요.' : '강사가 결석으로 기록했어요.') :
     phase === 'open' ? '수업에 왔다면 출석을 눌러주세요.' :
     phase === 'closed' ? '아직 확인된 출석 기록이 없어요.' : '참석 예정 응답은 출석 처리와 별도로 저장돼요.';
+  get('rsvp-panel').hidden = !isStudent || phase !== 'before';
+  get('student-panel').dataset.phase = phase;
+  get('student-status').hidden = phase === 'before';
+  get('reasons').hidden = plan !== 'no';
+  get('reason-summary').textContent = reason.value.trim() ? '불참 사유 1건' : '불참 사유';
   get('stamp').dataset.issued = String(issued);
   get('stamp-label').textContent = issued ? '출석 도장' : '도장 미발급';
-  get('stamp-script').textContent = issued ? 'Round Complete' : 'Own Pace';
+
   checkIn.hidden = phase !== 'open' || state !== 'unmarked';
   checkIn.disabled = checkIn.hidden || !withinCourse || date.value !== today;
   get('request-review').hidden = state !== 'absent' || reviewRequested;
