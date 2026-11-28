@@ -7,7 +7,7 @@ on:
       review_letter_preview:
         description: Publish the draft letter at the public review URL
         type: boolean
-        default: false
+        default: true
 permissions:
   contents: read
   pages: write
@@ -45,3 +45,5 @@ jobs:
           path: site
       - id: deployment
         uses: actions/deploy-pages@v4
+      - if: inputs.review_letter_preview
+        run: printf '%s\n' '[Open the first letter preview](https://ownpacelab.github.io/ownpacelab-web/preview/first-letter/?page=letter)' >> "$GITHUB_STEP_SUMMARY"
