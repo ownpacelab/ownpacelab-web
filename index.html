@@ -273,6 +273,7 @@ if (!window.ownpaceForwardingPreviewAuth && pageUrl.searchParams.get('page') ===
       login.disabled = true;
       status.textContent = '카카오 로그인으로 이동 중이에요.';
       try {
+        try { sessionStorage.removeItem('ownpace-login-return'); } catch {}
         const redirectTo = new URL('?page=letter', location.href).href;
         const { error } = await auth.signInWithOAuth({ provider: 'kakao', options: { redirectTo, queryParams: { scope: 'profile_nickname' } } });
         if (error) throw error;
