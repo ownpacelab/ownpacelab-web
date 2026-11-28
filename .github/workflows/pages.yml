@@ -39,6 +39,7 @@ jobs:
       - if: inputs.review_letter_preview
         run: |
           mkdir -p site/preview/first-letter
+          cp review-letter-source/attendance.html site/preview/first-letter/attendance.html
           sed '/<section class="account"/,/<\/section>/d; /<script type="module">/,/<\/script>/d; /<head>/a <meta name="robots" content="noindex">' review-letter-source/index.html > site/preview/first-letter/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
