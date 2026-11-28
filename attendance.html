@@ -36,6 +36,20 @@ nav [aria-current] {font-weight:800}
 button {font:inherit;font-weight:700;color:white;background:var(--green);border:0;border-radius:.35rem;min-height:2.75rem;padding:.5rem 1rem;cursor:pointer}
 button:disabled {opacity:.6;cursor:default}
 [hidden] {display:none !important}
+.preview-nav {display:inline-flex;gap:.25rem;padding:.25rem;background:#e9e1cd;border-radius:.55rem}
+.preview-nav a {padding:.35rem .75rem;text-decoration:none;border-radius:.35rem}
+.preview-nav a[aria-current] {background:#fffaf0;color:var(--ink)}
+.session {margin:1.25rem 0;padding:1.1rem;background:#fffaf0;border:1px solid var(--line);border-radius:.65rem}
+#session-line {font-weight:750}
+.session .fields {display:block;margin:1rem 0 0}
+.session details {margin-top:.65rem}
+.session summary {cursor:pointer;padding:.35rem 0;color:var(--green)}
+#student-panel {border-bottom:1px solid var(--line);padding-bottom:1.1rem}
+#student-status {margin:.45rem 0 .75rem}
+#check-in {width:100%;min-height:3rem}
+.link-button {padding:.35rem 0;background:transparent;color:var(--green);text-decoration:underline}
+#review-count {color:var(--green);font-weight:700}
+.review-flag {display:block;color:var(--green);font-size:.9rem}
 </style>
 </head>
 <body>
@@ -45,20 +59,26 @@ button:disabled {opacity:.6;cursor:default}
     <h1 id="view-title">수업 출석</h1>
     <p class="muted">검수용 예시 명단입니다. 변경은 현재 브라우저에 저장돼요.</p>
   </header>
-  <nav aria-label="검수 화면 선택"><a href="?view=coach" id="coach-view">강사 화면</a> <a href="?view=student" id="student-view">수강생 화면</a></nav>
-  <div class="fields">
-    <label for="class">반 선택<select id="class"><option value="center">문화센터 복싱반</option><option value="studio">오운랩 자체 수업</option></select></label>
-    <label for="date">수업 날짜<input id="date" type="date" required></label>
-  </div>
-  <p id="cycle" class="muted"></p>
+  <nav class="preview-nav" aria-label="검수 화면 선택"><a href="?view=coach" id="coach-view">강사 화면</a> <a href="?view=student" id="student-view">수강생 화면</a></nav>
+  <section class="session" aria-labelledby="session-title">
+    <h2 id="session-title">오늘 수업</h2>
+    <p id="session-line"></p>
+    <p id="cycle" class="muted"></p>
+    <div class="fields" id="coach-fields">
+      <label for="class">담당 반<select id="class"><option value="center">문화센터 복싱반</option><option value="studio">오운랩 자체 수업</option></select></label>
+      <details id="history"><summary>다른 날짜 보기</summary><label for="date">수업 날짜<input id="date" type="date" required></label><button type="button" id="back-today" class="link-button">오늘로 돌아가기</button></details>
+    </div>
+  </section>
   <section id="student-panel" hidden aria-labelledby="student-title">
     <h2 id="student-title">내 출석</h2>
-    <p id="student-status"></p>
+    <p id="student-status" aria-live="polite"></p>
     <button type="button" id="check-in">출석하기</button>
+    <button type="button" id="request-review" class="link-button" hidden>출석 확인 요청</button>
   </section>
   <section id="coach-panel" aria-labelledby="roster-title">
     <div class="heading"><h2 id="roster-title">출석 체크</h2><p id="count" aria-live="polite"></p></div>
     <p id="breakdown" class="muted"></p>
+    <p id="review-count" class="muted" hidden></p>
     <ul id="roster"></ul>
   </section>
   <section class="letter" aria-label="복습 레터 연결">
@@ -88,6 +108,7 @@ get('view-title').textContent = isStudent ? '내 수업' : '수업 출석';
 get('student-panel').hidden = !isStudent;
 get('coach-panel').hidden = isStudent;
 get('override').hidden = isStudent;
+get('coach-fields').hidden = isStudent;
 const statuses = { unmarked: '미확인', present: '출석', absent: '결석' };
 const classInput = document.getElementById('class');
 const date = document.getElementById('date');
@@ -99,6 +120,7 @@ const saveStatus = document.getElementById('save-status');
 const today = '2026-11-24';
 date.value = today;
 let attendance = {};
+let reviewRequested = false;
 
 function storageKey() {
   return 'ownpace-attendance-demo:' + classInput.value + ':' + date.value;
@@ -110,6 +132,10 @@ function updateSummary() {
     rosters[classInput.value].length + '명';
   get('breakdown').textContent = '미확인 ' + values.filter(value => value === 'unmarked').length + '명, 결석 ' + values.filter(value => value === 'absent').length + '명';
   const course = courses[classInput.value];
+  get('session-title').textContent = date.value === today ? '오늘 수업' : '지난 수업';
+  get('session-line').textContent = classInput.options[classInput.selectedIndex].text + ' (' + date.value.slice(5).replace('-', '/') + ')';
+  get('review-count').hidden = !reviewRequested;
+  get('review-count').textContent = reviewRequested ? '출석 확인 요청 1건' : '';
   const week = Math.floor((Date.parse(date.value) - Date.parse(course.start)) / 604800000) + 1;
   const withinCourse = week >= 1 && week <= 12;
   get('cycle').textContent = withinCourse ? course.name + ' ' + week + '주차' : course.name + ' 기간 밖';
@@ -119,14 +145,17 @@ function updateSummary() {
 
   const student = rosters[classInput.value][0];
   const state = attendance[student];
-  get('student-status').textContent = student + ' (예시) / ' + statuses[state];
-  checkIn.disabled = state !== 'unmarked' || !withinCourse;
+  get('student-status').textContent = state === 'present' ? '출석했어요.' : state === 'absent' ?
+    (reviewRequested ? '강사에게 확인을 요청했어요.' : '강사가 결석으로 기록했어요.') : '오늘 수업에 왔다면 출석을 눌러주세요.';
+  checkIn.hidden = state !== 'unmarked';
+  checkIn.disabled = state !== 'unmarked' || !withinCourse || date.value !== today;
+  get('request-review').hidden = state !== 'absent' || reviewRequested;
 }
 
 function save() {
   updateSummary();
   try {
-    localStorage.setItem(storageKey(), JSON.stringify({attendance, letter:letter.value}));
+    localStorage.setItem(storageKey(), JSON.stringify({attendance, letter:letter.value, reviewRequested}));
     saveStatus.textContent = '이 브라우저에 저장했어요.';
   } catch {
     saveStatus.textContent = '브라우저에 저장할 수 없어요. 이 화면을 닫으면 변경이 사라져요.';
@@ -143,6 +172,7 @@ function loadSession() {
     saveStatus.textContent = '이 회차의 저장 기록을 읽을 수 없어요.';
   }
   attendance = {};
+  reviewRequested = stored.reviewRequested === true;
   letter.value = stored.letter === 'straight-week' || stored.letter === 'none' ? stored.letter : '';
   roster.replaceChildren();
   for (const name of rosters[classInput.value]) {
@@ -150,6 +180,12 @@ function loadSession() {
     const label = document.createElement('label');
     label.htmlFor = name.replace(' ', '-');
     label.textContent = name;
+    if (reviewRequested && name === rosters[classInput.value][0]) {
+      const flag = document.createElement('span');
+      flag.className = 'review-flag';
+      flag.textContent = '출석 확인 요청';
+      label.append(flag);
+    }
     const select = document.createElement('select');
     select.id = label.htmlFor;
     select.setAttribute('aria-label', name + ' 출석 상태');
@@ -165,8 +201,9 @@ function loadSession() {
     select.dataset.status = select.value;
     select.addEventListener('change', () => {
       attendance[name] = select.value;
-      select.dataset.status = select.value;
+      if (name === rosters[classInput.value][0]) reviewRequested = false;
       save();
+      loadSession();
     });
     row.append(label, select);
     roster.append(row);
@@ -176,6 +213,16 @@ function loadSession() {
 
 classInput.addEventListener('change', loadSession);
 date.addEventListener('change', loadSession);
+get('back-today').addEventListener('click', () => {
+  date.value = today;
+  get('history').open = false;
+  loadSession();
+});
+get('request-review').addEventListener('click', () => {
+  if (attendance[rosters[classInput.value][0]] !== 'absent' || reviewRequested) return;
+  reviewRequested = true;
+  save();
+});
 letter.addEventListener('change', save);
 checkIn.addEventListener('click', () => {
   if (checkIn.disabled) return;
