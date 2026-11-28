@@ -8,7 +8,7 @@
 <title>오운랩 | OWN PACE LAB</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-:root { --paper:#f5f0df; --ink:#171717; --green:#009f73; --dark-green:#00634b; --line:#d9d0b8; --muted:#59554a }
+:root { --paper:#fff; --ink:#171717; --green:#009f73; --dark-green:#00634b; --line:#d9d0b8; --muted:#59554a }
 * { box-sizing:border-box }
 body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.75 "Noto Sans KR",sans-serif; word-break:keep-all }
 a { color:inherit }
@@ -107,7 +107,7 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 <body>
 <header>
   <a class="wordmark" href="./">OWN <span>PACE</span> LAB</a>
-  <nav aria-label="주 메뉴"><a href="?page=letter">복습 레터</a></nav>
+  <span class="back">복습 레터</span>
 </header>
 <main>
   <div id="home">
@@ -181,6 +181,7 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 <noscript><p style="margin:1rem">레터와 타이머를 이용하려면 브라우저에서 JavaScript를 켜주세요.</p></noscript>
 <script>
 const page = new URLSearchParams(location.search).get('page');
+if (!page && location.pathname.includes('/preview/first-letter/')) location.replace('./home.html');
 if (page === 'letter' || page === 'timer') {
   document.getElementById('home').hidden = true;
   document.getElementById(page).hidden = false;
