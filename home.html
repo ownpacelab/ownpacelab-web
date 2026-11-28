@@ -43,11 +43,23 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
 .page h1 {font-size:clamp(2rem,6vw,3rem);margin-bottom:1rem}
 .page .section + .section {margin-top:.8rem}
 .account-actions {display:flex;gap:1rem;align-items:center;margin-top:1rem}
+.brand span,.brand small {display:block;line-height:1.25}
+.brand span {font-size:1.15rem;letter-spacing:-.03em}
+.brand small {font-size:.68rem;letter-spacing:.12em;margin-top:.18rem}
+.site-footer {border-top:1px solid var(--line);display:grid;gap:.8rem;padding-top:1.2rem}
+.site-footer nav,.site-footer address {display:flex;gap:.5rem 1rem;flex-wrap:wrap;font-style:normal}
+.site-footer a {display:inline-flex;align-items:center;min-height:2.75rem}
+#creation summary {font-size:1.2rem;font-weight:750;cursor:pointer;color:var(--green)}
+#class-form {display:grid;gap:.8rem;max-width:32rem;margin-top:1rem}
+#class-form label {display:grid;gap:.25rem;font-weight:700;min-width:0}
+#class-form input {min-height:2.8rem;inline-size:100%;min-width:0;font:inherit;color:var(--ink);background:#fffaf0;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem}
+.schedule-fields {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
+#class-form button {justify-self:start;border:0}
 </style>
 </head>
 <body>
 <header>
-  <a class="brand" href="home.html">OWN PACE LAB</a>
+  <a class="brand" href="./home.html"><span>오운랩</span><small>OWN PACE LAB</small></a>
   <button id="login" class="login" type="button">카카오 로그인</button>
   <a id="account" href="./account.html" hidden>마이페이지</a>
   <details class="menu" id="menu">
@@ -103,10 +115,31 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
       <a class="cta" href="./pilot.html">회차와 출석 열기</a>
       <p class="section-note">회차를 열면 수강생 명단과 사전 응답을 함께 확인할 수 있어요.</p>
     </section>
+    <details id="creation" class="section" hidden>
+      <summary>새 클래스 개설</summary>
+      <p class="section-note">클래스와 첫 시즌, 첫 수업을 함께 만들어요. 개설한 클래스는 강사 운영 화면에 표시돼요.</p>
+      <form id="class-form">
+        <label>기관 또는 운영 장소<input name="organization" required maxlength="80" placeholder="예: 오운랩 자체 수업"></label>
+        <label>클래스 이름<input name="name" required maxlength="80" placeholder="예: 저녁 복싱 기초반"></label>
+        <label>첫 시즌 이름<input name="season" required maxlength="60" placeholder="예: 봄 시즌"></label>
+        <div class="schedule-fields">
+          <label>첫 수업 날짜<input type="date" name="date" required></label>
+          <label>시작 시간<input type="time" name="time" required></label>
+        </div>
+        <p class="muted">한국 시간 기준이에요. 출석은 수업 시작부터 15분 동안 열려요.</p>
+        <button class="cta" id="save-class" type="submit">클래스 개설</button>
+        <p id="create-status" role="status"></p>
+        <a id="new-class-link" hidden>개설한 클래스 열기</a>
+      </form>
+    </details>
   </div>
   <p id="notice" role="status"></p>
 </main>
-<footer><a href="mailto:ownpacelab@gmail.com">오운랩 문의</a></footer>
+<footer class="site-footer">
+  <div><strong>오운랩</strong><p>복싱을 배우고, 즐기고, 오래 이어갑니다.</p></div>
+  <nav aria-label="푸터 메뉴"><a href="./classes.html">클래스</a><a href="./letters.html">복습 레터</a><a href="./account.html">마이페이지</a></nav>
+  <address><a href="mailto:ownpacelab@gmail.com">ownpacelab@gmail.com</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></address>
+</footer>
 <script type="module">
 const get = id => document.getElementById(id);
 const notice = get('notice');
@@ -140,6 +173,7 @@ try {
       get('staff-link').hidden = get('manage').hidden = !staff;
       get('my-class-link').hidden = get('open-class').hidden = !registered;
       get('manage-status').hidden = staff;
+      get('creation').hidden = !staff;
       if (registered) {
         get('visitor-home').hidden = true;
         get('member-home').hidden = false;
@@ -154,6 +188,39 @@ try {
       }
     }
   }
+  const form = get('class-form');
+  let requestId;
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const fields = new FormData(form);
+    const starts = new Date(fields.get('date') + 'T' + fields.get('time') + ':00+09:00');
+    const result = get('create-status');
+    if (!Number.isFinite(starts.getTime()) || starts.getTime() <= Date.now()) {
+      result.textContent = '첫 수업은 앞으로 열릴 날짜와 시간으로 선택해주세요.';
+      return;
+    }
+    const button = get('save-class');
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      requestId ??= crypto.randomUUID();
+      const {data, error} = await db.rpc('pilot_open_class', {
+        p_request:requestId, p_organization:fields.get('organization'), p_name:fields.get('name'),
+        p_season:fields.get('season'), p_starts_at:starts.toISOString()
+      });
+      if (error) throw error;
+      const link = get('new-class-link');
+      link.href = './pilot.html?class_id=' + encodeURIComponent(data);
+      link.hidden = false;
+      result.textContent = '클래스와 첫 회차를 개설했어요.';
+      form.reset();
+      requestId = undefined;
+    } catch {
+      result.textContent = '클래스를 개설하지 못했어요. 입력값과 강사 권한을 확인해주세요.';
+    } finally {
+      button.disabled = false;
+    }
+  });
   login.addEventListener('click', async () => {
     login.disabled = true;
     try {
