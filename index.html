@@ -87,6 +87,9 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 .timer-panel {text-align:center}
 .timer-panel .controls {justify-content:center}
 .timer-panel .sound {justify-content:center}
+.preset-picker {display:flex;gap:.5rem;margin-top:1rem}
+.preset-picker a {padding:.55rem 1rem;border:1px solid var(--line);border-radius:.4rem;text-decoration:none;font-weight:700}
+.preset-picker a[aria-current] {background:var(--ink);color:var(--paper);border-color:var(--ink)}
 </style>
 </head>
 <body>
@@ -114,10 +117,10 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
     <p class="lead">상대가 움직이면 거리도 달라져요. 한 걸음 옮긴 뒤에도 편하게 잽을 뻗을 수 있도록, 수업에서 발부터 연습했어요.</p>
     <a class="back" href="#practice">복습으로 이동</a>
     <div class="reading-copy">
-      <p>앞으로 한 걸음 뗐는데, 막상 잽을 뻗으려니 자세가 어색했던 적 있나요? 멈춰 서서 보면, 두 발 사이가 처음보다 벌어져 있거나 좁아져 있을 때가 있어요.</p>
-      <p>상대와 거리가 달라지면 나도 자리를 옮겨야 해요. 이때 발 간격이 크게 바뀌면 주먹을 뻗기 전에 자세를 다시 잡느라 한 박자 늦어질 수 있어요.</p>
-      <p>그래서 지난 수업에서는 워밍업을 마친 뒤 먼저 스탠스를 잡고 앞뒤로 움직였어요. 앞으로 갈 때는 앞발부터, 뒤로 갈 때는 뒷발부터. 따라오는 발은 처음 간격까지만 움직여봤어요. 그다음에 잽을 붙였고요.</p>
-      <p>복습할 때는 속도를 늦춰보세요. <strong>한 걸음 움직인 뒤에도 편하게 잽을 뻗을 수 있는지</strong> 확인하는 게 오늘의 포인트예요.</p>
+      <p>복싱 수업에 가면 제일 먼저 주먹을 뻗을 것 같죠. 지난 시범 수업에서는 워밍업을 마치고 두 발의 간격부터 잡았어요. 그 자세로 앞으로 한 걸음, 다시 뒤로 한 걸음. 아직 주먹은 뻗지 않았어요.</p>
+      <p>작은 한 걸음인데도 멈춰보면 발 간격이 처음보다 넓거나 좁아져 있을 수 있어요. 그 자리에서 잽을 해보면 차이가 느껴져요. 발이 편하게 놓이면 바로 손이 나가고, 자세가 어색하면 먼저 자리를 다시 잡게 되거든요.</p>
+      <p>링에서도 상대가 움직일 때마다 거리가 달라져요. 그래서 수업에서는 앞으로 갈 때 앞발부터, 뒤로 갈 때 뒷발부터 움직였어요. 따라오는 발로 처음 간격을 되찾은 뒤에야 잽을 붙여봤고요.</p>
+      <p>수업에서 해봤다면 그때 발 간격을 떠올려보세요. 처음이라면 앞뒤 한 걸음만으로도 충분해요. 속도를 늦추고 <strong>멈춘 자리에서 다음 동작이 편하게 나오는지</strong> 느껴보세요.</p>
     </div>
     <section class="practice" aria-labelledby="practice">
       <h2 id="practice">오늘의 복습</h2>
@@ -143,6 +146,10 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
   </article>
   <section id="timer" class="timer" hidden aria-labelledby="timer-title">
     <a class="back" href="?page=letter">복습 레터로</a>
+    <nav class="preset-picker" aria-label="복습 타이머 선택">
+      <a href="?page=timer&amp;preset=footwork" data-preset="footwork">풋워크</a>
+      <a href="?page=timer&amp;preset=shadow" data-preset="shadow">쉐도우</a>
+    </nav>
     <div class="timer-panel">
       <p class="eyebrow" id="round-label">1/2R</p>
       <h1 id="timer-title" style="font-size:1.8rem" aria-live="polite">풋워크</h1>
@@ -170,8 +177,8 @@ if (page === 'timer') {
     footwork: { title: '풋워크', rounds: 2, work: 180, rest: 60, halfway: 90 },
     shadow: { title: '쉐도우', rounds: 6, work: 180, rest: 40, halfway: 90 }
   };
-  const key = new URLSearchParams(location.search).get('preset');
-  const preset = key === 'shadow' ? presets.shadow : presets.footwork;
+  const key = new URLSearchParams(location.search).get('preset') === 'shadow' ? 'shadow' : 'footwork';
+  const preset = presets[key];
   const phases = [];
   const completedAt = [];
   for (let index = 0; index < preset.rounds; index++) {
@@ -278,6 +285,16 @@ if (page === 'timer') {
     ended = true;
     render();
   });
+
+  for (const link of document.querySelectorAll('[data-preset]')) {
+    if (link.dataset.preset === key) link.setAttribute('aria-current', 'page');
+    link.addEventListener('click', event => {
+      if (link.dataset.preset === key || (started && !ended && remaining > 0 &&
+          !window.confirm('타이머를 바꾸면 지금 라운드가 초기화돼요. 바꿀까요?'))) {
+        event.preventDefault();
+      }
+    });
+  }
 
   render();
 
