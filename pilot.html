@@ -229,8 +229,10 @@ try {
   get('login').addEventListener('click',async () => {
     get('login').disabled = true;
     try {
-      await data(db.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:new URL(page.pathname,page.origin).href,queryParams:{scope:'profile_nickname'}}}));
+      sessionStorage.setItem('ownpace-login-return', 'pilot');
+      await data(db.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:new URL('../kakao/?page=letter',page).href,queryParams:{scope:'profile_nickname'}}}));
     } catch {
+      try { sessionStorage.removeItem('ownpace-login-return'); } catch {}
       get('notice').textContent = '카카오 로그인을 시작할 수 없어요.';
       get('login').disabled = false;
     }
@@ -252,6 +254,7 @@ try {
   }
   get('check-in').addEventListener('click', () => action(() => data(db.rpc('pilot_check_in',{p_session:active.id})),get('check-in')));
   await refresh();
+  if (page.searchParams.get('login') === 'failed') get('notice').textContent = '로그인이 완료되지 않았어요. 다시 시도해주세요.';
 } catch {
   get('notice').textContent = '출석 화면을 불러오지 못했어요. 페이지를 다시 열어주세요.';
 }
