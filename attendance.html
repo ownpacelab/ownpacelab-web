@@ -56,6 +56,12 @@ button:disabled {opacity:.6;cursor:default}
 .rsvp-actions button[aria-pressed="true"] {background:var(--green);color:white}
 textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
 .plan-flag {display:block;color:var(--muted);font-size:.9rem}
+.stamp {display:grid;place-content:center;text-align:center;width:6.5rem;aspect-ratio:1;margin:.85rem 0;border:3px double var(--green);border-radius:50%;transform:rotate(-8deg);color:var(--green);background:#eee7d2}
+.stamp span {font-size:1.9rem;line-height:1.15}
+.stamp strong {font-size:.9rem}
+.reason-card {border-left:2px solid var(--line);margin:.75rem 0 1.2rem;padding:.25rem .75rem}
+.reason-card h3 {font-size:1rem;margin:0}
+.reason-card p {overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -77,21 +83,27 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
   </section>
   <section id="rsvp-panel" class="rsvp" hidden aria-labelledby="rsvp-title">
     <h2 id="rsvp-title">수업에 오시나요?</h2>
+    <p id="rsvp-status" role="status"></p>
+    <button type="button" id="edit-plan" class="link-button" hidden>응답 변경</button>
+    <div id="plan-editor">
     <div class="rsvp-actions">
       <button id="rsvp-yes" type="button" aria-pressed="false">갈 예정이에요</button>
       <button id="rsvp-no" type="button" aria-pressed="false">이번엔 못 가요</button>
     </div>
     <label id="reason-field" hidden>사유 (선택)<textarea id="reason" maxlength="160" rows="2"></textarea></label>
-    <p id="rsvp-status" role="status"></p>
+    <button type="button" id="done-plan" class="link-button" hidden>응답 저장</button>
+    </div>
   </section>
   <section id="student-panel" hidden aria-labelledby="student-title">
     <h2 id="student-title">내 출석</h2>
+    <div id="stamp" class="stamp" hidden><span aria-hidden="true">🥊</span><strong>출석 도장</strong></div>
     <p id="student-status" aria-live="polite"></p>
     <button type="button" id="check-in">출석하기</button>
     <button type="button" id="request-review" class="link-button" hidden>출석 확인 요청</button>
   </section>
   <section id="coach-panel" aria-labelledby="roster-title">
     <p id="coach-rsvp" class="muted"></p>
+    <section class="reason-card" aria-labelledby="coach-reason-title"><h3 id="coach-reason-title">불참 사유</h3><p id="coach-reason"></p></section>
     <div class="heading"><h2 id="roster-title">출석 체크</h2><p id="count" aria-live="polite"></p></div>
     <p id="breakdown" class="muted"></p>
     <p id="review-count" class="muted" hidden></p>
@@ -139,6 +151,7 @@ date.value = today;
 let attendance = {};
 let reviewRequested = false;
 let plan = '';
+let editingPlan = false;
 const reason = get('reason');
 
 function storageKey() {
@@ -156,7 +169,11 @@ function updateSummary() {
   get('rsvp-yes').setAttribute('aria-pressed', String(plan === 'yes'));
   get('rsvp-no').setAttribute('aria-pressed', String(plan === 'no'));
   get('reason-field').hidden = plan !== 'no';
-  get('rsvp-status').textContent = plan ? '참석 여부를 저장했어요.' : '';
+  get('rsvp-status').textContent = plan === 'yes' ? '참석 예정으로 답했어요.' : plan === 'no' ? '불참 예정으로 답했어요.' : '';
+  get('edit-plan').hidden = !plan || editingPlan;
+  get('plan-editor').hidden = Boolean(plan) && !editingPlan;
+  get('done-plan').hidden = !plan || !editingPlan;
+  get('coach-reason').textContent = plan === 'no' ? rosters[classInput.value][0] + ' — ' + (reason.value.trim() || '사유를 남기지 않았어요.') : '현재 불참 사유가 없어요.';
   get('coach-rsvp').textContent = '사전 응답: 참석 예정 ' + Number(plan === 'yes') + '명, 불참 예정 ' + Number(plan === 'no') + '명, 미응답 ' + (rosters[classInput.value].length - Number(Boolean(plan))) + '명';
   get('review-count').hidden = !reviewRequested;
   get('review-count').textContent = reviewRequested ? '출석 확인 요청 1건' : '';
@@ -171,6 +188,7 @@ function updateSummary() {
   const state = attendance[student];
   get('student-status').textContent = state === 'present' ? '출석했어요.' : state === 'absent' ?
     (reviewRequested ? '강사에게 확인을 요청했어요.' : '강사가 결석으로 기록했어요.') : '오늘 수업에 왔다면 출석을 눌러주세요.';
+  get('stamp').hidden = state !== 'present';
   checkIn.hidden = state !== 'unmarked';
   checkIn.disabled = state !== 'unmarked' || !withinCourse || date.value !== today;
   get('request-review').hidden = state !== 'absent' || reviewRequested;
@@ -197,6 +215,7 @@ function loadSession() {
   }
   attendance = {};
   reviewRequested = stored.reviewRequested === true;
+  editingPlan = Boolean(isStudent && editingPlan);
   plan = stored.plan === 'yes' || stored.plan === 'no' ? stored.plan : '';
   reason.value = plan === 'no' && typeof stored.reason === 'string' ? stored.reason : '';
   letter.value = stored.letter === 'straight-week' || stored.letter === 'none' ? stored.letter : '';
@@ -209,7 +228,7 @@ function loadSession() {
     if (plan && name === rosters[classInput.value][0]) {
       const note = document.createElement('span');
       note.className = 'plan-flag';
-      note.textContent = plan === 'yes' ? '참석 예정' : '불참 예정' + (reason.value ? ' (' + reason.value + ')' : '');
+      note.textContent = plan === 'yes' ? '참석 예정' : '불참 예정' + '';
       label.append(note);
     }
     if (reviewRequested && name === rosters[classInput.value][0]) {
@@ -266,13 +285,25 @@ window.addEventListener('storage', event => {
 });
 get('rsvp-yes').addEventListener('click', () => {
   plan = 'yes';
+  editingPlan = false;
   reason.value = '';
   save();
 });
 get('rsvp-no').addEventListener('click', () => {
   plan = 'no';
+  editingPlan = true;
   save();
   reason.focus();
+});
+get('edit-plan').addEventListener('click', () => {
+  editingPlan = true;
+  updateSummary();
+  get(plan === 'no' ? 'reason' : 'rsvp-yes').focus();
+});
+get('done-plan').addEventListener('click', () => {
+  editingPlan = false;
+  save();
+  get('edit-plan').focus();
 });
 reason.addEventListener('input', save);
 loadSession();
