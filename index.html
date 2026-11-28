@@ -51,6 +51,11 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 .secondary:hover { background:#363631 }
 .sound { display:flex; min-height:2.75rem; gap:.6rem; align-items:center; margin-top:.6rem }
 .sound input { width:1.1rem; height:1.1rem; accent-color:var(--green) }
+.account { margin:2rem 0; display:grid; justify-items:start; gap:.75rem }
+.account p { color:var(--muted) }
+.kakao { background:#fee500; color:#191919 }
+.kakao:hover { background:#f0d900 }
+.kakao:disabled { opacity:.65; cursor:wait }
 [hidden] { display:none !important }
 @media(max-width:35rem) { .feature { flex-direction:column; align-items:flex-start } }
 </style>
@@ -86,6 +91,12 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
       <h2 id="practice">내 페이스로 5분 복습</h2>
       <p>가볍게 준비하고, 앞뒤 이동을 연습한 뒤 마지막 1분은 호흡을 정리해요.</p>
       <a class="button" href="?page=timer">5분 복습 시작</a>
+    </section>
+    <section class="account" aria-label="오운랩 계정">
+      <p>오운랩 계정으로 로그인하거나 처음 가입할 수 있어요.</p>
+      <button type="button" class="button kakao" id="kakao-login">카카오로 시작하기</button>
+      <button type="button" class="button" id="kakao-logout" hidden>로그아웃</button>
+      <p id="auth-status" role="status"></p>
     </section>
   </article>
   <section id="timer" class="timer" hidden aria-labelledby="timer-title">
@@ -202,6 +213,71 @@ if (page === 'timer') {
   document.addEventListener('visibilitychange', () => {
     if (deadline !== null && !document.hidden) tick();
   });
+}
+</script>
+<script type="module">
+const pageUrl = new URL(location.href);
+if (pageUrl.searchParams.get('page') === 'letter') {
+  const login = document.getElementById('kakao-login');
+  const logout = document.getElementById('kakao-logout');
+  const status = document.getElementById('auth-status');
+  const callbackFailed = ['error', 'error_code'].some(key =>
+    pageUrl.searchParams.has(key) || new URLSearchParams(pageUrl.hash.slice(1)).has(key)
+  );
+  login.disabled = true;
+  try {
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
+    const auth = createClient(
+      'https://eaizxggeubggjzqidmcj.supabase.co',
+      'sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',
+      { auth: { flowType: 'pkce' } }
+    ).auth;
+
+    auth.onAuthStateChange((event, session) => {
+      login.hidden = Boolean(session);
+      logout.hidden = !session;
+      if (session) status.textContent = '오운랩 계정으로 로그인했어요.';
+      else if (event === 'SIGNED_OUT') status.textContent = '로그아웃했어요.';
+    });
+
+    const { data, error } = await auth.getSession();
+    if (callbackFailed || error || (pageUrl.searchParams.has('code') && !data.session)) {
+      status.textContent = '카카오 로그인에 실패했어요. 다시 시도해 주세요.';
+    }
+    if (callbackFailed || pageUrl.searchParams.has('code')) {
+      for (const key of ['code', 'error', 'error_code', 'error_description']) pageUrl.searchParams.delete(key);
+      pageUrl.hash = '';
+      history.replaceState(history.state, '', pageUrl);
+    }
+    login.disabled = false;
+
+    login.addEventListener('click', async () => {
+      login.disabled = true;
+      status.textContent = '카카오 로그인으로 이동 중이에요.';
+      try {
+        const redirectTo = new URL('?page=letter', location.href).href;
+        const { error } = await auth.signInWithOAuth({ provider: 'kakao', options: { redirectTo } });
+        if (error) throw error;
+      } catch {
+        status.textContent = '카카오 로그인을 시작할 수 없어요. 다시 시도해 주세요.';
+        login.disabled = false;
+      }
+    });
+
+    logout.addEventListener('click', async () => {
+      logout.disabled = true;
+      try {
+        const { error } = await auth.signOut({ scope: 'local' });
+        if (error) throw error;
+      } catch {
+        status.textContent = '로그아웃하지 못했어요. 다시 시도해 주세요.';
+      } finally {
+        logout.disabled = false;
+      }
+    });
+  } catch {
+    status.textContent = '로그인 기능을 불러오지 못했어요. 페이지를 새로 열어주세요.';
+  }
 }
 </script>
 </body>
