@@ -38,6 +38,8 @@ jobs:
           mkdir -p site/preview/kakao
           cp index.html site/
           cp kakao-preview-source/index.html site/preview/kakao/
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js' -o site/preview/kakao/supabase.js
+          echo '095640c157e0463ca9676055d983d32d1236ac1f3d33e20b654f741f7d363402  site/preview/kakao/supabase.js' | sha256sum --check
       - if: github.event_name != 'workflow_dispatch' || inputs.review_letter_preview
         uses: actions/checkout@v4
         with:
