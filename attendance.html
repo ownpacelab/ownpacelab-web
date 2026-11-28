@@ -50,6 +50,12 @@ button:disabled {opacity:.6;cursor:default}
 .link-button {padding:.35rem 0;background:transparent;color:var(--green);text-decoration:underline}
 #review-count {color:var(--green);font-weight:700}
 .review-flag {display:block;color:var(--green);font-size:.9rem}
+.rsvp {margin:0 0 1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.rsvp-actions {display:flex;gap:.6rem;margin:.6rem 0}
+.rsvp-actions button {background:transparent;color:var(--green);border:1px solid var(--green)}
+.rsvp-actions button[aria-pressed="true"] {background:var(--green);color:white}
+textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
+.plan-flag {display:block;color:var(--muted);font-size:.9rem}
 </style>
 </head>
 <body>
@@ -69,6 +75,15 @@ button:disabled {opacity:.6;cursor:default}
       <details id="history"><summary>다른 날짜 보기</summary><label for="date">수업 날짜<input id="date" type="date" required></label><button type="button" id="back-today" class="link-button">오늘로 돌아가기</button></details>
     </div>
   </section>
+  <section id="rsvp-panel" class="rsvp" hidden aria-labelledby="rsvp-title">
+    <h2 id="rsvp-title">수업에 오시나요?</h2>
+    <div class="rsvp-actions">
+      <button id="rsvp-yes" type="button" aria-pressed="false">갈 예정이에요</button>
+      <button id="rsvp-no" type="button" aria-pressed="false">이번엔 못 가요</button>
+    </div>
+    <label id="reason-field" hidden>사유 (선택)<textarea id="reason" maxlength="160" rows="2"></textarea></label>
+    <p id="rsvp-status" role="status"></p>
+  </section>
   <section id="student-panel" hidden aria-labelledby="student-title">
     <h2 id="student-title">내 출석</h2>
     <p id="student-status" aria-live="polite"></p>
@@ -76,6 +91,7 @@ button:disabled {opacity:.6;cursor:default}
     <button type="button" id="request-review" class="link-button" hidden>출석 확인 요청</button>
   </section>
   <section id="coach-panel" aria-labelledby="roster-title">
+    <p id="coach-rsvp" class="muted"></p>
     <div class="heading"><h2 id="roster-title">출석 체크</h2><p id="count" aria-live="polite"></p></div>
     <p id="breakdown" class="muted"></p>
     <p id="review-count" class="muted" hidden></p>
@@ -106,6 +122,7 @@ const checkIn = get('check-in');
 get(isStudent ? 'student-view' : 'coach-view').setAttribute('aria-current', 'page');
 get('view-title').textContent = isStudent ? '내 수업' : '수업 출석';
 get('student-panel').hidden = !isStudent;
+get('rsvp-panel').hidden = !isStudent;
 get('coach-panel').hidden = isStudent;
 get('override').hidden = isStudent;
 get('coach-fields').hidden = isStudent;
@@ -121,6 +138,8 @@ const today = '2026-11-24';
 date.value = today;
 let attendance = {};
 let reviewRequested = false;
+let plan = '';
+const reason = get('reason');
 
 function storageKey() {
   return 'ownpace-attendance-demo:' + classInput.value + ':' + date.value;
@@ -134,6 +153,11 @@ function updateSummary() {
   const course = courses[classInput.value];
   get('session-title').textContent = date.value === today ? '오늘 수업' : '지난 수업';
   get('session-line').textContent = classInput.options[classInput.selectedIndex].text + ' (' + date.value.slice(5).replace('-', '/') + ')';
+  get('rsvp-yes').setAttribute('aria-pressed', String(plan === 'yes'));
+  get('rsvp-no').setAttribute('aria-pressed', String(plan === 'no'));
+  get('reason-field').hidden = plan !== 'no';
+  get('rsvp-status').textContent = plan ? '참석 여부를 저장했어요.' : '';
+  get('coach-rsvp').textContent = '사전 응답: 참석 예정 ' + Number(plan === 'yes') + '명, 불참 예정 ' + Number(plan === 'no') + '명, 미응답 ' + (rosters[classInput.value].length - Number(Boolean(plan))) + '명';
   get('review-count').hidden = !reviewRequested;
   get('review-count').textContent = reviewRequested ? '출석 확인 요청 1건' : '';
   const week = Math.floor((Date.parse(date.value) - Date.parse(course.start)) / 604800000) + 1;
@@ -155,7 +179,7 @@ function updateSummary() {
 function save() {
   updateSummary();
   try {
-    localStorage.setItem(storageKey(), JSON.stringify({attendance, letter:letter.value, reviewRequested}));
+    localStorage.setItem(storageKey(), JSON.stringify({attendance, letter:letter.value, reviewRequested, plan, reason:reason.value.trim()}));
     saveStatus.textContent = '이 브라우저에 저장했어요.';
   } catch {
     saveStatus.textContent = '브라우저에 저장할 수 없어요. 이 화면을 닫으면 변경이 사라져요.';
@@ -173,6 +197,8 @@ function loadSession() {
   }
   attendance = {};
   reviewRequested = stored.reviewRequested === true;
+  plan = stored.plan === 'yes' || stored.plan === 'no' ? stored.plan : '';
+  reason.value = plan === 'no' && typeof stored.reason === 'string' ? stored.reason : '';
   letter.value = stored.letter === 'straight-week' || stored.letter === 'none' ? stored.letter : '';
   roster.replaceChildren();
   for (const name of rosters[classInput.value]) {
@@ -180,6 +206,12 @@ function loadSession() {
     const label = document.createElement('label');
     label.htmlFor = name.replace(' ', '-');
     label.textContent = name;
+    if (plan && name === rosters[classInput.value][0]) {
+      const note = document.createElement('span');
+      note.className = 'plan-flag';
+      note.textContent = plan === 'yes' ? '참석 예정' : '불참 예정' + (reason.value ? ' (' + reason.value + ')' : '');
+      label.append(note);
+    }
     if (reviewRequested && name === rosters[classInput.value][0]) {
       const flag = document.createElement('span');
       flag.className = 'review-flag';
@@ -232,6 +264,17 @@ checkIn.addEventListener('click', () => {
 window.addEventListener('storage', event => {
   if (event.key === storageKey()) loadSession();
 });
+get('rsvp-yes').addEventListener('click', () => {
+  plan = 'yes';
+  reason.value = '';
+  save();
+});
+get('rsvp-no').addEventListener('click', () => {
+  plan = 'no';
+  save();
+  reason.focus();
+});
+reason.addEventListener('input', save);
 loadSession();
 </script>
 </body>
