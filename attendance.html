@@ -62,6 +62,9 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
 .reason-card {border-left:2px solid var(--line);margin:.75rem 0 1.2rem;padding:.25rem .75rem}
 .reason-card h3 {font-size:1rem;margin:0}
 .reason-card p {overflow-wrap:anywhere}
+.stamp[data-issued="false"] {color:#575757;border-color:#8d8d8d;background:#e9e6de;transform:none}
+.stamp[data-issued="false"] span {filter:grayscale(1);opacity:.65}
+#coach-fields label + label {margin-top:.75rem}
 </style>
 </head>
 <body>
@@ -76,7 +79,9 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
     <h2 id="session-title">오늘 수업</h2>
     <p id="session-line"></p>
     <p id="cycle" class="muted"></p>
+    <p id="check-in-window" class="muted"></p>
     <div class="fields" id="coach-fields">
+      <label for="demo-phase">출석 상태 테스트<select id="demo-phase"><option value="before">수업 전</option><option value="open">출석 가능</option><option value="closed">출석 마감</option></select></label>
       <label for="class">담당 반<select id="class"><option value="center">문화센터 복싱반</option><option value="studio">오운랩 자체 수업</option></select></label>
       <details id="history"><summary>다른 날짜 보기</summary><label for="date">수업 날짜<input id="date" type="date" required></label><button type="button" id="back-today" class="link-button">오늘로 돌아가기</button></details>
     </div>
@@ -96,7 +101,7 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
   </section>
   <section id="student-panel" hidden aria-labelledby="student-title">
     <h2 id="student-title">내 출석</h2>
-    <div id="stamp" class="stamp" hidden><span aria-hidden="true">🥊</span><strong>출석 도장</strong></div>
+    <div id="stamp" class="stamp" data-issued="false"><span aria-hidden="true">🥊</span><strong id="stamp-label">도장 미발급</strong></div>
     <p id="student-status" aria-live="polite"></p>
     <button type="button" id="check-in">출석하기</button>
     <button type="button" id="request-review" class="link-button" hidden>출석 확인 요청</button>
@@ -131,6 +136,7 @@ const letters = {'straight-week':'1주차 스트레이트 위크'};
 const isStudent = new URLSearchParams(location.search).get('view') === 'student';
 const get = id => document.getElementById(id);
 const checkIn = get('check-in');
+const phaseInput = get('demo-phase');
 get(isStudent ? 'student-view' : 'coach-view').setAttribute('aria-current', 'page');
 get('view-title').textContent = isStudent ? '내 수업' : '수업 출석';
 get('student-panel').hidden = !isStudent;
@@ -150,6 +156,7 @@ const today = '2026-11-24';
 date.value = today;
 let attendance = {};
 let reviewRequested = false;
+let phase = 'before';
 let plan = '';
 let editingPlan = false;
 const reason = get('reason');
@@ -179,6 +186,7 @@ function updateSummary() {
   get('review-count').textContent = reviewRequested ? '출석 확인 요청 1건' : '';
   const week = Math.floor((Date.parse(date.value) - Date.parse(course.start)) / 604800000) + 1;
   const withinCourse = week >= 1 && week <= 12;
+  get('check-in-window').textContent = {before:'수업 시작 시간에 출석이 열려요.', open:'지금 출석할 수 있어요.', closed:'이 회차의 출석이 마감됐어요.'}[phase];
   get('cycle').textContent = withinCourse ? course.name + ' ' + week + '주차' : course.name + ' 기간 밖';
   const activeLetter = letter.value || (withinCourse ? course.weeks[week] : '');
   get('letter-summary').textContent = letters[activeLetter] || '연결된 레터가 없어요.';
@@ -186,18 +194,22 @@ function updateSummary() {
 
   const student = rosters[classInput.value][0];
   const state = attendance[student];
-  get('student-status').textContent = state === 'present' ? '출석했어요.' : state === 'absent' ?
-    (reviewRequested ? '강사에게 확인을 요청했어요.' : '강사가 결석으로 기록했어요.') : '오늘 수업에 왔다면 출석을 눌러주세요.';
-  get('stamp').hidden = state !== 'present';
-  checkIn.hidden = state !== 'unmarked';
-  checkIn.disabled = state !== 'unmarked' || !withinCourse || date.value !== today;
+  const issued = state === 'present' && phase !== 'before';
+  get('student-status').textContent = issued ? '출석했어요.' : state === 'absent' ?
+    (reviewRequested ? '강사에게 확인을 요청했어요.' : '강사가 결석으로 기록했어요.') :
+    phase === 'open' ? '수업에 왔다면 출석을 눌러주세요.' :
+    phase === 'closed' ? '아직 확인된 출석 기록이 없어요.' : '참석 예정 응답은 출석 처리와 별도로 저장돼요.';
+  get('stamp').dataset.issued = String(issued);
+  get('stamp-label').textContent = issued ? '출석 도장' : '도장 미발급';
+  checkIn.hidden = phase !== 'open' || state !== 'unmarked';
+  checkIn.disabled = checkIn.hidden || !withinCourse || date.value !== today;
   get('request-review').hidden = state !== 'absent' || reviewRequested;
 }
 
 function save() {
   updateSummary();
   try {
-    localStorage.setItem(storageKey(), JSON.stringify({attendance, letter:letter.value, reviewRequested, plan, reason:reason.value.trim()}));
+    localStorage.setItem(storageKey(), JSON.stringify({attendance, letter:letter.value, reviewRequested, plan, phase, reason:reason.value.trim()}));
     saveStatus.textContent = '이 브라우저에 저장했어요.';
   } catch {
     saveStatus.textContent = '브라우저에 저장할 수 없어요. 이 화면을 닫으면 변경이 사라져요.';
@@ -215,6 +227,8 @@ function loadSession() {
   }
   attendance = {};
   reviewRequested = stored.reviewRequested === true;
+  phase = ['open', 'closed'].includes(stored.phase) ? stored.phase : 'before';
+  phaseInput.value = phase;
   editingPlan = Boolean(isStudent && editingPlan);
   plan = stored.plan === 'yes' || stored.plan === 'no' ? stored.plan : '';
   reason.value = plan === 'no' && typeof stored.reason === 'string' ? stored.reason : '';
@@ -250,6 +264,7 @@ function loadSession() {
     select.value = Object.hasOwn(statuses, previous) ? previous : 'unmarked';
     attendance[name] = select.value;
     select.dataset.status = select.value;
+    select.disabled = phase === 'before';
     select.addEventListener('change', () => {
       attendance[name] = select.value;
       if (name === rosters[classInput.value][0]) reviewRequested = false;
@@ -262,6 +277,11 @@ function loadSession() {
   updateSummary();
 }
 
+phaseInput.addEventListener('change', () => {
+  phase = phaseInput.value;
+  save();
+  loadSession();
+});
 classInput.addEventListener('change', loadSession);
 date.addEventListener('change', loadSession);
 get('back-today').addEventListener('click', () => {
