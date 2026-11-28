@@ -168,6 +168,8 @@ if (route !== 'home') document.title = get(route + '-page').querySelector('h1').
 let db;
 login.addEventListener('click', async () => {
     login.disabled = true;
+    const originalLabel = login.textContent;
+    login.textContent = '카카오 연결 중';
     notice.textContent = '카카오로 이동 중이에요.';
     try {
       if (!db) throw new Error('Supabase client unavailable');
@@ -180,6 +182,7 @@ login.addEventListener('click', async () => {
     } catch {
       try { sessionStorage.removeItem('ownpace-login-return'); } catch {}
       notice.textContent = '카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.';
+      login.textContent = originalLabel;
       login.disabled = false;
     }
   });
