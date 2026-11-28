@@ -87,9 +87,6 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 .timer-panel {text-align:center}
 .timer-panel .controls {justify-content:center}
 .timer-panel .sound {justify-content:center}
-.preset-picker {display:flex;gap:.5rem;margin-top:1rem}
-.preset-picker a {padding:.55rem 1rem;border:1px solid var(--line);border-radius:.4rem;text-decoration:none;font-weight:700}
-.preset-picker a[aria-current] {background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .letter-jumps {display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;margin-top:1rem}
 .letter-jumps a {color:var(--dark-green);font-weight:700;text-underline-offset:.25em}
 .practice h2 {scroll-margin-top:1.25rem}
@@ -98,14 +95,13 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 @media(max-width:35rem) {.practice-action .button {width:100%}}
 .review-jump {display:inline-block;color:var(--dark-green);text-underline-offset:.25em}
 .reading-copy h2 {margin:1.75rem 0 .6rem}
-.review-choice {display:flex;flex-wrap:wrap;gap:.4rem 1.15rem;margin:.85rem 0;padding:0;border:0}
-.review-choice label {display:flex;align-items:center;gap:.35rem;min-height:2.75rem;cursor:pointer}
-.review-choice input {accent-color:var(--dark-green)}
 .visually-hidden {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #practice {scroll-margin-top:1rem}
-#review-timer {margin-top:.35rem}
 #inline-timer .timer {margin:1rem 0 0}
 #inline-timer .timer-panel {margin-top:0}
+.drills {margin:1rem 0;padding-left:1.4rem}
+.drills li + li {margin-top:.85rem}
+.drills p {margin:.2rem 0 0}
 </style>
 </head>
 <body>
@@ -145,16 +141,18 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
     </div>
     <section class="practice" id="practice" aria-labelledby="practice-heading">
       <h2 id="practice-heading">오늘의 복습</h2>
-      <fieldset class="review-choice">
-        <legend class="visually-hidden">복습 종류</legend>
-        <label><input type="radio" name="review-kind" value="footwork" checked> 풋워크 복습</label>
-        <label><input type="radio" name="review-kind" value="shadow"> 쉐도우 복습</label>
-      </fieldset>
-      <p id="review-cue">앞으로 한 걸음, 뒤로 한 걸음. 멈춘 뒤에도 처음 발 간격이 유지되는지 확인해요.</p>
-      <details class="demo" id="review-demo">
-        <summary>워킹스텝 시범 보기</summary>
-        <div id="review-player"></div>
-        <a id="review-video" href="https://www.youtube.com/shorts/MK4tJfENXU8" target="_blank" rel="noopener noreferrer">유튜브에서 보기</a>
+      <ol class="drills">
+        <li><strong>앞뒤 한 걸음</strong><p>스탠스를 잡고 앞뒤로 한 걸음씩 움직여요. 멈출 때 처음 발 간격이 남아 있는지 확인해요.</p></li>
+        <li><strong>제자리 원투</strong><p>잽을 가드로 거두면서 뒷발과 몸통을 돌려 투를 이어요. 두 손은 가드로 돌아와요.</p></li>
+        <li><strong>원투, 백스텝, 다시 원투</strong><p>한 걸음 물러나 균형을 되찾고 다시 원투를 해요. 처음엔 동작 사이에 잠깐 멈춰도 좋아요.</p></li>
+      </ol>
+      <p class="duration">한 라운드에 드릴 하나씩. 3분씩 세 라운드이며 사이에 1분씩 쉬어요.</p>
+      <details class="demo">
+        <summary>시범 영상 보기</summary>
+        <ul>
+          <li><a href="https://www.youtube.com/shorts/MK4tJfENXU8" target="_blank" rel="noopener noreferrer">기본 풋워크 시범</a></li>
+          <li><a href="https://www.youtube.com/shorts/HagHCZVGAtU" target="_blank" rel="noopener noreferrer">원투 시범</a></li>
+        </ul>
       </details>
       <div id="inline-timer"></div>
     </section>
@@ -167,13 +165,9 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
   </article>
   <section id="timer" class="timer" hidden aria-labelledby="timer-title">
     <a class="back" id="timer-return" href="?page=letter#practice">복습 레터로</a>
-    <nav class="preset-picker" aria-label="복습 타이머 선택">
-      <a href="?page=timer&amp;preset=footwork" data-preset="footwork">풋워크</a>
-      <a href="?page=timer&amp;preset=shadow" data-preset="shadow">쉐도우</a>
-    </nav>
     <div class="timer-panel">
-      <p class="eyebrow" id="round-label">1/2R</p>
-      <h1 id="timer-title" style="font-size:1.8rem" aria-live="polite">풋워크</h1>
+      <p class="eyebrow" id="round-label">1/3R</p>
+      <h1 id="timer-title" style="font-size:1.8rem" aria-live="polite">복습 라운드</h1>
       <div id="dial" class="dial"><div id="clock" class="clock" role="timer" aria-label="현재 구간 남은 시간">3:00</div></div>
       <p id="next-up" class="next-up">다음은 휴식 1분</p>
       <div class="controls">
@@ -192,23 +186,14 @@ if (page === 'letter' || page === 'timer') {
   document.getElementById(page).hidden = false;
   document.title = (page === 'letter' ? '복습 레터' : '복습 타이머') + ' | 오운랩';
 }
-let useReviewPreset;
 if (page === 'letter' || page === 'timer') {
-  const presets = {
-    footwork: { title: '풋워크', rounds: 2, work: 180, rest: 60, halfway: 90 },
-    shadow: { title: '쉐도우', rounds: 6, work: 180, rest: 40, halfway: 90 }
-  };
-  const params = new URLSearchParams(location.search);
-  const key = params.get(page === 'letter' ? 'review' : 'preset') === 'shadow' ? 'shadow' : 'footwork';
+  const preset = { title: '복습 라운드', rounds: 3, work: 180, rest: 60, halfway: 90 };
   const timer = document.getElementById('timer');
   const returnLink = document.getElementById('timer-return');
   if (page === 'letter') {
     document.getElementById('inline-timer').append(timer);
     returnLink.hidden = true;
-    timer.querySelector('.preset-picker').hidden = true;
     timer.hidden = false;
-  } else {
-    returnLink.href = '?page=letter&review=' + key + '#practice';
   }
 
   function buildPlan(preset) {
@@ -222,12 +207,12 @@ if (page === 'letter' || page === 'timer') {
       phases.push({ ...round, end: start + preset.halfway });
       phases.push({ ...round, end, mid: true });
       completedAt.push(end);
-      if (hasNext) phases.push({ start: end, end: end + preset.rest, segmentEnd: end + preset.rest, label: round.label + ' 완료', title: '휴식', next: preset.title + ' ' + (index + 2) + '/' + preset.rounds + 'R' });
+      if (hasNext) phases.push({ start: end, end: end + preset.rest, segmentEnd: end + preset.rest, label: round.label + ' 완료', title: '휴식', next: (index + 2) + '라운드' });
     }
     return { phases, completedAt, total: phases.at(-1).end * 1_000 };
   }
 
-  let { phases, completedAt, total } = buildPlan(presets[key]);
+  const { phases, completedAt, total } = buildPlan(preset);
   const label = document.getElementById('round-label');
   const clock = document.getElementById('clock');
   const title = document.getElementById('timer-title');
@@ -311,77 +296,11 @@ if (page === 'letter' || page === 'timer') {
     render();
   });
 
-  for (const link of document.querySelectorAll('[data-preset]')) {
-    if (link.dataset.preset === key) link.setAttribute('aria-current', 'page');
-    link.addEventListener('click', event => {
-      if (link.dataset.preset === key || (started && remaining > 0 &&
-          !window.confirm('타이머를 바꾸면 지금 라운드가 초기화돼요. 바꿀까요?'))) {
-        event.preventDefault();
-      }
-    });
-  }
-
-  useReviewPreset = function (nextKey) {
-    if (started && remaining > 0 && !window.confirm('복습을 바꾸면 진행 중인 타이머가 초기화돼요. 바꿀까요?')) return false;
-    stop();
-    ({ phases, completedAt, total } = buildPlan(presets[nextKey]));
-    remaining = total;
-    lastPhase = phases[0];
-    started = false;
-    render();
-    return true;
-  };
-
   render();
 
   document.addEventListener('visibilitychange', () => {
     if (deadline !== null && !document.hidden) tick();
   });
-}
-if (page === 'letter') {
-  const reviews = {
-    footwork: { cue: '앞으로 한 걸음, 뒤로 한 걸음. 멈춘 뒤에도 처음 발 간격이 유지되는지 확인해요.', title: '워킹스텝 시범 보기', video: 'MK4tJfENXU8' },
-    shadow: { cue: '잽을 가드로 거두며 뒷발과 몸을 돌려 투를 이어요. 균형을 잡은 뒤 한 걸음 물러나봐요.', title: '원투 기본 시범 보기', video: 'HagHCZVGAtU' }
-  };
-  const demo = document.getElementById('review-demo');
-  const player = document.getElementById('review-player');
-  const requestedReview = new URLSearchParams(location.search).get('review');
-  let selectedKey = requestedReview === 'shadow' ? 'shadow' : 'footwork';
-  let selected = reviews[selectedKey];
-
-  function showVideo() {
-    if (!demo.open || player.firstChild) return;
-    const iframe = document.createElement('iframe');
-    iframe.title = selected.title;
-    iframe.src = 'https://www.youtube-nocookie.com/embed/' + selected.video;
-    iframe.allow = 'encrypted-media; picture-in-picture';
-    iframe.allowFullscreen = true;
-    player.append(iframe);
-  }
-
-  function selectReview(key) {
-    selected = reviews[key];
-    document.getElementById('review-cue').textContent = selected.cue;
-    demo.querySelector('summary').textContent = selected.title;
-    document.getElementById('review-video').href = 'https://www.youtube.com/shorts/' + selected.video;
-    player.replaceChildren();
-    demo.open = false;
-  }
-
-  demo.addEventListener('toggle', showVideo);
-  selectReview(selectedKey);
-  const choices = Array.from(document.querySelectorAll('input[name="review-kind"]'));
-  for (const input of choices) {
-    input.checked = input.value === selectedKey;
-    input.addEventListener('change', () => {
-      if (useReviewPreset(input.value)) {
-        selectedKey = input.value;
-        selectReview(selectedKey);
-      } else {
-        for (const choice of choices) choice.checked = choice.value === selectedKey;
-      }
-    });
-  }
 }
 </script>
 <script type="module">
