@@ -32,11 +32,12 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 #account-id{overflow-wrap:anywhere}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="./shell.css">
 </head>
 <body>
+<!-- site-header -->
 <main>
-  <header><p class="brand"><a href="./home.html">OWN PACE LAB</a></p><h1 id="title">내 수업</h1><p class="muted">개발용 출석 파일럿</p></header>
-  <section id="login-panel" hidden><button class="primary" id="login">카카오로 시작하기</button></section>
+  <h1 id="title">내 수업</h1>
   <section id="no-class" hidden>
     <h2>연결된 수업이 없어요</h2><p>파일럿에 참여하려면 아래 계정 ID를 운영자에게 알려주세요.</p><code id="account-id"></code>
   </section>
@@ -57,12 +58,15 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
   <section id="coach-panel" hidden><h2>수강생 출석</h2><p id="counts" class="muted"></p><div id="roster"></div></section>
   <section id="letter-panel" hidden><a id="letter">복습 레터 보기</a></section>
   <p id="notice" role="status"></p>
-  <p><a href="./home.html">오운랩 홈</a></p>
-  <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button><button id="logout">로그아웃</button></div>
+  <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button></div>
 </main>
+<!-- site-footer -->
 <script type="module">
 const get = id => document.getElementById(id);
 const page = new URL(location.href);
+for (const menu of document.querySelectorAll('header details')) {
+  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
+}
 const dateFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'});
 const previewRoot = new URL('./', page);
 let db, user, sessions = [], active;
@@ -82,23 +86,24 @@ async function data(request) {
 }
 
 function hideContent() {
-  for (const id of ['login-panel','no-class','session-panel','student-panel','coach-panel','letter-panel','session-actions']) get(id).hidden = true;
+  for (const id of ['no-class','session-panel','student-panel','coach-panel','letter-panel','session-actions']) get(id).hidden = true;
 }
 
 async function showAccount() {
   hideContent();
   const result = await db.auth.getUser();
   user = result.data.user;
-  if (!user) {
-    get('login-panel').hidden = false;
-    return;
-  }
+  get('login').hidden = Boolean(user);
+  get('account').hidden = !user;
+  if (!user) return;
   get('session-actions').hidden = false;
   const [classes, seasons, available] = await Promise.all([
     data(db.from('pilot_classes').select('id,name,coach_id')),
     data(db.from('pilot_seasons').select('id,class_id,name')),
     data(db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'))
   ]);
+  get('staff-link').hidden = !classes.some(row => row.coach_id === user.id);
+  get('my-class-link').hidden = !classes.length;
   const seasonById = new Map(seasons.map(row => [row.id,row]));
   const classById = new Map(classes.map(row => [row.id,row]));
   sessions = available.map(row => {
@@ -221,7 +226,7 @@ try {
       get('login').disabled = false;
     }
   });
-  get('logout').addEventListener('click',async () => {
+  get('header-logout').addEventListener('click',async () => {
     try {await data(db.auth.signOut({scope:'local'})); location.reload();}
     catch {get('notice').textContent = '로그아웃하지 못했어요. 다시 시도해주세요.';}
   });
