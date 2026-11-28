@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&amp;display=swap">
 <title>오운랩 홈페이지 검수</title>
 <style>
 :root{--paper:#f5f0df;--ink:#171717;--green:#006248;--line:#d9d0b8;--muted:#5b574d}
@@ -55,22 +56,30 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
 #class-form input {min-height:2.8rem;inline-size:100%;min-width:0;font:inherit;color:var(--ink);background:#fffaf0;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem}
 .schedule-fields {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
 #class-form button {justify-self:start;border:0}
+.hero h1{font-family:"Noto Serif KR",Batang,serif;font-weight:650;letter-spacing:-.055em;max-width:13ch}
+.hero {padding:clamp(3.5rem,10vw,6rem) 0 2.5rem}
+.hero .cta {border-radius:1.5rem}
+#manage-page>.cta{margin-top:1rem}
 </style>
+<link rel="stylesheet" href="./shell.css">
 </head>
 <body>
-<header>
-  <a class="brand" href="./home.html"><span>오운랩</span><small>OWN PACE LAB</small></a>
-  <button id="login" class="login" type="button">카카오 로그인</button>
-  <a id="account" href="./account.html" hidden>마이페이지</a>
+<header class="site-header">
   <details class="menu" id="menu">
-    <summary><span aria-hidden="true">☰</span> 메뉴</summary>
+    <summary aria-label="메뉴 열기"><span class="menu-icon" aria-hidden="true"></span></summary>
     <nav aria-label="주 메뉴">
+      <a href="./home.html">홈</a>
       <a href="./classes.html">클래스</a>
       <a href="./letters.html">복습 레터</a>
       <a id="my-class-link" href="./pilot.html" hidden>내 수업</a>
-      <a href="./account.html">마이페이지</a>
-      <a id="staff-link" href="./manage.html" hidden>관리자</a>
+      <a id="staff-link" href="./manage.html" hidden>수업 운영</a>
     </nav>
+  </details>
+  <a class="brand" href="./home.html">오운랩</a>
+  <button id="login" class="login" type="button">카카오 로그인</button>
+  <details id="account" class="menu account-menu" hidden>
+    <summary>내 계정</summary>
+    <nav aria-label="계정 메뉴"><a href="./account.html">마이페이지</a><button id="header-logout" type="button">로그아웃</button></nav>
   </details>
 </header>
 <main>
@@ -115,8 +124,13 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
       <a class="cta" href="./pilot.html">회차와 출석 열기</a>
       <p class="section-note">회차를 열면 수강생 명단과 사전 응답을 함께 확인할 수 있어요.</p>
     </section>
-    <details id="creation" class="section" hidden>
-      <summary>새 클래스 개설</summary>
+    <a class="cta" href="./create.html">새 클래스 개설</a>
+  </div>
+  <div id="create-page" class="page" hidden>
+    <a href="./manage.html">수업 운영으로</a>
+    <h1>새 클래스 개설</h1>
+    <p id="creation-status" class="section-note">담당 강사 계정으로 로그인하면 개설할 수 있어요.</p>
+    <section id="creation" class="section" hidden>
       <p class="section-note">클래스와 첫 시즌, 첫 수업을 함께 만들어요. 개설한 클래스는 강사 운영 화면에 표시돼요.</p>
       <form id="class-form">
         <label>기관 또는 운영 장소<input name="organization" required maxlength="80" placeholder="예: 오운랩 자체 수업"></label>
@@ -131,14 +145,13 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
         <p id="create-status" role="status"></p>
         <a id="new-class-link" hidden>개설한 클래스 열기</a>
       </form>
-    </details>
+    </section>
   </div>
   <p id="notice" role="status"></p>
 </main>
 <footer class="site-footer">
-  <div><strong>오운랩</strong><p>복싱을 배우고, 즐기고, 오래 이어갑니다.</p></div>
-  <nav aria-label="푸터 메뉴"><a href="./classes.html">클래스</a><a href="./letters.html">복습 레터</a><a href="./account.html">마이페이지</a></nav>
-  <address><a href="mailto:ownpacelab@gmail.com">ownpacelab@gmail.com</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></address>
+  <strong>OWN PACE LAB</strong>
+  <nav aria-label="오운랩 정보"><a href="mailto:ownpacelab@gmail.com">문의</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
 </footer>
 <script type="module">
 const get = id => document.getElementById(id);
@@ -148,7 +161,7 @@ const menu = get('menu');
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
 login.disabled = true;
 const file = location.pathname.split('/').at(-1);
-const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage'}[file] || 'home';
+const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
 get(route + '-page').hidden = false;
 if (route !== 'home') document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 try {
@@ -174,6 +187,8 @@ try {
       get('my-class-link').hidden = get('open-class').hidden = !registered;
       get('manage-status').hidden = staff;
       get('creation').hidden = !staff;
+      get('creation-status').hidden = staff;
+      if (!staff) get('creation-status').textContent = '이 계정에는 클래스 개설 권한이 없어요. 담당 강사 계정인지 확인해주세요.';
       if (registered) {
         get('visitor-home').hidden = true;
         get('member-home').hidden = false;
@@ -234,11 +249,13 @@ try {
       login.disabled = false;
     }
   });
-  get('logout').addEventListener('click', async () => {
+  async function logout() {
     const {error} = await db.auth.signOut({scope:'local'});
     if (error) notice.textContent = '로그아웃하지 못했어요. 다시 시도해주세요.';
     else location.reload();
-  });
+  }
+  get('logout').addEventListener('click', logout);
+  get('header-logout').addEventListener('click', logout);
 } catch {
   notice.textContent = '계정 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
 }
