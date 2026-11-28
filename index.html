@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F5F0DF">
 <meta name="description" content="오운랩 복싱. 수업에서 배운 움직임을 내 페이스로 다시 연습해요.">
-<title>오운랩 · OWN PACE LAB</title>
+<title>오운랩 | OWN PACE LAB</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
 :root { --paper:#f5f0df; --ink:#171717; --green:#009f73; --dark-green:#00634b; --line:#d9d0b8; --muted:#59554a }
@@ -118,20 +118,20 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
   </div>
   <article id="letter" class="reading" hidden>
     <a class="back" href="./">홈으로</a>
-    <p class="eyebrow">1주차 · 스트레이트 위크</p>
+    <p class="eyebrow">1주차 스트레이트 위크</p>
     <h1>발부터 움직이고, 원투를 이어봤어요</h1>
     <p class="lead">한 걸음 옮겨도 발 간격은 편하게. 원투를 뻗은 뒤에는 손을 제자리로. 이번 수업에서 연습한 두 가지예요.</p>
     <nav class="letter-jumps" aria-label="복습 주제">
       <a href="#footwork">풋워크 복습</a>
-      <a href="#shadow">쉐도우 · 원투 복습</a>
+      <a href="#shadow">원투 복습</a>
     </nav>
     <section class="practice" aria-labelledby="footwork">
-      <h2 id="footwork">풋워크 · 한 걸음 뒤에도 편하게</h2>
+      <h2 id="footwork">풋워크는 한 걸음 뒤에도 편하게</h2>
       <p><strong>핵심은 움직인 뒤에도 처음 발 간격을 되찾는 거예요.</strong></p>
       <p>수업에서 워밍업을 마치고 앞으로 한 걸음, 다시 뒤로 한 걸음 움직였어요. 발 사이가 벌어지면 다음 동작 전에 자세를 한 번 더 잡게 돼요. 앞으로 갈 땐 앞발부터, 뒤로 갈 땐 뒷발부터 움직이고 따라오는 발로 원래 간격을 찾아보세요.</p>
       <div class="practice-action">
         <a class="button" href="?page=timer&amp;preset=footwork">풋워크 타이머 열기</a>
-        <p class="duration">3분 × 2라운드 · 한 라운드부터 해도 좋아요.</p>
+        <p class="duration">3분 × 2라운드<br>한 라운드부터 해도 좋아요.</p>
       </div>
       <details class="demo">
         <summary>워킹스텝 시범 보기</summary>
@@ -140,12 +140,12 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
       </details>
     </section>
     <section class="practice" aria-labelledby="shadow">
-      <h2 id="shadow">쉐도우 · 원투를 뻗고 돌아오기</h2>
+      <h2 id="shadow">원투를 뻗고 가드로 돌아오기</h2>
       <p><strong>앞손, 뒷손을 차례로 뻗고 두 손을 가드로 가져와요.</strong></p>
       <p>발을 움직인 다음에는 잽과 원투를 연습했어요. 집에서는 제자리에서 앞손 잽과 뒷손 스트레이트를 천천히 이어보세요. 한 번 끝날 때마다 손이 돌아왔는지 확인하고, 익숙해지면 한 걸음 움직여 멈춘 뒤 원투를 해봐요.</p>
       <div class="practice-action">
         <a class="button" href="?page=timer&amp;preset=shadow">쉐도우 타이머 열기</a>
-        <p class="duration">수업용 3분 × 6라운드 · 한 라운드부터 해도 좋아요.</p>
+        <p class="duration">수업용 3분 × 6라운드<br>한 라운드부터 해도 좋아요.</p>
       </div>
       <details class="demo">
         <summary>원투 기본 시범 보기</summary>
@@ -170,23 +170,22 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
       <p class="eyebrow" id="round-label">1/2R</p>
       <h1 id="timer-title" style="font-size:1.8rem" aria-live="polite">풋워크</h1>
       <div id="dial" class="dial"><div id="clock" class="clock" role="timer" aria-label="현재 구간 남은 시간">3:00</div></div>
-      <p id="next-up" class="next-up">다음 · 휴식 1분</p>
+      <p id="next-up" class="next-up">다음은 휴식 1분</p>
       <div class="controls">
         <button id="toggle" class="button" type="button">시작</button>
-        <button id="reset" class="button secondary" type="button" disabled>오늘은 여기까지</button>
       </div>
       <label class="sound"><input id="sound" type="checkbox" checked> 타이머 알림 소리</label>
     </div>
   </section>
 </main>
-<footer>오운랩 · OWN PACE LAB · <a href="mailto:ownpacelab@gmail.com">문의하기</a></footer>
+<footer>오운랩 <a href="mailto:ownpacelab@gmail.com">문의하기</a></footer>
 <noscript><p style="margin:1rem">레터와 타이머를 이용하려면 브라우저에서 JavaScript를 켜주세요.</p></noscript>
 <script>
 const page = new URLSearchParams(location.search).get('page');
 if (page === 'letter' || page === 'timer') {
   document.getElementById('home').hidden = true;
   document.getElementById(page).hidden = false;
-  document.title = (page === 'letter' ? '복습 레터' : '복습 타이머') + ' · 오운랩';
+  document.title = (page === 'letter' ? '복습 레터' : '복습 타이머') + ' | 오운랩';
 }
 if (page === 'timer') {
   const presets = {
@@ -209,7 +208,6 @@ if (page === 'timer') {
   }
   const total = phases.at(-1).end * 1_000;
   const label = document.getElementById('round-label');
-  const finish = document.getElementById('reset');
   const clock = document.getElementById('clock');
   const title = document.getElementById('timer-title');
   const dial = document.getElementById('dial');
@@ -221,7 +219,6 @@ if (page === 'timer') {
   let interval = null;
   let lastPhase = phases[0];
   let audio;
-  let ended = false;
   let started = false;
 
   function chime(mid) {
@@ -239,7 +236,7 @@ if (page === 'timer') {
 
   function render(playSound = false) {
     const elapsed = (total - remaining) / 1_000;
-    const nextPhase = ended ? undefined : phases.find(phase => phase.end > elapsed);
+    const nextPhase = phases.find(phase => phase.end > elapsed);
     const seconds = nextPhase ? Math.ceil(nextPhase.segmentEnd - elapsed) : 0;
     const completed = completedAt.filter(end => elapsed >= end).length;
     clock.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
@@ -247,7 +244,7 @@ if (page === 'timer') {
     dial.style.setProperty('--remaining', (fraction * 100) + '%');
     nextUp.hidden = !nextPhase;
     if (nextPhase) {
-      const nextText = '다음 · ' + nextPhase.next;
+      const nextText = '다음은 ' + nextPhase.next;
       if (nextUp.textContent !== nextText) nextUp.textContent = nextText;
     }
     if (nextPhase !== lastPhase && playSound) chime(Boolean(nextPhase?.mid));
@@ -255,8 +252,7 @@ if (page === 'timer') {
     label.textContent = nextPhase?.label ?? '오늘의 복습';
     const nextTitle = nextPhase?.title ?? (completed ? completed + '라운드 복습 완료' : '복습을 마쳤어요');
     if (title.textContent !== nextTitle) title.textContent = nextTitle;
-    finish.disabled = !started || ended || !remaining;
-    toggle.textContent = deadline !== null ? '일시정지' : ended || !remaining ? '다시 시작' : !started ? '시작' : '이어서';
+    toggle.textContent = deadline !== null ? '일시정지' : !remaining ? '다시 시작' : !started ? '시작' : '이어서';
   }
 
   function stop() {
@@ -287,25 +283,17 @@ if (page === 'timer') {
         // The visual timer is available without audio.
       }
     }
-    if (ended || !remaining) remaining = total;
-    ended = false;
+    if (!remaining) remaining = total;
     started = true;
     deadline = Date.now() + remaining;
     interval = setInterval(tick, 125);
     render();
   });
 
-  finish.addEventListener('click', () => {
-    if (deadline !== null) tick();
-    stop();
-    ended = true;
-    render();
-  });
-
   for (const link of document.querySelectorAll('[data-preset]')) {
     if (link.dataset.preset === key) link.setAttribute('aria-current', 'page');
     link.addEventListener('click', event => {
-      if (link.dataset.preset === key || (started && !ended && remaining > 0 &&
+      if (link.dataset.preset === key || (started && remaining > 0 &&
           !window.confirm('타이머를 바꾸면 지금 라운드가 초기화돼요. 바꿀까요?'))) {
         event.preventDefault();
       }
