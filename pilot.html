@@ -57,6 +57,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
   <section id="coach-panel" hidden><h2>수강생 출석</h2><p id="counts" class="muted"></p><div id="roster"></div></section>
   <section id="letter-panel" hidden><a id="letter">복습 레터 보기</a></section>
   <p id="notice" role="status"></p>
+  <p><a href="./home.html">오운랩 홈</a></p>
   <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button><button id="logout">로그아웃</button></div>
 </main>
 <script type="module">
@@ -114,7 +115,8 @@ async function showAccount() {
     option.value = row.id;
     return option;
   }));
-  const nearest = sessions.find(row => new Date(row.check_in_closes_at).getTime() > Date.now()) || sessions.at(-1);
+  const requestedClass = page.searchParams.get('class_id');
+  const nearest = sessions.find(row => row.course.id === requestedClass) || sessions.find(row => new Date(row.check_in_closes_at).getTime() > Date.now()) || sessions.at(-1);
   get('session').value = sessions.some(row => row.id === active?.id) ? active.id : nearest.id;
   get('session-panel').hidden = false;
   await showSession();
