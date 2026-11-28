@@ -90,6 +90,12 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 .preset-picker {display:flex;gap:.5rem;margin-top:1rem}
 .preset-picker a {padding:.55rem 1rem;border:1px solid var(--line);border-radius:.4rem;text-decoration:none;font-weight:700}
 .preset-picker a[aria-current] {background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.letter-jumps {display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;margin-top:1rem}
+.letter-jumps a {color:var(--dark-green);font-weight:700;text-underline-offset:.25em}
+.practice h2 {scroll-margin-top:1.25rem}
+.practice-action {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:1.15rem}
+.practice-action .button,.practice-action .duration {margin:0}
+@media(max-width:35rem) {.practice-action .button {width:100%}}
 </style>
 </head>
 <body>
@@ -106,36 +112,46 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
       <a class="button" href="?page=letter">복습 레터 보기</a>
     </section>
     <section class="feature" aria-labelledby="featured">
-      <div><p>오운랩 복습 레터</p><h2 id="featured">복싱 수업인데, 왜 펀치보다 발부터 움직일까요?</h2></div>
+      <div><p>오운랩 복습 레터</p><h2 id="featured">발부터 움직이고, 원투를 이어봤어요</h2></div>
       <a href="?page=letter">레터 읽기</a>
     </section>
   </div>
   <article id="letter" class="reading" hidden>
     <a class="back" href="./">홈으로</a>
-    <p class="eyebrow">오운랩 복습 레터 · 검수용 초안</p>
-    <h1>복싱 수업인데,<br>왜 펀치보다 발부터 움직일까요?</h1>
-    <p class="lead">상대가 움직이면 거리도 달라져요. 한 걸음 옮긴 뒤에도 편하게 잽을 뻗을 수 있도록, 수업에서 발부터 연습했어요.</p>
-    <a class="back" href="#practice">복습으로 이동</a>
-    <div class="reading-copy">
-      <p>복싱 수업에 가면 제일 먼저 주먹을 뻗을 것 같죠. 지난 시범 수업에서는 워밍업을 마치고 두 발의 간격부터 잡았어요. 그 자세로 앞으로 한 걸음, 다시 뒤로 한 걸음. 아직 주먹은 뻗지 않았어요.</p>
-      <p>작은 한 걸음인데도 멈춰보면 발 간격이 처음보다 넓거나 좁아져 있을 수 있어요. 그 자리에서 잽을 해보면 차이가 느껴져요. 발이 편하게 놓이면 바로 손이 나가고, 자세가 어색하면 먼저 자리를 다시 잡게 되거든요.</p>
-      <p>링에서도 상대가 움직일 때마다 거리가 달라져요. 그래서 수업에서는 앞으로 갈 때 앞발부터, 뒤로 갈 때 뒷발부터 움직였어요. 따라오는 발로 처음 간격을 되찾은 뒤에야 잽을 붙여봤고요.</p>
-      <p>수업에서 해봤다면 그때 발 간격을 떠올려보세요. 처음이라면 앞뒤 한 걸음만으로도 충분해요. 속도를 늦추고 <strong>멈춘 자리에서 다음 동작이 편하게 나오는지</strong> 느껴보세요.</p>
-    </div>
-    <section class="practice" aria-labelledby="practice">
-      <h2 id="practice">오늘의 복습</h2>
-      <ol>
-        <li><strong>첫 라운드</strong> · 작은 보폭으로 앞뒤 한 걸음씩. 멈출 때 발 간격을 확인해요.</li>
-        <li><strong>두 번째 라운드</strong> · 앞으로 한 걸음, 멈춘 뒤 잽 한 번. 손을 거두고 뒤로 돌아와요.</li>
-      </ol>
-      <p>앞뒤로 한 걸음 움직일 공간을 확보하고, 불편하면 멈춰요.</p>
-    <details class="demo">
-      <summary>워킹스텝 시범 보기</summary>
-      <iframe loading="lazy" title="기본 풋워크 워킹스텝 시범" src="https://www.youtube-nocookie.com/embed/MK4tJfENXU8" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
-      <a href="https://www.youtube.com/shorts/MK4tJfENXU8" target="_blank" rel="noopener noreferrer">유튜브에서 시범 보기</a>
-    </details>
-      <p class="duration">풋워크 · 3분 × 2라운드 · 휴식 포함 7분</p>
-      <a class="button" href="?page=timer&amp;preset=footwork">타이머 열기</a>
+    <p class="eyebrow">1주차 · 스트레이트 위크</p>
+    <h1>발부터 움직이고, 원투를 이어봤어요</h1>
+    <p class="lead">한 걸음 옮겨도 발 간격은 편하게. 원투를 뻗은 뒤에는 손을 제자리로. 이번 수업에서 연습한 두 가지예요.</p>
+    <nav class="letter-jumps" aria-label="복습 주제">
+      <a href="#footwork">풋워크 복습</a>
+      <a href="#shadow">쉐도우 · 원투 복습</a>
+    </nav>
+    <section class="practice" aria-labelledby="footwork">
+      <h2 id="footwork">풋워크 · 한 걸음 뒤에도 편하게</h2>
+      <p><strong>핵심은 움직인 뒤에도 처음 발 간격을 되찾는 거예요.</strong></p>
+      <p>수업에서 워밍업을 마치고 앞으로 한 걸음, 다시 뒤로 한 걸음 움직였어요. 발 사이가 벌어지면 다음 동작 전에 자세를 한 번 더 잡게 돼요. 앞으로 갈 땐 앞발부터, 뒤로 갈 땐 뒷발부터 움직이고 따라오는 발로 원래 간격을 찾아보세요.</p>
+      <div class="practice-action">
+        <a class="button" href="?page=timer&amp;preset=footwork">풋워크 타이머 열기</a>
+        <p class="duration">3분 × 2라운드 · 한 라운드부터 해도 좋아요.</p>
+      </div>
+      <details class="demo">
+        <summary>워킹스텝 시범 보기</summary>
+        <iframe loading="lazy" title="기본 풋워크 워킹스텝 시범" src="https://www.youtube-nocookie.com/embed/MK4tJfENXU8" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <a href="https://www.youtube.com/shorts/MK4tJfENXU8" target="_blank" rel="noopener noreferrer">유튜브에서 보기</a>
+      </details>
+    </section>
+    <section class="practice" aria-labelledby="shadow">
+      <h2 id="shadow">쉐도우 · 원투를 뻗고 돌아오기</h2>
+      <p><strong>앞손, 뒷손을 차례로 뻗고 두 손을 가드로 가져와요.</strong></p>
+      <p>발을 움직인 다음에는 잽과 원투를 연습했어요. 집에서는 제자리에서 앞손 잽과 뒷손 스트레이트를 천천히 이어보세요. 한 번 끝날 때마다 손이 돌아왔는지 확인하고, 익숙해지면 한 걸음 움직여 멈춘 뒤 원투를 해봐요.</p>
+      <div class="practice-action">
+        <a class="button" href="?page=timer&amp;preset=shadow">쉐도우 타이머 열기</a>
+        <p class="duration">수업용 3분 × 6라운드 · 한 라운드부터 해도 좋아요.</p>
+      </div>
+      <details class="demo">
+        <summary>원투 기본 시범 보기</summary>
+        <iframe loading="lazy" title="원투 기본 시범" src="https://www.youtube-nocookie.com/embed/HagHCZVGAtU" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        <a href="https://www.youtube.com/shorts/HagHCZVGAtU" target="_blank" rel="noopener noreferrer">유튜브에서 보기</a>
+      </details>
     </section>
     <section class="account" aria-label="오운랩 계정">
       <p>오운랩 계정으로 로그인하거나 처음 가입할 수 있어요.</p>
