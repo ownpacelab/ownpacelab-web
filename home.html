@@ -55,7 +55,7 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
 #class-form input {min-height:2.8rem;inline-size:100%;min-width:0;font:inherit;color:var(--ink);background:#fffaf0;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem}
 .schedule-fields {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
 #class-form button {justify-self:start;border:0}
-.hero h1{font-family:Montserrat,"Noto Sans KR",system-ui,sans-serif;font-weight:750;letter-spacing:-.065em;max-width:14ch}
+.hero h1{font-family:Montserrat,"Noto Sans KR",system-ui,sans-serif;font-weight:700;letter-spacing:-.055em;max-width:15ch}
 .hero {padding:clamp(3.5rem,10vw,6rem) 0 2.5rem}
 .hero .cta {border-radius:1.5rem}
 #manage-page>.cta{margin-top:1rem}
@@ -86,7 +86,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 <main>
   <div id="home-page" hidden>
     <section class="hero" id="visitor-home">
-      <h1 lang="en">Boxing At Your Own Pace</h1>
+      <h1 lang="en">Boxing At<br>Your Own Pace</h1>
       <a class="cta" href="./classes.html">클래스 보기</a>
     </section>
     <section class="hero" id="member-home" hidden>
@@ -97,8 +97,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <section class="section"><h2>복습 레터 맛보기</h2><a href="./?page=letter">원투를 하고도 다시 움직일 수 있나요?</a></section>
   </div>
   <div id="classes-page" class="page" hidden>
-    <h1>클래스</h1>
-    <section class="section"><h2>신청 가능한 수업</h2><p class="section-note">아직 홈페이지에 공개된 모집 일정이 없어요.</p></section>
+    <h1>신청 가능한 수업</h1>
+    <section class="section" aria-label="모집 일정"><p class="section-note">아직 홈페이지에 공개된 모집 일정이 없어요.</p></section>
   </div>
   <div id="letters-page" class="page" hidden>
     <h1>복습 레터</h1>
@@ -117,7 +117,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
   </div>
   <div id="manage-page" class="page" hidden>
-    <h1>수업 운영</h1>
+    <h1>오늘의 수업 운영</h1>
     <p id="manage-status" class="section-note">담당 강사로 로그인하면 오늘 수업을 확인할 수 있어요.</p>
     <section class="section" id="manage" hidden>
       <h2>담당 수업</h2>
@@ -153,22 +153,40 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <strong>OWN PACE LAB</strong>
   <nav aria-label="오운랩 정보"><a href="mailto:ownpacelab@gmail.com">문의</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
 </footer>
+<script src="../kakao/supabase.js"></script>
 <script type="module">
 const get = id => document.getElementById(id);
 const notice = get('notice');
 const login = get('login');
 const menu = get('menu');
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
-login.disabled = true;
 const file = location.pathname.split('/').at(-1);
 const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
 get(route + '-page').hidden = false;
 if (new URLSearchParams(location.search).get('login') === 'failed') notice.textContent = '로그인이 완료되지 않았어요. 카카오 로그인을 다시 눌러주세요.';
 if (route !== 'home') document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
+let db;
+login.addEventListener('click', async () => {
+    login.disabled = true;
+    notice.textContent = '카카오로 이동 중이에요.';
+    try {
+      if (!db) throw new Error('Supabase client unavailable');
+      sessionStorage.setItem('ownpace-login-return', ['create', 'manage', 'account'].includes(route) ? route : 'home');
+      const {error} = await db.auth.signInWithOAuth({provider:'kakao',options:{
+        redirectTo:new URL('../kakao/?page=letter',location.href).href,
+        queryParams:{scope:'profile_nickname'}
+      }});
+      if (error) throw error;
+    } catch {
+      try { sessionStorage.removeItem('ownpace-login-return'); } catch {}
+      notice.textContent = '카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.';
+      login.disabled = false;
+    }
+  });
 try {
-  const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
-  const db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
-  const {data:{user}} = await db.auth.getUser();
+  db = window.supabase.createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
+  const {data:{session}} = await db.auth.getSession();
+  const user = session ? (await db.auth.getUser()).data.user : null;
   login.hidden = Boolean(user);
   login.disabled = false;
   get('account').hidden = !user;
@@ -235,21 +253,6 @@ try {
       result.textContent = '클래스를 개설하지 못했어요. 입력값과 강사 권한을 확인해주세요.';
     } finally {
       button.disabled = false;
-    }
-  });
-  login.addEventListener('click', async () => {
-    login.disabled = true;
-    try {
-      sessionStorage.setItem('ownpace-login-return', ['create', 'manage', 'account'].includes(route) ? route : 'home');
-      const {error} = await db.auth.signInWithOAuth({provider:'kakao',options:{
-        redirectTo:new URL('../kakao/?page=letter',location.href).href,
-        queryParams:{scope:'profile_nickname'}
-      }});
-      if (error) throw error;
-    } catch {
-      try { sessionStorage.removeItem('ownpace-login-return'); } catch {}
-      notice.textContent = '카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.';
-      login.disabled = false;
     }
   });
   async function logout() {
