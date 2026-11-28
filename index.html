@@ -43,6 +43,10 @@ footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); co
 .practice .button { margin-top:1rem }
 .timer { max-width:34rem; margin:2rem auto 0 }
 .prep { margin-top:1rem }
+.demo { margin-top:1.25rem; padding:1rem 0; border-block:1px solid var(--line) }
+.demo summary { cursor:pointer; font-weight:700 }
+.demo iframe { display:block; width:min(100%, 15rem); height:auto; aspect-ratio:9/16; margin:.85rem 0; border:0 }
+.demo a { text-underline-offset:.25em }
 .timer-panel { margin-top:1.25rem; padding:clamp(1.3rem,5vw,2.5rem); background:var(--ink); color:var(--paper); border-radius:.9rem }
 .timer-panel .eyebrow { color:#68deb5 }
 .clock { font:700 clamp(3.3rem,14vw,6rem)/1.2 Montserrat,sans-serif; font-variant-numeric:tabular-nums; margin:.45rem 0 }
@@ -91,6 +95,7 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
     <section class="practice" aria-labelledby="practice">
       <h2 id="practice">오늘의 복습 — 풋워크와 잽</h2>
       <p>3분 × 3라운드 · 휴식 포함 11분</p>
+      <p>한 라운드만 해도 좋아요.</p>
       <a class="button" href="?page=timer">복습 시작하기</a>
     </section>
     <section class="account" aria-label="오운랩 계정">
@@ -103,6 +108,11 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
   <section id="timer" class="timer" hidden aria-labelledby="timer-title">
     <a class="back" href="?page=letter">복습 레터로</a>
     <p class="prep">앞뒤 한 걸음 움직일 공간과 바닥을 확인해요. 작은 보폭으로 연습하고 불편하면 멈춰요. 중간 벨이 울리면 같은 동작을 이어가요.</p>
+    <details class="demo">
+      <summary>1라운드 시범 · 기본 풋워크</summary>
+      <iframe loading="lazy" title="기본 풋워크 워킹스텝 시범" src="https://www.youtube-nocookie.com/embed/MK4tJfENXU8" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <a href="https://www.youtube.com/shorts/MK4tJfENXU8" target="_blank" rel="noopener noreferrer">유튜브에서 시범 보기</a>
+    </details>
     <div class="timer-panel">
       <p class="eyebrow" id="round-label">1R · 3라운드 중</p>
       <h1 id="timer-title" style="font-size:1.8rem" aria-live="polite">앞뒤 풋워크</h1>
