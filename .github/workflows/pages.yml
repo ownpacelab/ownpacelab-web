@@ -1,10 +1,57 @@
-name: Prepare letter preview
+name: Deploy website to GitHub Pages
 on:
   push:
+    branches: [main]
+  workflow_run:
+    workflows: [Prepare letter preview]
     branches: [feat/first-review-letter]
-permissions: {}
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      review_letter_preview:
+        description: Publish the draft letter at the public review URL
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
 jobs:
-  request-preview:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - run: echo "Review branch updated"
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/kakao-login
+          path: kakao-preview-source
+      - run: |
+          mkdir -p site/preview/kakao
+          cp index.html site/
+          cp kakao-preview-source/index.html site/preview/kakao/
+      - if: github.event_name != 'workflow_dispatch' || inputs.review_letter_preview
+        uses: actions/checkout@v4
+        with:
+          ref: feat/first-review-letter
+          path: review-letter-source
+      - if: github.event_name != 'workflow_dispatch' || inputs.review_letter_preview
+        run: |
+          mkdir -p site/preview/first-letter
+          cp review-letter-source/attendance.html site/preview/first-letter/attendance.html
+          sed '/<section class="account"/,/<\/section>/d; /<script type="module">/,/<\/script>/d; /<head>/a <meta name="robots" content="noindex">' review-letter-source/index.html > site/preview/first-letter/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - if: github.event_name != 'workflow_dispatch' || inputs.review_letter_preview
+        run: printf '%s\n' '[Open the first letter preview](https://ownpacelab.github.io/ownpacelab-web/preview/first-letter/?page=letter)' >> "$GITHUB_STEP_SUMMARY"
