@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F5F0DF">
+<meta name="description" content="오운랩 복싱. 수업에서 배운 움직임을 내 페이스로 다시 연습해요.">
+<title>오운랩 · OWN PACE LAB</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+:root { --paper:#f5f0df; --ink:#171717; --green:#009f73; --dark-green:#00634b; --line:#d9d0b8; --muted:#59554a }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.75 "Noto Sans KR",sans-serif; word-break:keep-all }
+a { color:inherit }
+a:focus-visible,button:focus-visible { outline:3px solid var(--dark-green); outline-offset:5px }
+header,main,footer { width:min(100% - 2.5rem, 67rem); margin-inline:auto }
+header { padding:1.4rem 0; display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--line) }
+.wordmark,.eyebrow { font-family:Montserrat,sans-serif; font-weight:800; letter-spacing:.08em }
+.wordmark { text-decoration:none; line-height:1.25; font-size:1rem }
+.wordmark span { color:var(--dark-green) }
+nav a,.back { font-size:.9rem; text-underline-offset:.35em }
+h1,h2,p { margin:0 }
+h1 { font-size:clamp(2.4rem,7vw,5rem); line-height:1.21; letter-spacing:-.075em }
+h2 { font-size:clamp(1.25rem,3vw,1.7rem); letter-spacing:-.05em; line-height:1.45 }
+.eyebrow { font-size:.875rem; color:var(--dark-green); margin-bottom:1rem }
+.hero { padding:clamp(3rem,9vw,7rem) 0 clamp(3rem,7vw,5rem); max-width:48rem }
+.hero p:not(.eyebrow) { margin-top:1.3rem; color:var(--muted) }
+.button { display:inline-flex; justify-content:center; align-items:center; background:var(--green); color:var(--ink); text-decoration:none; font:inherit; font-weight:800; border:1px solid transparent; padding:.65rem 1.3rem; min-height:3rem; border-radius:.4rem; cursor:pointer }
+.button:hover { background:#15b98a }
+.hero .button { margin-top:1.7rem }
+.feature { border-block:1px solid var(--line); padding:1.65rem 0; display:flex; justify-content:space-between; gap:1rem; align-items:center }
+.feature p { color:var(--muted); margin-bottom:.35rem }
+.feature a { font-weight:700; text-underline-offset:.3em }
+footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); color:var(--muted); font-size:.875rem }
+.feature + footer { border:none }
+.reading { max-width:42rem; margin:auto; padding-top:2rem }
+.reading h1 { font-size:clamp(2rem,6vw,3.6rem); margin:.35rem 0 1.2rem }
+.reading .eyebrow { margin:2.1rem 0 .5rem }
+.reading p + p { margin-top:1rem }
+.reading section { margin-top:1.8rem }
+.reading section h2 { margin-bottom:.6rem }
+.practice { background:#eae3cf; border-left:.24rem solid var(--green); padding:1.1rem 1.3rem }
+.practice .button { margin-top:1rem }
+.timer { max-width:34rem; margin:2rem auto 0 }
+.timer-panel { margin-top:1.25rem; padding:clamp(1.3rem,5vw,2.5rem); background:var(--ink); color:var(--paper); border-radius:.9rem }
+.timer-panel .eyebrow { color:#68deb5 }
+.clock { font:700 clamp(3.3rem,14vw,6rem)/1.2 Montserrat,sans-serif; font-variant-numeric:tabular-nums; margin:.45rem 0 }
+progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
+.controls { display:flex; gap:.6rem; flex-wrap:wrap }
+.secondary { background:transparent; border-color:#aaa491; color:var(--paper) }
+.secondary:hover { background:#363631 }
+.sound { display:flex; min-height:2.75rem; gap:.6rem; align-items:center; margin-top:.6rem }
+.sound input { width:1.1rem; height:1.1rem; accent-color:var(--green) }
+[hidden] { display:none !important }
+@media(max-width:35rem) { .feature { flex-direction:column; align-items:flex-start } }
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./">OWN <span>PACE</span> LAB</a>
+  <nav aria-label="주 메뉴"><a href="?page=letter">복습 레터</a></nav>
+</header>
+<main>
+  <div id="home">
+    <section class="hero">
+      <p class="eyebrow">오운랩 복싱</p>
+      <h1>복싱을 배우고,<br>즐기고, 오래 이어갑니다.</h1>
+      <p>수업에서 배운 움직임을 집에서도 내 페이스로 다시 연습해요.</p>
+      <a class="button" href="?page=letter">복습 레터 보기</a>
+    </section>
+    <section class="feature" aria-labelledby="featured">
+      <div><p>오운랩 복습 레터</p><h2 id="featured">앞으로 한 걸음, 왜 멈춰볼까요?</h2></div>
+      <a href="?page=letter">레터 읽기</a>
+    </section>
+  </div>
+  <article id="letter" class="reading" hidden>
+    <a class="back" href="./">홈으로</a>
+    <p class="eyebrow">오운랩 복습 레터 · 검수용 초안</p>
+    <h1>앞으로 한 걸음,<br>왜 멈춰볼까요?</h1>
+    <p>앞으로 움직이다 보면 다음 동작을 서두르기 쉬워요. 한 걸음 움직인 뒤 잠깐 멈춰보면, 내 자세가 편한지 알아차리기 쉬워요.</p>
+    <section aria-labelledby="focus">
+      <h2 id="focus">오늘 기억할 한 가지</h2>
+      <p>보폭을 작게 하고, 멈춘 자리에서 어깨와 호흡을 한번 살펴보세요. 처음이라면 천천히 걸어보는 것부터 시작해도 좋아요.</p>
+    </section>
+    <section class="practice" aria-labelledby="practice">
+      <h2 id="practice">내 페이스로 5분 복습</h2>
+      <p>가볍게 준비하고, 앞뒤 이동을 연습한 뒤 마지막 1분은 호흡을 정리해요.</p>
+      <a class="button" href="?page=timer">5분 복습 시작</a>
+    </section>
+  </article>
+  <section id="timer" class="timer" hidden aria-labelledby="timer-title">
+    <a class="back" href="?page=letter">복습 레터로</a>
+    <div class="timer-panel">
+      <p class="eyebrow">5분 복습</p>
+      <h1 id="timer-title" style="font-size:1.8rem" aria-live="polite">가볍게 준비</h1>
+      <div id="clock" class="clock" role="timer" aria-label="전체 남은 시간">5:00</div>
+      <p id="detail">1분 · 제자리에서 천천히 움직여요.</p>
+      <progress id="progress" max="300" value="0" aria-label="전체 진행률"></progress>
+      <div class="controls">
+        <button id="toggle" class="button" type="button">시작</button>
+        <button id="reset" class="button secondary" type="button">처음부터</button>
+      </div>
+      <label class="sound"><input id="sound" type="checkbox" checked> 구간 전환 소리</label>
+    </div>
+  </section>
+</main>
+<footer>오운랩 · OWN PACE LAB</footer>
+<noscript><p style="margin:1rem">레터와 타이머를 이용하려면 브라우저에서 JavaScript를 켜주세요.</p></noscript>
+<script>
+const page = new URLSearchParams(location.search).get('page');
+if (page === 'letter' || page === 'timer') {
+  document.getElementById('home').hidden = true;
+  document.getElementById(page).hidden = false;
+  document.title = (page === 'letter' ? '복습 레터' : '5분 복습 타이머') + ' · 오운랩';
+}
+if (page === 'timer') {
+  const phases = [
+    { end: 60, title: '가볍게 준비', detail: '1분 · 제자리에서 천천히 움직여요.' },
+    { end: 150, title: '한 걸음, 잠깐 멈춤', detail: '1분 30초 · 작은 보폭으로 앞뒤 이동을 연습해요.' },
+    { end: 240, title: '내 페이스로 반복', detail: '1분 30초 · 편한 속도로 앞뒤 움직임을 반복해요.' },
+    { end: 300, title: '호흡 정리', detail: '1분 · 걸음을 늦추고 호흡을 정리해요.' }
+  ];
+  const total = 300_000;
+  const clock = document.getElementById('clock');
+  const title = document.getElementById('timer-title');
+  const detail = document.getElementById('detail');
+  const progress = document.getElementById('progress');
+  const toggle = document.getElementById('toggle');
+  const sound = document.getElementById('sound');
+  let remaining = total;
+  let deadline = null;
+  let interval = null;
+  let lastPhase = phases[0];
+  let audio;
+
+  function chime() {
+    if (!sound.checked || audio?.state !== 'running') return;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    const now = audio.currentTime;
+    oscillator.frequency.value = 660;
+    gain.gain.setValueAtTime(.13, now);
+    gain.gain.exponentialRampToValueAtTime(.001, now + .25);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(now);
+    oscillator.stop(now + .25);
+  }
+
+  function render(playSound = false) {
+    const seconds = Math.ceil(remaining / 1_000);
+    const nextPhase = phases.find(phase => phase.end > (total - remaining) / 1_000);
+    clock.textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    progress.value = (total - remaining) / 1_000;
+    if (nextPhase !== lastPhase && playSound) chime();
+    lastPhase = nextPhase;
+    const nextTitle = nextPhase?.title ?? '복습 완료';
+    if (title.textContent !== nextTitle) title.textContent = nextTitle;
+    detail.textContent = nextPhase?.detail ?? '오늘 가장 편했던 움직임을 한 번 떠올려봐요.';
+    toggle.textContent = deadline !== null ? '일시정지' : remaining === 0 ? '다시 시작' : remaining === total ? '시작' : '이어서';
+  }
+
+  function stop() {
+    clearInterval(interval);
+    interval = null;
+    deadline = null;
+  }
+
+  function tick() {
+    remaining = Math.max(0, deadline - Date.now());
+    if (!remaining) stop();
+    render(true);
+  }
+
+  toggle.addEventListener('click', () => {
+    if (deadline !== null) {
+      tick();
+      stop();
+      render();
+      return;
+    }
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (Audio && sound.checked) {
+      try {
+        audio ??= new Audio();
+        audio.resume().catch(() => {});
+      } catch {
+        // The visual timer is available without audio.
+      }
+    }
+    if (!remaining) remaining = total;
+    deadline = Date.now() + remaining;
+    interval = setInterval(tick, 125);
+    render();
+  });
+
+  document.getElementById('reset').addEventListener('click', () => {
+    stop();
+    remaining = total;
+    render();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (deadline !== null && !document.hidden) tick();
+  });
+}
+</script>
+</body>
+</html>
