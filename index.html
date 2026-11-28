@@ -215,6 +215,7 @@ if (page === 'timer') {
   });
 }
 </script>
+<script src="./supabase.js"></script>
 <script type="module">
 const pageUrl = new URL(location.href);
 if (pageUrl.searchParams.get('page') === 'letter') {
@@ -226,7 +227,7 @@ if (pageUrl.searchParams.get('page') === 'letter') {
   );
   login.disabled = true;
   try {
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
+    const { createClient } = window.supabase;
     const auth = createClient(
       'https://eaizxggeubggjzqidmcj.supabase.co',
       'sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',
