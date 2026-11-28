@@ -96,6 +96,14 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 .practice-action {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:1.15rem}
 .practice-action .button,.practice-action .duration {margin:0}
 @media(max-width:35rem) {.practice-action .button {width:100%}}
+.review-jump {display:inline-block;color:var(--dark-green);text-underline-offset:.25em}
+.reading-copy h2 {margin:1.75rem 0 .6rem}
+.review-choice {display:flex;flex-wrap:wrap;gap:.4rem 1.15rem;margin:.85rem 0;padding:0;border:0}
+.review-choice label {display:flex;align-items:center;gap:.35rem;min-height:2.75rem;cursor:pointer}
+.review-choice input {accent-color:var(--dark-green)}
+.visually-hidden {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#practice {scroll-margin-top:1rem}
+#review-timer {margin-top:.35rem}
 </style>
 </head>
 <body>
@@ -121,37 +129,28 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
     <p class="eyebrow">1주차 스트레이트 위크</p>
     <h1>발부터 움직이고, 원투를 이어봤어요</h1>
     <p class="lead">한 걸음 옮겨도 발 간격은 편하게. 원투를 뻗은 뒤에는 손을 제자리로. 이번 수업에서 연습한 두 가지예요.</p>
-    <nav class="letter-jumps" aria-label="복습 주제">
-      <a href="#footwork">풋워크 복습</a>
-      <a href="#shadow">원투 복습</a>
-    </nav>
-    <section class="practice" aria-labelledby="footwork">
-      <h2 id="footwork">풋워크는 한 걸음 뒤에도 편하게</h2>
-      <p><strong>핵심은 움직인 뒤에도 처음 발 간격을 되찾는 거예요.</strong></p>
-      <p>수업에서 워밍업을 마치고 앞으로 한 걸음, 다시 뒤로 한 걸음 움직였어요. 발 사이가 벌어지면 다음 동작 전에 자세를 한 번 더 잡게 돼요. 앞으로 갈 땐 앞발부터, 뒤로 갈 땐 뒷발부터 움직이고 따라오는 발로 원래 간격을 찾아보세요.</p>
-      <div class="practice-action">
-        <a class="button" href="?page=timer&amp;preset=footwork">풋워크 타이머 열기</a>
-        <p class="duration">3분 × 2라운드<br>한 라운드부터 해도 좋아요.</p>
-      </div>
-      <details class="demo">
+    <a class="review-jump" href="#practice">복습으로 이동</a>
+    <div class="reading-copy">
+      <p>워밍업이 끝나고 먼저 한 건 주먹을 뻗는 일이 아니었어요. 두 발의 간격을 잡고 앞으로 한 걸음, 다시 뒤로 한 걸음. 움직이기 전과 멈춰 선 뒤의 발 간격을 비교해봤어요.</p>
+      <p>한 걸음은 작지만, 멈췄을 때 발이 너무 벌어져 있으면 다음 동작 전에 자세부터 다시 잡게 돼요. 앞으로 갈 땐 앞발부터, 뒤로 갈 땐 뒷발부터 움직이고 따라오는 발로 처음 간격을 찾아보세요.</p>
+      <h2>발이 자리 잡으면, 손을 뻗어요</h2>
+      <p>그다음에 연습한 건 원투였어요. 앞손으로 잽을 뻗고 뒷손으로 스트레이트를 이어봤어요. 두 번 뻗는 데만 집중하면 손이 앞으로 남기 쉬워요. 한 번 끝날 때마다 두 손이 가드로 돌아왔는지 확인해보세요.</p>
+      <p>집에서 처음 해본다면 발과 손을 따로 연습해도 좋아요. 수업에서 해봤다면 앞으로 한 걸음 움직여 멈춘 뒤 원투를 이어보세요. <strong>멈춘 자리에서 편하게 원투를 하고, 다시 처음 자세로 돌아올 수 있나요?</strong></p>
+    </div>
+    <section class="practice" id="practice" aria-labelledby="practice-heading">
+      <h2 id="practice-heading">오늘의 복습</h2>
+      <fieldset class="review-choice">
+        <legend class="visually-hidden">복습 종류</legend>
+        <label><input type="radio" name="review-kind" value="footwork" checked> 풋워크 복습</label>
+        <label><input type="radio" name="review-kind" value="shadow"> 쉐도우 복습</label>
+      </fieldset>
+      <p id="review-cue">앞으로 한 걸음, 뒤로 한 걸음. 멈춘 뒤에도 처음 발 간격이 유지되는지 확인해요.</p>
+      <details class="demo" id="review-demo">
         <summary>워킹스텝 시범 보기</summary>
-        <iframe loading="lazy" title="기본 풋워크 워킹스텝 시범" src="https://www.youtube-nocookie.com/embed/MK4tJfENXU8" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
-        <a href="https://www.youtube.com/shorts/MK4tJfENXU8" target="_blank" rel="noopener noreferrer">유튜브에서 보기</a>
+        <div id="review-player"></div>
+        <a id="review-video" href="https://www.youtube.com/shorts/MK4tJfENXU8" target="_blank" rel="noopener noreferrer">유튜브에서 보기</a>
       </details>
-    </section>
-    <section class="practice" aria-labelledby="shadow">
-      <h2 id="shadow">원투를 뻗고 가드로 돌아오기</h2>
-      <p><strong>앞손, 뒷손을 차례로 뻗고 두 손을 가드로 가져와요.</strong></p>
-      <p>발을 움직인 다음에는 잽과 원투를 연습했어요. 집에서는 제자리에서 앞손 잽과 뒷손 스트레이트를 천천히 이어보세요. 한 번 끝날 때마다 손이 돌아왔는지 확인하고, 익숙해지면 한 걸음 움직여 멈춘 뒤 원투를 해봐요.</p>
-      <div class="practice-action">
-        <a class="button" href="?page=timer&amp;preset=shadow">쉐도우 타이머 열기</a>
-        <p class="duration">수업용 3분 × 6라운드<br>한 라운드부터 해도 좋아요.</p>
-      </div>
-      <details class="demo">
-        <summary>원투 기본 시범 보기</summary>
-        <iframe loading="lazy" title="원투 기본 시범" src="https://www.youtube-nocookie.com/embed/HagHCZVGAtU" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
-        <a href="https://www.youtube.com/shorts/HagHCZVGAtU" target="_blank" rel="noopener noreferrer">유튜브에서 보기</a>
-      </details>
+      <a id="review-timer" class="button" href="?page=timer&amp;preset=footwork">타이머 열기</a>
     </section>
     <section class="account" aria-label="오운랩 계정">
       <p>오운랩 계정으로 로그인하거나 처음 가입할 수 있어요.</p>
@@ -186,6 +185,41 @@ if (page === 'letter' || page === 'timer') {
   document.getElementById('home').hidden = true;
   document.getElementById(page).hidden = false;
   document.title = (page === 'letter' ? '복습 레터' : '복습 타이머') + ' | 오운랩';
+}
+if (page === 'letter') {
+  const reviews = {
+    footwork: { cue: '앞으로 한 걸음, 뒤로 한 걸음. 멈춘 뒤에도 처음 발 간격이 유지되는지 확인해요.', title: '워킹스텝 시범 보기', video: 'MK4tJfENXU8' },
+    shadow: { cue: '앞손 잽과 뒷손 스트레이트를 천천히 이어보고, 두 손을 가드로 가져와요.', title: '원투 기본 시범 보기', video: 'HagHCZVGAtU' }
+  };
+  const demo = document.getElementById('review-demo');
+  const player = document.getElementById('review-player');
+  let selected = reviews.footwork;
+
+  function showVideo() {
+    if (!demo.open || player.firstChild) return;
+    const iframe = document.createElement('iframe');
+    iframe.title = selected.title;
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + selected.video;
+    iframe.allow = 'encrypted-media; picture-in-picture';
+    iframe.allowFullscreen = true;
+    player.append(iframe);
+  }
+
+  function selectReview(key) {
+    selected = reviews[key];
+    document.getElementById('review-cue').textContent = selected.cue;
+    demo.querySelector('summary').textContent = selected.title;
+    document.getElementById('review-video').href = 'https://www.youtube.com/shorts/' + selected.video;
+    document.getElementById('review-timer').href = '?page=timer&preset=' + key;
+    player.replaceChildren();
+    demo.open = false;
+  }
+
+  demo.addEventListener('toggle', showVideo);
+  for (const input of document.querySelectorAll('input[name="review-kind"]')) {
+    if (input.checked) selectReview(input.value);
+    input.addEventListener('change', () => selectReview(input.value));
+  }
 }
 if (page === 'timer') {
   const presets = {
