@@ -76,6 +76,17 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 .kakao:disabled { opacity:.65; cursor:wait }
 [hidden] { display:none !important }
 @media(max-width:35rem) { .feature { flex-direction:column; align-items:flex-start } }
+.reading h1 {max-width:none;font-size:clamp(2rem,6vw,3.45rem);letter-spacing:-.055em}
+.reading .lead {margin-bottom:.6rem;color:var(--muted)}
+.reading .reading-copy {margin-top:2rem}
+.reading-copy p + p {margin-top:1.15rem}
+.reading .practice {background:none;border:0;border-top:1px solid var(--line);padding:1.6rem 0 0;margin-top:2.2rem}
+.practice li + li {margin-top:.45rem}
+.practice details {margin:1rem 0}
+.practice .duration {margin-top:1rem}
+.timer-panel {text-align:center}
+.timer-panel .controls {justify-content:center}
+.timer-panel .sound {justify-content:center}
 </style>
 </head>
 <body>
@@ -100,17 +111,28 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
     <a class="back" href="./">홈으로</a>
     <p class="eyebrow">오운랩 복습 레터 · 검수용 초안</p>
     <h1>복싱 수업인데,<br>왜 펀치보다 발부터 움직일까요?</h1>
-    <p class="lead">앞으로 한 걸음 뗐는데, 막상 잽을 뻗으려니 자세가 어색했던 적 있나요?</p>
-    <p class="reading-copy">상대가 움직이면 거리도 바뀌어요. 지난 수업에서 주먹보다 발부터 움직인 이유예요. 자리를 옮긴 뒤에도 편하게 주먹을 뻗을 수 있어야 하니까요.</p>
-    <blockquote>한 걸음 움직이고, 멈춘 자리에서 잽을 뻗을 수 있는지 확인해보세요.</blockquote>
+    <p class="lead">상대가 움직이면 거리도 달라져요. 한 걸음 옮긴 뒤에도 편하게 잽을 뻗을 수 있도록, 수업에서 발부터 연습했어요.</p>
+    <a class="back" href="#practice">복습으로 이동</a>
+    <div class="reading-copy">
+      <p>앞으로 한 걸음 뗐는데, 막상 잽을 뻗으려니 자세가 어색했던 적 있나요? 멈춰 서서 보면, 두 발 사이가 처음보다 벌어져 있거나 좁아져 있을 때가 있어요.</p>
+      <p>상대와 거리가 달라지면 나도 자리를 옮겨야 해요. 이때 발 간격이 크게 바뀌면 주먹을 뻗기 전에 자세를 다시 잡느라 한 박자 늦어질 수 있어요.</p>
+      <p>그래서 지난 수업에서는 워밍업을 마친 뒤 먼저 스탠스를 잡고 앞뒤로 움직였어요. 앞으로 갈 때는 앞발부터, 뒤로 갈 때는 뒷발부터. 따라오는 발은 처음 간격까지만 움직여봤어요. 그다음에 잽을 붙였고요.</p>
+      <p>복습할 때는 속도를 늦춰보세요. <strong>한 걸음 움직인 뒤에도 편하게 잽을 뻗을 수 있는지</strong> 확인하는 게 오늘의 포인트예요.</p>
+    </div>
     <section class="practice" aria-labelledby="practice">
-      <h2 id="practice">집에서 이렇게 해봐요</h2>
+      <h2 id="practice">오늘의 복습</h2>
       <ol>
-        <li><strong>1라운드</strong> · 앞으로는 앞발부터, 뒤로는 뒷발부터 한 걸음.</li>
-        <li><strong>2–3라운드</strong> · 앞으로 한 걸음, 멈춘 뒤 잽. 손을 거두고 뒤로 돌아와요.</li>
+        <li><strong>첫 라운드</strong> · 작은 보폭으로 앞뒤 한 걸음씩. 멈출 때 발 간격을 확인해요.</li>
+        <li><strong>두 번째 라운드</strong> · 앞으로 한 걸음, 멈춘 뒤 잽 한 번. 손을 거두고 뒤로 돌아와요.</li>
       </ol>
-      <p class="duration">3분 × 3라운드 · 휴식 포함 11분. 한 라운드만 해도 좋아요.</p>
-      <a class="button" href="?page=timer">복습 시작하기</a>
+      <p>앞뒤로 한 걸음 움직일 공간을 확보하고, 불편하면 멈춰요.</p>
+    <details class="demo">
+      <summary>워킹스텝 시범 보기</summary>
+      <iframe loading="lazy" title="기본 풋워크 워킹스텝 시범" src="https://www.youtube-nocookie.com/embed/MK4tJfENXU8" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+      <a href="https://www.youtube.com/shorts/MK4tJfENXU8" target="_blank" rel="noopener noreferrer">유튜브에서 시범 보기</a>
+    </details>
+      <p class="duration">풋워크 · 3분 × 2라운드 · 휴식 포함 7분</p>
+      <a class="button" href="?page=timer&amp;preset=footwork">타이머 열기</a>
     </section>
     <section class="account" aria-label="오운랩 계정">
       <p>오운랩 계정으로 로그인하거나 처음 가입할 수 있어요.</p>
@@ -121,17 +143,10 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
   </article>
   <section id="timer" class="timer" hidden aria-labelledby="timer-title">
     <a class="back" href="?page=letter">복습 레터로</a>
-    <p class="prep">앞뒤 한 걸음 움직일 공간과 바닥을 확인해요. 작은 보폭으로 연습하고 불편하면 멈춰요. 중간 벨이 울리면 같은 동작을 이어가요.</p>
-    <details class="demo">
-      <summary>1라운드 시범 · 기본 풋워크</summary>
-      <iframe loading="lazy" title="기본 풋워크 워킹스텝 시범" src="https://www.youtube-nocookie.com/embed/MK4tJfENXU8" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
-      <a href="https://www.youtube.com/shorts/MK4tJfENXU8" target="_blank" rel="noopener noreferrer">유튜브에서 시범 보기</a>
-    </details>
     <div class="timer-panel">
-      <p class="eyebrow" id="round-label">1R · 3라운드 중</p>
-      <h1 id="timer-title" style="font-size:1.8rem" aria-live="polite">앞뒤 풋워크</h1>
+      <p class="eyebrow" id="round-label">1/2R</p>
+      <h1 id="timer-title" style="font-size:1.8rem" aria-live="polite">풋워크</h1>
       <div id="dial" class="dial"><div id="clock" class="clock" role="timer" aria-label="현재 구간 남은 시간">3:00</div></div>
-      <p id="detail" aria-live="polite">앞으로는 앞발부터, 뒤로는 뒷발부터 한 걸음씩 움직여요.</p>
       <p id="next-up" class="next-up">다음 · 휴식 1분</p>
       <div class="controls">
         <button id="toggle" class="button" type="button">시작</button>
@@ -151,31 +166,29 @@ if (page === 'letter' || page === 'timer') {
   document.title = (page === 'letter' ? '복습 레터' : '복습 타이머') + ' · 오운랩';
 }
 if (page === 'timer') {
-  // The lesson supplies cues. The shared preset owns timing and bells.
-  const rounds = [
-    { title: '앞뒤 풋워크', start: '앞으로는 앞발부터, 뒤로는 뒷발부터 한 걸음씩 움직여요.', halfway: '같은 이동을 반복하며 발 간격이 처음과 같은지 확인해요.' },
-    { title: '이동 후 잽', start: '앞으로 한 걸음 → 멈춤 → 잽 → 손 복귀 → 뒤로 한 걸음.', halfway: '같은 순서로 반복하며 잽 전에 균형을 확인해요.' },
-    { title: '같은 흐름 익히기', start: '이동 후 잽을 편한 속도로 반복해요.', halfway: '발 간격과 잽 뒤 가드 복귀를 확인해요.' }
-  ];
-  const preset = { work: 180, rest: 60, halfway: 90 };
+  const presets = {
+    footwork: { title: '풋워크', rounds: 2, work: 180, rest: 60, halfway: 90 },
+    shadow: { title: '쉐도우', rounds: 6, work: 180, rest: 40, halfway: 90 }
+  };
+  const key = new URLSearchParams(location.search).get('preset');
+  const preset = key === 'shadow' ? presets.shadow : presets.footwork;
   const phases = [];
   const completedAt = [];
-  rounds.forEach((round, index) => {
+  for (let index = 0; index < preset.rounds; index++) {
     const start = index * (preset.work + preset.rest);
     const end = start + preset.work;
-    const next = rounds[index + 1];
-    const segment = { start, segmentEnd: end, label: (index + 1) + 'R · ' + rounds.length + '라운드 중', title: round.title, next: next ? '휴식 1분' : '복습 마무리' };
-    phases.push({ ...segment, end: start + preset.halfway, detail: round.start });
-    phases.push({ ...segment, end, detail: round.halfway, mid: true });
+    const hasNext = index + 1 < preset.rounds;
+    const round = { start, segmentEnd: end, label: (index + 1) + '/' + preset.rounds + 'R', title: preset.title, next: hasNext ? '휴식 ' + (preset.rest === 60 ? '1분' : preset.rest + '초') : '복습 완료' };
+    phases.push({ ...round, end: start + preset.halfway });
+    phases.push({ ...round, end, mid: true });
     completedAt.push(end);
-    if (next) phases.push({ start: end, end: end + preset.rest, segmentEnd: end + preset.rest, label: (index + 1) + 'R 완료', title: '휴식', detail: '편하게 호흡해요.', next: next.title });
-  });
+    if (hasNext) phases.push({ start: end, end: end + preset.rest, segmentEnd: end + preset.rest, label: round.label + ' 완료', title: '휴식', next: preset.title + ' ' + (index + 2) + '/' + preset.rounds + 'R' });
+  }
   const total = phases.at(-1).end * 1_000;
   const label = document.getElementById('round-label');
   const finish = document.getElementById('reset');
   const clock = document.getElementById('clock');
   const title = document.getElementById('timer-title');
-  const detail = document.getElementById('detail');
   const dial = document.getElementById('dial');
   const nextUp = document.getElementById('next-up');
   const toggle = document.getElementById('toggle');
@@ -219,8 +232,6 @@ if (page === 'timer') {
     label.textContent = nextPhase?.label ?? '오늘의 복습';
     const nextTitle = nextPhase?.title ?? (completed ? completed + '라운드 복습 완료' : '복습을 마쳤어요');
     if (title.textContent !== nextTitle) title.textContent = nextTitle;
-    const nextDetail = nextPhase?.detail ?? '움직인 뒤에도 편하게 잽을 뻗을 수 있었나요?';
-    if (detail.textContent !== nextDetail) detail.textContent = nextDetail;
     finish.disabled = !started || ended || !remaining;
     toggle.textContent = deadline !== null ? '일시정지' : ended || !remaining ? '다시 시작' : !started ? '시작' : '이어서';
   }
@@ -267,6 +278,8 @@ if (page === 'timer') {
     ended = true;
     render();
   });
+
+  render();
 
   document.addEventListener('visibilitychange', () => {
     if (deadline !== null && !document.hidden) tick();
