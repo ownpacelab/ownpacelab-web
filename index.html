@@ -249,6 +249,16 @@ if (pageUrl.searchParams.get('page') === 'letter') {
       pageUrl.hash = '';
       history.replaceState(history.state, '', pageUrl);
     }
+    let destination;
+    try {
+      destination = sessionStorage.getItem('ownpace-login-return');
+      if (destination) sessionStorage.removeItem('ownpace-login-return');
+    } catch {}
+    if (['home', 'pilot', 'create', 'manage', 'account'].includes(destination)) {
+      const next = new URL('../first-letter/' + destination + '.html', location.href);
+      if (callbackFailed || error || !data.session) next.searchParams.set('login', 'failed');
+      location.replace(next.href);
+    }
     login.disabled = false;
 
     login.addEventListener('click', async () => {
