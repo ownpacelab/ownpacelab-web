@@ -61,6 +61,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
   <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button></div>
 </main>
 <!-- site-footer -->
+<script src="../kakao/supabase.js"></script>
 <script type="module">
 const get = id => document.getElementById(id);
 const page = new URL(location.href);
@@ -224,7 +225,7 @@ async function action(write, button) {
 }
 
 try {
-  const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
+  const {createClient} = window.supabase;
   db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
   get('login').addEventListener('click',async () => {
     get('login').disabled = true;
