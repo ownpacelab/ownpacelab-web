@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>오운랩 홈페이지 검수</title>
+<style>
+:root{--paper:#f5f0df;--ink:#171717;--green:#006248;--line:#d9d0b8;--muted:#5b574d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all}
+header,main,footer{width:min(100% - 2rem,52rem);margin-inline:auto}
+header{position:relative;display:flex;align-items:center;gap:.7rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+.brand{margin-right:auto;font-weight:900;letter-spacing:.08em;text-decoration:none;color:var(--ink)}
+a{color:var(--green);text-underline-offset:.2em}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.65}
+.login,.menu summary{display:inline-flex;align-items:center;min-height:2.75rem;padding:.35rem .6rem;background:none;border:0;color:var(--green);font-weight:700}
+.menu summary{cursor:pointer;list-style:none;gap:.4rem}
+.menu summary::-webkit-details-marker{display:none}
+.menu nav{position:absolute;right:0;top:calc(100% + .25rem);z-index:1;min-width:12rem;padding:.45rem;background:#fffaf0;border:1px solid var(--line);border-radius:.45rem}
+.menu nav a{display:block;padding:.5rem .7rem;text-decoration:none}
+.menu nav a:hover{background:var(--paper)}
+.hero{padding:clamp(3rem,9vw,6rem) 0 2.4rem;max-width:42rem}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.4rem,7.5vw,4.5rem);line-height:1.2;letter-spacing:-.07em}
+h2{font-size:1.55rem;letter-spacing:-.04em}
+h3{font-size:1.1rem}
+.hero p,.section-note{margin-top:.6rem;color:var(--muted)}
+.hero .cta{margin-top:1.3rem}
+.cta{display:inline-flex;min-height:2.75rem;align-items:center;padding:.45rem .8rem;background:var(--green);color:#fff;border-radius:.35rem;text-decoration:none;font-weight:750}
+.section{padding:1.45rem 0;border-top:1px solid var(--line)}
+.locations,.manage{display:grid;gap:.8rem;margin-top:1rem}
+.locations article,.manage article{padding:.85rem 0;border-bottom:1px solid var(--line)}
+.locations .region{font-size:.88rem;color:var(--green);font-weight:750}
+.locations a,.manage a{display:inline-block;margin-top:.35rem;padding:.25rem 0}
+footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
+#notice{margin:.6rem 0;color:var(--muted)}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+[hidden]{display:none!important}
+@media(min-width:42rem){.locations,.manage{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="home.html">OWN PACE LAB</a>
+  <button id="login" class="login" type="button">카카오 로그인</button>
+  <a id="account" href="#my-page" hidden>마이페이지</a>
+  <details class="menu" id="menu">
+    <summary><span aria-hidden="true">☰</span> 메뉴</summary>
+    <nav aria-label="주 메뉴">
+      <a href="#classes">수업 일정</a>
+      <a href="./?page=letter">복습 레터</a>
+      <a href="#my-page">마이페이지</a>
+      <a id="staff-link" href="#manage" hidden>관리자</a>
+    </nav>
+  </details>
+</header>
+<main>
+  <section class="hero">
+    <h1>복싱을 배우고,<br>즐기고, 오래 이어갑니다.</h1>
+    <p>오운랩 수업을 찾아보고, 배운 움직임을 내 페이스로 복습해요.</p>
+    <a class="cta" href="#classes">수업 보기</a>
+  </section>
+  <section id="classes" class="section" aria-labelledby="classes-title">
+    <h2 id="classes-title">수업 일정</h2>
+    <p class="section-note">수업 지역과 장소예요. 확정된 다음 일정과 신청 정보는 준비되는 회차부터 표시할 예정이에요.</p>
+    <div class="locations">
+      <article>
+        <p class="region">양재</p><h3>오운랩 자체 수업</h3>
+        <a href="https://map.naver.com/p/search/%EC%96%91%EC%9E%AC%EC%97%AD" target="_blank" rel="noopener noreferrer">양재역 주변 지도</a>
+      </article>
+      <article>
+        <p class="region">언남</p><h3>언남문화체육센터 복싱 수업</h3>
+        <a href="https://map.naver.com/p/search/%EC%96%B8%EB%82%A8%EB%AC%B8%ED%99%94%EC%B2%B4%EC%9C%A1%EC%84%BC%ED%84%B0" target="_blank" rel="noopener noreferrer">센터 위치 보기</a>
+      </article>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="letter-title">
+    <h2 id="letter-title">복습 레터</h2>
+    <a href="./?page=letter">원투를 하고도 다시 움직일 수 있나요?</a>
+  </section>
+  <section id="my-page" class="section" aria-labelledby="account-title">
+    <h2 id="account-title">마이페이지</h2>
+    <p id="account-status" class="section-note">로그인하면 내 수업과 출석을 확인할 수 있어요.</p>
+    <a id="open-class" href="./pilot.html">내 수업 열기</a>
+    <button id="logout" class="login" type="button" hidden>로그아웃</button>
+  </section>
+  <section id="manage" class="section" aria-labelledby="manage-title" hidden>
+    <h2 id="manage-title">관리자</h2>
+    <div class="manage">
+      <article><h3>클래스 관리</h3><p>담당 반의 회차와 출석을 확인해요.</p><a href="./pilot.html">담당 수업 열기</a></article>
+      <article><h3>수강생 관리</h3><p>회차별 명단과 사전 응답을 확인해요.</p><a href="./pilot.html#coach-panel">수강생 명단 열기</a></article>
+      <article><h3>관리자 관리</h3><p>현재 파일럿에서는 담당 강사 권한을 사용해요. 관리자 초대와 권한 편집은 준비 중이에요.</p></article>
+    </div>
+  </section>
+  <p id="notice" role="status"></p>
+</main>
+<footer><a href="mailto:ownpacelab@gmail.com">오운랩 문의</a></footer>
+<script type="module">
+const get = id => document.getElementById(id);
+const notice = get('notice');
+const login = get('login');
+const menu = get('menu');
+menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
+login.disabled = true;
+try {
+  const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
+  const db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
+  const {data:{user}} = await db.auth.getUser();
+  login.hidden = Boolean(user);
+  login.disabled = false;
+  get('account').hidden = !user;
+  get('logout').hidden = !user;
+  if (user) {
+    get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
+    const {data,error} = await db.from('pilot_classes').select('id').eq('coach_id',user.id).limit(1);
+    get('staff-link').hidden = get('manage').hidden = Boolean(error || !data?.length);
+  }
+  login.addEventListener('click', async () => {
+    login.disabled = true;
+    try {
+      const {error} = await db.auth.signInWithOAuth({provider:'kakao',options:{
+        redirectTo:new URL('pilot.html',location.href).href,
+        queryParams:{scope:'profile_nickname'}
+      }});
+      if (error) throw error;
+    } catch {
+      notice.textContent = '카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.';
+      login.disabled = false;
+    }
+  });
+  get('logout').addEventListener('click', async () => {
+    const {error} = await db.auth.signOut({scope:'local'});
+    if (error) notice.textContent = '로그아웃하지 못했어요. 다시 시도해주세요.';
+    else location.reload();
+  });
+} catch {
+  notice.textContent = '계정 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
+}
+</script>
+</body>
+</html>
