@@ -290,6 +290,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <p class="section-note">통장에 같은 이름과 금액이 들어왔으면 '입금 확인'을 눌러주세요. 수업은 바로 등록되고, 멤버십은 바로 열려요.</p>
         <ul id="deposit-order-list" class="deposit-order-list"></ul>
         <p id="deposit-order-status" class="section-note" role="status"></p>
+        <details id="paid-orders" class="paid-orders" hidden>
+          <summary>최근 결제 · 환불 처리</summary>
+          <p class="section-note">통장에서 돈을 먼저 돌려보낸 뒤 '환불 처리'를 눌러주세요. 수업 등록이나 멤버십 기간이 함께 풀려요.</p>
+          <ul id="paid-order-list" class="deposit-order-list"></ul>
+        </details>
       </section>
       <nav id="operations-navigation" class="letter-levels" aria-label="운영 메뉴" hidden>
         <a id="operations-classes-link" href="./manage.html">수업</a>
@@ -336,6 +341,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <section id="legacy-classes" hidden>
           <h2>테스트 클래스</h2>
           <ul id="legacy-class-list" class="season-overview"></ul>
+        </section>
+        <section id="letter-import" class="letter-import" aria-labelledby="letter-import-title" hidden>
+          <h2 id="letter-import-title" class="ops-heading">복습 레터 가져오기</h2>
+          <p class="section-note">레터 JSON 파일을 고르면 DB에 저장해요. 본문은 저장소(GitHub)에 올리지 않고 잠긴 상태로만 보관돼요. 같은 slug는 새 내용으로 바뀌어요.</p>
+          <input id="letter-import-file" type="file" accept="application/json,.json">
+          <p id="letter-import-status" class="section-note" role="status"></p>
         </section>
         <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
           <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
@@ -2188,7 +2199,8 @@ async function showRecruitment(url, key) {
 const letterCourses = {basics:{section:'basics-letters',label:'기본기'},'juns-corner':{section:'intermediate-letters',label:'준코너'}};
 async function renderLetterIndex() {
   const [list, viewer] = await Promise.all([
-    db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no'),
+    db.from('letters').select('slug,course,issue_no,week_no,stage,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no')
+      .then(result => result.error ? db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no') : result),
     db.rpc('letter_viewer')
   ]);
   if (list.error || !list.data.length) return;
@@ -2213,7 +2225,7 @@ async function renderLetterIndex() {
       link.className = 'letter-issue';
       link.dataset.access = free ? 'free' : 'locked';
       link.href = './?page=letter&letter=' + encodeURIComponent(row.slug);
-      const meta = textNode('span',label + ' · ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' · 초안' : ''));
+      const meta = textNode('span',label + (row.stage ? ' · ' + row.stage + '단계' : '') + ' · ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' · 초안' : ''));
       meta.className = 'letter-issue-meta';
       link.append(meta,textNode('h3',row.title));
       if (row.subtitle) link.append(textNode('p',row.subtitle));
@@ -2499,20 +2511,69 @@ async function showMyOrders() {
       const cancel = textNode('button','신청 취소');
       cancel.type = 'button';
       cancel.className = 'secondary-action';
+      // Two taps: someone who already sent money should message us instead of cancelling.
+      const warning = textNode('p','이미 입금하셨다면 취소하지 말고 카카오톡으로 알려주세요. 입금 전이라면 한 번 더 누르면 취소돼요.');
+      warning.className = 'section-note';
+      warning.hidden = true;
       cancel.addEventListener('click',async () => {
+        if (warning.hidden) {
+          warning.hidden = false;
+          cancel.textContent = '입금 전이에요, 취소할게요';
+          return;
+        }
         cancel.disabled = true;
         const {error} = await db.rpc('cancel_my_order',{p_order:order.id});
         if (error) { cancel.disabled = false; return; }
         item.replaceChildren(textNode('p',order.item_name + ' 신청을 취소했어요.'));
       });
-      item.append(cancel);
+      item.append(warning,cancel);
+    } else if (order.status === 'canceled' || (order.status === 'pending' && !open)) {
+      const note = textNode('p','이미 입금하셨다면 카카오톡으로 알려주세요. 확인 후 등록해 드리거나 3영업일 안에 돌려드려요.');
+      note.className = 'section-note';
+      item.append(note);
+    } else if (order.status === 'refunded') {
+      const note = textNode('p','입금하신 계좌로 돌려드렸어요.');
+      note.className = 'section-note';
+      item.append(note);
     }
     return item;
   }).filter(Boolean));
   get('my-orders').hidden = !get('my-order-list').children.length;
 }
 
+async function showPaidOrders() {
+  const since = new Date(Date.now() - 60 * 864e5).toISOString();
+  const {data, error} = await db.from('orders').select('id,kind,item_name,amount_krw,depositor_name,method,paid_at').eq('status','paid').gte('paid_at',since).order('paid_at',{ascending:false}).limit(50);
+  if (error || !data.length) return;
+  const status = get('deposit-order-status');
+  get('paid-order-list').replaceChildren(...data.map(row => {
+    const item = document.createElement('li');
+    const text = textNode('p','');
+    text.append(textNode('strong',(row.depositor_name || '카드 결제') + ' · ' + won(row.amount_krw)),' ' + row.item_name + ' · ' + deadlineFormat.format(new Date(row.paid_at)) + ' 결제');
+    const refund = textNode('button','환불 처리');
+    refund.type = 'button';
+    refund.className = 'secondary-action';
+    refund.addEventListener('click',async () => {
+      if (refund.dataset.armed !== '1') {
+        refund.dataset.armed = '1';
+        refund.textContent = row.method === 'toss' ? '카드 취소했어요, 처리' : '돈을 보냈어요, 처리';
+        return;
+      }
+      refund.disabled = true;
+      const {error} = await db.rpc('close_order',{p_order:row.id,p_status:'refunded'});
+      if (error) { refund.disabled = false; status.textContent = '환불 처리를 하지 못했어요. 다시 눌러주세요.'; return; }
+      item.remove();
+      status.textContent = (row.depositor_name || '회원') + ' 님 환불을 기록했어요. ' + (row.kind === 'class' ? '수업 등록이 풀렸어요.' : '멤버십 기간이 줄었어요.');
+    });
+    item.append(text,refund);
+    return item;
+  }));
+  get('paid-orders').hidden = false;
+  get('deposit-orders').hidden = false;
+}
+
 async function showDepositOrders() {
+  showPaidOrders().catch(() => {});
   const {data, error} = await db.rpc('coach_orders');
   if (error || !data.length) return;
   const status = get('deposit-order-status');
@@ -2550,6 +2611,48 @@ async function showDepositOrders() {
     return item;
   }));
   get('deposit-orders').hidden = false;
+}
+
+// Letter bodies are copyrighted, so they never live in the public repository. A coach picks the
+// private JSON file here and it goes straight into letters / letter_contents under coach RLS.
+function setupLetterImport() {
+  const input = get('letter-import-file');
+  const status = get('letter-import-status');
+  get('letter-import').hidden = false;
+  input.addEventListener('change',async () => {
+    const file = input.files[0];
+    if (!file) return;
+    status.textContent = '읽는 중이에요.';
+    let rows;
+    try {
+      const parsed = JSON.parse(await file.text());
+      rows = Array.isArray(parsed) ? parsed : parsed.letters;
+      if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
+    } catch {
+      status.textContent = 'JSON 파일을 읽지 못했어요. 레터 배열이 담긴 파일인지 확인해주세요.';
+      return;
+    }
+    const keys = ['slug','course','issue_no','week_no','stage','title','subtitle','read_minutes','author','status','published_at','is_free_preview','source','source_ref'];
+    const meta = [], bodies = [];
+    for (const row of rows) {
+      if (!row?.slug || !row.title || !row.course || !row.contents?.body_md) continue;
+      const item = {};
+      for (const key of keys) if (key in row) item[key] = row[key];
+      if (item.stage == null) delete item.stage;
+      meta.push(item);
+      bodies.push({slug:row.slug,body_md:row.contents.body_md,drills:row.contents.drills || [],videos:row.contents.videos || []});
+    }
+    if (!meta.length) { status.textContent = '가져올 레터가 없어요. slug, course, title, contents.body_md가 있어야 해요.'; return; }
+    status.textContent = meta.length + '편 저장하는 중이에요.';
+    let saved = await db.from('letters').upsert(meta,{onConflict:'slug'});
+    if (saved.error && /stage/.test(saved.error.message)) saved = await db.from('letters').upsert(meta.map(({stage,...rest}) => rest),{onConflict:'slug'});
+    if (saved.error) { status.textContent = '목록을 저장하지 못했어요: ' + saved.error.message; return; }
+    const body = await db.from('letter_contents').upsert(bodies,{onConflict:'slug'});
+    if (body.error) { status.textContent = '본문을 저장하지 못했어요: ' + body.error.message; return; }
+    const drafts = meta.filter(row => row.status !== 'published').length;
+    status.textContent = meta.length + '편을 저장했어요.' + (drafts ? ' 그중 ' + drafts + '편은 초안이라 코치에게만 보여요.' : '');
+    input.value = '';
+  });
 }
 
 async function showSiteStats() {
@@ -2970,7 +3073,10 @@ try {
       get('profile-manage').hidden = get('staff-link').hidden = get('manage').hidden = !staff;
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
       get('manage-status').hidden = staff;
-      if (staff && route === 'manage') showDepositOrders().catch(() => {});
+      if (staff && route === 'manage') {
+        showDepositOrders().catch(() => {});
+        setupLetterImport();
+      }
       if (staff && route === 'manage' && managingClasses) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
       get('creation').hidden = get('save-class').hidden = !staff;
       get('creation-status').hidden = staff;

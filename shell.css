@@ -2036,3 +2036,7 @@ main #letters-page .letters-class-cta{margin-top:.75rem}
 .order-form .order-methods input{inline-size:1.1rem;block-size:1.1rem;min-height:0;margin:0;padding:0;accent-color:var(--color-accent)}
 .order-toss{margin:0 -.5rem}
 .order-form label select + input{margin-top:.4rem}
+.letter-import{margin:2.5rem 0}
+.letter-import input[type=file]{margin-top:.75rem;font:inherit}
+.paid-orders{margin-top:1.5rem}
+.paid-orders summary{cursor:pointer;color:var(--color-text-muted)}
