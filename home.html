@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-4">
+<link rel="stylesheet" href="./shell.css?v=ds-5">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -184,26 +184,24 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
   </div>
   <div id="classes-page" class="page" hidden>
-    <article id="class-program" class="public-class-detail" hidden></article>
-    <a class="ui-button ui-secondary program-mobile-apply" href="#class-recruitment">수업 일정·신청 보기</a>
-    <article id="public-class-detail" class="public-class-detail" hidden></article>
-    <div id="public-class-list">
-    <h1>클래스</h1>
-    <nav class="ui-tabs category-tabs" aria-label="클래스 카테고리">
-      <a href="./classes.html" aria-current="page">전체</a>
-      <a href="./classes.html?class=self-defense">호신복싱</a>
-      <a href="./classes.html?class=juns-corner">준코너</a>
-      <a href="./classes.html?class=boxing-fitness">복싱피트니스</a>
-      <a href="./classes.html?class=own-pace-boxing">내 페이스 복싱</a>
-    </nav>
-    <ul id="class-catalog" class="class-catalog"></ul>
-    <section id="class-recruitment" class="recruitment-section" aria-label="모집 일정">
-      <div class="discovery-heading"><h2>모집 중인 그룹 <span class="recruitment-count" data-recruitment-count hidden></span></h2></div>
-      <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
-      <div data-recruitment-skeleton class="loading-skeleton" aria-hidden="true"></div>
-      <ul class="recruitment-list ui-grid" data-recruitment-list></ul>
-    </section>
+    <div id="public-class-list" class="cls-list">
+      <div class="cls-head">
+        <h1>클래스</h1>
+        <p class="cls-dek">처음이라면 기본기부터 시작해요. 장소와 시간을 보고 내 페이스에 맞는 그룹을 골라보세요.</p>
+      </div>
+      <nav id="class-filter" class="cls-filter" aria-label="클래스 카테고리"></nav>
+      <section id="class-recruitment" class="cls-groups" aria-labelledby="class-recruitment-title">
+        <h2 id="class-recruitment-title" class="cls-section-title">모집 중인 그룹 <span class="cls-count" data-recruitment-count hidden></span></h2>
+        <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
+        <div data-recruitment-skeleton class="ui-skeleton-grid" aria-hidden="true"><span class="ui-skeleton"></span><span class="ui-skeleton"></span></div>
+        <ul class="cls-grid" data-recruitment-list></ul>
+      </section>
+      <section class="cls-programs" aria-labelledby="class-catalog-title">
+        <h2 id="class-catalog-title" class="cls-section-title">클래스 소개</h2>
+        <ul id="class-catalog" class="cls-catalog"></ul>
+      </section>
     </div>
+    <article id="class-detail" class="cls-detail" hidden></article>
   </div>
   <div id="letters-page" class="page" hidden>
     <div class="letters-masthead">
@@ -499,7 +497,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a,button');
     if (!link) return;
-    if (link.matches('a.recruitment-card')) window.ownpaceTrack('class_card_click', link.search || link.getAttribute('href'));
+    if (link.matches('a.recruitment-card,a.cls-card')) window.ownpaceTrack('class_card_click', link.search || link.getAttribute('href'));
+    else if (link.matches('a.cls-apply-button')) window.ownpaceTrack('apply_click', link.dataset.listing);
     else if (link.closest('.public-class-actions') && link.classList.contains('cta')) window.ownpaceTrack('apply_click', new URLSearchParams(location.search).get('listing'));
     else if (link.matches('a[href*="pf.kakao.com"]')) window.ownpaceTrack('kakao_click');
   }, {capture:true});
@@ -944,103 +943,57 @@ async function shareRecruitment(row,button) {
   button.focus();
 }
 
-function showPublicClassDetail(row) {
-  const article = get('public-class-detail');
-  get('public-class-list').hidden = true;
-  article.hidden = false;
-  const back = textNode('a','‹ 클래스 목록');
-  back.href = './classes.html';
-  back.className = 'return-link';
-  article.append(back);
-  if (!row) {
-    article.append(textNode('h1','현재 신청할 수 없는 수업이에요.'),textNode('p','모집이 마감됐거나 아직 공개되지 않았어요.'));
-    return;
-  }
-  const parent = programForListing(row);
-  if (parent) {
-    back.href = classPage(parent);
-    back.textContent = '‹ ' + parent.name;
-  }
-  document.title = row.title + ' | 오운랩';
-  const title = textNode('h1',row.title.replace(' / ',' '));
-  const venue = textNode('p',row.venue);
-  venue.className = 'public-class-venue';
-  article.append(title,venue);
-
-  if (row.poster_url?.startsWith('https://')) {
-    const image = document.createElement('img');
-    image.className = 'public-class-poster';
-    image.src = row.poster_url;
-    image.alt = '';
-    image.referrerPolicy = 'no-referrer';
-    image.addEventListener('error',() => image.remove(),{once:true});
-    article.append(image);
-  }
-
-  if (row.class_description || row.audience) {
-    const guide = document.createElement('section');
-    guide.className = 'public-class-guide';
-    guide.append(textNode('h2','어떤 수업인가요?'));
-    if (row.class_description) guide.append(textNode('p',row.class_description));
-    if (row.audience) guide.append(textNode('p','추천 대상: ' + row.audience));
-    article.append(guide);
-  }
-
-  const enrollment = document.createElement('section');
-  enrollment.className = 'public-class-enrollment';
-  const first = new Date(row.first_session);
-  const facts = document.createElement('dl');
-  const values = [['첫 수업',sessionDate.format(first)],['모집',row.closes_on ? listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00')) + ' 마감' : '상시 모집']];
-  if (row.weekly_days?.length) {
-    const time = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(first);
-    values.splice(1,0,['수업 요일','매주 ' + row.weekly_days.map(day => weekdayNames[day % 7]).join(', ') + ' ' + time]);
-  }
-  if (row.application_label) values.push(['신청처',row.application_label]);
-  for (const [label,value] of values) {
-    const entry = document.createElement('div');
-    entry.append(textNode('dt',label),textNode('dd',value));
-    facts.append(entry);
-  }
-  const actions = document.createElement('div');
-  actions.className = 'public-class-actions';
-  const apply = textNode('a','클래스 신청하기');
-  apply.href = signedIn ? row.application_url : '#';
-  if (!signedIn) {
-    applicationLink = apply;
-    applicationUrl = row.application_url;
-  }
-  apply.addEventListener('click',event => {
-    if (signedIn) return;
-    event.preventDefault();
-    openLogin('apply',row.season_id);
-  });
-  apply.className = 'cta';
-  const share = textNode('button','공유하기');
-  share.className = 'secondary-action';
-  share.type = 'button';
-  share.addEventListener('click',() => shareRecruitment(row,share));
-  actions.append(apply,share);
-  enrollment.append(textNode('h2','일정과 신청'),facts,actions);
-  article.append(enrollment);
-}
-
+// Class catalog. Each entry is one customer-facing class and one filter tab on the class list.
+// To add a center, partner or company (B2B) class later, add an entry here: kind is 'own' (오운랩이 신청을 받아요),
+// 'center' (센터에서 신청해요) or 'partner'. Groups are matched to an entry by title (spaces removed).
+const kakaoInquiry = 'https://pf.kakao.com/_xfrAFX';
+const twoCoaches = '생활체육 대회에 출전해 온 두 코치가 함께 가르쳐요. 준 코치가 기술 시범과 지도를, 은서 코치가 수업 진행과 컨디셔닝을 맡아요.';
+const beginnerFaq = [
+  ['처음인데 따라갈 수 있을까요?','처음 오신 분 기준으로 안내해요. 동작마다 쉬운 버전이 있고, 힘들면 쉬어 가도 괜찮아요.'],
+  ['스파링을 하나요?','하지 않아요. 섀도우와 짝 드릴로 거리를 두고 연습해요.']
+];
 const programs = [
-  {id:'self-defense',name:'호신 복싱',english:'hosin boxing',venue:'오운랩 · 양재',
+  {id:'self-defense',name:'호신 복싱',tab:'호신복싱',english:'hosin boxing',venue:'오운랩 · 양재',kind:'own',level:'basics',
     description:'스탠스와 풋워크, 기본 펀치와 방어를 단계적으로 익혀요.', match:/호신복싱/,
-    waitlist:true},
-  {id:'juns-corner',name:'준코너',english:'JUN’s Corner',venue:'오운랩',
+    waitlist:true,
+    lead:'주먹을 뻗는 기본부터 스텝과 피하기까지. 처음이어도 내 페이스로 배우고 반복해요.',
+    learn:[['펀치','원투와 앞뒤 스텝으로 주먹을 바르게 뻗어요.'],['힘','몸통을 써서 훅에 힘을 실어요.'],['피하기','피하고 바로 반격하는 감각을 익혀요.']],
+    learnNote:'4주차에는 배운 동작을 이어서 패드를 쳐요.',
+    flow:['몸 풀기','기본기와 스텝','함께 연습하기','체력 운동과 마무리'],
+    coach:twoCoaches,
+    faq:[...beginnerFaq,['무엇을 준비하나요?','운동복, 실내 운동화, 물이면 돼요. 패드 훈련 날 글러브는 무료로 빌려드려요.']]},
+  {id:'juns-corner',name:'준코너',tab:'준코너',english:'JUN’s Corner',venue:'오운랩',kind:'own',level:'intermediate',
     description:'기본기를 바탕으로 복싱 동작을 연결하고 응용하는 클래스예요.', match:/준코너|jun[’']?scorner/i,
-    waitlist:true},
-  {id:'boxing-fitness',name:'복싱피트니스',english:'Boxing Fitness',venue:'언남문화체육센터',
-    description:'복싱 기본 동작을 익히고 전신 운동에 활용하는 센터 클래스예요.', match:/복싱피트니스/},
-  {id:'own-pace-boxing',name:'내 페이스 복싱',english:'Own Pace Boxing',venue:'송파',
-    description:'자기 페이스에 맞춰 복싱 기본기를 익히는 센터 클래스예요.', match:/내페이스복싱/}
+    waitlist:true,
+    lead:'기본기를 배웠다면, 이제 거리와 타이밍에 맞춰 써볼 차례예요.',
+    learn:[['연결','배운 펀치를 콤보로 이어요.'],['거리','상대와의 거리와 타이밍을 맞춰요.'],['반응','짝 드릴과 패드로 반응을 연습해요.']],
+    learnNote:'스파링 없이 진행해요. 오픈 대기가 모이면 새 그룹을 열어요.',
+    flow:['몸 풀기','기술 시범','콤보와 짝 드릴','체력 운동과 마무리'],
+    coach:twoCoaches,
+    faq:beginnerFaq.slice(1)},
+  {id:'boxing-fitness',name:'복싱피트니스',tab:'복싱피트니스',english:'Boxing Fitness',venue:'언남문화체육센터',kind:'center',level:'basics',
+    description:'복싱 기본 동작을 익히고 전신 운동에 활용하는 센터 클래스예요.', match:/복싱피트니스/,
+    lead:'복싱 기본 동작으로 땀 흘리는 전신 운동. 센터에서 신청하고 오운랩 코치와 함께해요.',
+    learn:[['기본 동작','스탠스, 원투, 가드를 바르게 익혀요.'],['전신 운동','복싱 동작을 이어 온몸을 써요.'],['내 페이스','체력에 맞춰 쉬운 버전과 도전 버전을 골라요.']],
+    flow:['몸 풀기','기본기와 스텝','복싱 동작 연결','체력 운동과 마무리'],
+    coach:twoCoaches,
+    faq:beginnerFaq},
+  {id:'own-pace-boxing',name:'내 페이스 복싱',tab:'내 페이스 복싱',english:'Own Pace Boxing',venue:'송파여성문화회관',kind:'center',level:'basics',
+    description:'자기 페이스에 맞춰 복싱 기본기를 익히는 센터 클래스예요.', match:/내페이스복싱/,
+    lead:'서두르지 않고, 내 몸에 맞는 속도로 복싱 기본기를 쌓아요.',
+    learn:[['자세와 스텝','흔들리지 않는 스탠스와 이동을 익혀요.'],['펀치와 가드','주먹을 뻗고 다시 지키는 기본을 반복해요.'],['피하기','피하고 이어가는 움직임을 연습해요.']],
+    flow:['몸 풀기','기본기와 스텝','함께 연습하기','체력 운동과 마무리'],
+    coach:twoCoaches,
+    faq:beginnerFaq}
 ];
 const programForListing = row => programs.find(item => item.match.test((row.title || row.name || '').replace(/\s/g,'')));
 const classPage = program => './classes.html?' + new URLSearchParams({class:program.id});
+const listingPage = row => './classes.html?' + new URLSearchParams({listing:row.season_id});
 const legacyProgram = {basics:'self-defense',intermediate:'juns-corner'};
 const programId = route === 'classes' && !publicListing ? params.get('class') || legacyProgram[level] : null;
 const program = programs.find(item => item.id === programId);
+const clockTime = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
+const dayDate = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'});
 
 function programLink(label, href, className) {
   const link = textNode('a',label);
@@ -1056,35 +1009,274 @@ function programEnglish(item) {
   return name;
 }
 
-function renderClassCatalog() {
-  if (route !== 'classes' || publicListing) return;
-  if (!program) {
-    get('class-catalog').replaceChildren(...programs.map(item => {
+function arrowLink(label, href, className) {
+  const link = programLink(label + ' ',href,className);
+  const arrow = textNode('span','→');
+  arrow.setAttribute('aria-hidden','true');
+  link.append(arrow);
+  return link;
+}
+
+// Facts about one group, shared by list cards, the apply card and the bottom bar.
+function groupFacts(row) {
+  const first = new Date(row.first_session);
+  const valid = !Number.isNaN(first.getTime());
+  const closes = row.closes_on ? new Date(row.closes_on + 'T00:00:00+09:00') : null;
+  const today = koreaDate.format(new Date());
+  const daysLeft = row.closes_on ? (Date.parse(row.closes_on) - Date.parse(today)) / 86400000 : Infinity;
+  return {
+    start: valid ? dayDate.format(first) : '',
+    schedule: valid && row.weekly_days?.length ? '매주 ' + row.weekly_days.map(day => weekdayNames[day % 7]).join(', ') + ' ' + clockTime.format(first) : (valid ? clockTime.format(first) : ''),
+    fee: Number.isFinite(row.fee_krw) ? (row.fee_krw === 0 ? '무료' : row.fee_krw.toLocaleString('ko-KR') + '원') : '',
+    capacity: Number.isFinite(row.capacity) ? row.capacity + '명' : '',
+    deadline: closes ? (daysLeft === 0 ? '오늘 마감' : listingDate.format(closes) + ' 마감') : '상시 모집',
+    urgent: daysLeft >= 0 && daysLeft <= 3
+  };
+}
+
+function metaList(entries) {
+  const list = document.createElement('dl');
+  list.className = 'ui-meta';
+  for (const [label,value] of entries) {
+    if (!value) continue;
+    const entry = document.createElement('div');
+    entry.append(textNode('dt',label),textNode('dd',value));
+    list.append(entry);
+  }
+  return list;
+}
+
+function deadlineBadge(facts) {
+  const badge = textNode('span',facts.deadline);
+  badge.className = 'ui-badge' + (facts.urgent ? ' is-urgent' : ' is-quiet');
+  return badge;
+}
+
+// Apply links ask for Kakao login first (existing flow), then go to the group's application page.
+function applyLink(row, label, className) {
+  const link = programLink(label,row.application_url?.startsWith('https://') ? row.application_url : '#',className + ' cls-apply-button');
+  link.dataset.listing = row.season_id;
+  link.addEventListener('click',event => {
+    if (signedIn && link.getAttribute('href') !== '#') return;
+    event.preventDefault();
+    if (!signedIn) openLogin('apply',row.season_id);
+  });
+  return link;
+}
+
+const activeFilter = () => programs.find(item => item.id === new URLSearchParams(location.search).get('category'));
+
+function renderClassFilter(rows) {
+  const nav = get('class-filter');
+  const current = activeFilter();
+  const tabs = [{id:'',tab:'전체'},...programs].map(item => {
+    const link = textNode('a',item.tab);
+    link.href = './classes.html' + (item.id ? '?' + new URLSearchParams({category:item.id}) : '');
+    if ((current?.id || '') === item.id) link.setAttribute('aria-current','page');
+    link.addEventListener('click',event => {
+      event.preventDefault();
+      history.replaceState(null,'',link.href);
+      renderClassFilter(rows);
+      if (rows) renderClassList(rows);
+      renderCatalog();
+    });
+    return link;
+  });
+  nav.replaceChildren(...tabs);
+}
+
+function renderCatalog() {
+  const current = activeFilter();
+  get('class-catalog').replaceChildren(...programs.filter(item => !current || item === current).map(item => {
+    const entry = document.createElement('li');
+    const link = programLink('',classPage(item),'cls-catalog-link');
+    const name = textNode('h3',item.name);
+    const note = textNode('p',item.lead || item.description);
+    const where = textNode('span',item.kind === 'center' ? item.venue + ' 센터 수업' : '오운랩 클래스');
+    where.className = 'cls-catalog-kind';
+    link.append(where,name,note);
+    entry.append(link);
+    return entry;
+  }));
+}
+
+function renderClassList(rows) {
+  const section = get('class-recruitment');
+  const list = section.querySelector('[data-recruitment-list]');
+  const status = section.querySelector('[data-recruitment-status]');
+  const count = section.querySelector('[data-recruitment-count]');
+  const current = activeFilter();
+  const shown = rows.filter(row => !current || programForListing(row) === current)
+    .sort((a,b) => Date.parse(a.first_session) - Date.parse(b.first_session));
+  count.textContent = shown.length ? shown.length + '개' : '';
+  count.hidden = !shown.length;
+  status.hidden = shown.length > 0;
+  status.classList.toggle('empty-state',!shown.length);
+  if (!shown.length) {
+    status.textContent = current ? '지금 모집 중인 ' + current.name + ' 그룹이 없어요. ' : '지금 모집 중인 그룹이 없어요. ';
+    if (current?.waitlist) status.append(arrowLink('오픈 대기 신청',classPage(current) + '#waitlist','ui-text-link'));
+    else if (current) status.append(arrowLink('카카오톡으로 일정 문의',kakaoInquiry,'ui-text-link'));
+    else status.append(arrowLink('복습 레터 먼저 읽어보기','./letters.html?level=basics','ui-text-link'));
+  }
+  list.replaceChildren(...shown.map(row => {
+    const facts = groupFacts(row);
+    const parent = programForListing(row);
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'cls-card';
+    link.href = listingPage(row);
+    if (row.poster_url?.startsWith('https://')) {
+      const media = document.createElement('div');
+      media.className = 'cls-card-media';
+      const photo = document.createElement('img');
+      photo.alt = '';
+      photo.loading = 'lazy';
+      photo.referrerPolicy = 'no-referrer';
+      photo.src = row.poster_url;
+      photo.addEventListener('error',() => { media.remove(); item.classList.remove('has-photo'); },{once:true});
+      media.append(photo);
+      link.append(media);
+      item.classList.add('has-photo');
+    }
+    const kicker = textNode('span',parent ? parent.name : '오운랩 클래스');
+    kicker.className = 'cls-card-kicker';
+    const heading = textNode('h3',row.title.replace(' / ',' '));
+    const venue = textNode('p',row.venue || '');
+    venue.className = 'cls-card-venue';
+    const factLine = textNode('p',[facts.start && facts.start + ' 첫 수업',facts.fee].filter(Boolean).join(' · '));
+    factLine.className = 'cls-card-facts';
+    const cta = textNode('span','자세히 보기 ');
+    cta.className = 'cls-card-cta';
+    const arrow = textNode('span','→');
+    arrow.setAttribute('aria-hidden','true');
+    cta.append(arrow);
+    link.append(deadlineBadge(facts),kicker,heading,venue,factLine,cta);
+    item.append(link);
+    return item;
+  }));
+}
+
+function detailSection(id, title) {
+  const section = document.createElement('section');
+  section.className = 'cls-section';
+  if (id) section.id = id;
+  section.append(textNode('h2',title));
+  return section;
+}
+
+// Builds the detail page once. Schedule parts (group list, apply card, bottom bar) are filled by fillClassSchedule.
+function buildClassDetail(item, {listing = false, row = null} = {}) {
+  const article = get('class-detail');
+  get('public-class-list').hidden = true;
+  article.hidden = false;
+  article.replaceChildren();
+  document.title = item.name + ' | 오운랩';
+
+  const head = document.createElement('div');
+  head.className = 'cls-detail-head';
+  const crumbs = document.createElement('nav');
+  crumbs.className = 'cls-crumbs';
+  crumbs.setAttribute('aria-label','위치');
+  crumbs.append(programLink('클래스','./classes.html',''),textNode('span','›'));
+  crumbs.lastChild.setAttribute('aria-hidden','true');
+  if (listing && item.id) crumbs.append(programLink(item.name,classPage(item),''));
+  else crumbs.append(textNode('span',item.name));
+  const title = textNode('h1',item.name);
+  head.append(crumbs,title);
+  if (item.lead) {
+    const lead = textNode('p',item.lead);
+    lead.className = 'cls-lead';
+    head.append(lead);
+  }
+  if (row?.poster_url?.startsWith('https://')) {
+    const image = document.createElement('img');
+    image.className = 'cls-poster';
+    image.src = row.poster_url;
+    image.alt = '';
+    image.referrerPolicy = 'no-referrer';
+    image.addEventListener('error',() => image.remove(),{once:true});
+    head.append(image);
+  }
+
+  const aside = document.createElement('aside');
+  aside.id = 'class-apply';
+  aside.className = 'cls-apply';
+  aside.setAttribute('aria-label','신청');
+
+  const body = document.createElement('div');
+  body.className = 'cls-detail-body';
+
+  if (row?.class_description || row?.audience) {
+    const guide = detailSection('','수업 안내');
+    if (row.class_description) guide.append(Object.assign(textNode('p',row.class_description),{className:'cls-prewrap'}));
+    if (row.audience) guide.append(textNode('p','이런 분께 맞아요. ' + row.audience));
+    body.append(guide);
+  }
+  if (item.learn?.length) {
+    const learn = detailSection('','이 수업에서 배워요');
+    const list = document.createElement('ol');
+    list.className = 'cls-learn';
+    list.append(...item.learn.map(([name,text],index) => {
       const entry = document.createElement('li');
-      const link = programLink('',classPage(item),'managed-class-card');
-      link.append(textNode('h2',item.name),programEnglish(item),textNode('p',item.venue));
-      entry.append(link);
+      const number = textNode('span',String(index + 1).padStart(2,'0'));
+      number.className = 'cls-learn-number ui-number';
+      entry.append(number,textNode('strong',name),textNode('p',text));
       return entry;
     }));
-    return;
+    learn.append(list);
+    if (item.learnNote) learn.append(Object.assign(textNode('p',item.learnNote),{className:'cls-note'}));
+    body.append(learn);
   }
-  get('public-class-list').hidden = true;
-  const article = get('class-program');
-  article.hidden = false;
-  document.title = program.name + ' | 오운랩';
-  article.append(programLink('클래스 목록','./classes.html','return-link'),textNode('h1',program.name),
-    programEnglish(program),textNode('p',program.venue),textNode('p',program.description));
-  const recruitment = get('class-recruitment');
-  article.append(recruitment);
-  showProgramGroups([],true);
-  if (program.waitlist) {
-    const inquiry = document.createElement('section');
-    inquiry.className = 'public-class-guide';
-    inquiry.append(textNode('h2','오픈 대기 신청'));
-    inquiry.insertAdjacentHTML('beforeend', `
-      <p>희망 지역과 시간대를 남기면 새 그룹을 준비할 때 참고해요.</p>
-      <button type="button" id="waitlist-login" class="secondary-action" disabled>카카오로 로그인</button>
-      <form id="waitlist-form" class="recruitment-form" hidden>
+  if (item.flow?.length) {
+    const flow = detailSection('','수업 흐름');
+    flow.append(Object.assign(textNode('p','한 번의 수업은 50분이에요.'),{className:'cls-note'}));
+    const list = document.createElement('ol');
+    list.className = 'cls-flow';
+    list.append(...item.flow.map(step => textNode('li',step)));
+    flow.append(list);
+    body.append(flow);
+  }
+
+  const groups = detailSection('class-groups','그룹 일정');
+  const groupStatus = textNode('p','일정을 불러오는 중이에요.');
+  groupStatus.className = 'section-note';
+  groupStatus.setAttribute('role','status');
+  const groupList = document.createElement('ul');
+  groupList.className = 'cls-group-list';
+  groups.append(groupStatus,groupList);
+  body.append(groups);
+
+  if (item.coach) {
+    const coach = detailSection('','코치 소개');
+    coach.append(textNode('p',item.coach));
+    body.append(coach);
+  }
+  if (item.level) {
+    const letter = detailSection('','수업이 끝나도 이어가요');
+    letter.append(textNode('p','수업이 끝나면 그날 짚은 기준을 코치가 복습 레터로 보내드려요. 혼자서도, 함께 모여서도 이어갈 수 있게요.'),
+      arrowLink('복습 레터 미리 읽기','./letters.html?level=' + item.level,'ui-text-link'));
+    body.append(letter);
+  }
+  if (item.faq?.length) {
+    const faq = detailSection('','자주 묻는 질문');
+    faq.append(...item.faq.map(([question,answer]) => {
+      const entry = document.createElement('details');
+      entry.className = 'cls-faq';
+      entry.append(textNode('summary',question),textNode('p',answer));
+      return entry;
+    }));
+    body.append(faq);
+  }
+  if (item.waitlist) {
+    const waitlist = detailSection('waitlist','원하는 시간이 없나요?');
+    if (listing) {
+      waitlist.append(textNode('p','희망 지역과 시간대를 남기면 새 그룹을 열 때 먼저 알려드려요.'),
+        arrowLink('오픈 대기 신청',classPage(item) + '#waitlist','ui-text-link'));
+    } else {
+      waitlist.insertAdjacentHTML('beforeend', `
+      <p>희망 지역과 시간대를 남기면 새 그룹을 열 때 먼저 알려드려요.</p>
+      <button type="button" id="waitlist-login" class="ui-button ui-outline" disabled>카카오로 로그인하고 신청</button>
+      <form id="waitlist-form" class="recruitment-form cls-waitlist-form" hidden>
         <label>희망 지역<input name="region" placeholder="예: 양재, 송파" maxlength="80" required></label>
         <label>희망 요일·시간대<input name="time" placeholder="예: 월·수 저녁 7시 이후" maxlength="120" required></label>
         <label>안내받을 방법<select name="contact_method"><option value="email">이메일</option><option value="phone">휴대전화 문자</option></select></label>
@@ -1093,9 +1285,141 @@ function renderClassCatalog() {
         <button type="submit" class="cta">대기 신청 저장</button>
       </form>
       <p id="waitlist-status" class="section-note" role="status"></p>`);
-    article.append(inquiry);
-    get('waitlist-login').addEventListener('click',() => openLogin('waitlist'));
+    }
+    body.append(waitlist);
   }
+
+  const bar = document.createElement('div');
+  bar.id = 'class-bar';
+  bar.className = 'ui-bottom-bar cls-bar';
+  article.append(head,aside,body,bar);
+  if (!listing && item.waitlist) get('waitlist-login').addEventListener('click',() => openLogin('waitlist'));
+  if (location.hash === '#waitlist') requestAnimationFrame(() => get('waitlist')?.scrollIntoView());
+}
+
+function groupLabel(item, row) {
+  return row.title.replace(' / ',' ');
+}
+
+function fillClassSchedule(item, rows, selected) {
+  const section = get('class-groups');
+  const status = section.querySelector('[role=status]');
+  const list = section.querySelector('ul');
+  const aside = get('class-apply');
+  const bar = get('class-bar');
+  if (!rows) {
+    aside.replaceChildren(Object.assign(document.createElement('span'),{className:'ui-skeleton cls-apply-skeleton'}));
+    bar.replaceChildren(Object.assign(textNode('span','일정을 불러오는 중이에요.'),{className:'cls-bar-info'}));
+    return;
+  }
+  rows = rows.slice().sort((a,b) => Date.parse(a.first_session) - Date.parse(b.first_session));
+  if (selected === undefined) selected = rows[0];
+
+  function groupItem(label, row) {
+    const entry = document.createElement('li');
+    const text = document.createElement('div');
+    text.append(textNode('h3',label));
+    if (row) {
+      const facts = groupFacts(row);
+      text.append(textNode('p',[facts.schedule,facts.start && facts.start + ' 시작'].filter(Boolean).join(', ')));
+      if (row === selected) {
+        entry.setAttribute('aria-current','true');
+        entry.append(text,Object.assign(textNode('span','선택한 일정'),{className:'ui-badge'}));
+      } else {
+        entry.append(text,programLink('이 일정 보기',listingPage(row),'ui-button ui-outline'));
+      }
+    } else {
+      text.append(textNode('p','다음 일정을 준비하고 있어요.'));
+      entry.append(text,programLink('카카오톡 문의',kakaoInquiry,'ui-text-link'));
+    }
+    return entry;
+  }
+  let entries;
+  if (item.id === 'self-defense') {
+    const weekday = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',weekday:'short'});
+    const groupTime = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    const activeSlots = ['18:00','20:00'];
+    const mondaySlot = row => {
+      const first = new Date(row.first_session);
+      return weekday.format(first) === 'Mon' ? groupTime.format(first) : null;
+    };
+    const regular = activeSlots.flatMap(slot => {
+      const matches = rows.filter(row => mondaySlot(row) === slot);
+      return matches.length ? matches.map(row => groupItem(groupLabel(item,row),row)) : [groupItem('양재 월요일 ' + slot)];
+    });
+    entries = [...regular,...rows.filter(row => !activeSlots.includes(mondaySlot(row))).map(row => groupItem(groupLabel(item,row),row))];
+  } else {
+    entries = rows.map(row => groupItem(groupLabel(item,row),row));
+  }
+  list.replaceChildren(...entries);
+  status.hidden = entries.length > 0;
+  status.classList.toggle('empty-state',!entries.length);
+  status.textContent = item.waitlist ? '아직 신청할 수 있는 일정이 없어요. 아래에서 오픈 대기를 신청할 수 있어요.' : '아직 공개된 수업 일정이 없어요.';
+
+  if (!selected) {
+    const empty = textNode('p',item.waitlist ? '지금 열려 있는 일정이 없어요. 오픈 대기를 남기면 새 그룹을 열 때 먼저 알려드려요.' : '지금 열려 있는 일정이 없어요. 다음 일정은 카카오톡으로 안내해드려요.');
+    empty.className = 'cls-apply-empty';
+    const action = item.waitlist ? arrowLink('오픈 대기 신청','#waitlist','ui-button ui-primary is-block') : arrowLink('카카오톡 문의',kakaoInquiry,'ui-button ui-primary is-block');
+    aside.replaceChildren(textNode('h2',item.name),empty,action);
+    bar.replaceChildren(Object.assign(textNode('span','열려 있는 일정이 없어요'),{className:'cls-bar-info'}),action.cloneNode(true));
+    return;
+  }
+
+  const facts = groupFacts(selected);
+  const start = textNode('p',facts.start ? facts.start + ' 시작' : '일정 확인 중');
+  start.className = 'cls-apply-date';
+  const heading = textNode('h2',selected.title.replace(' / ',' '));
+  const center = programForListing(selected)?.kind === 'center';
+  const meta = metaList([['일정',facts.schedule],['장소',selected.venue],['수강료',facts.fee],['정원',facts.capacity],['신청처',selected.application_label || (center ? '센터 수강 신청' : '')]]);
+  const share = textNode('button','공유하기');
+  share.type = 'button';
+  share.className = 'cls-apply-share';
+  share.addEventListener('click',() => shareRecruitment(selected,share));
+  const links = document.createElement('div');
+  links.className = 'cls-apply-links';
+  links.append(share,programLink('카카오톡 문의',kakaoInquiry,''));
+  aside.replaceChildren(deadlineBadge(facts),heading,start,meta,applyLink(selected,'클래스 신청하기','ui-button ui-primary is-block'),links);
+  if (center) aside.append(Object.assign(textNode('p','신청과 결제는 센터에서 하고, 출석과 복습 레터는 오운랩에서 이어가요.'),{className:'cls-note'}));
+
+  const info = document.createElement('span');
+  info.className = 'cls-bar-info';
+  info.append(textNode('strong',facts.start ? facts.start + ' 시작' : selected.title),textNode('small',facts.fee || facts.deadline));
+  bar.replaceChildren(info,applyLink(selected,'신청하기','ui-button ui-primary'));
+}
+
+function renderClassCatalog() {
+  if (route !== 'classes') return;
+  if (publicListing) {
+    const article = get('class-detail');
+    get('public-class-list').hidden = true;
+    article.hidden = false;
+    article.replaceChildren(Object.assign(textNode('p','수업 정보를 불러오는 중이에요.'),{className:'section-note'}));
+    return;
+  }
+  if (!program) {
+    renderClassFilter(null);
+    renderCatalog();
+    return;
+  }
+  buildClassDetail(program);
+  fillClassSchedule(program,null);
+}
+
+function showPublicClassDetail(row, rows) {
+  if (!row) {
+    const article = get('class-detail');
+    article.hidden = false;
+    article.replaceChildren(programLink('‹ 클래스 목록','./classes.html','return-link'),
+      textNode('h1','지금은 신청할 수 없는 일정이에요.'),
+      Object.assign(textNode('p','모집이 마감됐거나 아직 공개되지 않았어요. 다른 그룹을 둘러보세요.'),{className:'cls-lead'}),
+      arrowLink('모집 중인 그룹 보기','./classes.html','ui-button ui-primary'));
+    return;
+  }
+  const parent = programForListing(row);
+  const item = parent || {name:row.title.replace(' / ',' ')};
+  buildClassDetail(item,{listing:true,row});
+  document.title = row.title + ' | 오운랩';
+  fillClassSchedule(item,parent ? rows.filter(other => programForListing(other) === parent) : [row],row);
 }
 
 async function setupWaitlist(user) {
@@ -1231,46 +1555,6 @@ async function showWaitlistOperations() {
   await load(0);
 }
 
-function showProgramGroups(rows,loading = false) {
-  const list = get('class-recruitment').querySelector('[data-recruitment-list]');
-  list.className = 'program-group-list';
-  const status = get('class-recruitment').querySelector('[data-recruitment-status]');
-  const heading = get('class-recruitment').querySelector('h2');
-  heading.textContent = '그룹 일정';
-  const groupTime = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  function group(label, row) {
-    const item = document.createElement('li');
-    item.append(textNode('h3',label));
-    if (row) {
-      item.append(textNode('p',row.venue),programLink('일정·신청 보기','./classes.html?' + new URLSearchParams({listing:row.season_id}),'cta'));
-    } else {
-      item.append(programLink('신청 문의','https://pf.kakao.com/_xfrAFX','secondary-action'));
-    }
-    return item;
-  }
-  if (program.id === 'self-defense') {
-    const weekday = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',weekday:'short'});
-    const activeSlots = ['18:00','20:00'];
-    const mondaySlot = row => {
-      const first = new Date(row.first_session);
-      return weekday.format(first) === 'Mon' ? groupTime.format(first) : null;
-    };
-    const regular = activeSlots.flatMap(slot => {
-      const matches = rows.filter(row => mondaySlot(row) === slot);
-      const label = '양재 월요일 ' + slot;
-      return matches.length ? matches.map(row => group(label + ' · ' + row.title,row)) : [group(label)];
-    });
-    const other = rows.filter(row => !activeSlots.includes(mondaySlot(row)));
-    list.replaceChildren(...regular,...other.map(row => group(row.title,row)));
-  } else {
-    list.replaceChildren(...rows.map(row => group(row.title,row)));
-  }
-  status.hidden = list.childElementCount > 0;
-  status.classList.toggle('empty-state',!loading && !status.hidden);
-  status.textContent = loading ? '일정을 불러오는 중이에요.' :
-    program.id === 'juns-corner' ? '아직 신청할 수 있는 일정이 없어요. 아래에서 오픈 대기를 신청할 수 있어요.' : '아직 공개된 수업 일정이 없어요.';
-}
-
 renderClassCatalog();
 
 async function showRecruitment(url, key) {
@@ -1288,7 +1572,6 @@ async function showRecruitment(url, key) {
   query.set('order','closes_on.asc,season_id.asc');
   query.set('limit','100');
   const listingId = route === 'classes' ? params.get('listing') : null;
-  if (listingId) query.set('season_id','eq.' + listingId);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
@@ -1306,14 +1589,19 @@ async function showRecruitment(url, key) {
     list.removeAttribute('aria-busy');
   }
   if (listingId) {
-    showPublicClassDetail(data[0]);
+    showPublicClassDetail(data.find(row => row.season_id === listingId),data);
     return;
   }
   if (program) {
-    showProgramGroups(data.filter(row => programForListing(row) === program));
+    fillClassSchedule(program,data.filter(row => programForListing(row) === program));
     return;
   }
   data = data.filter(row => !isTestClass({name:row.title,organization_name:row.venue}));
+  if (route === 'classes') {
+    renderClassFilter(data);
+    renderClassList(data);
+    return;
+  }
   status.hidden = data.length > 0;
   status.classList.toggle('empty-state',!data.length);
   status.textContent = '지금 모집 중인 그룹이 없어요.';
@@ -1683,6 +1971,19 @@ function createClient(url, key) {
     const retry = textNode('a','다시 불러오기');
     retry.href = location.href;
     status.append(retry);
+    if (route === 'classes' && !get('class-detail').hidden) {
+      const message = () => {
+        const note = textNode('p','일정을 불러오지 못했어요. ');
+        note.className = 'section-note';
+        note.append(programLink('다시 불러오기',location.href,''));
+        return note;
+      };
+      const groups = get('class-groups');
+      if (groups) groups.querySelector('[role=status]').replaceWith(message());
+      get('class-apply')?.replaceChildren(message(),programLink('카카오톡 문의',kakaoInquiry,'ui-button ui-outline is-block'));
+      get('class-bar')?.replaceChildren(message());
+      if (!groups && !get('class-apply')) get('class-detail').replaceChildren(message());
+    }
   });
   const auth = {flowType:'pkce'};
   if (navigator.locks && window.supabase.navigatorLock) {
