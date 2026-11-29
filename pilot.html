@@ -32,7 +32,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ops-clarity-8">
+<link rel="stylesheet" href="./shell.css?v=operations-9">
 </head>
 <body>
 <!-- site-header -->
@@ -94,7 +94,8 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 const get = id => document.getElementById(id);
 const page = new URL(location.href);
 const coachView = page.searchParams.get('view') === 'coach';
-const invitedSeason = coachView ? null : page.searchParams.get('season_id');
+const selectedSeason = page.searchParams.get('season_id');
+const invitedSeason = coachView ? null : selectedSeason;
 let inviteToken = new URLSearchParams(page.hash.slice(1)).get('invite');
 const demoRoster = page.searchParams.get('demo') === 'roster';
 if (coachView || demoRoster) document.querySelector('.mobile-nav').hidden = true;
@@ -180,14 +181,19 @@ async function showAccount() {
   }
   if (coachView) {
     get('title').textContent = '수업 출석';
-    get('back-to-operations').hidden = false;
+    const back = get('back-to-operations');
+    back.hidden = false;
+    if (selectedSeason) {
+      back.href = './manage.html?' + new URLSearchParams({tab:'classes',season_id:selectedSeason,view:'season'});
+      back.lastChild.textContent = ' 시즌 정보';
+    }
   }
   const seasonById = new Map(seasons.map(row => [row.id,row]));
   const classById = new Map(classes.map(row => [row.id,row]));
   sessions = available.map(row => {
     const season = seasonById.get(row.season_id);
     return {...row, seasonName: season?.name, course: classById.get(season?.class_id)};
-  }).filter(row => row.course && (coachView ? row.course.coach_id === user.id : enrolledSeasons.has(row.season_id) && (!invitedSeason || row.season_id === invitedSeason)));
+  }).filter(row => row.course && (coachView ? row.course.coach_id === user.id && (!selectedSeason || row.season_id === selectedSeason) : enrolledSeasons.has(row.season_id) && (!invitedSeason || row.season_id === invitedSeason)));
   if (!sessions.length && coachView) {
     get('notice').textContent = '담당 수업에 등록된 회차가 없어요.';
     return;
