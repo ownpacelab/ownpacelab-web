@@ -1547,3 +1547,51 @@ main #home-page .level-card:hover .level-card-number{color:var(--color-accent)}
 .site-stats-funnel strong{font:700 clamp(1.6rem,4vw,2.2rem)/1 var(--number-font);letter-spacing:-.04em;color:var(--color-text)}
 .site-stats-funnel li:nth-child(3) strong{color:var(--color-accent)}
 .site-stats-funnel span{font-size:.8rem;color:var(--color-text-muted);font-weight:650}
+
+/* ---------- Simplification pass (2026-11-29 feedback) ---------- */
+/* Home: no underline flourish on the title accent */
+.hero-accent::after,.motion-ready .hero-accent::after{display:none;animation:none}
+.home-hero-figure figcaption{font-size:.86rem}
+
+/* Letters list: plain title, excerpt and byline, like a reading list */
+main #letters-page .letter-entry.letter-issue,main #letters-page .letter-entry.letter-issue:hover{display:block;padding:1.75rem 0}
+main #letters-page .letter-issue .letter-issue-meta{color:var(--color-text-muted);font-weight:600}
+main #letters-page .letter-issue h3{font-size:clamp(1.35rem,3vw,1.75rem);letter-spacing:-.035em}
+main #letters-page .letter-issue .letter-issue-read{color:var(--color-text-muted);font-size:.85rem;font-weight:500}
+
+/* Letter reading: a quiet, single-column article (Medium-like) */
+main #letter{padding-top:clamp(1.5rem,5vw,3rem)}
+main #letter > h1{text-align:left;margin:clamp(1.5rem,5vw,2.5rem) 0 0;font-size:clamp(2rem,6vw,2.6rem);font-weight:800;line-height:1.3;letter-spacing:-.04em}
+main #letter > .lead.letter-subtitle{text-align:left;max-width:none;margin:.75rem 0 0;padding:0;border:0;font-size:clamp(1.1rem,2.6vw,1.3rem);line-height:1.6;color:var(--color-text-muted)}
+.letter-meta{display:flex;align-items:center;gap:.75rem;margin:1.75rem 0 0;padding:.9rem 0;border-block:1px solid var(--color-border)}
+.letter-avatar{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:50%;background:var(--color-accent);color:#fff;font-weight:800;flex:none}
+.letter-meta > span:last-child{display:grid;line-height:1.45}
+.letter-meta strong{font-size:.95rem}
+.letter-meta strong + span{font-size:.85rem;color:var(--color-text-muted)}
+main #letter > a.letter-jump{display:inline-flex;margin:1rem 0 0;padding:0;border:0;min-height:2.75rem;color:var(--color-accent);font-size:.92rem;font-weight:700;text-decoration:underline;text-underline-offset:.25em}
+main #letter .reading-copy{margin-top:2rem;padding-top:0;border-top:0;font-size:clamp(1.06rem,2.2vw,1.18rem);line-height:2;color:#242424}
+main #letter .reading-copy p + p{margin-top:1.6rem}
+main #letter .reading-copy > p:first-child::first-letter{float:none;margin:0;font:inherit;color:inherit}
+main #letter .reading-copy h2{margin:2.75rem 0 .5rem;font-size:clamp(1.3rem,3vw,1.55rem);font-weight:800;line-height:1.4;letter-spacing:-.03em}
+main #letter .reading-copy p:last-child{border:0;padding:0;margin-top:1.6rem}
+main #letter .reading-copy p:last-child strong{color:inherit}
+main #letter .practice.letter-practice{margin-top:3.5rem;padding-top:0;border-top:0}
+main #letter .letter-practice h2{font-size:clamp(1.3rem,3vw,1.55rem);font-weight:800;letter-spacing:-.03em}
+main #letter .letter-practice .drills{list-style:decimal;margin:1rem 0 0;padding-left:1.4rem}
+main #letter .letter-practice .drills li{display:list-item;margin:0;padding:0 0 0 .25rem;border:0}
+main #letter .letter-practice .drills li + li{margin-top:1.1rem}
+main #letter .letter-practice .drills li::before{content:none}
+main #letter .letter-practice .drills li::marker{font-weight:700;color:var(--color-text)}
+main #letter .letter-practice .drills p{margin-top:.25rem;font-size:1.02rem;line-height:1.85}
+main #letter .letter-practice .duration{margin-top:1.25rem;padding:0;border:0;color:var(--color-text-muted);font-weight:400}
+main #letter .letter-practice .demo{margin-top:1rem;border:0}
+main #letter .letter-practice .demo summary{min-height:2.75rem;color:var(--color-accent);font-weight:700;text-decoration:underline;text-underline-offset:.25em}
+main #letter .letter-practice .demo ul{padding-left:1.25rem}
+/* Timer: stays dark as the one practice tool, but inside the column */
+main #letter #inline-timer{margin:2rem 0 0}
+main #letter #inline-timer .timer-panel.letter-timer{border-radius:var(--radius-lg)}
+main #letter .letter-next{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--color-border)}
+main #letter .letter-next-copy{font-size:1.06rem;font-weight:400;line-height:1.8;letter-spacing:0;color:#242424}
+main #letter a.letter-next-cta{display:inline-flex;margin-top:.5rem;min-height:2.75rem;align-items:center;color:var(--color-accent);font-weight:700;text-decoration:underline;text-underline-offset:.25em}
+main #letter .account{margin-top:2rem}
+main #letter.reading > h1,main #letter.reading > .lead{text-align:left;margin-inline:0}

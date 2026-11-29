@@ -123,7 +123,6 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <div class="reference-hero-copy">
         <div class="home-dateline">
           <p class="home-masthead ui-eyebrow" lang="en">BOXING AT YOUR OWN PACE</p>
-          <p class="ui-badge home-status-badge" data-recruitment-badge hidden><span class="ui-dot" aria-hidden="true"></span><span data-recruitment-badge-text></span></p>
         </div>
         <h1 id="class-discovery-title">내 페이스대로 쌓아가는,<br>나를 지키는 <span class="hero-accent">자신감</span></h1>
         <p class="hero-description">처음이어도 괜찮아요. 내 속도로 배우고, 수업이 끝나도 혼자 이어갈 수 있게.</p>
@@ -137,7 +136,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <span class="reference-round-ring" aria-hidden="true" data-round-preview><span lang="en" data-round-label>ROUND 1 / 3</span><strong data-round-clock>3:00</strong><span data-round-next>다음은 휴식 1:00</span></span>
           <span class="reference-round-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
         </a>
-        <figcaption><span lang="en">3 MIN · 3 ROUNDS</span> 수업이 끝난 뒤에도 같은 리듬으로. <a href="./?page=timer">라운드 타이머 열기 <span aria-hidden="true">→</span></a></figcaption>
+        <figcaption>3분 3라운드. 수업이 끝난 뒤에도 같은 리듬으로. <a href="./?page=timer">라운드 타이머 열기 <span aria-hidden="true">→</span></a></figcaption>
       </figure>
     </section>
     <div class="pace-strip" aria-hidden="true">
@@ -160,7 +159,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a id="more-recruitment" class="ui-text-link" href="./classes.html">클래스 전체 보기 <span aria-hidden="true">→</span></a>
     </section>
     <section data-reveal class="home-letter home-letter-hook" aria-labelledby="home-letter-heading">
-      <p class="ui-eyebrow" lang="en">WEEK 1 · FROM THE COACH'S LETTER</p>
+      <p class="ui-eyebrow">1주차 복습 레터에서</p>
       <h2 id="home-letter-heading" class="home-hook-quote">“처음에는 잠깐<br>멈춰도 좋아요.”</h2>
       <p class="home-hook-context">원투, 백스텝, 다시 원투. 복싱을 처음 배운 주에 코치가 보낸 복습 레터의 한 문장이에요.</p>
       <div class="home-hook-actions">
@@ -216,25 +215,22 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <div id="letters-page" class="page" hidden>
     <div class="letters-masthead">
-      <p class="ui-eyebrow" lang="en">THE OWN PACE LETTER</p>
       <h1>복습 레터</h1>
       <p class="letters-dek">수업이 끝나면 잊히기 쉬운 감각이 있어요. 코치가 그날 짚은 기준을 글로 다시 보내드려요. 읽고, 3분 타이머로 바로 연습하면 다음 수업에서 몸이 먼저 기억해요.</p>
     </div>
     <nav class="letter-levels" aria-label="복습 레터 단계">
-      <a id="basics-level" href="./letters.html?level=basics">기본기 · 호신복싱</a>
-      <a id="intermediate-level" href="./letters.html?level=intermediate">실전 · 준코너</a>
+      <a id="basics-level" href="./letters.html?level=basics">기본기</a>
+      <a id="intermediate-level" href="./letters.html?level=intermediate">실전</a>
     </nav>
     <section id="basics-letters" class="letter-level" aria-labelledby="basics-level">
       <ol class="letter-index">
         <li>
           <a class="letter-entry letter-issue" href="./?page=letter&amp;letter=straight-week-1">
-            <span class="letter-issue-no" lang="en" aria-hidden="true">01</span>
             <span class="letter-issue-body">
-              <span class="letter-issue-meta">호신복싱 · 1주차 스트레이트 위크</span>
+              <span class="letter-issue-meta">호신복싱 1주차</span>
               <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
               <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
-              <span class="letter-issue-quote">“펀치 뒤에 다시 움직일 수 있었는지, 한 가지만 기억해보세요.”</span>
-              <span class="letter-issue-read">읽고 3분 연습하기 <span aria-hidden="true">→</span></span>
+              <span class="letter-issue-read">오운랩 코치 · 3분 분량</span>
             </span>
           </a>
         </li>
@@ -1339,12 +1335,6 @@ async function showRecruitment(url, key) {
   badge.textContent = total;
   badge.setAttribute('aria-label','모집 ' + total + '건');
   badge.hidden = !total;
-  const heroBadge = page.querySelector('[data-recruitment-badge]');
-  if (heroBadge) {
-    heroBadge.querySelector('[data-recruitment-badge-text]').textContent = total ? '지금 ' + total + '개 그룹 모집 중' : '새 그룹 오픈 대기 접수 중';
-    heroBadge.classList.toggle('is-quiet',!total);
-    heroBadge.hidden = false;
-  }
   for (const row of route === 'home' ? data.slice(0,8) : data) {
     const item = document.createElement('li');
     const link = document.createElement('a');
