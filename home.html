@@ -337,13 +337,14 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </nav>
 </footer>
 <script src="../kakao/supabase.js"></script>
-<script type="module">
+<script>
+(async () => {
 const get = id => document.getElementById(id);
 const notice = get('notice');
 const login = get('login');
 const menu = get('menu');
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
-const file = location.pathname.split('/').at(-1);
+const file = location.pathname.split('/').pop();
 const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
 const params = new URLSearchParams(location.search);
 const level = params.get('level');
@@ -736,19 +737,37 @@ function showPublicClassDetail(row) {
   article.append(enrollment);
 }
 
-async function showRecruitment() {
+async function showRecruitment(url, key) {
   const page = get(route + '-page');
   const status = page.querySelector('[data-recruitment-status]');
   const list = page.querySelector('[data-recruitment-list]');
   const today = koreaDate.format(new Date());
-  let query = db.from('pilot_recruitment')
-    .select('season_id,title,venue,first_session,closes_on,application_url,track,audience,application_label,weekly_days,poster_url,class_description',{count:'exact'})
-    .lte('opens_on',today).or('closes_on.is.null,closes_on.gte.' + today).order('closes_on').order('season_id');
-  if (route === 'classes' && ['basics','intermediate'].includes(level)) query = query.eq('track',level);
+  const endpoint = new URL('/rest/v1/pilot_recruitment', url);
+  const query = endpoint.searchParams;
+  query.set('select','season_id,title,venue,first_session,closes_on,application_url,track,audience,application_label,weekly_days,poster_url,class_description');
+  query.set('opens_on','lte.' + today);
+  query.set('or','(closes_on.is.null,closes_on.gte.' + today + ')');
+  query.set('order','closes_on.asc,season_id.asc');
+  query.set('limit',route === 'home' ? '4' : '100');
+  if (route === 'classes' && ['basics','intermediate'].includes(level)) query.set('track','eq.' + level);
   const listingId = route === 'classes' ? params.get('listing') : null;
-  if (listingId) query = query.eq('season_id',listingId);
-  const {data,error,count} = await query.limit(route === 'home' ? 4 : 100);
-  if (error) throw error;
+  if (listingId) query.set('season_id','eq.' + listingId);
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 12000);
+  let data, count;
+  try {
+    const response = await fetch(endpoint, {
+      headers:{apikey:key, Prefer:'count=exact'},
+      signal:controller.signal
+    });
+    if (!response.ok) throw new Error('Recruitment request failed');
+    data = await response.json();
+    const total = response.headers.get('content-range')?.split('/').pop();
+    count = total && total !== '*' ? Number(total) : data.length;
+  } finally {
+    clearTimeout(timeout);
+  }
   if (listingId) {
     showPublicClassDetail(data[0]);
     return;
@@ -1017,11 +1036,24 @@ login.addEventListener('click', async () => {
       login.disabled = false;
     }
   });
-try {
-  db = window.supabase.createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
-  if (['home','classes'].includes(route)) showRecruitment().catch(() => {
-    get(route + '-page').querySelector('[data-recruitment-status]').textContent = '모집 일정을 불러오지 못했어요. 잠시 후 다시 확인해주세요.';
+function createClient(url, key) {
+  if (['home','classes'].includes(route)) showRecruitment(url,key).catch(() => {
+    const status = get(route + '-page').querySelector('[data-recruitment-status]');
+    status.hidden = false;
+    status.textContent = '모집 일정을 불러오지 못했어요. ';
+    const retry = textNode('a','다시 불러오기');
+    retry.href = location.href;
+    status.append(retry);
   });
+  const auth = {flowType:'pkce'};
+  if (navigator.locks && window.supabase.navigatorLock) {
+    auth.lock = (name, timeout, run) => window.supabase.navigatorLock(name, timeout < 0 ? 8000 : timeout, run);
+  }
+  return window.supabase.createClient(url,key,{auth});
+}
+
+try {
+  db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm');
   const {data:{session}} = await db.auth.getSession();
   const user = session ? (await db.auth.getUser()).data.user : null;
   login.hidden = Boolean(user);
@@ -1221,6 +1253,7 @@ try {
 } catch {
   notice.textContent = '계정 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
 }
+})().catch(error => console.error('Unable to initialize the Own Pace LAB page', error));
 </script>
 </body>
 </html>
