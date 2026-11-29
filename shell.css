@@ -1989,3 +1989,10 @@ main #home-page .home-carousel > li.has-photo .home-class-card .recruitment-medi
 #classes-page .cls-coach .cls-coach-name span{font-size:.8rem;font-weight:650;color:var(--color-text-muted)}
 #classes-page .cls-coach-intro{margin:.2rem 0 0;color:var(--color-text-muted);line-height:1.65}
 @media(min-width:48rem){#classes-page ul.cls-coach-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem}}
+
+/* ---------- Recruitment: coaches for a group ---------- */
+.coach-picks{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;min-inline-size:0}
+.coach-picks legend{padding:0;margin-bottom:.4rem;font-size:.875rem;color:var(--text-secondary,#666)}
+.coach-picks label{display:inline-flex;align-items:center;gap:.4rem;font-weight:400}
+.coach-picks input{inline-size:1.1rem;block-size:1.1rem;accent-color:#1B4332;margin:0}
+.coach-picks .field-note{flex-basis:100%;margin:0;font-size:.8125rem;color:#666}
