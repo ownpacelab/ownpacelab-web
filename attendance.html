@@ -44,6 +44,7 @@ body.att-page main{padding:1rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
 .att-name{font-weight:var(--fw-bold);overflow-wrap:anywhere}
 .att-sub{color:var(--color-text-muted);font-size:var(--fs-meta);overflow-wrap:anywhere}
 .att-sub[data-unsaved]{color:var(--color-accent)}
+.att-milestone{display:inline-block;margin-left:.4rem;padding:.05rem .45rem;border-radius:999px;background:#E8F0EC;color:var(--color-accent);font-size:var(--fs-caption);font-weight:var(--fw-medium);vertical-align:.1em;white-space:nowrap}
 .att-toggle{display:flex;gap:.35rem}
 .att-toggle button{min-width:3.6rem;min-height:44px;padding:.3rem .8rem;border:1px solid var(--color-border);border-radius:var(--radius-pill);background:#fff;color:var(--color-text-muted);font:inherit;font-size:var(--fs-small);font-weight:var(--fw-bold);cursor:pointer}
 .att-toggle button[data-value=present][aria-pressed=true]{background:var(--color-accent);border-color:var(--color-accent);color:#fff}
@@ -141,6 +142,9 @@ const timeLabel = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'n
 const dayKey = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'});
 
 let db, session, roster = [];
+// Present count per student before this session; a 10/30/50/100th attendance shows a mark so the coach can say it in person.
+const MILESTONES = [10,30,50,100];
+const priorPresent = new Map();
 // Saved state from the server, and the coach's unsaved marks. A mark is 'present', 'absent' or null (not checked).
 const saved = new Map();
 const draft = new Map();
@@ -227,7 +231,14 @@ function renderRow(member) {
   const avatar = element('span',Array.from(member.display_name.trim())[0] || '?','att-avatar');
   avatar.setAttribute('aria-hidden','true');
   const info = element('div');
-  info.append(element('p',member.display_name,'att-name'));
+  const name = element('p',member.display_name,'att-name');
+  const nth = (priorPresent.get(id) || 0) + 1;
+  if (MILESTONES.includes(nth)) {
+    const badge = element('span',nth + '번째','att-milestone');
+    badge.title = '오늘이 ' + nth + '번째 출석이에요';
+    name.append(badge);
+  }
+  info.append(name);
   const detail = subline(member);
   if (detail.text) {
     const sub = element('p',detail.text,'att-sub');
@@ -293,6 +304,17 @@ function showTiming() {
   } else {
     note.textContent = '';
   }
+}
+
+async function loadPriorPresent() {
+  priorPresent.clear();
+  const ids = roster.map(member => member.student_id);
+  if (!ids.length) return;
+  // Counts what this coach's account can read; failures only hide the mark.
+  try {
+    const rows = await data(db.from('pilot_attendance').select('student_id,session_id').in('student_id',ids).eq('status','present').neq('session_id',session.id));
+    for (const row of rows) priorPresent.set(row.student_id,(priorPresent.get(row.student_id) || 0) + 1);
+  } catch {}
 }
 
 async function loadRecords() {
@@ -434,6 +456,7 @@ async function start() {
     records.set('demo-4',{rsvp:'no',reason:'야근'});
     records.set('demo-2',{rsvp:'yes'});
     saved.set('demo-1','present');
+    priorPresent.set('demo-3',9);
     showSession({name:'호신복싱 월 18시 그룹',organization_name:'양재'},{name:'12월 정규반'},[session],[]);
     say('샘플 화면이에요. 눌러 보고 저장해도 실제로 기록되지 않아요.');
     return;
@@ -487,7 +510,7 @@ async function start() {
     back.lastChild.textContent = ' ' + chosen.course.name;
   }
   roster = await data(db.from('pilot_enrollments').select('student_id,display_name').eq('season_id',chosen.season_id).order('display_name'));
-  await loadRecords();
+  await Promise.all([loadRecords(),loadPriorPresent()]);
   showSession(chosen.course,chosen.season,rows.filter(row => row.season_id === chosen.season_id),todayRows);
 }
 
