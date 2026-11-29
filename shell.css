@@ -18,3 +18,13 @@ body{min-height:100svh;display:flex;flex-direction:column;background:#fff}
 .site-footer nav{display:flex;gap:1rem}
 .site-footer a{color:inherit;display:inline-flex;align-items:center;min-height:2.75rem}
 [hidden]{display:none!important}
+:root{--control-border:#c7c4bc;--control-radius:.5rem}
+body{font-family:"Noto Sans KR",system-ui,sans-serif}
+.site-header .profile-initial{width:2.25rem;aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#f5f0df;color:var(--green);font-weight:800}
+.site-header .account-menu nav{width:min(17rem,calc(100vw - 2rem));padding:.4rem .75rem;border-radius:.45rem}
+.site-header nav .profile-overview{display:flex;flex-direction:column;justify-content:center;gap:.1rem;padding:.7rem .65rem;border-bottom:1px solid var(--line)}
+.profile-overview span{color:var(--muted);font-size:.88rem}
+.site-header nav #header-logout{border-top:1px solid var(--line)}
+main .cta,main button.primary{min-height:2.75rem;border-radius:var(--control-radius);padding:.55rem .9rem;background:var(--green);color:#fff;font-weight:700}
+main .cta:hover,main button.primary:hover{background:#004e3a}
+main :is(select,textarea),main form input:not([type=checkbox]){border-color:var(--control-border);border-radius:var(--control-radius);background:#fff}
