@@ -76,6 +76,9 @@ jobs:
           content = content.replace('</head>', '<link rel="stylesheet" href="./shell.css">\n</head>', 1)
           content = content.replace('<body>', '<body class="letter-page">', 1)
           content = content.replace('class="back" href="./home.html">홈으로', 'class="back" href="./letters.html">복습 레터 목록')
+          footer = re.search(r'<footer class="site-footer">.*?</footer>', shell, re.S).group()
+          footer = re.sub(r'<nav class="mobile-nav".*?</nav>', '', footer, flags=re.S)
+          content = re.sub(r'<footer>.*?</footer>', lambda _: footer, content, count=1, flags=re.S)
           letter.write_text(content)
           PY
       - uses: actions/upload-pages-artifact@v3
