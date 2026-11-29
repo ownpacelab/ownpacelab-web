@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=detail-flow-15">
+<link rel="stylesheet" href="./shell.css?v=workspace-16">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -205,21 +205,32 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </section>
         <section class="operations-editor" id="season-detail" hidden>
           <a class="return-link" href="./manage.html?tab=classes"><span aria-hidden="true">‹</span> 담당 클래스</a>
-          <label id="workspace-season-label" hidden>시즌<select id="workspace-season"></select></label>
-          <p id="season-class" class="section-note"></p>
-          <h2 id="season-detail-title">시즌 정보</h2>
-          <iframe id="workspace-roster" title="현재 시즌 출석부" hidden></iframe>
-          <h3 id="workspace-settings-heading" hidden>시즌 일정과 모집</h3>
-          <dl id="season-facts"></dl>
-          <div class="season-detail-actions">
-            <a class="cta" id="season-attendance" hidden>출석부 열기</a>
-            <button type="button" id="season-share" class="secondary-action">자동 등록 링크 복사</button>
-            <a id="season-recruitment" class="secondary-action" hidden>모집 수정</a>
+          <div class="workspace-heading">
+            <div><h2 id="season-class">클래스</h2><p id="workspace-venue" class="section-note"></p></div>
             <a class="secondary-action" id="workspace-class-edit">클래스 정보 수정</a>
+          </div>
+          <div class="workspace-season-controls">
+            <label id="workspace-season-label" hidden>시즌<select id="workspace-season"></select></label>
             <a class="secondary-action" id="workspace-new-season">새 시즌 열기</a>
           </div>
-          <p class="section-note" id="season-action-status" role="status"></p>
-          <textarea id="season-share-fallback" aria-label="자동 등록 링크" rows="3" readonly hidden></textarea>
+          <nav id="workspace-panels" class="letter-levels" aria-label="시즌 작업" hidden>
+            <a id="workspace-attendance-tab">출석부</a>
+            <a id="workspace-schedule-tab">일정·모집</a>
+          </nav>
+          <section class="workspace-attendance" id="workspace-attendance">
+            <h3 id="season-detail-title">시즌 정보</h3>
+            <div class="season-detail-actions">
+              <a class="cta" id="season-attendance" hidden>출석부 열기</a>
+              <button type="button" id="season-share" class="secondary-action">자동 등록 링크 복사</button>
+            </div>
+            <p class="section-note" id="season-action-status" role="status"></p>
+            <textarea id="season-share-fallback" aria-label="자동 등록 링크" rows="3" readonly hidden></textarea>
+            <iframe id="workspace-roster" title="현재 시즌 출석부" hidden></iframe>
+          </section>
+          <section id="workspace-settings">
+            <h3 id="workspace-settings-heading">시즌 일정과 모집</h3>
+            <dl id="season-facts"></dl>
+            <a id="season-recruitment" class="secondary-action" hidden>모집 수정</a>
           <section id="season-schedule-editor" class="season-schedule-editor" hidden>
             <h3>회차 일정 수정</h3>
             <form id="reschedule-form" class="recruitment-form">
@@ -231,6 +242,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
               <button type="submit" class="secondary-action">일정 저장</button>
             </form>
             <p id="reschedule-status" class="section-note" role="status"></p>
+          </section>
           </section>
         </section>
         <section class="operations-editor" id="recruitment-editor" hidden>
@@ -339,6 +351,7 @@ const managingClasses = route === 'manage';
 const selectedSeasonId = managingClasses ? params.get('season_id') : null;
 const editingClass = managingClasses && params.get('view') === 'edit-class';
 const classWorkspace = managingClasses && params.get('view') === 'workspace';
+const scheduleWorkspace = classWorkspace && params.get('panel') === 'schedule';
 const viewingSeason = Boolean(selectedSeasonId && params.get('view') === 'season');
 const publicListing = route === 'classes' ? params.get('listing') : null;
 document.body.dataset.page = route;
@@ -413,9 +426,10 @@ function showSeasonOverview(classes, seasons, saved, sessions) {
 }
 
 
-function workspacePage(id,season) {
+function workspacePage(id,season,panel) {
   const query = new URLSearchParams({tab:'classes',view:'workspace',class_id:id});
   if (season) query.set('season_id',season);
+  if (panel === 'schedule') query.set('panel','schedule');
   return './manage.html?' + query;
 }
 
@@ -443,8 +457,9 @@ function seasonDateRange(rows) {
 function showSeasonDetail(course, season, rows, listing) {
   get('season-detail').hidden = false;
   get('manage-heading').hidden = true;
-  get('season-class').textContent = course.name + ' / ' + course.organization_name;
-  get('season-detail-title').textContent = season.name;
+  get('season-class').textContent = course.name;
+  get('workspace-venue').textContent = course.organization_name;
+  get('season-detail-title').textContent = season.name + ' 출석부';
   const today = koreaDate.format(new Date());
   const status = recruitmentState(listing,today);
   const next = rows.find(row => Date.parse(row.check_in_closes_at) > Date.now());
@@ -460,9 +475,18 @@ function showSeasonDetail(course, season, rows, listing) {
   const query = new URLSearchParams({view:'coach',season_id:season.id});
   if (next) query.set('session_id',next.id);
   attendance.href = './pilot.html?' + query;
-  if (classWorkspace && rows.length) {
+  if (classWorkspace) {
+    get('workspace-panels').hidden = false;
+    const attendanceTab = get('workspace-attendance-tab');
+    const scheduleTab = get('workspace-schedule-tab');
+    attendanceTab.href = workspacePage(course.id,season.id);
+    scheduleTab.href = workspacePage(course.id,season.id,'schedule');
+    (scheduleWorkspace ? scheduleTab : attendanceTab).setAttribute('aria-current','page');
+    get('workspace-settings').hidden = !scheduleWorkspace;
+    get('workspace-attendance').hidden = scheduleWorkspace;
+  }
+  if (classWorkspace && !scheduleWorkspace && rows.length) {
     attendance.hidden = true;
-    get('workspace-settings-heading').hidden = false;
     const roster = get('workspace-roster');
     query.set('embed','attendance');
     roster.addEventListener('load',() => {
@@ -478,7 +502,7 @@ function showSeasonDetail(course, season, rows, listing) {
   recruitment.href = seasonPage(season.id,true);
   get('workspace-class-edit').href = './manage.html?' + new URLSearchParams({tab:'classes',view:'edit-class',class_id:course.id,from_season:season.id});
   get('workspace-new-season').href = './create.html?class_id=' + encodeURIComponent(course.id);
-  setupReschedule(rows);
+  if (!classWorkspace || scheduleWorkspace) setupReschedule(rows);
   const share = get('season-share');
   const feedback = get('season-action-status');
   const fallback = get('season-share-fallback');
@@ -870,8 +894,10 @@ async function setupRecruitmentEditor(classes) {
       editor.hidden = true;
       get('season-detail').hidden = false;
       get('manage-heading').hidden = true;
-      get('season-class').textContent = course.organization_name;
-      get('season-detail-title').textContent = course.name;
+      get('season-class').textContent = course.name;
+      get('workspace-venue').textContent = course.organization_name;
+      get('season-detail-title').hidden = true;
+      get('workspace-settings').hidden = true;
       get('season-action-status').textContent = '아직 시즌이 없어요. 첫 시즌을 열면 출석과 모집을 관리할 수 있어요.';
       get('season-share').hidden = true;
       get('workspace-class-edit').href = './manage.html?' + new URLSearchParams({view:'edit-class',class_id:course.id});
@@ -883,7 +909,7 @@ async function setupRecruitmentEditor(classes) {
     choose.replaceChildren(...related.map(row => new Option(row.name,row.id)));
     choose.value = selected.id;
     get('workspace-season-label').hidden = false;
-    choose.addEventListener('change',() => location.assign(workspacePage(course.id,choose.value)));
+    choose.addEventListener('change',() => location.assign(workspacePage(course.id,choose.value,scheduleWorkspace ? 'schedule' : undefined)));
     showSeasonDetail(course,selected,sessions.data.filter(row => row.season_id === selected.id),saved.get(selected.id));
     return;
   }
@@ -908,7 +934,7 @@ async function setupRecruitmentEditor(classes) {
   }
   const firstSession = planned[0];
   get('manage-heading').hidden = true;
-  get('back-to-season').href = workspacePage(course.id,selected.id);
+  get('back-to-season').href = workspacePage(course.id,selected.id,'schedule');
   const selectedListing = {season_id:selected.id,title:course.name + ' / ' + selected.name,venue:course.organization_name,first_session:firstSession.starts_at};
   get('recruitment-title').textContent = selectedListing.title + ' / ' + selectedListing.venue;
   function fill() {
