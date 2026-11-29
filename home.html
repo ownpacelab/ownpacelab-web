@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=quick-join-7">
+<link rel="stylesheet" href="./shell.css?v=ops-clarity-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -191,18 +191,16 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <a href="./pilot.html?view=coach">다른 회차 보기</a>
       </section>
       <div id="operations-classes" hidden>
-        <section class="operations-panel">
-          <h2>새 클래스</h2>
-          <p>시즌 일정과 모집 정보를 한 번에 설정할 수 있어요.</p>
-          <a class="cta" href="./create.html">클래스 개설</a>
+        <section id="class-overview" class="operations-editor" hidden>
+          <div class="operations-list-heading"><h2>담당 클래스</h2><a class="cta" href="./create.html">클래스 개설</a></div>
+          <ul id="season-overview" class="season-overview"></ul>
         </section>
         <section class="operations-editor" id="recruitment-editor" hidden>
-          <h2>담당 클래스와 시즌</h2>
-          <ul id="season-overview" class="season-overview"></ul>
-          <h3>모집 설정 수정</h3>
+          <a class="return-link" href="./manage.html?tab=classes"><span aria-hidden="true">‹</span> 담당 클래스</a>
+          <h2>시즌 모집 수정</h2>
+          <p id="recruitment-title" class="section-note"></p>
       <p class="section-note" id="recruitment-state"></p>
       <form id="recruitment-form" class="recruitment-form">
-        <label>모집할 클래스와 시즌<select name="season" required></select></label>
         <div class="schedule-fields">
           <label>모집 시작일<input type="date" name="opens" required></label>
           <label>모집 마감일<input type="date" name="closes" required></label>
@@ -293,11 +291,14 @@ const route = {'classes.html':'classes','letters.html':'letters','account.html':
 const params = new URLSearchParams(location.search);
 const level = params.get('level');
 const managingClasses = params.get('tab') === 'classes';
+const editingRecruitment = managingClasses && params.has('season_id');
 document.body.dataset.page = route;
+if (['create','account','manage'].includes(route)) document.querySelector('.mobile-nav').hidden = true;
 document.querySelector('.mobile-nav [data-nav="' + route + '"]')?.setAttribute('aria-current','page');
 get(route + '-page').hidden = false;
 if (route === 'manage') {
   get('operations-attendance').hidden = managingClasses;
+  if (editingRecruitment) document.querySelector('.operations-tabs').hidden = true;
   get('operations-classes').hidden = !managingClasses;
   get(managingClasses ? 'classes-tab' : 'attendance-tab').setAttribute('aria-current','page');
 }
@@ -357,7 +358,7 @@ function showSeasonOverview(classes, seasons, saved, sessions) {
       const status = !recruitment ? '미설정' : today < recruitment.opens_on ? '공개 예정' : today > recruitment.closes_on ? '마감' : '모집 중';
       const item = document.createElement('li');
       const edit = textNode('a',season.name);
-      edit.href = './manage.html?tab=classes&season_id=' + encodeURIComponent(season.id) + '#recruitment-form';
+      edit.href = './manage.html?tab=classes&season_id=' + encodeURIComponent(season.id);
       const planned = sessions.filter(row => row.season_id === season.id);
       const info = document.createElement('div');
       info.append(textNode('strong',season.name));
@@ -549,7 +550,9 @@ async function showRecruitment() {
     if (!destination) {
       try { destination = new URL(row.application_url).hostname; } catch { destination = '외부 신청 페이지'; }
     }
-    application.append(textNode('small',destination));
+    const destinationLabel = textNode('small',destination);
+    destinationLabel.title = destination;
+    application.append(destinationLabel);
     item.append(detail, dates, application);
     list.append(item);
   }
@@ -559,7 +562,7 @@ async function setupRecruitmentEditor(classes) {
   const editor = get('recruitment-editor');
   const form = get('recruitment-form');
   const status = get('recruitment-result');
-  const {season, opens, closes, url, track, audience, application_label} = Object.fromEntries(Array.from(form.elements).filter(field => field.name).map(field => [field.name,field]));
+  const {opens, closes, url, track, audience, application_label} = Object.fromEntries(Array.from(form.elements).filter(field => field.name).map(field => [field.name,field]));
   editor.hidden = false;
   form.hidden = true;
   status.textContent = '시즌을 불러오는 중이에요.';
@@ -572,26 +575,24 @@ async function setupRecruitmentEditor(classes) {
     status.textContent = '모집 설정을 불러오지 못했어요. 페이지를 다시 열어주세요.';
     return;
   }
-  const byClass = new Map(classes.map(row => [row.id,row]));
-  const choices = new Map();
   const saved = new Map(listings.data.map(row => [row.season_id,row]));
-  showSeasonOverview(classes,seasons.data,saved,sessions.data);
-  const first = new Map();
-  for (const row of sessions.data) if (!first.has(row.season_id)) first.set(row.season_id,row.starts_at);
-  for (const row of seasons.data) {
-    if (!first.has(row.id)) continue;
-    const course = byClass.get(row.class_id);
-    const title = course.name + ' / ' + row.name;
-    choices.set(row.id, {season_id:row.id,title,venue:course.organization_name,first_session:first.get(row.id)});
-    if (row.class_id === params.get('class_id')) season.dataset.preselected = row.id;
-    season.add(new Option(course.organization_name + ' / ' + title,row.id));
-  }
-  if (!choices.size) {
-    status.textContent = '수업 일정이 있는 시즌을 개설하면 모집 기간을 설정할 수 있어요.';
+  if (!editingRecruitment) {
+    editor.hidden = true;
+    get('class-overview').hidden = false;
+    showSeasonOverview(classes,seasons.data,saved,sessions.data);
     return;
   }
+  const selected = seasons.data.find(row => row.id === params.get('season_id'));
+  const course = classes.find(row => row.id === selected?.class_id);
+  const firstSession = sessions.data.find(row => row.season_id === selected?.id);
+  if (!course || !firstSession) {
+    status.textContent = '모집을 설정할 수 있는 담당 시즌을 찾지 못했어요.';
+    return;
+  }
+  const selectedListing = {season_id:selected.id,title:course.name + ' / ' + selected.name,venue:course.organization_name,first_session:firstSession.starts_at};
+  get('recruitment-title').textContent = selectedListing.title + ' / ' + selectedListing.venue;
   function fill() {
-    const listing = saved.get(season.value);
+    const listing = saved.get(selected.id);
     opens.value = listing?.opens_on || koreaDate.format(new Date());
     closes.value = listing?.closes_on || '';
     url.value = listing?.application_url || '';
@@ -611,10 +612,6 @@ async function setupRecruitmentEditor(classes) {
     const visibility = today < listing.opens_on ? '공개 예정' : today > listing.closes_on ? '모집 마감' : '모집 중';
     state.textContent = visibility + ' | ' + listing.opens_on + ' ~ ' + listing.closes_on;
   }
-  const requestedSeason = params.get('season_id');
-  if (choices.has(requestedSeason)) season.value = requestedSeason;
-  else if (season.dataset.preselected) season.value = season.dataset.preselected;
-  season.addEventListener('change',fill);
   fill();
   form.hidden = false;
   form.addEventListener('invalid', () => {
@@ -628,14 +625,12 @@ async function setupRecruitmentEditor(classes) {
     }
     const button = form.querySelector('button');
     if (button.disabled) return;
-    const listing = {...choices.get(season.value), opens_on:opens.value, closes_on:closes.value, application_url:url.value,track:track.value,audience:audience.value.trim() || null,application_label:application_label.value.trim() || null};
+    const listing = {...selectedListing, opens_on:opens.value, closes_on:closes.value, application_url:url.value,track:track.value,audience:audience.value.trim() || null,application_label:application_label.value.trim() || null};
     button.disabled = true;
-    season.disabled = true;
     try {
       const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url,track,audience,application_label').single();
       if (error) throw error;
       saved.set(data.season_id,data);
-      showSeasonOverview(classes,seasons.data,saved,sessions.data);
       showSavedState(data);
       status.replaceChildren('모집 설정을 저장했어요. ');
       const link = textNode('a','신청 가능한 클래스 보기');
@@ -645,7 +640,6 @@ async function setupRecruitmentEditor(classes) {
       status.textContent = '저장하지 못했어요. 강사 권한과 입력값을 확인해주세요.';
     } finally {
       button.disabled = false;
-      season.disabled = false;
     }
   });
 }
