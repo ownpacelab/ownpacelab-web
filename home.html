@@ -16,7 +16,7 @@ header{position:relative;display:flex;align-items:center;gap:.7rem;padding:1rem 
 a{color:var(--green);text-underline-offset:.2em}
 button{font:inherit;cursor:pointer}
 button:disabled{opacity:.65}
-.login,.menu summary{display:inline-flex;align-items:center;min-height:2.75rem;padding:.35rem .6rem;background:none;border:0;color:var(--green);font-weight:700}
+.login,.menu summary{display:inline-flex;align-items:center;min-height:2.75rem;padding:.35rem .6rem;background:none;border:0;color:var(--green);font-weight:var(--fw-bold)}
 .menu summary{cursor:pointer;list-style:none;gap:.4rem}
 .menu summary::-webkit-details-marker{display:none}
 .menu nav{position:absolute;right:0;top:calc(100% + .25rem);z-index:1;min-width:12rem;padding:.45rem;background:#FFFFFF;border:1px solid var(--line);border-radius:.45rem}
@@ -24,24 +24,24 @@ button:disabled{opacity:.65}
 .menu nav a:hover{background:var(--paper)}
 
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(2.4rem,7.5vw,4.5rem);line-height:1.2;letter-spacing:-.07em}
-h2{font-size:1.55rem;letter-spacing:-.04em}
-h3{font-size:1.1rem}
+h1{font-size:var(--fs-title);line-height:1.2;letter-spacing:var(--ls-tight)}
+h2{font-size:var(--fs-section);letter-spacing:var(--ls-tight)}
+h3{font-size:var(--fs-item)}
 
 
-.cta{display:inline-flex;min-height:2.75rem;align-items:center;padding:.45rem .8rem;background:var(--green);color:#fff;border-radius:.35rem;text-decoration:none;font-weight:750}
+.cta{display:inline-flex;min-height:2.75rem;align-items:center;padding:.45rem .8rem;background:var(--green);color:#fff;border-radius:.35rem;text-decoration:none;font-weight:var(--fw-bold)}
 .section{padding:1.45rem 0;border-top:1px solid var(--line)}
 .locations,.manage{display:grid;gap:.8rem;margin-top:1rem}
 .locations article,.manage article{padding:.85rem 0;border-bottom:1px solid var(--line)}
-.locations .region{font-size:.88rem;color:var(--green);font-weight:750}
+.locations .region{font-size:var(--fs-meta);color:var(--green);font-weight:var(--fw-bold)}
 .locations a,.manage a{display:inline-block;margin-top:.35rem;padding:.25rem 0}
-footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
+footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:var(--fs-small)}
 #notice{margin:.6rem 0;color:var(--muted)}
 :focus-visible{outline:3px solid var(--green);outline-offset:3px}
 [hidden]{display:none!important}
 @media(min-width:42rem){.locations,.manage{grid-template-columns:1fr 1fr}}
 .page {padding:clamp(2rem,6vw,4rem) 0 1rem}
-.page h1 {font-size:clamp(2rem,6vw,3rem);margin-bottom:1rem}
+.page h1 {font-size:var(--fs-title);margin-bottom:1rem}
 .page .section + .section {margin-top:.8rem}
 .account-actions {display:flex;gap:1rem;align-items:center;margin-top:1rem}
 .brand span,.brand small {display:block;line-height:1.25}
@@ -50,9 +50,9 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
 .site-footer {border-top:1px solid var(--line);display:grid;gap:.8rem;padding-top:1.2rem}
 .site-footer nav,.site-footer address {display:flex;gap:.5rem 1rem;flex-wrap:wrap;font-style:normal}
 .site-footer a {display:inline-flex;align-items:center;min-height:2.75rem}
-#creation summary {font-size:1.2rem;font-weight:750;cursor:pointer;color:var(--green)}
+#creation summary {font-size:var(--fs-item);font-weight:var(--fw-bold);cursor:pointer;color:var(--green)}
 #class-form {display:grid;gap:.8rem;max-width:32rem;margin-top:1rem}
-#class-form label {display:grid;gap:.25rem;font-weight:700;min-width:0}
+#class-form label {display:grid;gap:.25rem;font-weight:var(--fw-bold);min-width:0}
 #class-form input {min-height:2.8rem;inline-size:100%;min-width:0;font:inherit;color:var(--ink);background:#FFFFFF;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem}
 .schedule-fields {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
 #class-form button {justify-self:start;border:0}
@@ -62,7 +62,7 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
 #manage-page>.cta{margin-top:1rem}
 body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays{border:0;padding:0;margin:0}
-.weekdays legend{font-weight:700;margin-bottom:.35rem}
+.weekdays legend{font-weight:var(--fw-bold);margin-bottom:.35rem}
 .weekdays div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem}
 #class-form .weekdays label{position:relative;display:block}
 #class-form .weekdays input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-12">
+<link rel="stylesheet" href="./shell.css?v=ds-15">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -217,21 +217,24 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <div id="letters-page" class="page" hidden>
     <div class="letters-masthead">
       <h1>복습 레터</h1>
-      <p class="letters-dek">수업이 끝나면 잊히기 쉬운 감각이 있어요. 코치가 그날 짚은 기준을 글로 다시 보내드려요. 읽고, 3분 타이머로 바로 연습하면 다음 수업에서 몸이 먼저 기억해요.</p>
+      <p class="letters-dek">수업에서 짚은 기준을 글로 다시 정리해 보내드려요. 읽고 3분 타이머로 바로 연습해요.</p>
     </div>
     <nav class="letter-levels" aria-label="복습 레터 단계">
       <a id="basics-level" href="./letters.html?level=basics">기본기</a>
       <a id="intermediate-level" href="./letters.html?level=intermediate">실전</a>
     </nav>
     <section id="basics-letters" class="letter-level" aria-labelledby="basics-level">
+      <!-- Each entry carries data-access="free" or "locked"; the access code only flips that attribute. -->
       <ol class="letter-index">
         <li>
-          <a class="letter-entry letter-issue" href="./?page=letter&amp;letter=straight-week-1">
-            <span class="letter-issue-body">
-              <span class="letter-issue-meta">호신복싱 1주차</span>
-              <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
-              <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
-              <span class="letter-issue-read">오운랩 코치 · 3분 분량</span>
+          <a class="letter-issue" data-access="free" href="./?page=letter&amp;letter=straight-week-1">
+            <span class="letter-issue-meta">호신복싱 · 1주차</span>
+            <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
+            <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
+            <span class="letter-issue-foot">
+              <span>3분 분량</span>
+              <span class="letter-access letter-access-free">무료로 읽기</span>
+              <span class="letter-access letter-access-locked"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>구독 레터</span>
             </span>
           </a>
         </li>
@@ -247,10 +250,77 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <div id="account-page" class="page" hidden>
     <h1>마이페이지</h1>
     <p id="account-status" class="section-note">카카오로 로그인하면 내 계정과 수업을 확인할 수 있어요.</p>
+    <form id="profile-form" class="profile-form" hidden>
+      <div class="profile-photo-row">
+        <span class="profile-avatar" id="profile-avatar" aria-hidden="true">O</span>
+        <div class="profile-photo-actions">
+          <label class="profile-link-button" for="profile-photo">사진 올리기</label>
+          <input id="profile-photo" class="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
+          <button id="profile-photo-remove" class="profile-link-button is-quiet" type="button" hidden>사진 지우기</button>
+        </div>
+      </div>
+      <label class="profile-field" for="profile-nickname">닉네임</label>
+      <input id="profile-nickname" name="nickname" maxlength="20" autocomplete="nickname" required>
+      <p class="profile-note">수업과 출석에서 이 이름으로 보여요. 코치가 알아볼 수 있는 이름이면 좋아요.</p>
+      <label class="profile-field" for="profile-intro" id="profile-intro-label" hidden>코치 소개</label>
+      <textarea id="profile-intro" name="intro" rows="4" maxlength="400" hidden></textarea>
+      <p class="profile-note" id="profile-intro-note" hidden>내가 맡은 모든 클래스 페이지에 이 소개가 똑같이 보여요.</p>
+      <button class="ui-button ui-primary" type="submit">저장</button>
+      <p id="profile-status" class="profile-note" role="status"></p>
+    </form>
+    <section id="member-details" class="member-details" aria-labelledby="member-details-title" hidden>
+      <h2 id="member-details-title">수업 참고 정보</h2>
+      <p id="member-details-intro" class="profile-note">담당 코치만 볼 수 있어요. 수업 안내와 강도 조절에만 써요.</p>
+      <form id="member-details-form" class="member-details-form">
+        <label><span>휴대전화 번호</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
+        <label><span>이메일 <small>(선택)</small></span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
+        <div class="member-details-pair">
+          <label><span>출생연도 <small>(선택)</small></span><input name="birth_year" type="number" inputmode="numeric" min="1930" max="2020" placeholder="예: 1994"></label>
+          <label><span>성별 <small>(선택)</small></span><select name="gender"><option value="">선택 안 함</option><option value="female">여성</option><option value="male">남성</option></select></label>
+        </div>
+        <fieldset class="member-details-choice">
+          <legend>복싱이나 운동 경험</legend>
+          <label><input type="radio" name="experience" value="none" required> 처음이에요</label>
+          <label><input type="radio" name="experience" value="some"> 조금 해봤어요</label>
+          <label><input type="radio" name="experience" value="regular"> 꾸준히 해왔어요</label>
+        </fieldset>
+        <label><span>코치가 알아야 할 부상이나 몸 상태 <small>(선택)</small></span><textarea name="health_note" rows="3" maxlength="300" placeholder="예: 오른쪽 어깨 수술 이력, 허리 디스크"></textarea></label>
+        <label class="member-details-consent" id="health-consent" hidden><input name="health_consent" type="checkbox"> 적어 준 몸 상태를 담당 코치가 수업 강도 조절에 참고하는 데 동의해요.</label>
+        <label class="member-details-consent"><input name="consent" type="checkbox" required> 위 정보를 오운랩 수업 안내와 진행에 쓰는 데 동의해요. 수강이 끝나고 1년이 지나면 지워요.</label>
+        <div class="member-details-actions">
+          <button class="ui-button ui-primary" type="submit">저장</button>
+          <button id="member-details-delete" class="profile-link-button is-quiet" type="button" hidden>정보 지우기</button>
+        </div>
+        <p id="member-details-status" class="profile-note" role="status"></p>
+      </form>
+    </section>
     <div class="account-actions">
       <a id="open-class" href="./pilot.html" hidden>내 수업 열기</a>
       <button id="logout" class="login" type="button" hidden>로그아웃</button>
     </div>
+    <section id="my-orders" class="my-orders" aria-labelledby="my-orders-title" hidden>
+      <h2 id="my-orders-title">신청과 결제</h2>
+      <ul id="my-order-list" class="my-order-list"></ul>
+    </section>
+  </div>
+  <div id="refund-page" class="page policy-page" hidden>
+    <h1>환불 규정</h1>
+    <p class="section-note">오운랩 수업료와 레터 멤버십의 환불 기준이에요.</p>
+    <h2>수업료</h2>
+    <ol>
+      <li>첫 수업 전날까지 취소하면 전액 환불해요.</li>
+      <li>수업 시작 후에는 전체 회차의 절반이 지나기 전까지 남은 회차만큼 환불해요.</li>
+      <li>전체 회차의 절반이 지난 뒤에는 환불되지 않아요.</li>
+      <li>최소 인원이 모이지 않아 개강하지 않으면 전액 환불해요.</li>
+    </ol>
+    <h2>레터 멤버십</h2>
+    <ol>
+      <li>결제 후 7일 안에 유료 레터를 열람하지 않았다면 전액 환불해요.</li>
+      <li>유료 레터를 한 편이라도 열람했다면 해당 월은 환불되지 않아요.</li>
+      <li>3개월권은 아직 시작하지 않은 달만큼 환불해요.</li>
+    </ol>
+    <h2>환불 방법</h2>
+    <p>카카오톡 채널이나 이메일로 요청해주세요. 요청한 날부터 3영업일 안에 결제한 수단으로 돌려드려요. 카드 결제는 카드 취소로, 계좌이체는 입금한 계좌로 보내드려요.</p>
   </div>
   <div id="manage-page" class="page" hidden>
     <div class="admin-page-header">
@@ -259,6 +329,17 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
+      <section id="deposit-orders" class="deposit-orders" aria-labelledby="deposit-orders-title" hidden>
+        <h2 id="deposit-orders-title" class="ops-heading">입금 확인</h2>
+        <p class="section-note">통장에 같은 이름과 금액이 들어왔으면 '입금 확인'을 눌러주세요. 수업은 바로 등록되고, 멤버십은 바로 열려요.</p>
+        <ul id="deposit-order-list" class="deposit-order-list"></ul>
+        <p id="deposit-order-status" class="section-note" role="status"></p>
+        <details id="paid-orders" class="paid-orders" hidden>
+          <summary>최근 결제 · 환불 처리</summary>
+          <p class="section-note">통장에서 돈을 먼저 돌려보낸 뒤 '환불 처리'를 눌러주세요. 수업 등록이나 멤버십 기간이 함께 풀려요.</p>
+          <ul id="paid-order-list" class="deposit-order-list"></ul>
+        </details>
+      </section>
       <nav id="operations-navigation" class="letter-levels" aria-label="운영 메뉴" hidden>
         <a id="operations-classes-link" href="./manage.html">수업</a>
         <a id="operations-waitlist-link" href="./manage.html?tab=recruitment">모집</a>
@@ -304,6 +385,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <section id="legacy-classes" hidden>
           <h2>테스트 클래스</h2>
           <ul id="legacy-class-list" class="season-overview"></ul>
+        </section>
+        <section id="letter-import" class="letter-import" aria-labelledby="letter-import-title" hidden>
+          <h2 id="letter-import-title" class="ops-heading">복습 레터 가져오기</h2>
+          <p class="section-note">레터 JSON 파일을 고르면 DB에 저장해요. 본문은 저장소(GitHub)에 올리지 않고 잠긴 상태로만 보관돼요. 같은 slug는 새 내용으로 바뀌어요.</p>
+          <input id="letter-import-file" type="file" accept="application/json,.json">
+          <p id="letter-import-status" class="section-note" role="status"></p>
         </section>
         <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
           <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
@@ -492,6 +579,21 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <p id="recruitment-share-status" class="section-note" role="status"></p>
   <p id="notice" role="status"></p>
 </main>
+<dialog id="details-dialog" aria-labelledby="details-dialog-title">
+  <div class="login-dialog-heading">
+    <h2 id="details-dialog-title">신청 전에 알려주세요</h2>
+    <form method="dialog"><button type="submit" class="secondary-action">닫기</button></form>
+  </div>
+  <p class="details-dialog-note">처음 한 번만 적으면 돼요. 마이페이지에서 언제든 고칠 수 있어요.</p>
+  <div id="details-dialog-body"></div>
+</dialog>
+<dialog id="order-dialog" class="order-dialog" aria-labelledby="order-dialog-title">
+  <div class="login-dialog-heading">
+    <h2 id="order-dialog-title">수업 신청</h2>
+    <form method="dialog"><button type="submit" class="secondary-action">닫기</button></form>
+  </div>
+  <div id="order-dialog-body"></div>
+</dialog>
 <dialog id="login-dialog" aria-labelledby="login-dialog-title" aria-describedby="login-dialog-description">
   <div class="login-dialog-heading">
     <h2 id="login-dialog-title">오운랩 로그인</h2>
@@ -499,11 +601,19 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <p id="login-dialog-description">카카오 계정으로 오운랩에 로그인할 수 있어요.</p>
   <button id="kakao-continue" class="cta" type="button">카카오로 로그인</button>
+  <details class="email-login">
+    <summary>이메일로 로그인</summary>
+    <form id="email-login-form" class="recruitment-form">
+      <label>이메일<input name="email" type="email" autocomplete="username" required></label>
+      <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="ui-button ui-outline is-block">로그인</button>
+    </form>
+  </details>
   <p id="login-dialog-status" role="status"></p>
 </dialog>
 <footer class="site-footer">
   <strong>OWN PACE LAB</strong>
-  <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
+  <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="./home.html?page=refund">환불 규정</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
   <nav class="mobile-nav" aria-label="하단 메뉴">
     <a href="../../" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
     <a href="./classes.html" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
@@ -563,8 +673,10 @@ const login = get('login');
 const menu = get('menu');
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
 const file = location.pathname.split('/').pop();
-const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
 const params = new URLSearchParams(location.search);
+const fileRoute = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
+// Policy pages ride on the home shell (?page=refund) so the deploy needs no new file.
+const route = fileRoute === 'home' && params.get('page') === 'refund' ? 'refund' : fileRoute;
 const level = params.get('level');
 const managingClasses = route === 'manage';
 const selectedSeasonId = managingClasses ? params.get('season_id') : null;
@@ -944,7 +1056,12 @@ async function showWorkspaceOverview(course, season, rows) {
     total = enrolled.data.length;
     get('ws-students-title').textContent = '수강생 ' + total + '명';
     if (total) {
-      get('ws-roster-list').replaceChildren(...enrolled.data.map(member => textNode('li',member.display_name)));
+      get('ws-roster-list').replaceChildren(...enrolled.data.map(member => {
+        const item = textNode('li',member.display_name);
+        item.dataset.member = member.student_id;
+        return item;
+      }));
+      showMemberDetails(enrolled.data.map(member => member.student_id));
       get('ws-roster').hidden = false;
     }
     if (!records.error) for (const record of records.data) counts.set(record.session_id,(counts.get(record.session_id) || 0) + 1);
@@ -1261,10 +1378,23 @@ function deadlineBadge(facts) {
 // Apply links for own classes ask for Kakao login first (existing flow), then go to the group's application page.
 // Center classes take sign-ups on the center's own page, so they go straight there without the Kakao step.
 function applyLink(row, label, className) {
-  const link = programLink(label,row.application_url?.startsWith('https://') ? row.application_url : '#',className + ' cls-apply-button');
+  const paysHere = row.pay_on_site === true && Number.isFinite(row.fee_krw) && row.fee_krw > 0;
+  const link = programLink(label,paysHere ? '#apply' : row.application_url?.startsWith('https://') ? row.application_url : '#',className + ' cls-apply-button');
   link.dataset.listing = row.season_id;
   const direct = programForListing(row)?.kind === 'center';
   link.addEventListener('click',event => {
+    // Own classes that take payment here: apply and see the deposit guide on this site.
+    // A first application asks for class reference details before the order.
+    if (paysHere) {
+      event.preventDefault();
+      if (!signedIn) openLogin('apply',row.season_id);
+      else if (!askMemberDetails(() => openOrder(row))) openOrder(row);
+      return;
+    }
+    if (signedIn && !direct && link.getAttribute('href') !== '#' && askMemberDetails(link.href)) {
+      event.preventDefault();
+      return;
+    }
     if ((signedIn || direct) && link.getAttribute('href') !== '#') return;
     event.preventDefault();
     if (!signedIn) openLogin('apply',row.season_id);
@@ -1970,7 +2100,7 @@ async function showRecruitment(url, key) {
   const endpoint = new URL('/rest/v1/pilot_recruitment', url);
   const query = endpoint.searchParams;
   const fields = 'season_id,title,venue,first_session,closes_on,application_url,track,audience,application_label,weekly_days,poster_url,class_description,fee_krw,capacity';
-  query.set('select',fields + ',min_headcount,coach_names');
+  query.set('select',fields + ',min_headcount,coach_names,pay_on_site');
   query.set('opens_on','lte.' + today);
   query.set('or','(closes_on.is.null,closes_on.gte.' + today + ')');
   query.set('order','closes_on.asc,season_id.asc');
@@ -1982,8 +2112,8 @@ async function showRecruitment(url, key) {
   let data;
   try {
     let response = await fetch(endpoint, {headers:{apikey:key}, signal:controller.signal});
-    // Newer columns (min_headcount, coach_names) may not be applied yet: drop them one at a time and ask again.
-    for (const select of [fields + ',min_headcount',fields]) {
+    // Newer columns (min_headcount, coach_names, pay_on_site) may not be applied yet: drop them one at a time and ask again.
+    for (const select of [fields + ',min_headcount,coach_names',fields + ',min_headcount',fields]) {
       if (response.status !== 400) break;
       query.set('select',select);
       response = await fetch(endpoint, {headers:{apikey:key}, signal:controller.signal});
@@ -2126,6 +2256,484 @@ async function showRecruitment(url, key) {
   }
 }
 
+// Letter list from the database. The server decides who can read a body;
+// here we only label each letter so nobody taps into a lock by surprise.
+const letterCourses = {basics:{section:'basics-letters',label:'기본기'},'juns-corner':{section:'intermediate-letters',label:'준코너'}};
+function showGuestSwitch(asGuest) {
+  let note = get('letter-guest-switch');
+  if (!note) {
+    note = document.createElement('p');
+    note.id = 'letter-guest-switch';
+    note.className = 'section-note letter-guest-switch';
+    get(Object.values(letterCourses)[0].section).before(note);
+  }
+  const link = textNode('a',asGuest ? '코치 화면으로 돌아가기' : '방문자에게 보이는 화면 보기');
+  link.href = asGuest ? './letters.html' : './letters.html?view=guest';
+  note.replaceChildren(asGuest ? '지금 방문자 화면이에요. 잠긴 레터는 자물쇠로 보여요. ' : '코치는 모든 레터가 열려 보여요. ',link);
+}
+
+async function renderLetterIndex() {
+  const [list, viewer] = await Promise.all([
+    db.from('letters').select('slug,course,issue_no,week_no,stage,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no')
+      .then(result => result.error ? db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no') : result),
+    db.rpc('letter_viewer')
+  ]);
+  if (list.error || !list.data.length) return;
+  const real = viewer.error ? {} : viewer.data[0] || {};
+  // Coaches can see the list the way a signed-out visitor sees it (locks included).
+  const asGuest = real.is_coach && params.get('view') === 'guest';
+  const me = asGuest ? {} : real;
+  if (real.is_coach) showGuestSwitch(asGuest);
+  const open = row => row.is_free_preview || me.is_coach || me.membership_until || (me.active_member && (me.courses || []).includes(row.course));
+  for (const [course, {section, label}] of Object.entries(letterCourses)) {
+    const rows = list.data.filter(row => row.course === course);
+    if (!rows.length) continue;
+    const box = get(section);
+    let index = box.querySelector('.letter-index');
+    if (!index) {
+      index = document.createElement('ol');
+      index.className = 'letter-index';
+      box.querySelector('.empty-state')?.replaceWith(index);
+      if (!index.isConnected) box.prepend(index);
+    }
+    // Same markup as the static entry: data-access="free|locked" drives the label and the dimmed title.
+    index.replaceChildren(...rows.map(row => {
+      const free = Boolean(open(row));
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.className = 'letter-issue';
+      link.dataset.access = free ? 'free' : 'locked';
+      link.href = './?page=letter&letter=' + encodeURIComponent(row.slug) + (asGuest ? '&view=guest' : '');
+      const meta = textNode('span',label + (row.stage ? ' · ' + row.stage + '단계' : '') + ' · ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' · 초안' : ''));
+      meta.className = 'letter-issue-meta';
+      link.append(meta,textNode('h3',row.title));
+      if (row.subtitle) link.append(textNode('p',row.subtitle));
+      const foot = document.createElement('span');
+      foot.className = 'letter-issue-foot';
+      if (row.read_minutes) foot.append(textNode('span',row.read_minutes + '분 분량'));
+      const access = textNode('span',free ? (row.is_free_preview ? '무료로 읽기' : '읽기') : '구독 레터');
+      access.className = 'letter-access letter-access-' + (free ? 'free' : 'locked');
+      if (!free) access.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>');
+      foot.append(access);
+      link.append(foot);
+      item.append(link);
+      return item;
+    }));
+  }
+}
+
+// Payments. Bank transfer for now; the same orders switch to Toss (card, virtual account) later.
+const bankAccount = {bank:'카카오뱅크',number:'7942-36-82699',holder:'김*서'};
+const won = value => Number(value).toLocaleString('ko-KR') + '원';
+const deadlineFormat = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});
+const classRefundTerms = ['첫 수업 전날까지는 전액 돌려드려요.','그 뒤로는 전체 회차의 절반이 지나기 전까지 남은 회차만큼 돌려드려요.','절반이 지난 뒤에는 환불이 어려워요.','최소 인원이 모이지 않아 개강하지 않으면 전액 돌려드려요.','환불은 요청한 날부터 3영업일 안에 입금한 계좌로 보내드려요.'];
+
+function depositGuide(order) {
+  const box = document.createElement('div');
+  box.className = 'deposit-guide';
+  const rows = document.createElement('dl');
+  const copy = textNode('button','복사');
+  copy.type = 'button';
+  copy.className = 'secondary-action deposit-copy';
+  copy.addEventListener('click',() => navigator.clipboard?.writeText(bankAccount.number.replace(/-/g,'')).then(() => { copy.textContent = '복사했어요'; }).catch(() => {}));
+  for (const [label,value,extra] of [['입금 계좌',bankAccount.bank + ' ' + bankAccount.number + ' (' + bankAccount.holder + ')',copy],['금액',won(order.amount_krw)],['입금자명',order.depositor_name],['입금 기한',deadlineFormat.format(new Date(order.expires_at))]]) {
+    const entry = document.createElement('div');
+    const dd = textNode('dd',value);
+    if (extra) dd.append(' ',extra);
+    entry.append(textNode('dt',label),dd);
+    rows.append(entry);
+  }
+  box.append(rows,textNode('p','기한 안에 입금이 확인되지 않으면 신청이 자동으로 취소되고, 자리는 다음 분께 돌아가요.'));
+  return box;
+}
+
+// Toss Payments: card and easy pay. Only the public client key lives here; the secret key is a
+// Supabase Edge Function secret (supabase/functions/toss-confirm). Empty key = bank transfer only.
+const tossClientKey = 'test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm';
+// A test key charges nobody, so a confirmed test payment would enroll for free. Until the live key
+// is set, only email-login accounts (the payment review account) see the card option.
+const tossAvailable = () => Boolean(tossClientKey) && (tossClientKey.startsWith('live_') || currentUserProvider === 'email');
+const membershipRefundTerms = ['결제 후 7일 안에 유료 레터를 열지 않았다면 전액 돌려드려요.','유료 레터를 한 편이라도 열었다면 그달은 환불되지 않아요.','3개월권은 아직 시작하지 않은 달만큼 돌려드려요.'];
+let tossLoading;
+function loadToss() {
+  tossLoading ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://js.tosspayments.com/v2/standard';
+    script.onload = () => window.TossPayments ? resolve(window.TossPayments) : reject(new Error('Toss SDK missing'));
+    script.onerror = () => { tossLoading = null; reject(new Error('Toss SDK failed')); };
+    document.head.append(script);
+  });
+  return tossLoading;
+}
+
+// item: {kind:'class', row} or {kind:'membership', months}
+function openOrder(row, item = {kind:'class', row}) {
+  const dialog = get('order-dialog');
+  const body = get('order-dialog-body');
+  const isClass = item.kind === 'class';
+  let months = item.months || 1;
+  const amount = () => isClass ? row.fee_krw : 4900 * months;
+  get('order-dialog-title').textContent = isClass ? '수업 신청' : '레터 멤버십';
+  const form = document.createElement('form');
+  form.className = 'recruitment-form order-form';
+  const summary = document.createElement('dl');
+  summary.className = 'order-summary';
+  const price = textNode('dd',won(amount()));
+  for (const [label,value] of [[isClass ? '수업' : '상품',isClass ? row.title : '모든 복습 레터 열람'],[isClass ? '수강료' : '금액',price]]) {
+    const entry = document.createElement('div');
+    entry.append(textNode('dt',label),value instanceof Node ? value : textNode('dd',value));
+    summary.append(entry);
+  }
+  form.append(summary);
+  if (!isClass) {
+    const select = document.createElement('select');
+    select.name = 'months';
+    for (const [value,text] of [[1,'1개월 4,900원'],[3,'3개월 14,700원']]) {
+      const option = textNode('option',text);
+      option.value = value;
+      option.selected = value === months;
+      select.append(option);
+    }
+    select.addEventListener('change',() => {
+      months = Number(select.value);
+      price.textContent = won(amount());
+      widgets?.setAmount({currency:'KRW',value:amount()}).catch(() => {});
+    });
+    const label = textNode('label','기간');
+    label.append(select);
+    form.append(label);
+  }
+  // Payment method: card / easy pay through Toss, or bank transfer with a coach check.
+  const methods = document.createElement('fieldset');
+  methods.className = 'order-methods';
+  methods.append(textNode('legend','결제 방법'));
+  const choices = tossAvailable() ? [['toss','카드·간편결제'],['bank-transfer','계좌이체']] : [['bank-transfer','계좌이체']];
+  for (const [value,text] of choices) {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'method';
+    radio.value = value;
+    radio.checked = value === choices[0][0];
+    label.append(radio,' ' + text);
+    methods.append(label);
+  }
+  if (choices.length > 1) form.append(methods);
+  const toss = document.createElement('div');
+  toss.className = 'order-toss';
+  const tossMethods = document.createElement('div');
+  tossMethods.id = 'toss-payment-methods';
+  const tossAgreement = document.createElement('div');
+  tossAgreement.id = 'toss-agreement';
+  toss.append(tossMethods,tossAgreement);
+  const bank = document.createElement('div');
+  bank.className = 'order-bank';
+  const depositor = document.createElement('input');
+  depositor.name = 'depositor';
+  depositor.maxLength = 40;
+  depositor.autocomplete = 'name';
+  const depositorLabel = textNode('label','입금자명');
+  depositorLabel.append(depositor);
+  const receipt = document.createElement('input');
+  receipt.name = 'cash_receipt';
+  receipt.inputMode = 'numeric';
+  receipt.maxLength = 20;
+  receipt.placeholder = '010-0000-0000';
+  receipt.autocomplete = 'tel';
+  // Cash receipt for every bank transfer: personal (phone) or business (사업자번호).
+  const receiptKind = document.createElement('select');
+  receiptKind.name = 'cash_receipt_kind';
+  for (const [value,text] of [['personal','개인 소득공제 (휴대폰 번호)'],['business','사업자 지출증빙 (사업자번호)']]) {
+    const option = textNode('option',text);
+    option.value = value;
+    receiptKind.append(option);
+  }
+  receiptKind.addEventListener('change',() => {
+    const business = receiptKind.value === 'business';
+    receipt.placeholder = business ? '000-00-00000' : '010-0000-0000';
+    receipt.autocomplete = business ? 'off' : 'tel';
+    if (business) receipt.value = '';
+  });
+  const receiptLabel = textNode('label','현금영수증');
+  receiptLabel.append(receiptKind,receipt);
+  bank.append(depositorLabel,receiptLabel);
+  // Prefill the phone the member gave in their class details, when that table exists.
+  if (currentUserId) Promise.resolve(db.from('member_details').select('phone').eq('user_id',currentUserId).maybeSingle())
+    .then(({data}) => { if (data?.phone && !receipt.value && receiptKind.value === 'personal') receipt.value = data.phone; }).catch(() => {});
+  const terms = document.createElement('div');
+  terms.className = 'order-terms';
+  terms.append(textNode('p','환불 기준'));
+  const list = document.createElement('ul');
+  list.append(...(isClass ? classRefundTerms : membershipRefundTerms).map(text => textNode('li',text)));
+  terms.append(list);
+  const agree = document.createElement('label');
+  agree.className = 'order-agree';
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  check.required = true;
+  agree.append(check,' 환불 기준을 확인했어요.');
+  const submit = textNode('button','');
+  submit.type = 'submit';
+  submit.className = 'ui-button ui-primary is-block';
+  const status = textNode('p','');
+  status.className = 'section-note';
+  status.setAttribute('role','status');
+  form.append(toss,bank,terms,agree,submit,status);
+
+  let widgets = null;
+  const method = () => form.elements.method?.value || choices[0][0];
+  const showMethod = async () => {
+    const usingToss = method() === 'toss';
+    toss.hidden = !usingToss;
+    bank.hidden = usingToss;
+    depositor.required = receipt.required = !usingToss;
+    submit.textContent = usingToss ? won(amount()) + ' 결제하기' : '신청하고 입금 안내 받기';
+    if (!usingToss || widgets) return;
+    try {
+      const TossPayments = await loadToss();
+      const created = TossPayments(tossClientKey).widgets({customerKey:currentUserId});
+      await created.setAmount({currency:'KRW',value:amount()});
+      await Promise.all([
+        created.renderPaymentMethods({selector:'#toss-payment-methods',variantKey:'DEFAULT'}),
+        created.renderAgreement({selector:'#toss-agreement',variantKey:'AGREEMENT'})
+      ]);
+      widgets = created;
+    } catch {
+      status.textContent = '카드 결제창을 불러오지 못했어요. 계좌이체로 신청하거나 잠시 후 다시 열어주세요.';
+    }
+  };
+  methods.addEventListener('change',showMethod);
+  form.querySelector('select[name=months]')?.addEventListener('change',() => { if (method() === 'toss') submit.textContent = won(amount()) + ' 결제하기'; });
+
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    const usingToss = method() === 'toss';
+    if (usingToss && !widgets) { status.textContent = '결제창을 불러오는 중이에요. 잠시 후 다시 눌러주세요.'; return; }
+    submit.disabled = true;
+    status.textContent = '';
+    // p_method only for Toss, so bank transfer keeps working before db/payments_toss.sql is run.
+    const args = usingToss ? {p_depositor:null,p_cash_receipt:null,p_method:'toss'} : {p_depositor:depositor.value.trim(),p_cash_receipt:receipt.value.trim()};
+    const {data,error} = isClass
+      ? await db.rpc('create_class_order',{p_season:row.season_id,...args})
+      : await db.rpc('create_membership_order',{p_months:months,...args});
+    if (error) {
+      submit.disabled = false;
+      status.textContent = /full/i.test(error.message) ? '방금 자리가 모두 찼어요. 오픈 대기를 남겨주시면 다음 그룹을 열 때 먼저 알려드려요.'
+        : /enrolled/i.test(error.message) ? '이미 등록된 수업이에요. 마이페이지에서 확인할 수 있어요.'
+        : /function|schema/i.test(error.message) ? '아직 이 방법으로 신청을 받을 준비가 안 됐어요. 카카오톡으로 문의해주세요.'
+        : '신청하지 못했어요. 잠시 후 다시 눌러주세요.';
+      return;
+    }
+    if (isClass) window.ownpaceTrack?.('apply_click',row.season_id);
+    if (usingToss) {
+      // Toss sends the member back to 마이페이지 with paymentKey; that page asks the server to confirm.
+      const back = status => {
+        const url = new URL('./account.html',document.baseURI);
+        url.searchParams.set('toss',status);
+        return url.href;
+      };
+      try {
+        await widgets.setAmount({currency:'KRW',value:data.amount_krw});
+        await widgets.requestPayment({orderId:data.order_code,orderName:data.item_name,successUrl:back('success'),failUrl:back('fail')});
+      } catch (problem) {
+        submit.disabled = false;
+        status.textContent = problem?.code === 'USER_CANCEL' ? '결제를 취소했어요.' : '결제를 시작하지 못했어요. 다시 눌러주세요.';
+      }
+      return;
+    }
+    get('order-dialog-title').textContent = '입금하면 신청이 끝나요';
+    const done = depositGuide(data);
+    const account = arrowLink('마이페이지에서 다시 보기','./account.html','ui-text-link');
+    body.replaceChildren(done,account);
+  });
+  body.replaceChildren(form);
+  if (!dialog.open) dialog.showModal();
+  showMethod();
+}
+
+// Back from the Toss payment window (account.html?toss=success&paymentKey=…&orderId=…&amount=…).
+async function finishTossReturn() {
+  const status = params.get('toss');
+  if (!status) return;
+  const note = get('account-status');
+  const clean = () => history.replaceState(null,'','./account.html');
+  if (status === 'fail') {
+    note.textContent = params.get('code') === 'PAY_PROCESS_CANCELED' ? '결제를 취소했어요.' : '결제가 완료되지 않았어요. ' + (params.get('message') || '다시 시도해주세요.');
+    clean();
+    return;
+  }
+  note.textContent = '결제를 확인하고 있어요.';
+  const {data,error} = await db.functions.invoke('toss-confirm',{body:{paymentKey:params.get('paymentKey'),orderId:params.get('orderId'),amount:Number(params.get('amount'))}});
+  clean();
+  if (error || data?.status !== 'paid') {
+    note.textContent = '결제를 확인하지 못했어요. 카드에서 돈이 빠져나갔다면 카카오톡으로 알려주세요. 바로 확인해 드릴게요.';
+    return;
+  }
+  note.textContent = data.kind === 'membership' ? '결제가 끝났어요. 이제 모든 복습 레터를 읽을 수 있어요.' : '결제가 끝났어요. 수업에 등록됐어요.';
+}
+
+async function showMyOrders() {
+  const {data,error} = await db.from('orders').select('id,kind,item_name,amount_krw,status,method,depositor_name,expires_at,created_at').order('created_at',{ascending:false}).limit(10);
+  if (error || !data.length) return;
+  const labels = {paid:'입금 확인됨',canceled:'취소됨',refunded:'환불됨'};
+  get('my-order-list').replaceChildren(...data.map(order => {
+    const item = document.createElement('li');
+    // Card payments that never finished stay 'pending' at Toss's side; show them as unfinished, not as a deposit to make.
+    if (order.method === 'toss' && order.status === 'pending') return null;
+    const open = order.status === 'pending' && Date.parse(order.expires_at) > Date.now();
+    const state = open ? '입금 대기' : order.status === 'pending' ? '기한 지남' : order.status === 'paid' && order.method === 'toss' ? '결제 완료' : labels[order.status];
+    const head = textNode('p','');
+    head.append(textNode('strong',order.item_name),' · ' + won(order.amount_krw) + ' · ' + state);
+    item.append(head);
+    if (open) {
+      item.append(depositGuide(order));
+      const cancel = textNode('button','신청 취소');
+      cancel.type = 'button';
+      cancel.className = 'secondary-action';
+      // Two taps: someone who already sent money should message us instead of cancelling.
+      const warning = textNode('p','이미 입금하셨다면 취소하지 말고 카카오톡으로 알려주세요. 입금 전이라면 한 번 더 누르면 취소돼요.');
+      warning.className = 'section-note';
+      warning.hidden = true;
+      cancel.addEventListener('click',async () => {
+        if (warning.hidden) {
+          warning.hidden = false;
+          cancel.textContent = '입금 전이에요, 취소할게요';
+          return;
+        }
+        cancel.disabled = true;
+        const {error} = await db.rpc('cancel_my_order',{p_order:order.id});
+        if (error) { cancel.disabled = false; return; }
+        item.replaceChildren(textNode('p',order.item_name + ' 신청을 취소했어요.'));
+      });
+      item.append(warning,cancel);
+    } else if (order.status === 'canceled' || (order.status === 'pending' && !open)) {
+      const note = textNode('p','이미 입금하셨다면 카카오톡으로 알려주세요. 확인 후 등록해 드리거나 3영업일 안에 돌려드려요.');
+      note.className = 'section-note';
+      item.append(note);
+    } else if (order.status === 'refunded') {
+      const note = textNode('p','입금하신 계좌로 돌려드렸어요.');
+      note.className = 'section-note';
+      item.append(note);
+    }
+    return item;
+  }).filter(Boolean));
+  get('my-orders').hidden = !get('my-order-list').children.length;
+}
+
+async function showPaidOrders() {
+  const since = new Date(Date.now() - 60 * 864e5).toISOString();
+  const {data, error} = await db.from('orders').select('id,kind,item_name,amount_krw,depositor_name,method,paid_at').eq('status','paid').gte('paid_at',since).order('paid_at',{ascending:false}).limit(50);
+  if (error || !data.length) return;
+  const status = get('deposit-order-status');
+  get('paid-order-list').replaceChildren(...data.map(row => {
+    const item = document.createElement('li');
+    const text = textNode('p','');
+    text.append(textNode('strong',(row.depositor_name || '카드 결제') + ' · ' + won(row.amount_krw)),' ' + row.item_name + ' · ' + deadlineFormat.format(new Date(row.paid_at)) + ' 결제');
+    const refund = textNode('button','환불 처리');
+    refund.type = 'button';
+    refund.className = 'secondary-action';
+    refund.addEventListener('click',async () => {
+      if (refund.dataset.armed !== '1') {
+        refund.dataset.armed = '1';
+        refund.textContent = row.method === 'toss' ? '카드 취소했어요, 처리' : '돈을 보냈어요, 처리';
+        return;
+      }
+      refund.disabled = true;
+      const {error} = await db.rpc('close_order',{p_order:row.id,p_status:'refunded'});
+      if (error) { refund.disabled = false; status.textContent = '환불 처리를 하지 못했어요. 다시 눌러주세요.'; return; }
+      item.remove();
+      status.textContent = (row.depositor_name || '회원') + ' 님 환불을 기록했어요. ' + (row.kind === 'class' ? '수업 등록이 풀렸어요.' : '멤버십 기간이 줄었어요.');
+    });
+    item.append(text,refund);
+    return item;
+  }));
+  get('paid-orders').hidden = false;
+  get('deposit-orders').hidden = false;
+}
+
+async function showDepositOrders() {
+  showPaidOrders().catch(() => {});
+  const {data, error} = await db.rpc('coach_orders');
+  if (error || !data.length) return;
+  const status = get('deposit-order-status');
+  get('deposit-order-list').replaceChildren(...data.map(row => {
+    const item = document.createElement('li');
+    if (row.expired) item.className = 'is-expired';
+    const text = textNode('p','');
+    text.append(textNode('strong',row.depositor_name + ' · ' + won(row.amount_krw)),
+      ' ' + row.item_name + (row.member_name && row.member_name !== row.depositor_name ? ' · 회원 ' + row.member_name : '') +
+      (row.cash_receipt ? ' · 현금영수증 ' + (/^01/.test(row.cash_receipt) ? '소득공제 ' : '지출증빙 ') + row.cash_receipt : ' · 현금영수증 자진발급') +
+      ' · ' + (row.expired ? '기한 지남' : '기한 ' + deadlineFormat.format(new Date(row.expires_at))));
+    const actions = document.createElement('div');
+    actions.className = 'deposit-order-actions';
+    const confirm = textNode('button','입금 확인');
+    confirm.type = 'button';
+    confirm.className = 'ui-button ui-primary';
+    const drop = textNode('button','취소');
+    drop.type = 'button';
+    drop.className = 'secondary-action';
+    const decide = async (call, done) => {
+      confirm.disabled = drop.disabled = true;
+      const {error} = await call();
+      if (error) {
+        confirm.disabled = drop.disabled = false;
+        status.textContent = '처리하지 못했어요. 다시 눌러주세요.';
+        return;
+      }
+      item.remove();
+      status.textContent = row.depositor_name + ' 님 ' + done;
+    };
+    confirm.addEventListener('click',() => decide(() => db.rpc('confirm_order',{p_order:row.id}),row.kind === 'class' ? '수업에 등록했어요.' : '멤버십을 열었어요.'));
+    drop.addEventListener('click',() => decide(() => db.rpc('close_order',{p_order:row.id,p_status:'canceled'}),'신청을 취소했어요.'));
+    actions.append(confirm,drop);
+    item.append(text,actions);
+    return item;
+  }));
+  get('deposit-orders').hidden = false;
+}
+
+// Letter bodies are copyrighted, so they never live in the public repository. A coach picks the
+// private JSON file here and it goes straight into letters / letter_contents under coach RLS.
+function setupLetterImport() {
+  const input = get('letter-import-file');
+  const status = get('letter-import-status');
+  get('letter-import').hidden = false;
+  input.addEventListener('change',async () => {
+    const file = input.files[0];
+    if (!file) return;
+    status.textContent = '읽는 중이에요.';
+    let rows;
+    try {
+      const parsed = JSON.parse(await file.text());
+      rows = Array.isArray(parsed) ? parsed : parsed.letters;
+      if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
+    } catch {
+      status.textContent = 'JSON 파일을 읽지 못했어요. 레터 배열이 담긴 파일인지 확인해주세요.';
+      return;
+    }
+    const keys = ['slug','course','issue_no','week_no','stage','title','subtitle','read_minutes','author','status','published_at','is_free_preview','source','source_ref'];
+    const meta = [], bodies = [];
+    for (const row of rows) {
+      if (!row?.slug || !row.title || !row.course || !row.contents?.body_md) continue;
+      const item = {};
+      for (const key of keys) if (key in row) item[key] = row[key];
+      if (item.stage == null) delete item.stage;
+      meta.push(item);
+      bodies.push({slug:row.slug,body_md:row.contents.body_md,drills:row.contents.drills || [],videos:row.contents.videos || []});
+    }
+    if (!meta.length) { status.textContent = '가져올 레터가 없어요. slug, course, title, contents.body_md가 있어야 해요.'; return; }
+    status.textContent = meta.length + '편 저장하는 중이에요.';
+    let saved = await db.from('letters').upsert(meta,{onConflict:'slug'});
+    if (saved.error && /stage/.test(saved.error.message)) saved = await db.from('letters').upsert(meta.map(({stage,...rest}) => rest),{onConflict:'slug'});
+    if (saved.error) { status.textContent = '목록을 저장하지 못했어요: ' + saved.error.message; return; }
+    const body = await db.from('letter_contents').upsert(bodies,{onConflict:'slug'});
+    if (body.error) { status.textContent = '본문을 저장하지 못했어요: ' + body.error.message; return; }
+    const drafts = meta.filter(row => row.status !== 'published').length;
+    status.textContent = meta.length + '편을 저장했어요.' + (drafts ? ' 그중 ' + drafts + '편은 초안이라 코치에게만 보여요.' : '');
+    input.value = '';
+  });
+}
+
 async function showSiteStats() {
   const [summary, sources] = await Promise.all([db.rpc('site_event_summary',{p_days:7}), db.rpc('site_event_sources',{p_days:7})]);
   if (summary.error) return;
@@ -2141,6 +2749,263 @@ async function showSiteStats() {
     ? '유입: ' + sourceRows.map(row => row.source + ' ' + row.sessions + '명' + (row.applies ? ' (신청 클릭 ' + row.applies + ')' : '')).join(' · ')
     : '아직 기록된 방문이 없어요.';
   get('site-stats').hidden = false;
+}
+
+// Class reference details: asked once before the first application, editable on 마이페이지.
+let memberDetailsReady = false;
+let memberDetailsSaved = true;
+let pendingApplication;
+// next: the application URL to open, or a function to run, once the details are saved.
+function askMemberDetails(next) {
+  if (!memberDetailsReady || memberDetailsSaved) return false;
+  pendingApplication = next;
+  get('details-dialog-body').append(get('member-details-form'));
+  get('details-dialog').showModal();
+  return true;
+}
+
+async function setupMemberDetails(user) {
+  const {data,error} = await db.from('member_details').select('email,phone,birth_year,gender,experience,health_note').eq('user_id',user.id).maybeSingle();
+  if (error) return;
+  const form = get('member-details-form');
+  const status = get('member-details-status');
+  const field = name => form.elements.namedItem(name);
+  const healthConsent = get('health-consent');
+  const deleteButton = get('member-details-delete');
+  function fill(row) {
+    field('phone').value = row?.phone || '';
+    field('email').value = row?.email || user.email || '';
+    field('birth_year').value = row?.birth_year || '';
+    field('gender').value = row?.gender || '';
+    for (const radio of form.querySelectorAll('[name=experience]')) radio.checked = radio.value === row?.experience;
+    field('health_note').value = row?.health_note || '';
+    field('consent').checked = field('health_consent').checked = Boolean(row);
+    syncHealth();
+    deleteButton.hidden = !row;
+  }
+  function syncHealth() {
+    const filled = Boolean(field('health_note').value.trim());
+    healthConsent.hidden = !filled;
+    field('health_consent').required = filled;
+  }
+  field('health_note').addEventListener('input',syncHealth);
+  memberDetailsSaved = Boolean(data);
+  memberDetailsReady = true;
+  fill(data);
+  get('details-dialog').addEventListener('close',() => {
+    get('member-details').append(form);
+    pendingApplication = null;
+  });
+  if (route === 'account') get('member-details').hidden = false;
+
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    const phone = field('phone').value.replace(/[\s().-]/g,'');
+    const email = field('email').value.trim();
+    const note = field('health_note').value.trim();
+    if (!/^\+?[0-9]{8,15}$/.test(phone)) {
+      status.textContent = '휴대전화 번호를 확인해주세요.';
+      field('phone').focus();
+      return;
+    }
+    const button = form.querySelector('button[type=submit]');
+    button.disabled = true;
+    status.textContent = '저장 중이에요.';
+    const now = new Date().toISOString();
+    const row = {user_id:user.id,phone,email:email || null,birth_year:field('birth_year').value ? Number(field('birth_year').value) : null,
+      gender:field('gender').value || null,experience:form.querySelector('[name=experience]:checked').value,
+      health_note:note || null,health_consented_at:note ? now : null,consented_at:now,updated_at:now};
+    try {
+      const {error} = await db.from('member_details').upsert(row);
+      if (error) throw error;
+      memberDetailsSaved = true;
+      deleteButton.hidden = false;
+      status.textContent = '저장했어요.';
+      if (pendingApplication) {
+        const next = pendingApplication;
+        get('details-dialog').close();
+        if (typeof next === 'function') next();
+        else location.href = next;
+      }
+    } catch {
+      status.textContent = '저장하지 못했어요. 입력한 내용을 확인해주세요.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  deleteButton.addEventListener('click',async () => {
+    deleteButton.disabled = true;
+    const {error} = await db.from('member_details').delete().eq('user_id',user.id);
+    deleteButton.disabled = false;
+    if (error) {
+      status.textContent = '지우지 못했어요. 잠시 후 다시 시도해주세요.';
+      return;
+    }
+    memberDetailsSaved = false;
+    fill(null);
+    status.textContent = '수업 참고 정보를 지웠어요. 다음 신청 때 다시 여쭤볼게요.';
+  });
+}
+
+const experienceLabels = {none:'처음',some:'조금 해봄',regular:'꾸준히 해옴'};
+async function showMemberDetails(ids) {
+  if (!ids.length) return;
+  const {data,error} = await db.from('member_details').select('user_id,phone,birth_year,gender,experience,health_note').in('user_id',ids);
+  if (error) return;
+  for (const row of data) {
+    const item = get('ws-roster-list').querySelector('[data-member="' + row.user_id + '"]');
+    if (!item) continue;
+    const facts = [row.birth_year && row.birth_year + '년생',{female:'여',male:'남'}[row.gender],'경험 ' + experienceLabels[row.experience],row.phone].filter(Boolean);
+    item.append(textNode('small',facts.join(' · ')));
+    if (row.health_note) item.append(textNode('small','몸 상태: ' + row.health_note));
+  }
+}
+
+function showAvatar(target, nickname, url) {
+  if (url) {
+    const image = new Image();
+    image.alt = '';
+    image.decoding = 'async';
+    image.addEventListener('load',() => target.replaceChildren(image));
+    image.addEventListener('error',() => target.replaceChildren(Array.from(nickname.trim())[0] || 'O'));
+    image.src = url;
+  } else {
+    target.replaceChildren(Array.from(nickname.trim())[0] || 'O');
+  }
+}
+
+// Center-crops to a square and shrinks to 512px JPEG in the browser, so only a small file is stored.
+async function squareAvatar(file) {
+  let source;
+  try {
+    source = await createImageBitmap(file,{imageOrientation:'from-image'});
+  } catch {
+    source = await new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = URL.createObjectURL(file);
+    });
+  }
+  const width = source.width || source.naturalWidth;
+  const height = source.height || source.naturalHeight;
+  const side = Math.min(width,height);
+  const size = Math.min(512,side);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#FFFFFF';
+  context.fillRect(0,0,size,size);
+  context.drawImage(source,(width - side) / 2,(height - side) / 2,side,side,0,0,size,size);
+  source.close?.();
+  const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',.85));
+  if (!blob) throw new Error('resize');
+  return blob;
+}
+
+async function setupProfile(user, kakaoName) {
+  const {data,error} = await db.from('profiles').select('nickname,avatar_url,coach_name,bio').eq('user_id',user.id).maybeSingle();
+  if (error) return;
+  const profile = {nickname:data?.nickname || '',avatar_url:data?.avatar_url || null};
+  const introInput = get('profile-intro');
+  const isCoach = Boolean(data?.coach_name);
+  for (const id of ['profile-intro-label','profile-intro','profile-intro-note']) get(id).hidden = !isCoach;
+  introInput.value = data?.bio || '';
+  const form = get('profile-form');
+  const status = get('profile-status');
+  const nicknameInput = get('profile-nickname');
+  const photoInput = get('profile-photo');
+  const removeButton = get('profile-photo-remove');
+  const shownName = () => profile.nickname || kakaoName;
+  function render() {
+    get('profile-name').textContent = shownName();
+    showAvatar(get('profile-initial'),shownName(),profile.avatar_url);
+    showAvatar(get('profile-avatar'),shownName(),profile.avatar_url);
+    removeButton.hidden = !profile.avatar_url;
+    photoInput.previousElementSibling.textContent = profile.avatar_url ? '사진 바꾸기' : '사진 올리기';
+  }
+  async function save(fields) {
+    const {error} = await db.from('profiles').upsert({user_id:user.id,...fields,updated_at:new Date().toISOString()});
+    if (error) throw error;
+    Object.assign(profile,fields);
+  }
+  const storageKey = url => url?.split('/storage/v1/object/public/avatars/')[1];
+  async function removeStored(url) {
+    const key = storageKey(url);
+    if (key && key.startsWith(user.id + '/')) await db.storage.from('avatars').remove([key]).catch(() => {});
+  }
+  nicknameInput.value = shownName();
+  render();
+  if (route === 'account') form.hidden = false;
+
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    const nickname = nicknameInput.value.trim();
+    if (!nickname) {
+      status.textContent = '닉네임을 입력해주세요.';
+      return;
+    }
+    const button = form.querySelector('button[type=submit]');
+    button.disabled = true;
+    status.textContent = '저장 중이에요.';
+    try {
+      await save(isCoach ? {nickname,bio:introInput.value.trim() || null} : {nickname});
+      nicknameInput.value = nickname;
+      render();
+      status.textContent = '저장했어요.';
+    } catch {
+      status.textContent = '저장하지 못했어요. 20자 이내로 다시 시도해주세요.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  photoInput.addEventListener('change',async () => {
+    const file = photoInput.files[0];
+    photoInput.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/') || file.size > 20 * 1024 * 1024) {
+      status.textContent = '20MB 이하의 사진 파일을 골라주세요.';
+      return;
+    }
+    status.textContent = '사진을 올리는 중이에요.';
+    try {
+      const blob = await squareAvatar(file);
+      const bucket = db.storage.from('avatars');
+      const key = user.id + '/' + crypto.randomUUID() + '.jpg';
+      const {error} = await bucket.upload(key,blob,{contentType:'image/jpeg'});
+      if (error) throw error;
+      const previous = profile.avatar_url;
+      try {
+        await save({avatar_url:bucket.getPublicUrl(key).data.publicUrl,nickname:profile.nickname || kakaoName});
+      } catch (error) {
+        await bucket.remove([key]).catch(() => {});
+        throw error;
+      }
+      await removeStored(previous);
+      nicknameInput.value = shownName();
+      render();
+      status.textContent = '프로필 사진을 바꿨어요.';
+    } catch {
+      status.textContent = '사진을 올리지 못했어요. 다른 사진으로 다시 시도해주세요.';
+    }
+  });
+
+  removeButton.addEventListener('click',async () => {
+    const previous = profile.avatar_url;
+    removeButton.disabled = true;
+    try {
+      await save({avatar_url:null,nickname:profile.nickname || kakaoName});
+      await removeStored(previous);
+      render();
+      status.textContent = '프로필 사진을 지웠어요.';
+    } catch {
+      status.textContent = '사진을 지우지 못했어요. 잠시 후 다시 시도해주세요.';
+    } finally {
+      removeButton.disabled = false;
+    }
+  });
 }
 
 async function uploadPoster(file) {
@@ -2368,6 +3233,8 @@ async function setupRecruitmentEditor(classes) {
 }
 
 let signedIn = false;
+let currentUserId = null;
+let currentUserProvider = null;
 let applicationLink;
 let applicationUrl;
 let requestedListing;
@@ -2413,6 +3280,28 @@ kakaoContinue.addEventListener('click',async () => {
     kakaoContinue.disabled = false;
   }
 });
+// Email and password: for accounts a coach created in Supabase (e.g. the payment review account).
+// There is no public email sign-up; members join with Kakao.
+get('email-login-form').addEventListener('submit',async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  loginStatus.textContent = '';
+  try {
+    if (!db) throw new Error('Supabase client unavailable');
+    const {error} = await db.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});
+    if (error) throw error;
+    if (requestedListing) {
+      const destination = new URL('./classes.html',document.baseURI);
+      destination.searchParams.set('listing',requestedListing);
+      location.assign(destination.href);
+    } else location.reload();
+  } catch {
+    loginStatus.textContent = '이메일이나 비밀번호가 맞지 않아요.';
+    button.disabled = false;
+  }
+});
 function createClient(url, key) {
   if (['home','classes'].includes(route)) showRecruitment(url,key).catch(() => {
     const status = get(route + '-page').querySelector('[data-recruitment-status]');
@@ -2449,6 +3338,9 @@ try {
   const {data:{session}} = await db.auth.getSession();
   const user = session ? (await db.auth.getUser()).data.user : null;
   signedIn = Boolean(user);
+  currentUserId = user?.id || null;
+  currentUserProvider = user?.app_metadata?.provider || null;
+  if (route === 'letters') renderLetterIndex().catch(() => {});
   if (signedIn && applicationLink) applicationLink.href = applicationUrl;
   if (route === 'home' && !canonicalHome) {
     const listingReturn = sessionStorage.getItem('ownpace-listing-return');
@@ -2489,6 +3381,16 @@ try {
     get('profile-name').textContent = nickname;
     get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
+    setupProfile(user,nickname).catch(() => {});
+    setupMemberDetails(user).catch(() => {});
+    if (route === 'account') {
+      // Paying from a locked letter lands here: open the membership checkout.
+      if (params.get('buy') === 'membership') {
+        history.replaceState(null,'','./account.html');
+        openOrder(null,{kind:'membership',months:params.get('months') === '3' ? 3 : 1});
+      }
+      finishTossReturn().catch(() => {}).finally(() => showMyOrders().catch(() => {}));
+    }
     const [classes, sessions, enrollments, seasons] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id,organization_name,description,default_poster_url'),
       db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'),
@@ -2509,6 +3411,10 @@ try {
       get('profile-manage').hidden = get('staff-link').hidden = get('manage').hidden = !staff;
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
       get('manage-status').hidden = staff;
+      if (staff && route === 'manage') {
+        showDepositOrders().catch(() => {});
+        setupLetterImport();
+      }
       if (staff && route === 'manage' && managingClasses) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
       get('creation').hidden = get('save-class').hidden = !staff;
       get('creation-status').hidden = staff;
