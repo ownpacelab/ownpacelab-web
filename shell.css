@@ -65,3 +65,15 @@ main :is(.page h1,.detail-heading h1){font-size:clamp(1.9rem,5vw,2.6rem);line-he
 #create-page #creation{margin-top:1.25rem}
 .letter-page .site-header{justify-content:flex-start}
 .letter-page .site-header .login{display:inline-flex;align-items:center;min-height:2.75rem;text-decoration:none;font-weight:700}
+
+.recruitment-list{list-style:none;padding:0;margin:.75rem 0 0}
+.recruitment-list li{padding:1rem 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:.65rem 1rem}
+.recruitment-list p{color:var(--muted);font-size:.9rem}
+.recruitment-list .cta{flex:none}
+#more-recruitment{display:inline-block;margin-top:.85rem}
+#recruitment-editor{margin-top:1.5rem}
+.recruitment-form{display:grid;gap:1rem;margin-top:1rem}
+.recruitment-form label{display:grid;gap:.3rem;min-width:0;font-weight:700}
+.recruitment-form :is(input,select){font:inherit;min-width:0;width:100%;min-height:2.75rem;padding:.4rem .65rem;border:1px solid var(--control-border);color:var(--ink)}
+.recruitment-form button{justify-self:start;border:0}
+@media(max-width:28rem){.recruitment-list li{align-items:flex-start;flex-direction:column}.recruitment-form .schedule-fields{grid-template-columns:1fr}}
