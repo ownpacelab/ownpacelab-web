@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>오운랩 홈페이지 검수</title>
+<title>오운랩 | OWN PACE LAB</title>
+<meta name="description" content="오운랩 복싱 클래스와 수업에서 배운 움직임을 다시 연습하는 복습 레터를 만나보세요.">
 <style>
 :root{--paper:#faf9f6;--ink:#171717;--green:#006248;--line:#E5E2DC;--muted:#666666}
 *{box-sizing:border-box}
@@ -70,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=studio-1">
+<link rel="stylesheet" href="./shell.css?v=unified-home-1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -78,20 +79,20 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <details class="menu" id="menu">
     <summary aria-label="메뉴 열기"><span class="menu-icon" aria-hidden="true"></span></summary>
     <nav aria-label="주 메뉴">
-      <a href="./home.html">홈</a>
+      <a href="../../">홈</a>
       <a href="./classes.html">클래스</a>
       <a href="./letters.html?level=basics">복습 레터</a>
       <a id="my-class-link" href="./pilot.html" hidden>내 수업</a>
       <a id="staff-link" href="./manage.html" hidden>수업 운영</a>
     </nav>
   </details>
-  <a class="brand" href="./home.html" aria-label="오운랩 홈" lang="en">Own <b>Pace</b> LAB</a>
+  <a class="brand" href="../../" aria-label="오운랩 홈" lang="en">Own <b>Pace</b> LAB</a>
   <nav class="desktop-navigation" aria-label="주 메뉴">
-    <a data-desktop-nav="home" href="./home.html">홈</a>
+    <a data-desktop-nav="home" href="../../">홈</a>
     <a data-desktop-nav="classes" href="./classes.html">클래스</a>
     <a data-desktop-nav="letters" href="./letters.html?level=basics">복습 레터</a>
   </nav>
-  <button id="login" class="login" type="button">카카오 로그인</button>
+  <button id="login" class="login" type="button">로그인</button>
   <details id="account" class="menu account-menu" hidden>
     <summary aria-label="내 계정"><span class="profile-initial" id="profile-initial" aria-hidden="true">O</span></summary>
     <nav aria-label="계정 메뉴">
@@ -120,7 +121,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
     <section class="class-discovery" aria-labelledby="class-discovery-title">
       <p class="home-masthead" lang="en">OWN PACE BOXING LAB</p>
-      <h1 id="class-discovery-title">자기 속도로 배우는 복싱</h1>
+      <h1 id="class-discovery-title">복싱을 배우고, 즐기고, 오래 이어갑니다</h1>
     </section>
     <section class="recruitment-section" aria-labelledby="home-recruitment-heading">
       <div class="discovery-heading">
@@ -377,11 +378,20 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <p id="recruitment-share-status" class="section-note" role="status"></p>
   <p id="notice" role="status"></p>
 </main>
+<dialog id="login-dialog" aria-labelledby="login-dialog-title" aria-describedby="login-dialog-description">
+  <div class="login-dialog-heading">
+    <h2 id="login-dialog-title">오운랩 로그인</h2>
+    <form method="dialog"><button type="submit" class="secondary-action">닫기</button></form>
+  </div>
+  <p id="login-dialog-description">카카오 계정으로 오운랩에 로그인할 수 있어요.</p>
+  <button id="kakao-continue" class="cta" type="button">카카오로 로그인</button>
+  <p id="login-dialog-status" role="status"></p>
+</dialog>
 <footer class="site-footer">
   <strong>OWN PACE LAB</strong>
   <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
   <nav class="mobile-nav" aria-label="하단 메뉴">
-    <a href="./home.html" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
+    <a href="../../" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
     <a href="./classes.html" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
     <a href="./letters.html?level=basics" data-nav="letters"><span class="shortcut-icon shortcut-letter" aria-hidden="true"></span><span>복습 레터</span></a>
     <a href="./account.html" data-nav="account"><span class="shortcut-icon shortcut-account" aria-hidden="true"></span><span>마이</span></a>
@@ -664,7 +674,7 @@ function sessionLink(session, coach = false) {
 }
 
 function showRecentReview(rows, courses, now) {
-  const root = new URL('./',location.href);
+  const root = new URL('./',document.baseURI);
   for (const row of [...rows].reverse()) {
     if (!courses.has(row.season_id) || !row.letter_path || !(Date.parse(row.check_in_closes_at) <= now)) continue;
     let letter;
@@ -886,8 +896,17 @@ function showPublicClassDetail(row) {
   }
   const actions = document.createElement('div');
   actions.className = 'public-class-actions';
-  const apply = textNode('a','수업 신청하기 ↗');
-  apply.href = row.application_url;
+  const apply = textNode('a','클래스 신청하기');
+  apply.href = signedIn ? row.application_url : '#';
+  if (!signedIn) {
+    applicationLink = apply;
+    applicationUrl = row.application_url;
+  }
+  apply.addEventListener('click',event => {
+    if (signedIn) return;
+    event.preventDefault();
+    openLogin('apply',row.season_id);
+  });
   apply.className = 'cta';
   const share = textNode('button','공유하기');
   share.className = 'secondary-action';
@@ -968,7 +987,7 @@ function renderClassCatalog() {
       </form>
       <p id="waitlist-status" class="section-note" role="status"></p>`);
     article.append(inquiry);
-    get('waitlist-login').addEventListener('click',() => login.click());
+    get('waitlist-login').addEventListener('click',() => openLogin('waitlist'));
   }
 }
 
@@ -1455,32 +1474,52 @@ async function setupRecruitmentEditor(classes) {
   });
 }
 
-login.addEventListener('click', async () => {
-    login.disabled = true;
-    const originalLabel = login.textContent;
-    login.textContent = '카카오 연결 중';
-    login.setAttribute('aria-busy','true');
-    notice.textContent = '카카오로 이동 중이에요.';
-    try {
-      if (!db) throw new Error('Supabase client unavailable');
-      if (program?.waitlist) sessionStorage.setItem('ownpace-waitlist-return',program.id);
-      sessionStorage.setItem('ownpace-login-return', ['create', 'manage', 'account'].includes(route) ? route : 'home');
-      const {error} = await db.auth.signInWithOAuth({provider:'kakao',options:{
-        redirectTo:new URL('../kakao/?page=letter',location.href).href,
-        queryParams:{scope:'profile_nickname'}
-      }});
-      if (error) throw error;
-    } catch {
-      try {
-        sessionStorage.removeItem('ownpace-login-return');
-        sessionStorage.removeItem('ownpace-waitlist-return');
-      } catch {}
-      notice.textContent = '카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.';
-      login.textContent = originalLabel;
-      login.removeAttribute('aria-busy');
-      login.disabled = false;
+let signedIn = false;
+let applicationLink;
+let applicationUrl;
+let requestedListing;
+const loginDialog = get('login-dialog');
+const kakaoContinue = get('kakao-continue');
+const loginStatus = get('login-dialog-status');
+const canonicalHome = document.body.hasAttribute('data-root-home');
+
+function openLogin(reason, listing) {
+  requestedListing = listing;
+  loginStatus.textContent = '';
+  get('login-dialog-description').textContent = reason === 'apply'
+    ? '카카오로 로그인하면 이 클래스의 신청을 이어갈 수 있어요.'
+    : reason === 'waitlist'
+      ? '카카오로 로그인하면 오픈 대기를 신청할 수 있어요.'
+      : '카카오 계정으로 오운랩에 로그인할 수 있어요.';
+  if (!loginDialog.open) loginDialog.showModal();
+}
+
+login.addEventListener('click', () => openLogin('account'));
+kakaoContinue.addEventListener('click',async () => {
+  if (kakaoContinue.disabled) return;
+  kakaoContinue.disabled = true;
+  kakaoContinue.setAttribute('aria-busy','true');
+  loginStatus.textContent = '카카오로 이동 중이에요.';
+  try {
+    if (!db) throw new Error('Supabase client unavailable');
+    if (requestedListing) sessionStorage.setItem('ownpace-listing-return',requestedListing);
+    else if (program?.waitlist) sessionStorage.setItem('ownpace-waitlist-return',program.id);
+    if (canonicalHome) sessionStorage.setItem('ownpace-root-return','1');
+    sessionStorage.setItem('ownpace-login-return',['create','manage','account'].includes(route) ? route : 'home');
+    const {error} = await db.auth.signInWithOAuth({provider:'kakao',options:{
+      redirectTo:new URL('../kakao/?page=letter',document.baseURI).href,
+      queryParams:{scope:'profile_nickname'}
+    }});
+    if (error) throw error;
+  } catch {
+    for (const key of ['ownpace-login-return','ownpace-waitlist-return','ownpace-listing-return','ownpace-root-return']) {
+      try { sessionStorage.removeItem(key); } catch {}
     }
-  });
+    loginStatus.textContent = '카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.';
+    kakaoContinue.removeAttribute('aria-busy');
+    kakaoContinue.disabled = false;
+  }
+});
 function createClient(url, key) {
   if (['home','classes'].includes(route)) showRecruitment(url,key).catch(() => {
     const status = get(route + '-page').querySelector('[data-recruitment-status]');
@@ -1502,6 +1541,28 @@ try {
   db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm');
   const {data:{session}} = await db.auth.getSession();
   const user = session ? (await db.auth.getUser()).data.user : null;
+  signedIn = Boolean(user);
+  if (signedIn && applicationLink) applicationLink.href = applicationUrl;
+  if (route === 'home' && !canonicalHome) {
+    const listingReturn = sessionStorage.getItem('ownpace-listing-return');
+    const rootReturn = sessionStorage.getItem('ownpace-root-return');
+    const failed = params.get('login') === 'failed';
+    sessionStorage.removeItem('ownpace-listing-return');
+    sessionStorage.removeItem('ownpace-root-return');
+    if (listingReturn && (user || failed)) {
+      const destination = new URL('./classes.html',document.baseURI);
+      destination.searchParams.set('listing',listingReturn);
+      if (failed) destination.searchParams.set('login','failed');
+      location.replace(destination.href);
+      return;
+    }
+    if (rootReturn && (user || failed)) {
+      const destination = new URL('../../',document.baseURI);
+      if (failed) destination.searchParams.set('login','failed');
+      location.replace(destination.href);
+      return;
+    }
+  }
   login.hidden = Boolean(user);
   login.disabled = false;
   get('account').hidden = !user;

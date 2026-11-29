@@ -955,3 +955,18 @@ main #timer .controls #toggle:hover{background:var(--action-hover);color:#fff}
   background:transparent;color:var(--ink);border:1px solid var(--ink);
 }
 #class-program:has(#waitlist-form) .program-group-list .cta:hover{background:var(--surface-warm)}
+
+#login-dialog{
+  width:min(calc(100% - 40px),26rem);padding:1.35rem;border:1px solid var(--line);
+  border-radius:.8rem;background:var(--paper);color:var(--ink);
+}
+#login-dialog::backdrop{background:#17171755}
+.login-dialog-heading{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.65rem}
+#login-dialog #kakao-continue{
+  margin-top:1rem;width:100%;min-height:2.875rem;padding:.5rem 1rem;
+  border:1px solid var(--action);border-radius:99rem;background:var(--action);color:#fff
+}
+#login-dialog #kakao-continue:hover{background:var(--action-hover)}
+#login-dialog-status{margin-top:.65rem;color:var(--muted);font-size:.875rem}
+#login-dialog-status:empty{display:none}
+body:not([data-home-role]) main #home-page #class-discovery-title{max-width:19ch}
