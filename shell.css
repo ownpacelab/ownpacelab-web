@@ -2,8 +2,8 @@
 
 /* Shared navigation and footer */
 :root{
-  --paper:#f5f0df;--surface:#fffdf6;--surface-warm:#f0e8d3;--line:#d9d0b8;
-  --ink:#171717;--muted:#5d5649;--brand-green:#009f73;--brand-green-hover:#15b98a;
+  --paper:#faf9f6;--surface:#fff;--surface-warm:#f0eee9;--line:#dedbd4;
+  --ink:#171717;--muted:#5b5a55;--brand-green:#009f73;--brand-green-hover:#15b98a;
   --brand-green-ink:#005842;--green:var(--brand-green-ink);
   --display-font:"Montserrat","Noto Sans KR",system-ui,sans-serif;
   --card-radius:1.25rem;--card-shadow:0 .4rem 1.25rem #3a30150c;
@@ -27,8 +27,8 @@ body{min-height:100svh;display:flex;flex-direction:column;background:var(--paper
 .site-footer a{color:inherit;display:inline-flex;align-items:center;min-height:2.75rem}
 [hidden]{display:none!important}
 :root{
-  --control-border:#b8ae95;--control-radius:.75rem;--control-height:2.875rem;
-  --action:#007653;--action-hover:#005c42;--surface-muted:#efe8d6;
+  --control-border:#b8b5ad;--control-radius:.75rem;--control-height:2.875rem;
+  --action:#007653;--action-hover:#005c42;--surface-muted:#f0eee9;
   --positive-ink:#005842;--positive-surface:#dceee1;
   --text-title:clamp(1.8rem,4.8vw,2.55rem);--text-section:clamp(1.25rem,3.4vw,1.65rem);
   --text-item:1.08rem;--text-body:1rem;--text-meta:.875rem;
@@ -617,7 +617,7 @@ body[data-embedded=attendance]{background:transparent}
 
 .loading-skeleton{
   display:block;min-height:4.75rem;margin:.65rem 0 1rem;border-radius:var(--card-radius);
-  border:1px solid var(--line);background:linear-gradient(100deg,#e6dcc3 20%,#fbf6e8 45%,#e6dcc3 70%) 100% 0 / 240% 100%;
+  border:1px solid var(--line);background:linear-gradient(100deg,#ebe9e3 20%,#f6f5f1 45%,#ebe9e3 70%) 100% 0 / 240% 100%;
   animation:opl-skeleton 1.5s ease-in-out infinite;
 }
 @keyframes opl-skeleton{to{background-position:0 0}}
@@ -721,7 +721,7 @@ body[data-page=home] :is(main,.site-header,.site-footer){width:min(100% - 2.5rem
 body[data-page=home] main{padding-top:0}
 #home-page{--home-rule:#17171726;--home-spacing:clamp(3.25rem,8vw,6rem)}
 #home-page .class-discovery{margin:0 0 var(--home-spacing);padding-top:clamp(1.7rem,6vw,5rem)}
-#home-page .home-masthead{font:800 clamp(.7rem,1.4vw,.87rem)/1.2 var(--display-font);letter-spacing:.17em;color:var(--brand-green-ink)}
+#home-page .home-masthead{font:800 clamp(.7rem,1.4vw,.87rem)/1.2 var(--display-font);letter-spacing:.17em;color:var(--muted)}
 main #home-page #class-discovery-title{
   margin:.5rem 0 clamp(1.5rem,4.2vw,3.1rem);font-size:clamp(2.7rem,8vw,6.65rem);line-height:1.03;letter-spacing:-.085em;
 }
@@ -732,10 +732,10 @@ main #home-page #class-discovery-title{
 }
 #home-page .class-choices a:hover{box-shadow:none;color:var(--brand-green-ink);border-color:var(--brand-green)}
 #home-page .class-choices a > :is(span,strong,small){grid-column:1}
-#home-page .class-choices a > span{color:var(--brand-green-ink);font-weight:750}
+#home-page .class-choices a > span{color:var(--muted);font-weight:750}
 main #home-page .class-choices strong{font-size:clamp(1.35rem,3vw,2rem)}
 #home-page .class-choices small{line-height:1.55}
-#home-page .home-arrow{transition:transform .22s ease,color .22s ease;color:var(--brand-green-ink)}
+#home-page .home-arrow{transition:transform .22s ease,color .22s ease;color:var(--muted)}
 #home-page .class-choices .home-arrow{grid-area:1/2/span 3/3;align-self:center}
 #home-page a:is(:hover,:focus-visible) .home-arrow{transform:translate(.18rem,-.18rem);color:var(--brand-green)}
 #home-page :is(#member-home,#member-review){
@@ -755,13 +755,12 @@ main #home-page #task-action{padding:0;min-height:2.75rem;background:none;color:
 }
 #home-page .recruitment-card:focus-visible{outline-offset:4px}
 #home-page .recruitment-media{
-  position:relative;inset:auto;aspect-ratio:4/3;background:#e4dbc5;
+  position:relative;inset:auto;aspect-ratio:4/3;background:#f0eee9;
 }
-#home-page .recruitment-media[data-track=basics]{background:#dae5d6}
-#home-page .recruitment-media[data-track=intermediate]{background:#dbd8c9}
+#home-page .recruitment-media[data-track]{background:#f0eee9}
 #home-page .recruitment-media::before{
   content:"";position:absolute;width:78%;aspect-ratio:1;top:12%;left:35%;
-  border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 10px,#16362925 11px 12px,transparent 13px 19px)
+  background:repeating-linear-gradient(135deg,transparent 0 13px,#17171724 13px 14px,transparent 14px 24px)
 }
 #home-page .recruitment-media[data-track=basics]::before{left:18%;top:22%}
 #home-page .recruitment-media[data-track=intermediate]::before{left:40%;top:-42%;width:92%}
@@ -777,7 +776,7 @@ main #home-page #task-action{padding:0;min-height:2.75rem;background:none;color:
   justify-self:start;border:1px solid var(--home-rule);padding:.12rem .46rem;
   font-size:.73rem;letter-spacing:.01em;color:var(--muted);font-weight:750;
 }
-#home-page .recruitment-date-tag.is-urgent{border-color:#8ab29b;background:#e2eee4;color:var(--brand-green-ink)}
+#home-page .recruitment-date-tag.is-urgent{border-color:var(--brand-green);background:#e5f4ee;color:var(--brand-green-ink)}
 #home-page .recruitment-card:hover h3{color:var(--brand-green-ink);text-decoration:underline;text-underline-offset:.22em}
 #home-page .home-letter{margin-top:var(--home-spacing)}
 main #home-page .home-letter-entry,main #home-page .home-letter-entry:hover{
@@ -785,7 +784,7 @@ main #home-page .home-letter-entry,main #home-page .home-letter-entry:hover{
   border:0;border-block:1px solid var(--home-rule);border-radius:0;background:none;box-shadow:none;
 }
 #home-page .home-letter-entry > :is(span,h3,p){grid-column:1}
-#home-page .home-letter-entry > span{color:var(--brand-green-ink);font-weight:750}
+#home-page .home-letter-entry > span{color:var(--muted);font-weight:750}
 main #home-page .home-letter-entry h3{font-size:clamp(1.16rem,3vw,1.85rem);text-wrap:balance}
 #home-page .home-letter-entry .home-arrow{grid-area:1/2/span 3/3;align-self:center}
 main #home-page .empty-state{padding:.8rem 0;border:0;border-block:1px solid var(--home-rule);background:none;border-radius:0}
@@ -795,3 +794,7 @@ main #home-page .empty-state{padding:.8rem 0;border:0;border-block:1px solid var
   #home-page .class-choices{border-bottom:1px solid var(--home-rule)}
   #home-page #task-action{max-width:40%;text-align:right}
 }
+
+body[data-page=home] .site-header .brand b{color:inherit}
+body[data-page=home] .site-header .desktop-navigation a[aria-current=page],
+body[data-page=home] .mobile-nav a[aria-current=page]{background:var(--surface-warm);color:var(--ink)}
