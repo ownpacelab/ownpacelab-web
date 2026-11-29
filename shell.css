@@ -3,8 +3,8 @@
 /* Shared navigation and footer */
 :root{
   --paper:#faf9f6;--surface:#fff;--surface-warm:#f0eee9;--line:#e5e2dc;
-  --ink:#171717;--muted:#666666;--brand-green:#009f73;--brand-green-hover:#15b98a;
-  --brand-green-ink:#005842;--green:var(--brand-green-ink);
+  --ink:#171717;--muted:#666666;--brand-green:#1B4332;--brand-green-hover:#294e3d;
+  --brand-green-ink:#1B4332;--green:var(--brand-green-ink);
   --display-font:"Montserrat","Noto Sans KR",system-ui,sans-serif;
   --card-radius:.35rem;--card-shadow:none;--layout-wide:64rem;--layout-focus:40rem;--page-gutter:20px;
 }
@@ -27,7 +27,7 @@ body{min-height:100svh;display:flex;flex-direction:column;background:var(--paper
 [hidden]{display:none!important}
 :root{
   --control-border:var(--line);--control-radius:.75rem;--control-height:2.875rem;
-  --action:#007653;--action-hover:#005c42;--surface-muted:#f0eee9;
+  --action:#171717;--action-hover:#333333;--surface-muted:#f0eee9;
   --positive-ink:#005842;--positive-surface:#dceee1;
   --text-title:clamp(1.8rem,4.8vw,2.55rem);--text-section:clamp(1.25rem,3.4vw,1.65rem);
   --text-item:1.08rem;--text-body:1rem;--text-meta:.875rem;
@@ -833,20 +833,20 @@ main .waitlist-table tbody tr:hover{background:var(--surface-warm)}
 main :is(.section-note,.muted,.public-class-venue){color:var(--muted)}
 main :is(.cta,button.primary,.hero .button,.practice-action .button,#toggle),
 .letter-page main .timer-panel .controls #toggle{
-  background:var(--brand-green);color:var(--ink);border:1px solid var(--brand-green);border-radius:var(--card-radius)
+  background:var(--action);color:#fff;border:1px solid var(--action);border-radius:99rem
 }
 main :is(.cta,button.primary,.hero .button,.practice-action .button,#toggle):hover,
-.letter-page main .timer-panel .controls #toggle:hover{background:#008e68;color:var(--ink)}
+.letter-page main .timer-panel .controls #toggle:hover{background:var(--action-hover);color:#fff}
 main :is(.timer-panel .secondary,.timer-panel #reset),
 .letter-page main .timer-panel .controls #reset{
   color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:var(--card-radius)
 }
 main .timer-panel .eyebrow{color:var(--muted)}
 main .dial{
-  background:radial-gradient(closest-side,var(--paper) 92%,transparent 93%),
-    conic-gradient(var(--brand-green) var(--remaining),var(--line) 0)
+  background:radial-gradient(closest-side,var(--paper) calc(100% - 3px),transparent calc(100% - 2px)),
+    conic-gradient(var(--ink) var(--remaining),var(--line) 0)
 }
-main progress{accent-color:var(--brand-green)}
+main progress{accent-color:var(--ink)}
 main .timer-panel .sound{color:var(--muted)}
 main .program-mobile-apply{display:none}
 .mobile-nav a#mobile-my-classes{display:none}
@@ -882,10 +882,76 @@ main .program-mobile-apply{display:none}
     background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0
   }
   #classes-page:has(#class-program:not([hidden])) .program-mobile-apply{
-    color:var(--ink);background:var(--brand-green);border-top-color:var(--brand-green)
+    color:var(--ink);background:var(--paper);border:1px solid var(--ink)
   }
   #public-class-detail .public-class-actions .cta,#timer:not([hidden]) .controls #toggle{flex:1}
 }
 main :is(.account-actions,.reading-copy,.letter-level){border-top:1px solid var(--line);padding-top:1rem}
 main :is(.reason-card,.copy-season){border-top:1px solid var(--line);border-radius:0;padding-inline:0}
-main :is(#check-in,.standalone-attendance #check-in){background:var(--brand-green);color:var(--ink);border-color:var(--brand-green)}
+main :is(#check-in,.standalone-attendance #check-in){background:var(--action);color:#fff;border-color:var(--action);border-radius:99rem}
+
+/* Studio presentation */
+.site-header .desktop-navigation a{
+  background:none!important;border-radius:0;border-bottom:2px solid transparent;color:var(--ink);
+}
+.site-header .desktop-navigation a:is(:hover,[aria-current=page]),
+.letter-page .site-header .desktop-navigation [data-desktop-nav=letters]{border-bottom-color:var(--ink)}
+
+body:not([data-home-role]) main #home-page #class-discovery-title{
+  max-width:15ch;font-size:clamp(2.65rem,6.1vw,5.4rem);line-height:1.08;letter-spacing:-.075em;
+}
+#home-page .class-discovery{padding-top:clamp(2.5rem,6vw,5.15rem);margin-bottom:clamp(2rem,5vw,3.75rem)}
+#home-page .home-masthead{font-size:.78rem;letter-spacing:.17em;margin-bottom:.75rem}
+#home-page .recruitment-section .recruitment-list{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-auto-columns:auto;gap:1.65rem;border:0}
+#home-page .recruitment-card,#home-page .recruitment-card:hover{
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0;
+}
+#home-page .recruitment-media,#home-page .recruitment-media[hidden]{
+  display:grid!important;place-items:center;width:100%;aspect-ratio:4/3;
+  background:#e9e6df;color:var(--ink);isolation:isolate;
+}
+#home-page .recruitment-media[data-track=basics]{background:#eae7df}
+#home-page .recruitment-media[data-track=intermediate]{background:#dedfd8}
+#home-page .recruitment-media::before{
+  content:"OWN PACE";font:800 clamp(1.55rem,5vw,4rem)/.9 var(--display-font);
+  letter-spacing:-.075em;border-block:1px solid #17171738;padding:.36em .13em;text-align:center;
+}
+#home-page .recruitment-media[data-track=basics]::before{content:"HOSIN BOXING"}
+#home-page .recruitment-media[data-track=intermediate]::before{content:"JUN’S CORNER"}
+#home-page .recruitment-media img{z-index:1;object-fit:cover}
+#home-page .recruitment-card-info{margin:0;padding:.9rem 0 1rem;gap:.3rem}
+main #home-page .recruitment-card-info h3{font-size:clamp(1.2rem,2.2vw,1.55rem);line-height:1.35}
+#home-page .recruitment-date-tag.is-urgent{color:var(--brand-green-ink)}
+@media(min-width:48rem){
+  #home-page .recruitment-section .recruitment-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}
+  #class-program:has(#waitlist-form){
+    display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);column-gap:clamp(1.5rem,4vw,3rem);align-items:start;
+  }
+  #class-program:has(#waitlist-form) > :not(.public-class-guide){grid-column:1}
+  #class-program:has(#waitlist-form) > .public-class-guide{
+    grid-column:2;grid-row:2/span 6;margin:0;padding:1.25rem;
+    border:1px solid var(--line);background:#fff;
+  }
+}
+#waitlist-form{gap:.9rem}
+#waitlist-form .cta{justify-self:start;min-height:2.875rem;padding-inline:1.15rem}
+@media(max-width:47.999rem){
+  #classes-page:has(#class-program:not([hidden])) .program-mobile-apply{
+    inset:auto var(--page-gutter) calc(.55rem + env(safe-area-inset-bottom));
+    border-radius:99rem;background:var(--paper);border:1px solid var(--ink);color:var(--ink);
+  }
+}
+.reading .lead{font-size:clamp(1.08rem,2.5vw,1.26rem);line-height:1.8}
+.reading .reading-copy{margin-top:clamp(2rem,5vw,3rem);padding-top:clamp(1.35rem,3.5vw,2rem);font-size:1.02rem;line-height:1.9}
+.reading .reading-copy h2{margin:clamp(2.15rem,5.7vw,3.5rem) 0 .8rem;font-size:clamp(1.35rem,3vw,1.75rem);line-height:1.38;text-wrap:balance}
+.reading .reading-copy h2 + p{margin-top:0}
+.reading .reading-copy p:last-child{border-inline-start:2px solid var(--ink);padding:.2rem 0 .2rem 1rem;margin-top:1.65rem}
+main .timer-panel .clock{color:var(--ink);font-variant-numeric:tabular-nums}
+main #timer .controls #toggle{
+  background:var(--action);color:#fff;border-color:var(--action);border-radius:99rem;padding-inline:1.4rem;
+}
+main #timer .controls #toggle:hover{background:var(--action-hover);color:#fff}
+#class-program:has(#waitlist-form) .program-group-list .cta{
+  background:transparent;color:var(--ink);border:1px solid var(--ink);
+}
+#class-program:has(#waitlist-form) .program-group-list .cta:hover{background:var(--surface-warm)}
