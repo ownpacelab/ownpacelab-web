@@ -352,3 +352,26 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
   .recruitment-section .recruitment-list li{scroll-snap-align:start}
   .recruitment-section .recruitment-list:has(li:only-child){grid-auto-columns:100%}
 }
+
+.recruitment-count{display:inline-grid;place-items:center;min-width:1.55em;min-height:1.55em;padding:0 .2em;border-radius:50%;background:#edf2ef;color:#385447;font-size:.62em}
+.recruitment-section .recruitment-list li{position:relative}
+.recruitment-card{position:relative;display:block;height:auto;aspect-ratio:4/5;background:#263b36}
+.recruitment-media{position:absolute;inset:0}
+.recruitment-media img{object-fit:cover}
+.recruitment-media span{transform:translateY(-1.45rem)}
+.recruitment-card-info{position:absolute;inset:auto 0 0;z-index:1;display:block;padding:2.45rem .85rem .85rem;color:#fff;background:linear-gradient(transparent,#142320f2 40%,#101e1c)}
+.recruitment-card-info :is(h3,p),.recruitment-card-action,.recruitment-card-action span{color:#fff}
+.recruitment-card-info p{margin-top:.18rem}
+.recruitment-card-action{margin-top:.5rem}
+.recruitment-card-action .recruitment-date-tag{color:#fff;background:#ffffff26;border-radius:1rem;padding:.15rem .44rem;font-size:.73rem}
+.recruitment-share{position:absolute;z-index:2;top:.6rem;right:.6rem;min-height:2.75rem;padding:.2rem .65rem;border:0;border-radius:1.4rem;background:#182622e8;color:#fff;font:inherit;font-size:.78rem;font-weight:700}
+#recruitment-share-status:empty{display:none}
+:is(#class-form,.recruitment-form) .evergreen-option{display:flex;align-items:center;gap:.5rem;min-height:2.75rem}
+:is(#class-form,.recruitment-form) .evergreen-option input{width:1.1rem;height:1.1rem;min-height:0;accent-color:var(--green)}
+.season-archive summary{color:var(--muted);font-size:.88rem;cursor:pointer;padding:.7rem 0}
+.season-schedule-editor{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--line)}
+#coach-panel{border-bottom:0}
+#coach-panel .roster-counts{border:0;background:#f2f5f4;border-radius:.7rem;padding:.8rem;margin:.75rem 0 1.1rem}
+.attendance-table tr:last-child :is(td,th){border-bottom:0}
+.attendance-choices button{border-color:var(--control-border);color:var(--ink);white-space:nowrap}
+#roster .roster-reason{font-weight:400}
