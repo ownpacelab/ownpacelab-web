@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css">
+<link rel="stylesheet" href="./shell.css?v=operations-2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -80,7 +80,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <nav aria-label="주 메뉴">
       <a href="./home.html">홈</a>
       <a href="./classes.html">클래스</a>
-      <a href="./letters.html">복습 레터</a>
+      <a href="./letters.html?level=basics">복습 레터</a>
       <a id="my-class-link" href="./pilot.html" hidden>내 수업</a>
       <a id="staff-link" href="./manage.html" hidden>수업 운영</a>
     </nav>
@@ -101,7 +101,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <div id="home-page" hidden>
     <nav class="home-shortcuts" aria-label="홈 바로가기">
       <a href="./classes.html"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span>클래스</a>
-      <a href="./letters.html"><span class="shortcut-icon shortcut-letter" aria-hidden="true"></span>복습 레터</a>
+      <a href="./letters.html?level=basics"><span class="shortcut-icon shortcut-letter" aria-hidden="true"></span>복습 레터</a>
       <a id="home-my-classes" href="./pilot.html" hidden><span class="shortcut-icon shortcut-check" aria-hidden="true"></span>내 수업</a>
     </nav>
     <section class="next-class" id="member-home" aria-label="내 수업" hidden>
@@ -110,15 +110,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
     <section class="recruitment-section" aria-labelledby="home-recruitment-heading">
       <div class="discovery-heading">
-        <div class="winter-heading">
-          <h1 id="home-recruitment-heading">모집 중인 클래스</h1>
-          <span id="winter-globe" class="winter-globe" aria-hidden="true" hidden>
-            <span class="winter-glass">
-              <span class="winter-bag"></span>
-              <span class="winter-snow"></span>
-            </span>
-          </span>
-        </div>
+        <h1 id="home-recruitment-heading">모집 중인 클래스</h1>
         <a id="more-recruitment" href="./classes.html" hidden>전체 보기 <span aria-hidden="true">›</span></a>
       </div>
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
@@ -127,7 +119,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <section class="home-letter" aria-labelledby="home-letter-heading">
       <div class="discovery-heading">
         <h2 id="home-letter-heading">복습 레터</h2>
-        <a href="./letters.html">전체 보기 <span aria-hidden="true">›</span></a>
+        <a href="./letters.html?level=basics">전체 보기 <span aria-hidden="true">›</span></a>
       </div>
       <div class="letter-tracks">
         <a class="letter-track" href="./letters.html?level=basics"><div><strong>기본기</strong><span>호신복싱</span></div><span aria-hidden="true">›</span></a>
@@ -170,16 +162,15 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
   </div>
   <div id="manage-page" class="page" hidden>
-    <h1>오늘의 수업 운영</h1>
+    <h1>수업 운영</h1>
     <p id="manage-status" class="section-note">담당 강사로 로그인하면 오늘 수업을 확인할 수 있어요.</p>
-    <section class="section" id="manage" hidden>
-      <h2>담당 수업</h2>
-      <a class="cta" href="./pilot.html">회차와 출석 열기</a>
-      <p class="section-note">회차를 열면 수강생 명단과 사전 응답을 함께 확인할 수 있어요.</p>
-    </section>
-    <a id="create-class-link" class="cta" href="./create.html" hidden>새 클래스 개설</a>
-    <section class="section" id="recruitment-editor" hidden>
-      <h2>시즌 모집 설정</h2>
+    <nav class="operations-actions" id="manage" aria-label="운영 작업" hidden>
+      <a href="./pilot.html?view=coach"><strong>출석 관리</strong><span>회차별 응답과 출석 확인 ›</span></a>
+      <a id="create-class-link" href="./create.html" hidden><strong>클래스 개설</strong><span>첫 시즌과 반복 일정 만들기 ›</span></a>
+    </nav>
+    <details class="operations-editor" id="recruitment-editor" hidden>
+      <summary>시즌 모집 설정</summary>
+      <p class="section-note" id="recruitment-state"></p>
       <form id="recruitment-form" class="recruitment-form">
         <label>모집할 클래스와 시즌<select name="season" required></select></label>
         <div class="schedule-fields">
@@ -190,9 +181,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <p class="section-note">한국 시간 기준으로 시작일부터 마감일까지 공개돼요. 센터나 오운랩 신청 페이지 주소를 넣어주세요.</p>
         <button class="cta" type="submit">모집 설정 저장</button>
       </form>
-      <p class="section-note" id="recruitment-state"></p>
       <p class="section-note" id="recruitment-result" role="status"></p>
-    </section>
+    </details>
   </div>
   <div id="create-page" class="page" hidden>
     <a href="./manage.html">수업 운영으로</a>
@@ -255,10 +245,6 @@ if (route === 'letters') {
 if (route === 'classes' && ['basics','intermediate'].includes(level)) {
   get('all-classes-link').hidden = false;
   get('classes-page').querySelector('h1').textContent = level === 'basics' ? '호신복싱 수업' : '준코너 수업';
-}
-if (route === 'home') {
-  const todayInSeoul = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date());
-  get('winter-globe').hidden = todayInSeoul < '2026-11-29' || todayInSeoul > '2026-12-31';
 }
 if (new URLSearchParams(location.search).get('login') === 'failed') notice.textContent = '로그인이 완료되지 않았어요. 카카오 로그인을 다시 눌러주세요.';
 if (route !== 'home') document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
