@@ -1827,3 +1827,20 @@ main #home-page .home-class-card .home-class-facts strong{font-size:1.05rem;font
 main #home-page .home-carousel > li:not(.has-photo) .home-class-card:hover{border-color:var(--color-text)}
 main #home-page .home-carousel > li.has-photo .home-class-card .recruitment-card-info h3{margin-top:.2rem}
 main #home-page .home-carousel > li.has-photo .home-class-card .home-class-line{display:block}
+/* Hero letter as one sheet of paper that arrives once */
+main #home-page a.home-letter-sheet{
+  display:grid;gap:.9rem;max-width:22rem;padding:2rem 1.9rem 1.6rem;background:#FFFFFF;color:var(--color-text);text-decoration:none;
+  border:1px solid var(--color-border);border-radius:4px;box-shadow:0 1px 0 rgba(23,23,23,.04),0 18px 40px -24px rgba(23,23,23,.28);
+  transform:rotate(-1.5deg);transition:transform .35s ease,box-shadow .35s ease
+}
+main #home-page a.home-letter-sheet:hover,main #home-page a.home-letter-sheet:focus-visible{transform:rotate(0) translateY(-3px);box-shadow:0 1px 0 rgba(23,23,23,.04),0 24px 48px -24px rgba(23,23,23,.34)}
+.home-letter-to{font-size:.85rem;color:var(--color-text-muted)}
+main #home-page .home-hero-letter .home-hook-quote{display:block;font-size:clamp(1.6rem,3vw,2.1rem);font-weight:700;line-height:1.35;letter-spacing:-.04em;color:var(--color-text)}
+.home-letter-from{font-size:.85rem;color:var(--color-text-muted)}
+.home-letter-open{margin-top:.4rem;padding-top:.9rem;border-top:1px solid var(--color-border);font-size:.9rem;font-weight:700;color:var(--color-accent)}
+@media (min-width:768px){main #home-page .home-hero-letter{padding-left:0;border-left:0;justify-self:end}}
+@media (max-width:767px){main #home-page .home-hero-letter{border-top:0;padding-top:0} main #home-page a.home-letter-sheet{max-width:none;transform:rotate(-1deg)}}
+@media (prefers-reduced-motion:no-preference){
+  main #home-page a.home-letter-sheet{animation:letter-arrive .9s cubic-bezier(.2,.7,.2,1) .4s both}
+  @keyframes letter-arrive{from{opacity:0;translate:0 28px;rotate:-4deg}to{opacity:1;translate:0 0;rotate:0deg}}
+}
