@@ -77,7 +77,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
   location.replace(callback.href);
 })();
 </script>
-<link rel="stylesheet" href="./shell.css?v=studio-1">
+<link rel="stylesheet" href="./shell.css?v=components-1">
 </head>
 <body>
 <header>
@@ -106,7 +106,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
       <h2 id="focus">오늘 기억할 한 가지</h2>
       <p>보폭을 작게 하고, 멈춘 자리에서 어깨와 호흡을 한번 살펴보세요. 처음이라면 천천히 걸어보는 것부터 시작해도 좋아요.</p>
     </section>
-    <section class="practice" aria-labelledby="practice">
+    <section class="practice ui-panel" aria-labelledby="practice">
       <h2 id="practice">내 페이스로 5분 복습</h2>
       <p>가볍게 준비하고, 앞뒤 이동을 연습한 뒤 마지막 1분은 호흡을 정리해요.</p>
       <a class="button" href="?page=timer">5분 복습 시작</a>
@@ -120,14 +120,14 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
   </article>
   <section id="timer" class="timer" hidden aria-labelledby="timer-title">
     <a class="back" href="?page=letter">복습 레터로</a>
-    <div class="timer-panel">
+    <div class="timer-panel ui-panel">
       <p class="eyebrow">5분 복습</p>
       <h1 id="timer-title" style="font-size:1.8rem" aria-live="polite">가볍게 준비</h1>
       <div id="clock" class="clock" role="timer" aria-label="전체 남은 시간">5:00</div>
       <p id="detail">1분 · 제자리에서 천천히 움직여요.</p>
       <progress id="progress" max="300" value="0" aria-label="전체 진행률"></progress>
       <div class="controls">
-        <button id="toggle" class="button" type="button">시작</button>
+        <button id="toggle" class="button ui-button ui-primary" type="button">시작</button>
         <button id="reset" class="button secondary" type="button">처음부터</button>
       </div>
       <label class="sound"><input id="sound" type="checkbox" checked> 구간 전환 소리</label>
