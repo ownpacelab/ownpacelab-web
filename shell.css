@@ -1915,3 +1915,13 @@ main #home-page a.home-center-entry:hover .home-center-arrow{transform:translate
 }
 main #public-class-list #class-catalog.cls-catalog > li{display:flex}
 main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
+/* Classes: own-class cards are horizontal, a small 4:5 thumbnail beside the text */
+#classes-page .cls-grid > li.has-photo a.cls-card{display:grid;grid-template-columns:6.5rem minmax(0,1fr);column-gap:1.1rem;row-gap:.35rem;align-content:start;align-items:start}
+#classes-page .cls-grid > li.has-photo .cls-card-media{grid-column:1;grid-row:1 / span 8;margin:0;border-radius:var(--radius-sm,8px)}
+#classes-page .cls-grid > li.has-photo a.cls-card > :not(.cls-card-media){grid-column:2;justify-self:start}
+@media(min-width:48rem){
+  #classes-page .cls-grid > li.has-photo a.cls-card{grid-template-columns:8.5rem minmax(0,1fr);column-gap:1.4rem}
+}
+@media(min-width:56rem){
+  #classes-page .cls-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5rem}
+}
