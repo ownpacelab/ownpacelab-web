@@ -1978,3 +1978,21 @@ main #home-page .home-carousel > li.has-photo .home-class-card .recruitment-medi
 @media (min-width:64rem){
   main #home-page .recruitment-section .recruitment-list.home-carousel:not(:has(> li:nth-child(3))){grid-auto-columns:calc((100% - 40px) / 3)}
 }
+#classes-page .cls-coach-list{display:flex;flex-wrap:wrap;gap:.75rem 2rem;margin:0 0 .75rem}
+#classes-page .cls-coach-list .cls-coach-main{margin:0}
+#classes-page .cls-coach-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+/* Coaches: one shared profile per coach (nickname, photo, intro), tag "코치" */
+#classes-page ul.cls-coach-list{display:grid;gap:1.1rem;list-style:none;margin:0;padding:0}
+#classes-page .cls-coach{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:.9rem;align-items:start}
+#classes-page .cls-coach .cls-coach-name{display:flex;align-items:baseline;gap:.45rem;margin:0}
+#classes-page .cls-coach .cls-coach-name strong{font-size:1.08rem;font-weight:800;color:var(--color-text)}
+#classes-page .cls-coach .cls-coach-name span{font-size:.8rem;font-weight:650;color:var(--color-text-muted)}
+#classes-page .cls-coach-intro{margin:.2rem 0 0;color:var(--color-text-muted);line-height:1.65}
+@media(min-width:48rem){#classes-page ul.cls-coach-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2rem}}
+
+/* ---------- Recruitment: coaches for a group ---------- */
+.coach-picks{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;min-inline-size:0}
+.coach-picks legend{padding:0;margin-bottom:.4rem;font-size:.875rem;color:var(--text-secondary,#666)}
+.coach-picks label{display:inline-flex;align-items:center;gap:.4rem;font-weight:400}
+.coach-picks input{inline-size:1.1rem;block-size:1.1rem;accent-color:#1B4332;margin:0}
+.coach-picks .field-note{flex-basis:100%;margin:0;font-size:.8125rem;color:#666}
