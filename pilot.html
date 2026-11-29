@@ -32,7 +32,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=operations-12">
+<link rel="stylesheet" href="./shell.css?v=class-detail-13">
 </head>
 <body>
 <!-- site-header -->
@@ -192,7 +192,8 @@ async function showAccount() {
     get('coach-tabs').hidden = Boolean(selectedSeason);
     if (!selectedSeason) back.hidden = true;
     if (selectedSeason) {
-      back.href = './manage.html?' + new URLSearchParams({tab:'classes',season_id:selectedSeason,view:'season'});
+      const returning = seasons.find(season => season.id === selectedSeason);
+      back.href = returning ? './manage.html?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:returning.class_id,season_id:selectedSeason}) : './manage.html?tab=classes';
       back.lastChild.textContent = ' 시즌 정보';
     }
   }
