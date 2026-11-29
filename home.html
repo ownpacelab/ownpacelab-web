@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=operations-9">
+<link rel="stylesheet" href="./shell.css?v=compact-schedules-10">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -367,14 +367,21 @@ function showSeasonOverview(classes, seasons, saved, sessions) {
     heading.append(detail,link);
     li.append(heading);
     const list = document.createElement('ul');
-    for (const season of seasons.filter(row => row.class_id === course.id)) {
+    const courseSeasons = seasons.filter(row => row.class_id === course.id).map(season => ({
+      season,planned:sessions.filter(row => row.season_id === season.id)
+    }));
+    courseSeasons.sort((a,b) => {
+      const dateOf = item => Date.parse(item.planned[0]?.starts_at) || 0;
+      const current = item => Date.parse(item.planned.at(-1)?.starts_at) >= Date.now();
+      return Number(current(b)) - Number(current(a)) || (current(a) ? dateOf(a)-dateOf(b) : dateOf(b)-dateOf(a));
+    });
+    for (const {season,planned} of courseSeasons) {
       const recruitment = saved.get(season.id);
       const status = !recruitment ? '미설정' : today < recruitment.opens_on ? '공개 예정' : today > recruitment.closes_on ? '마감' : '모집 중';
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.className = 'season-row';
       link.href = seasonPage(season.id);
-      const planned = sessions.filter(row => row.season_id === season.id);
       const info = document.createElement('div');
       info.append(textNode('strong',season.name),textNode('p',seasonDateRange(planned)));
       const label = textNode('span',status + ' ›');
@@ -576,31 +583,23 @@ async function showRecruitment() {
   for (const row of route === 'home' ? data.slice(0,3) : data) {
     const item = document.createElement('li');
     const detail = document.createElement('div');
-    const heading = textNode('h3', row.title.replace(' / ', ' '));
-    detail.append(heading, textNode('p', row.venue));
-    const audience = row.audience || {basics:'처음 배우거나 기본기를 다지고 싶은 분',intermediate:'배운 기술을 거리와 타이밍에 맞춰 연습하고 싶은 분'}[row.track];
-    if (audience) detail.append(textNode('p',audience));
+    detail.className = 'recruitment-info';
+    const heading = textNode('h3',row.title.replace(' / ',' '));
+    detail.append(heading,textNode('p',row.venue));
+    const first = new Date(row.first_session);
+    const firstLabel = sessionDate.format(first);
     if (row.weekly_days?.length) {
-      const time = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(new Date(row.first_session));
-      const weekly = textNode('p','매주 ' + row.weekly_days.map(day => weekdayNames[day % 7]).join(', ') + ' ' + time);
-      weekly.className = 'weekly-schedule';
-      detail.append(weekly);
+      const time = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(first);
+      const days = row.weekly_days.map(day => weekdayNames[day % 7]).join(', ');
+      detail.append(textNode('p','매주 ' + days + ' ' + time + ' / ' + listingDate.format(first) + ' 시작'));
+    } else {
+      detail.append(textNode('p','첫 수업 ' + firstLabel));
     }
-
-    const dates = document.createElement('dl');
-    dates.className = 'recruitment-dates';
-    for (const [label, value, formatted] of [
-      ['첫 수업', row.first_session, sessionDate.format(new Date(row.first_session))],
-      ['신청 마감', row.closes_on, listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00'))]
-    ]) {
-      const group = document.createElement('div');
-      const description = document.createElement('dd');
-      const date = textNode('time', formatted);
-      date.dateTime = value;
-      description.append(date);
-      group.append(textNode('dt', label), description);
-      dates.append(group);
-    }
+    if (route === 'classes' && row.audience) detail.append(textNode('p',row.audience));
+    const deadline = document.createElement('time');
+    deadline.className = 'recruitment-deadline';
+    deadline.dateTime = row.closes_on;
+    deadline.textContent = listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00')) + ' 마감';
 
     const application = document.createElement('div');
     application.className = 'recruitment-destination';
@@ -612,14 +611,12 @@ async function showRecruitment() {
     link.className = 'recruitment-apply';
     link.setAttribute('aria-label', heading.textContent + ' 신청하기');
     application.append(link);
-    let destination = row.application_label;
-    if (!destination) {
-      try { destination = new URL(row.application_url).hostname; } catch { destination = '외부 신청 페이지'; }
+    if (row.application_label) {
+      link.setAttribute('aria-label',heading.textContent + ' ' + row.application_label + '에서 신청');
+      if (route === 'classes') detail.append(textNode('p','신청처 ' + row.application_label));
     }
-    const destinationLabel = textNode('small',destination);
-    destinationLabel.title = destination;
-    application.append(destinationLabel);
-    item.append(detail, dates, application);
+    application.prepend(deadline);
+    item.append(detail,application);
     list.append(item);
   }
 }
@@ -801,18 +798,20 @@ try {
       }
       const byClass = new Map(classes.data.map(row => [row.id,row]));
       const seasonCourses = seasons.data.flatMap(row => byClass.has(row.class_id) ? [[row.id, byClass.get(row.class_id)]] : []);
-      if (staff && route === 'manage' && !managingClasses) {
-        showCoachSchedule(sessions.data,new Map(seasonCourses.filter(([,course]) => course.coach_id === user.id)));
-      }
+      const coachedCourses = new Map(seasonCourses.filter(([,course]) => course.coach_id === user.id));
+      if (staff && route === 'manage' && !managingClasses) showCoachSchedule(sessions.data,coachedCourses);
       if (route === 'home' && registered) {
         const studentCourses = new Map(seasonCourses.filter(([id]) => enrolledSeasons.has(id)));
         await showMemberTask(sessions.data,studentCourses,user.id);
       } else if (route === 'home' && staff) {
         get('member-home').hidden = false;
-        get('task-title').textContent = '수업 운영';
-        get('task-detail').textContent = '오늘 담당 수업과 출석을 확인하세요.';
-        get('task-action').href = './manage.html';
-        get('task-action').textContent = '오늘 담당 수업 보기';
+        const today = koreaDate.format(new Date());
+        const todayRows = sessions.data.filter(row => coachedCourses.has(row.season_id) && koreaDate.format(new Date(row.starts_at)) === today);
+        const single = todayRows.length === 1 ? todayRows[0] : null;
+        get('task-title').textContent = single ? coachedCourses.get(single.season_id).name : '수업 운영';
+        get('task-detail').textContent = single ? sessionDate.format(new Date(single.starts_at)) : todayRows.length ? '오늘 담당 수업 ' + todayRows.length + '회' : '다음 담당 수업과 출석을 확인하세요.';
+        get('task-action').href = single ? sessionLink(single,true) : './manage.html';
+        get('task-action').textContent = single ? '오늘 출석부 열기' : '담당 수업 보기';
       }
     }
   }
