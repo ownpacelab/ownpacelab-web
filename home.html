@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-14">
+<link rel="stylesheet" href="./shell.css?v=ds-15">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -298,6 +298,29 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a id="open-class" href="./pilot.html" hidden>내 수업 열기</a>
       <button id="logout" class="login" type="button" hidden>로그아웃</button>
     </div>
+    <section id="my-orders" class="my-orders" aria-labelledby="my-orders-title" hidden>
+      <h2 id="my-orders-title">신청과 결제</h2>
+      <ul id="my-order-list" class="my-order-list"></ul>
+    </section>
+  </div>
+  <div id="refund-page" class="page policy-page" hidden>
+    <h1>환불 규정</h1>
+    <p class="section-note">오운랩 수업료와 레터 멤버십의 환불 기준이에요.</p>
+    <h2>수업료</h2>
+    <ol>
+      <li>첫 수업 전날까지 취소하면 전액 환불해요.</li>
+      <li>수업 시작 후에는 전체 회차의 절반이 지나기 전까지 남은 회차만큼 환불해요.</li>
+      <li>전체 회차의 절반이 지난 뒤에는 환불되지 않아요.</li>
+      <li>최소 인원이 모이지 않아 개강하지 않으면 전액 환불해요.</li>
+    </ol>
+    <h2>레터 멤버십</h2>
+    <ol>
+      <li>결제 후 7일 안에 유료 레터를 열람하지 않았다면 전액 환불해요.</li>
+      <li>유료 레터를 한 편이라도 열람했다면 해당 월은 환불되지 않아요.</li>
+      <li>3개월권은 아직 시작하지 않은 달만큼 환불해요.</li>
+    </ol>
+    <h2>환불 방법</h2>
+    <p>카카오톡 채널이나 이메일로 요청해주세요. 요청한 날부터 3영업일 안에 결제한 수단으로 돌려드려요. 카드 결제는 카드 취소로, 계좌이체는 입금한 계좌로 보내드려요.</p>
   </div>
   <div id="manage-page" class="page" hidden>
     <div class="admin-page-header">
@@ -306,6 +329,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
+      <section id="deposit-orders" class="deposit-orders" aria-labelledby="deposit-orders-title" hidden>
+        <h2 id="deposit-orders-title" class="ops-heading">입금 확인</h2>
+        <p class="section-note">통장에 같은 이름과 금액이 들어왔으면 '입금 확인'을 눌러주세요. 수업은 바로 등록되고, 멤버십은 바로 열려요.</p>
+        <ul id="deposit-order-list" class="deposit-order-list"></ul>
+        <p id="deposit-order-status" class="section-note" role="status"></p>
+      </section>
       <nav id="operations-navigation" class="letter-levels" aria-label="운영 메뉴" hidden>
         <a id="operations-classes-link" href="./manage.html">수업</a>
         <a id="operations-waitlist-link" href="./manage.html?tab=recruitment">모집</a>
@@ -547,6 +576,13 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <p class="details-dialog-note">처음 한 번만 적으면 돼요. 마이페이지에서 언제든 고칠 수 있어요.</p>
   <div id="details-dialog-body"></div>
 </dialog>
+<dialog id="order-dialog" class="order-dialog" aria-labelledby="order-dialog-title">
+  <div class="login-dialog-heading">
+    <h2 id="order-dialog-title">수업 신청</h2>
+    <form method="dialog"><button type="submit" class="secondary-action">닫기</button></form>
+  </div>
+  <div id="order-dialog-body"></div>
+</dialog>
 <dialog id="login-dialog" aria-labelledby="login-dialog-title" aria-describedby="login-dialog-description">
   <div class="login-dialog-heading">
     <h2 id="login-dialog-title">오운랩 로그인</h2>
@@ -554,11 +590,19 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <p id="login-dialog-description">카카오 계정으로 오운랩에 로그인할 수 있어요.</p>
   <button id="kakao-continue" class="cta" type="button">카카오로 로그인</button>
+  <details class="email-login">
+    <summary>이메일로 로그인</summary>
+    <form id="email-login-form" class="recruitment-form">
+      <label>이메일<input name="email" type="email" autocomplete="username" required></label>
+      <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="ui-button ui-outline is-block">로그인</button>
+    </form>
+  </details>
   <p id="login-dialog-status" role="status"></p>
 </dialog>
 <footer class="site-footer">
   <strong>OWN PACE LAB</strong>
-  <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
+  <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="./home.html?page=refund">환불 규정</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
   <nav class="mobile-nav" aria-label="하단 메뉴">
     <a href="../../" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
     <a href="./classes.html" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
@@ -618,8 +662,10 @@ const login = get('login');
 const menu = get('menu');
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
 const file = location.pathname.split('/').pop();
-const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
 const params = new URLSearchParams(location.search);
+const fileRoute = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
+// Policy pages ride on the home shell (?page=refund) so the deploy needs no new file.
+const route = fileRoute === 'home' && params.get('page') === 'refund' ? 'refund' : fileRoute;
 const level = params.get('level');
 const managingClasses = route === 'manage';
 const selectedSeasonId = managingClasses ? params.get('season_id') : null;
@@ -1321,10 +1367,19 @@ function deadlineBadge(facts) {
 // Apply links for own classes ask for Kakao login first (existing flow), then go to the group's application page.
 // Center classes take sign-ups on the center's own page, so they go straight there without the Kakao step.
 function applyLink(row, label, className) {
-  const link = programLink(label,row.application_url?.startsWith('https://') ? row.application_url : '#',className + ' cls-apply-button');
+  const paysHere = row.pay_on_site === true && Number.isFinite(row.fee_krw) && row.fee_krw > 0;
+  const link = programLink(label,paysHere ? '#apply' : row.application_url?.startsWith('https://') ? row.application_url : '#',className + ' cls-apply-button');
   link.dataset.listing = row.season_id;
   const direct = programForListing(row)?.kind === 'center';
   link.addEventListener('click',event => {
+    // Own classes that take payment here: apply and see the deposit guide on this site.
+    // A first application asks for class reference details before the order.
+    if (paysHere) {
+      event.preventDefault();
+      if (!signedIn) openLogin('apply',row.season_id);
+      else if (!askMemberDetails(() => openOrder(row))) openOrder(row);
+      return;
+    }
     if (signedIn && !direct && link.getAttribute('href') !== '#' && askMemberDetails(link.href)) {
       event.preventDefault();
       return;
@@ -2034,7 +2089,7 @@ async function showRecruitment(url, key) {
   const endpoint = new URL('/rest/v1/pilot_recruitment', url);
   const query = endpoint.searchParams;
   const fields = 'season_id,title,venue,first_session,closes_on,application_url,track,audience,application_label,weekly_days,poster_url,class_description,fee_krw,capacity';
-  query.set('select',fields + ',min_headcount,coach_names');
+  query.set('select',fields + ',min_headcount,coach_names,pay_on_site');
   query.set('opens_on','lte.' + today);
   query.set('or','(closes_on.is.null,closes_on.gte.' + today + ')');
   query.set('order','closes_on.asc,season_id.asc');
@@ -2046,8 +2101,8 @@ async function showRecruitment(url, key) {
   let data;
   try {
     let response = await fetch(endpoint, {headers:{apikey:key}, signal:controller.signal});
-    // Newer columns (min_headcount, coach_names) may not be applied yet: drop them one at a time and ask again.
-    for (const select of [fields + ',min_headcount',fields]) {
+    // Newer columns (min_headcount, coach_names, pay_on_site) may not be applied yet: drop them one at a time and ask again.
+    for (const select of [fields + ',min_headcount,coach_names',fields + ',min_headcount',fields]) {
       if (response.status !== 400) break;
       query.set('select',select);
       response = await fetch(endpoint, {headers:{apikey:key}, signal:controller.signal});
@@ -2190,6 +2245,217 @@ async function showRecruitment(url, key) {
   }
 }
 
+// Letter list from the database. The server decides who can read a body;
+// here we only label each letter so nobody taps into a lock by surprise.
+const letterCourses = {basics:{section:'basics-letters',label:'기본기'},'juns-corner':{section:'intermediate-letters',label:'준코너'}};
+async function renderLetterIndex() {
+  const [list, viewer] = await Promise.all([
+    db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no'),
+    db.rpc('letter_viewer')
+  ]);
+  if (list.error || !list.data.length) return;
+  const me = viewer.error ? {} : viewer.data[0] || {};
+  const open = row => row.is_free_preview || me.is_coach || me.membership_until || (me.active_member && (me.courses || []).includes(row.course));
+  for (const [course, {section, label}] of Object.entries(letterCourses)) {
+    const rows = list.data.filter(row => row.course === course);
+    if (!rows.length) continue;
+    const box = get(section);
+    let index = box.querySelector('.letter-index');
+    if (!index) {
+      index = document.createElement('ol');
+      index.className = 'letter-index';
+      box.querySelector('.empty-state')?.replaceWith(index);
+      if (!index.isConnected) box.prepend(index);
+    }
+    // Same markup as the static entry: data-access="free|locked" drives the label and the dimmed title.
+    index.replaceChildren(...rows.map(row => {
+      const free = Boolean(open(row));
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.className = 'letter-issue';
+      link.dataset.access = free ? 'free' : 'locked';
+      link.href = './?page=letter&letter=' + encodeURIComponent(row.slug);
+      const meta = textNode('span',label + ' · ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' · 초안' : ''));
+      meta.className = 'letter-issue-meta';
+      link.append(meta,textNode('h3',row.title));
+      if (row.subtitle) link.append(textNode('p',row.subtitle));
+      const foot = document.createElement('span');
+      foot.className = 'letter-issue-foot';
+      if (row.read_minutes) foot.append(textNode('span',row.read_minutes + '분 분량'));
+      const access = textNode('span',free ? (row.is_free_preview ? '무료로 읽기' : '읽기') : '구독 레터');
+      access.className = 'letter-access letter-access-' + (free ? 'free' : 'locked');
+      if (!free) access.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>');
+      foot.append(access);
+      link.append(foot);
+      item.append(link);
+      return item;
+    }));
+  }
+}
+
+// Payments. Bank transfer for now; the same orders switch to Toss (card, virtual account) later.
+const bankAccount = {bank:'카카오뱅크',number:'7942-36-82699',holder:'김*서'};
+const won = value => Number(value).toLocaleString('ko-KR') + '원';
+const deadlineFormat = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});
+const classRefundTerms = ['첫 수업 전날까지는 전액 돌려드려요.','그 뒤로는 전체 회차의 절반이 지나기 전까지 남은 회차만큼 돌려드려요.','절반이 지난 뒤에는 환불이 어려워요.','최소 인원이 모이지 않아 개강하지 않으면 전액 돌려드려요.','환불은 요청한 날부터 3영업일 안에 입금한 계좌로 보내드려요.'];
+
+function depositGuide(order) {
+  const box = document.createElement('div');
+  box.className = 'deposit-guide';
+  const rows = document.createElement('dl');
+  const copy = textNode('button','복사');
+  copy.type = 'button';
+  copy.className = 'secondary-action deposit-copy';
+  copy.addEventListener('click',() => navigator.clipboard?.writeText(bankAccount.number.replace(/-/g,'')).then(() => { copy.textContent = '복사했어요'; }).catch(() => {}));
+  for (const [label,value,extra] of [['입금 계좌',bankAccount.bank + ' ' + bankAccount.number + ' (' + bankAccount.holder + ')',copy],['금액',won(order.amount_krw)],['입금자명',order.depositor_name],['입금 기한',deadlineFormat.format(new Date(order.expires_at))]]) {
+    const entry = document.createElement('div');
+    const dd = textNode('dd',value);
+    if (extra) dd.append(' ',extra);
+    entry.append(textNode('dt',label),dd);
+    rows.append(entry);
+  }
+  box.append(rows,textNode('p','기한 안에 입금이 확인되지 않으면 신청이 자동으로 취소되고, 자리는 다음 분께 돌아가요.'));
+  return box;
+}
+
+function openOrder(row) {
+  const dialog = get('order-dialog');
+  const body = get('order-dialog-body');
+  get('order-dialog-title').textContent = '수업 신청';
+  const form = document.createElement('form');
+  form.className = 'recruitment-form order-form';
+  const summary = document.createElement('dl');
+  summary.className = 'order-summary';
+  for (const [label,value] of [['수업',row.title],['수강료',won(row.fee_krw)]]) {
+    const entry = document.createElement('div');
+    entry.append(textNode('dt',label),textNode('dd',value));
+    summary.append(entry);
+  }
+  const depositor = document.createElement('input');
+  depositor.name = 'depositor';
+  depositor.required = true;
+  depositor.maxLength = 40;
+  depositor.autocomplete = 'name';
+  const depositorLabel = textNode('label','입금자명');
+  depositorLabel.append(depositor);
+  const receipt = document.createElement('input');
+  receipt.name = 'cash_receipt';
+  receipt.inputMode = 'numeric';
+  receipt.maxLength = 20;
+  receipt.placeholder = '휴대폰 번호 또는 사업자번호';
+  const receiptLabel = textNode('label','현금영수증 (선택)');
+  receiptLabel.append(receipt);
+  const terms = document.createElement('details');
+  terms.className = 'order-terms';
+  terms.append(textNode('summary','환불 기준'));
+  const list = document.createElement('ul');
+  list.append(...classRefundTerms.map(text => textNode('li',text)));
+  terms.append(list);
+  const agree = document.createElement('label');
+  agree.className = 'order-agree';
+  const check = document.createElement('input');
+  check.type = 'checkbox';
+  check.required = true;
+  agree.append(check,' 환불 기준을 확인했어요.');
+  const submit = textNode('button','신청하고 입금 안내 받기');
+  submit.type = 'submit';
+  submit.className = 'ui-button ui-primary is-block';
+  const status = textNode('p','');
+  status.className = 'section-note';
+  status.setAttribute('role','status');
+  form.append(summary,depositorLabel,receiptLabel,terms,agree,submit,status);
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    submit.disabled = true;
+    status.textContent = '';
+    const {data,error} = await db.rpc('create_class_order',{p_season:row.season_id,p_depositor:depositor.value.trim(),p_cash_receipt:receipt.value.trim() || null});
+    if (error) {
+      submit.disabled = false;
+      status.textContent = /full/i.test(error.message) ? '방금 자리가 모두 찼어요. 오픈 대기를 남겨주시면 다음 그룹을 열 때 먼저 알려드려요.'
+        : /enrolled/i.test(error.message) ? '이미 등록된 수업이에요. 마이페이지에서 확인할 수 있어요.'
+        : '신청하지 못했어요. 잠시 후 다시 눌러주세요.';
+      return;
+    }
+    window.ownpaceTrack?.('apply_click',row.season_id);
+    get('order-dialog-title').textContent = '입금하면 신청이 끝나요';
+    const done = depositGuide(data);
+    const account = arrowLink('마이페이지에서 다시 보기','./account.html','ui-text-link');
+    body.replaceChildren(done,account);
+  });
+  body.replaceChildren(form);
+  if (!dialog.open) dialog.showModal();
+  depositor.focus();
+}
+
+async function showMyOrders() {
+  const {data,error} = await db.from('orders').select('id,kind,item_name,amount_krw,status,depositor_name,expires_at,created_at').order('created_at',{ascending:false}).limit(10);
+  if (error || !data.length) return;
+  const labels = {paid:'입금 확인됨',canceled:'취소됨',refunded:'환불됨'};
+  get('my-order-list').replaceChildren(...data.map(order => {
+    const item = document.createElement('li');
+    const open = order.status === 'pending' && Date.parse(order.expires_at) > Date.now();
+    const state = open ? '입금 대기' : order.status === 'pending' ? '기한 지남' : labels[order.status];
+    const head = textNode('p','');
+    head.append(textNode('strong',order.item_name),' · ' + won(order.amount_krw) + ' · ' + state);
+    item.append(head);
+    if (open) {
+      item.append(depositGuide(order));
+      const cancel = textNode('button','신청 취소');
+      cancel.type = 'button';
+      cancel.className = 'secondary-action';
+      cancel.addEventListener('click',async () => {
+        cancel.disabled = true;
+        const {error} = await db.rpc('cancel_my_order',{p_order:order.id});
+        if (error) { cancel.disabled = false; return; }
+        item.replaceChildren(textNode('p',order.item_name + ' 신청을 취소했어요.'));
+      });
+      item.append(cancel);
+    }
+    return item;
+  }));
+  get('my-orders').hidden = false;
+}
+
+async function showDepositOrders() {
+  const {data, error} = await db.rpc('coach_orders');
+  if (error || !data.length) return;
+  const status = get('deposit-order-status');
+  get('deposit-order-list').replaceChildren(...data.map(row => {
+    const item = document.createElement('li');
+    if (row.expired) item.className = 'is-expired';
+    const text = textNode('p','');
+    text.append(textNode('strong',row.depositor_name + ' · ' + won(row.amount_krw)),
+      ' ' + row.item_name + (row.member_name && row.member_name !== row.depositor_name ? ' · 회원 ' + row.member_name : '') +
+      (row.cash_receipt ? ' · 현금영수증 ' + row.cash_receipt : row.amount_krw >= 100000 ? ' · 현금영수증 자진발급' : '') +
+      ' · ' + (row.expired ? '기한 지남' : '기한 ' + deadlineFormat.format(new Date(row.expires_at))));
+    const actions = document.createElement('div');
+    actions.className = 'deposit-order-actions';
+    const confirm = textNode('button','입금 확인');
+    confirm.type = 'button';
+    confirm.className = 'ui-button ui-primary';
+    const drop = textNode('button','취소');
+    drop.type = 'button';
+    drop.className = 'secondary-action';
+    const decide = async (call, done) => {
+      confirm.disabled = drop.disabled = true;
+      const {error} = await call();
+      if (error) {
+        confirm.disabled = drop.disabled = false;
+        status.textContent = '처리하지 못했어요. 다시 눌러주세요.';
+        return;
+      }
+      item.remove();
+      status.textContent = row.depositor_name + ' 님 ' + done;
+    };
+    confirm.addEventListener('click',() => decide(() => db.rpc('confirm_order',{p_order:row.id}),row.kind === 'class' ? '수업에 등록했어요.' : '멤버십을 열었어요.'));
+    drop.addEventListener('click',() => decide(() => db.rpc('close_order',{p_order:row.id,p_status:'canceled'}),'신청을 취소했어요.'));
+    actions.append(confirm,drop);
+    item.append(text,actions);
+    return item;
+  }));
+  get('deposit-orders').hidden = false;
+}
+
 async function showSiteStats() {
   const [summary, sources] = await Promise.all([db.rpc('site_event_summary',{p_days:7}), db.rpc('site_event_sources',{p_days:7})]);
   if (summary.error) return;
@@ -2211,9 +2477,10 @@ async function showSiteStats() {
 let memberDetailsReady = false;
 let memberDetailsSaved = true;
 let pendingApplication;
-function askMemberDetails(href) {
+// next: the application URL to open, or a function to run, once the details are saved.
+function askMemberDetails(next) {
   if (!memberDetailsReady || memberDetailsSaved) return false;
-  pendingApplication = href;
+  pendingApplication = next;
   get('details-dialog-body').append(get('member-details-form'));
   get('details-dialog').showModal();
   return true;
@@ -2277,9 +2544,10 @@ async function setupMemberDetails(user) {
       deleteButton.hidden = false;
       status.textContent = '저장했어요.';
       if (pendingApplication) {
-        const href = pendingApplication;
+        const next = pendingApplication;
         get('details-dialog').close();
-        location.href = href;
+        if (typeof next === 'function') next();
+        else location.href = next;
       }
     } catch {
       status.textContent = '저장하지 못했어요. 입력한 내용을 확인해주세요.';
@@ -2732,6 +3000,28 @@ kakaoContinue.addEventListener('click',async () => {
     kakaoContinue.disabled = false;
   }
 });
+// Email and password: for accounts a coach created in Supabase (e.g. the payment review account).
+// There is no public email sign-up; members join with Kakao.
+get('email-login-form').addEventListener('submit',async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  loginStatus.textContent = '';
+  try {
+    if (!db) throw new Error('Supabase client unavailable');
+    const {error} = await db.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});
+    if (error) throw error;
+    if (requestedListing) {
+      const destination = new URL('./classes.html',document.baseURI);
+      destination.searchParams.set('listing',requestedListing);
+      location.assign(destination.href);
+    } else location.reload();
+  } catch {
+    loginStatus.textContent = '이메일이나 비밀번호가 맞지 않아요.';
+    button.disabled = false;
+  }
+});
 function createClient(url, key) {
   if (['home','classes'].includes(route)) showRecruitment(url,key).catch(() => {
     const status = get(route + '-page').querySelector('[data-recruitment-status]');
@@ -2768,6 +3058,7 @@ try {
   const {data:{session}} = await db.auth.getSession();
   const user = session ? (await db.auth.getUser()).data.user : null;
   signedIn = Boolean(user);
+  if (route === 'letters') renderLetterIndex().catch(() => {});
   if (signedIn && applicationLink) applicationLink.href = applicationUrl;
   if (route === 'home' && !canonicalHome) {
     const listingReturn = sessionStorage.getItem('ownpace-listing-return');
@@ -2810,6 +3101,7 @@ try {
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
     setupProfile(user,nickname).catch(() => {});
     setupMemberDetails(user).catch(() => {});
+    if (route === 'account') showMyOrders().catch(() => {});
     const [classes, sessions, enrollments, seasons] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id,organization_name,description,default_poster_url'),
       db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'),
@@ -2830,6 +3122,7 @@ try {
       get('profile-manage').hidden = get('staff-link').hidden = get('manage').hidden = !staff;
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
       get('manage-status').hidden = staff;
+      if (staff && route === 'manage') showDepositOrders().catch(() => {});
       if (staff && route === 'manage' && managingClasses) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
       get('creation').hidden = get('save-class').hidden = !staff;
       get('creation-status').hidden = staff;
