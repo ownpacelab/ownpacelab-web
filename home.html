@@ -1334,7 +1334,7 @@ function renderClassList(rows) {
     cta.append(arrow);
     const parts = [deadlineBadge(groupFacts(soonest))];
     if (kicker.textContent !== heading.textContent) parts.push(kicker);
-    link.append(...parts,heading,parent?.short ? Object.assign(textNode('p',parent.short),{className:'cls-card-venue'}) : '',venue,times,factLine,cta);
+    link.append(...parts,heading,parent?.short ? Object.assign(textNode('p',parent.short),{className:'cls-card-venue cls-card-short'}) : '',venue,times,factLine,cta);
     item.append(link);
     return item;
   }));

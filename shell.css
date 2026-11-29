@@ -1925,3 +1925,10 @@ main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
 @media(min-width:56rem){
   #classes-page .cls-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5rem}
 }
+/* Phones: thumbnail matches the text height; the one-line intro is left for wider screens */
+@media(max-width:47.999rem){
+  #classes-page .cls-grid > li.has-photo .cls-card-short{display:none}
+  #classes-page .cls-grid > li.has-photo a.cls-card{grid-template-columns:6.75rem minmax(0,1fr);align-items:stretch}
+  #classes-page .cls-grid > li.has-photo .cls-card-media{grid-row:1 / span 6;align-self:stretch;aspect-ratio:auto;height:100%;min-height:8.4rem}
+  #classes-page .cls-grid > li.has-photo a.cls-card > :not(.cls-card-media){align-self:start}
+}
