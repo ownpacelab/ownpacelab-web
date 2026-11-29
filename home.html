@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=journeys-3">
+<link rel="stylesheet" href="./shell.css?v=role-nav-4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -162,8 +162,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
   </div>
   <div id="manage-page" class="page" hidden>
-    <h1>수업 운영</h1>
-    <p id="manage-status" class="section-note">담당 강사로 로그인하면 오늘 수업을 확인할 수 있어요.</p>
+    <h1 id="manage-heading" hidden>수업 운영</h1>
+    <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
       <nav class="letter-levels operations-tabs" aria-label="수업 운영 메뉴">
         <a id="attendance-tab" href="./manage.html">출석</a>
@@ -199,9 +199,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
   </div>
   <div id="create-page" class="page" hidden>
-    <a href="./manage.html?tab=classes">‹ 클래스 관리</a>
-    <h1>새 클래스 개설</h1>
-    <p id="creation-status" class="section-note">담당 강사 계정으로 로그인하면 개설할 수 있어요.</p>
+    <a id="create-back" href="./manage.html?tab=classes" hidden>‹ 클래스 관리</a>
+    <h1 id="create-heading" hidden>새 클래스 개설</h1>
+    <p id="creation-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <section id="creation" class="section" hidden>
       <p class="section-note">클래스 정보와 첫 시즌의 반복 일정을 입력해주세요.</p>
       <form id="class-form">
@@ -249,6 +249,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 <footer class="site-footer">
   <strong>OWN PACE LAB</strong>
   <nav aria-label="오운랩 정보"><a href="mailto:ownpacelab@gmail.com">문의</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
+  <nav class="mobile-nav" aria-label="하단 메뉴">
+    <a href="./home.html" data-nav="home">홈</a>
+    <a href="./classes.html" data-nav="classes">클래스</a>
+    <a href="./letters.html?level=basics" data-nav="letters">복습 레터</a>
+    <a id="mobile-my-classes" href="./pilot.html" data-nav="pilot" hidden>내 수업</a>
+  </nav>
 </footer>
 <script src="../kakao/supabase.js"></script>
 <script type="module">
@@ -263,6 +269,7 @@ const params = new URLSearchParams(location.search);
 const level = params.get('level');
 const managingClasses = params.get('tab') === 'classes';
 document.body.dataset.page = route;
+document.querySelector('.mobile-nav [data-nav="' + route + '"]')?.setAttribute('aria-current','page');
 get(route + '-page').hidden = false;
 if (route === 'manage') {
   get('operations-attendance').hidden = managingClasses;
@@ -280,7 +287,8 @@ if (route === 'classes' && ['basics','intermediate'].includes(level)) {
   get('classes-page').querySelector('h1').textContent = level === 'basics' ? '호신복싱 수업' : '준코너 수업';
 }
 if (new URLSearchParams(location.search).get('login') === 'failed') notice.textContent = '로그인이 완료되지 않았어요. 카카오 로그인을 다시 눌러주세요.';
-if (route !== 'home') document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
+const protectedPage = route === 'create' || route === 'manage';
+if (route !== 'home') document.title = protectedPage ? '오운랩' : get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 let db;
 let canCreateClass = false;
 
@@ -466,35 +474,40 @@ try {
     get('profile-name').textContent = nickname;
     get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
-    const [classes, sessions] = await Promise.all([
+    const [classes, sessions, enrollments] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id,organization_name'),
-      db.from('pilot_sessions').select('id,starts_at,check_in_closes_at').order('starts_at')
+      db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at').order('starts_at'),
+      db.from('pilot_enrollments').select('season_id').eq('student_id',user.id)
     ]);
-    if (classes.error || sessions.error) {
+    if (classes.error || sessions.error || enrollments.error) {
       notice.textContent = '연결된 수업 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
     } else {
       const staff = classes.data.some(row => row.coach_id === user.id);
       canCreateClass = staff;
+      if (staff && protectedPage) document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 
       if (!staff) get('manage-status').textContent = '이 계정에는 수업 운영 권한이 없어요.';
-      const registered = classes.data.length > 0;
+      const enrolledSeasons = new Set(enrollments.data.map(row => row.season_id));
+      const registered = enrolledSeasons.size > 0;
+      get('manage-heading').hidden = get('create-heading').hidden = get('create-back').hidden = !staff;
       get('profile-manage').hidden = get('staff-link').hidden = get('manage').hidden = !staff;
-      get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('home-my-classes').hidden = !registered;
+      get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('home-my-classes').hidden = get('mobile-my-classes').hidden = !registered;
       get('manage-status').hidden = staff;
       if (staff && route === 'manage' && managingClasses) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
       get('creation').hidden = !staff;
       get('creation-status').hidden = staff;
       if (!staff) get('creation-status').textContent = '이 계정에는 클래스 개설 권한이 없어요. 담당 강사 계정인지 확인해주세요.';
-      if (registered) {
+      if (registered || staff) {
         get('member-home').hidden = false;
         const now = Date.now();
-        const next = sessions.data.find(row => new Date(row.check_in_closes_at).getTime() > now);
+        const next = sessions.data.find(row => enrolledSeasons.has(row.season_id) && new Date(row.check_in_closes_at).getTime() > now);
+        const coaching = staff && !registered;
         const date = next ? new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(next.starts_at)) : '';
-        get('task-title').textContent = staff ? '수업 운영' : next ? '다음 수업' : '내 수업';
-        get('task-detail').textContent = staff ? '담당 회차의 참석 응답과 출석을 확인하세요.' : date || '예정된 회차가 없어요.';
+        get('task-title').textContent = coaching ? '수업 운영' : next ? '다음 수업' : '내 수업';
+        get('task-detail').textContent = coaching ? '담당 회차의 참석 응답과 출석을 확인하세요.' : date || '예정된 회차가 없어요.';
         const task = get('task-action');
-        task.href = staff ? './pilot.html?view=coach' : './pilot.html';
-        task.textContent = staff ? '출석 관리' : !next ? '지난 수업 보기' : new Date(next.starts_at).getTime() > now ? '참석 여부 답하기' : '출석 화면 열기';
+        task.href = coaching ? './pilot.html?view=coach' : './pilot.html';
+        task.textContent = coaching ? '출석 관리' : !next ? '지난 수업 보기' : new Date(next.starts_at).getTime() > now ? '참석 여부 답하기' : '출석 화면 열기';
       }
     }
   }
