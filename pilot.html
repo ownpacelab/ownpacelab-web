@@ -32,7 +32,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=operations-1">
+<link rel="stylesheet" href="./shell.css?v=waitlist-4">
 </head>
 <body>
 <!-- site-header -->
@@ -43,10 +43,11 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
     <p>카카오로 로그인하면 강사에게 받은 시즌의 일정을 확인할 수 있어요.</p>
     <button class="primary" id="invite-sign-in" type="button">카카오로 내 수업 확인</button>
   </section>
-  <section id="no-class" class="season-access" hidden>
-    <h2>아직 내 계정에 수업이 연결되지 않았어요</h2>
-    <p>강사에게 새 자동 등록 링크를 받아 열어주세요.</p>
-  </section>
+  <div id="no-class" class="empty-state" hidden>
+    <p>아직 내 계정에 연결된 수업이 없어요.</p>
+    <p>이미 신청했다면 강사에게 받은 등록 링크를 열어주세요.</p>
+    <a href="./classes.html">클래스 둘러보기</a>
+  </div>
   <section id="copy-result" class="season-access" hidden>
     <p id="copy-status" role="status"></p>
     <textarea id="copy-fallback" aria-label="복사할 정보" rows="3" readonly hidden></textarea>
@@ -88,7 +89,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
       <thead><tr><th scope="col">수강생</th><th scope="col">상태</th><th scope="col" id="roster-actions-heading">변경</th></tr></thead>
       <tbody id="roster"></tbody>
     </table>
-    <p id="roster-empty" class="muted" hidden>이 시즌에 등록된 수강생이 없어요.</p>
+    <p id="roster-empty" class="empty-state" hidden>이 그룹에 등록된 수강생이 없어요.</p>
   </section>
   <section id="letter-panel" hidden><a id="letter">복습 레터 보기</a></section>
   <p id="notice" role="status"></p>

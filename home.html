@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=operations-3">
+<link rel="stylesheet" href="./shell.css?v=waitlist-4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -156,8 +156,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a id="basics-level" href="./letters.html?level=basics">기본기</a>
       <a id="intermediate-level" href="./letters.html?level=intermediate">실전</a>
     </nav>
-    <section id="basics-letters" class="letter-level">
-      <div class="letter-level-heading"><h2>호신복싱</h2></div>
+    <section id="basics-letters" class="letter-level" aria-labelledby="basics-level">
       <a class="letter-entry" href="./?page=letter&amp;letter=straight-week-1">
         <span>1주차 스트레이트 위크</span>
         <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
@@ -165,9 +164,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       </a>
       <a class="related-class-link" href="./classes.html?class=self-defense">호신복싱 수업 보기 <span aria-hidden="true">›</span></a>
     </section>
-    <section id="intermediate-letters" class="letter-level" hidden>
-      <div class="letter-level-heading"><h2>준코너</h2></div>
-      <p class="letter-empty">아직 공개된 실전 레터가 없어요.</p>
+    <section id="intermediate-letters" class="letter-level" aria-labelledby="intermediate-level" hidden>
+      <p class="empty-state">아직 공개된 실전 레터가 없어요.</p>
       <a class="related-class-link" href="./classes.html?class=juns-corner">준코너 수업 보기 <span aria-hidden="true">›</span></a>
     </section>
   </div>
@@ -193,10 +191,18 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <p id="operations-queue-note" class="section-note" hidden></p>
           <ul id="operations-sessions" class="operations-sessions"></ul>
         </section>
-        <section id="waitlist-operations" aria-labelledby="waitlist-heading" hidden>
-          <h2 id="waitlist-heading">오픈 대기 신청</h2>
+        <section id="waitlist-operations" aria-labelledby="operations-waitlist-link" hidden>
           <p id="waitlist-operations-status" class="section-note" role="status"></p>
-          <ul id="waitlist-operations-list" class="program-group-list"></ul>
+          <div id="waitlist-table-scroll" class="waitlist-table-scroll" tabindex="0" role="region" aria-label="대기 신청 목록" hidden>
+            <table class="waitlist-table" aria-label="오픈 대기 신청">
+              <thead><tr><th scope="col">접수 일시 (한국 시간)</th><th scope="col">클래스</th><th scope="col">희망 지역</th><th scope="col">희망 요일·시간대</th><th scope="col">신청자</th><th scope="col">연락처</th></tr></thead>
+              <tbody id="waitlist-operations-list"></tbody>
+            </table>
+          </div>
+          <div class="waitlist-pagination">
+            <button id="waitlist-prev" type="button" class="secondary-action" hidden>이전</button>
+            <button id="waitlist-next" type="button" class="secondary-action" hidden>다음</button>
+          </div>
         </section>
         <section id="class-overview" class="operations-editor" hidden>
           <div class="operations-list-heading"><h2>담당 클래스</h2><a class="secondary-action" href="./create.html">클래스 개설</a></div>
@@ -244,7 +250,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <p class="section-note" id="season-empty-note" hidden>아직 개설한 그룹이 없어요. 그룹을 추가하면 출석과 모집을 관리할 수 있어요.</p>
             <iframe id="workspace-roster" title="현재 그룹 출석부" hidden></iframe>
           </section>
-          <section id="workspace-settings">
+          <section id="workspace-settings" aria-labelledby="workspace-schedule-tab">
             <h3 id="workspace-settings-heading">그룹 일정과 모집</h3>
             <dl id="season-facts"></dl>
             <a id="season-recruitment" class="secondary-action" hidden>모집 수정</a>
@@ -546,6 +552,7 @@ function showSeasonDetail(course, season, rows, listing) {
     scheduleTab.href = workspacePage(course.id,season.id,'schedule');
     (scheduleWorkspace ? scheduleTab : attendanceTab).setAttribute('aria-current','page');
     get('workspace-settings').hidden = !scheduleWorkspace;
+    get('workspace-settings-heading').hidden = true;
     get('workspace-attendance').hidden = scheduleWorkspace;
   }
   if (classWorkspace && !scheduleWorkspace && rows.length) {
@@ -856,7 +863,7 @@ function renderClassCatalog() {
     programEnglish(program),textNode('p',program.venue),textNode('p',program.description));
   const recruitment = get('class-recruitment');
   article.append(recruitment);
-  showProgramGroups([]);
+  showProgramGroups([],true);
   if (program.waitlist) {
     const inquiry = document.createElement('section');
     inquiry.className = 'public-class-guide';
@@ -867,7 +874,9 @@ function renderClassCatalog() {
       <form id="waitlist-form" class="recruitment-form" hidden>
         <label>희망 지역<input name="region" placeholder="예: 양재, 송파" maxlength="80" required></label>
         <label>희망 요일·시간대<input name="time" placeholder="예: 월·수 저녁 7시 이후" maxlength="120" required></label>
-        <p class="section-note">대기 신청을 위해 카카오 계정과 닉네임을 신청 내용에 연결해요.</p>
+        <label>안내받을 방법<select name="contact_method"><option value="email">이메일</option><option value="phone">휴대전화 문자</option></select></label>
+        <label><span id="waitlist-contact-label">이메일 주소</span><input name="contact" type="email" autocomplete="email" maxlength="254" required></label>
+        <label class="evergreen-option"><input name="contact_consent" type="checkbox" required> 입력한 연락처를 이 클래스의 오픈 안내에 사용하는 데 동의해요.</label>
         <button type="submit" class="cta">대기 신청 저장</button>
       </form>
       <p id="waitlist-status" class="section-note" role="status"></p>`);
@@ -891,16 +900,32 @@ async function setupWaitlist(user) {
     status.textContent = '카카오로 가입한 회원이 신청할 수 있어요.';
     return;
   }
-  const {data,error} = await db.from('class_waitlist').select('region,time_preference')
+  const {data,error} = await db.from('class_waitlist').select('region,time_preference,contact_method,contact_value')
     .eq('member_id',user.id).eq('program',program.id).maybeSingle();
   if (error) {
     status.textContent = '대기 신청을 불러오지 못했어요. 페이지를 다시 열어주세요.';
     return;
   }
+  const contact = form.elements.contact;
+  const method = form.elements.contact_method;
+  function showContactField() {
+    const phone = method.value === 'phone';
+    get('waitlist-contact-label').textContent = phone ? '휴대전화 번호' : '이메일 주소';
+    contact.type = phone ? 'tel' : 'email';
+    contact.autocomplete = phone ? 'tel' : 'email';
+    contact.maxLength = phone ? 30 : 254;
+  }
+  method.addEventListener('change', () => {
+    contact.value = '';
+    showContactField();
+  });
   if (data) {
+    method.value = data.contact_method || 'email';
+    showContactField();
+    contact.value = data.contact_value || '';
     form.elements.region.value = data.region;
     form.elements.time.value = data.time_preference;
-    status.textContent = '이미 대기 중이에요. 희망 조건은 여기서 바꿀 수 있어요.';
+    status.textContent = data.contact_value ? '대기 중이에요. 희망 조건이나 연락처를 바꿀 수 있어요.' : '기존 신청에 연락처를 추가해주세요.';
   }
   form.hidden = false;
   form.addEventListener('submit', async event => {
@@ -913,11 +938,19 @@ async function setupWaitlist(user) {
       status.textContent = '지역과 시간대를 모두 입력해주세요.';
       return;
     }
+    const address = contact.value.trim();
+    const value = method.value === 'phone' ? address.replace(/[\s().-]/g,'') : address;
+    const valid = method.value === 'phone' ? /^\+?[0-9]{8,15}$/.test(value) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    if (!valid) {
+      status.textContent = '안내받을 연락처를 확인해주세요.';
+      contact.focus();
+      return;
+    }
     submit.disabled = true;
     try {
       const name = (user.user_metadata?.full_name || user.user_metadata?.name || '카카오 회원').trim().slice(0,100);
       const {error:saveError} = await db.from('class_waitlist').upsert(
-        {program:program.id,region,time_preference:time,display_name:name || '카카오 회원'},
+        {program:program.id,region,time_preference:time,display_name:name || '카카오 회원',contact_method:method.value,contact_value:value},
         {onConflict:'member_id,program'});
       if (saveError) throw saveError;
       status.textContent = '대기 신청을 저장했어요.';
@@ -932,24 +965,54 @@ async function setupWaitlist(user) {
 async function showWaitlistOperations() {
   get('waitlist-operations').hidden = false;
   const status = get('waitlist-operations-status');
-  status.textContent = '신청을 불러오는 중이에요.';
-  const {data,error} = await db.from('class_waitlist')
-    .select('program,region,time_preference,display_name,created_at')
-    .order('created_at',{ascending:false}).limit(100);
-  if (error) {
-    status.textContent = '대기 신청을 불러오지 못했어요.';
-    return;
+  const table = get('waitlist-table-scroll');
+  const body = get('waitlist-operations-list');
+  const prev = get('waitlist-prev');
+  const next = get('waitlist-next');
+  const pageSize = 25;
+  let page = 0;
+  const date = new Intl.DateTimeFormat('ko-KR',{
+    timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'
+  });
+
+  async function load(index) {
+    status.classList.remove('empty-state');
+    status.textContent = '신청을 불러오는 중이에요.';
+    prev.disabled = next.disabled = true;
+    const start = index * pageSize;
+    const {data,error} = await db.from('class_waitlist')
+      .select('program,region,time_preference,display_name,created_at,contact_method,contact_value')
+      .order('created_at',{ascending:false}).order('member_id').order('program').range(start,start + pageSize);
+    prev.disabled = next.disabled = false;
+    if (error) {
+      status.textContent = '대기 신청을 불러오지 못했어요. 다시 시도해주세요.';
+      return;
+    }
+    page = index;
+    const rows = data.slice(0,pageSize);
+    table.hidden = !rows.length;
+    prev.hidden = page === 0;
+    next.hidden = data.length <= pageSize;
+    status.classList.toggle('empty-state',!rows.length && page === 0);
+    status.textContent = rows.length ? '신청 ' + (start + 1) + '–' + (start + rows.length) + '건' : '아직 대기 신청이 없어요.';
+    body.replaceChildren(...rows.map(row => {
+      const tr = document.createElement('tr');
+      const label = row.contact_method === 'phone' ? '문자' : '이메일';
+      const contact = row.contact_value ? label + ' · ' + row.contact_value : '미입력';
+      for (const value of [date.format(new Date(row.created_at)),programs.find(item => item.id === row.program)?.name || row.program,
+        row.region,row.time_preference,row.display_name,contact]) {
+        tr.append(textNode('td',value));
+      }
+      return tr;
+    }));
   }
-  status.textContent = data.length ? '최근 신청 ' + data.length + '건' : '아직 대기 신청이 없어요.';
-  get('waitlist-operations-list').replaceChildren(...data.map(row => {
-    const entry = document.createElement('li');
-    entry.append(textNode('h3',programs.find(item => item.id === row.program).name),
-      textNode('p',row.region + ' · ' + row.time_preference),textNode('p',row.display_name));
-    return entry;
-  }));
+
+  prev.addEventListener('click',() => load(page - 1));
+  next.addEventListener('click',() => load(page + 1));
+  await load(0);
 }
 
-function showProgramGroups(rows) {
+function showProgramGroups(rows,loading = false) {
   const list = get('class-recruitment').querySelector('[data-recruitment-list]');
   list.className = 'program-group-list';
   const status = get('class-recruitment').querySelector('[data-recruitment-status]');
@@ -984,7 +1047,9 @@ function showProgramGroups(rows) {
     list.replaceChildren(...rows.map(row => group(row.title,row)));
   }
   status.hidden = list.childElementCount > 0;
-  status.textContent = program.id === 'juns-corner' ? '첫 그룹 오픈 준비 중이에요.' : '현재 공개된 그룹 일정이 없어요.';
+  status.classList.toggle('empty-state',!loading && !status.hidden);
+  status.textContent = loading ? '일정을 불러오는 중이에요.' :
+    program.id === 'juns-corner' ? '아직 신청할 수 있는 일정이 없어요. 아래에서 오픈 대기를 신청할 수 있어요.' : '아직 공개된 수업 일정이 없어요.';
 }
 
 renderClassCatalog();
@@ -1027,7 +1092,8 @@ async function showRecruitment(url, key) {
   }
   data = data.filter(row => !isTestClass({name:row.title,organization_name:row.venue}));
   status.hidden = data.length > 0;
-  status.textContent = listingId ? '이 수업의 모집이 끝났거나 공개되지 않았어요.' : '지금 신청할 수 있는 클래스가 없어요.';
+  status.classList.toggle('empty-state',!data.length);
+  status.textContent = '지금 모집 중인 그룹이 없어요.';
   if (!data.length && route === 'classes') {
     const reading = textNode('a','복습 레터 보기');
     reading.href = './letters.html?level=' + (level === 'intermediate' ? level : 'basics');
@@ -1311,6 +1377,7 @@ function createClient(url, key) {
   if (['home','classes'].includes(route)) showRecruitment(url,key).catch(() => {
     const status = get(route + '-page').querySelector('[data-recruitment-status]');
     status.hidden = false;
+    status.classList.remove('empty-state');
     status.textContent = '모집 일정을 불러오지 못했어요. ';
     const retry = textNode('a','다시 불러오기');
     retry.href = location.href;
