@@ -144,11 +144,19 @@ main #timer .letter-timer .controls #toggle{min-width:9rem}
 .letter-timer-detail{font-weight:var(--fw-medium);opacity:.8}
 main .letter-timer-actions .ui-secondary::after{content:none}
 @media(max-width:35rem){.letter-timer-actions .ui-button{width:100%}}
-.letter-lock{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--color-border,#E5E2DC)}
+.letter-sub-badge{display:flex;width:fit-content;align-items:center;gap:.3rem;margin:0 0 .75rem;padding:.2rem .6rem;border-radius:99rem;background:#E8F0EC;color:#1B4332;font-size:.85rem;font-weight:var(--fw-bold,700)}
+.letter-sub-badge svg{width:.85rem;height:.85rem;fill:none;stroke:currentColor;stroke-width:1.5}
+.letter-sub-badge + h1{margin-top:0}
+.letter-fade{display:grid;gap:.85rem;margin-top:.4rem;filter:blur(3px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.letter-fade span{display:block;height:.8rem;border-radius:.4rem;background:#E5E2DC}
+.letter-fade .is-gap{height:.2rem;background:transparent}
+.letter-lock{margin-top:1.5rem;text-align:center}
 .letter-lock h2{margin:0 0 .6rem}
 .letter-lock p{color:var(--color-text-muted,#666)}
-.letter-lock .letter-lock-note{font-size:.95rem}
-.letter-lock-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.letter-lock .letter-lock-note{font-size:.95rem;margin-top:.9rem}
+.letter-lock-actions{display:flex;flex-direction:column;align-items:center;gap:.9rem;margin-top:1.5rem}
+.letter-lock .letter-lock-cta{min-width:min(100%,18rem);min-height:3.25rem;font-size:1.05rem;justify-content:center}
+.letter-lock .letter-lock-login{background:none;border:0;padding:0;font:inherit;font-size:.95rem;color:var(--color-text-muted,#666);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
 .letter-membership-form{display:grid;gap:.75rem;max-width:22rem;margin-top:1rem}
 .letter-membership-form label{display:grid;gap:.3rem;font-size:.95rem;font-weight:600}
 .letter-membership-form .letter-membership-agree{display:flex;gap:.5rem;align-items:flex-start;font-weight:400;color:var(--color-text-muted,#666)}
@@ -157,7 +165,7 @@ main .letter-timer-actions .ui-secondary::after{content:none}
 .letter-deposit-guide div{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.75rem}
 .letter-deposit-guide dt{color:var(--color-text-muted,#666)}
 .letter-deposit-guide dd{margin:0;font-weight:600}
-@media(max-width:35rem){.letter-lock-actions .ui-button,.letter-membership-form .ui-button{width:100%}}
+@media(max-width:35rem){.letter-lock .letter-lock-cta{width:100%}.letter-lock-actions .ui-button,.letter-membership-form .ui-button{width:100%}}
 </style>
 </head>
 <body>
@@ -185,7 +193,7 @@ main .letter-timer-actions .ui-secondary::after{content:none}
     <p class="lead letter-subtitle">한 걸음 옮긴 뒤에도 편하게 설 수 있으면, 원투를 하고도 다시 움직일 수 있어요. 이번 수업은 그 자세를 찾는 풋워크부터 시작했어요.</p>
     <div class="letter-meta">
       <span class="letter-avatar" aria-hidden="true">O</span>
-      <span><strong>오운랩 코치</strong><span>호신복싱 1주차 복습 레터 · 3분 분량</span></span>
+      <span><strong>오운랩 코치</strong><span>호신복싱 1주차 복습 레터, 3분 분량</span></span>
     </div>
     <div class="reading-copy">
       <p>워밍업이 끝나고 풋워크부터 시작했어요. 먼저 편하게 선 뒤 한 발을 뒤로 뺐어요. 두 발은 일자로 모으지 않고, 무릎은 살짝 풀었어요. 이렇게 움직이기 전에 잡는 기본 자세가 스탠스예요.</p>
@@ -370,9 +378,9 @@ if (page === 'letter' && dbLetter) {
   });
   const courseInfo = {
     basics: { name: '기본기', unit: '주차', cta: ['기본기 수업 일정 보기', './classes.html?class=self-defense'],
-      lock: '기본기 수업(호신복싱, 복싱피트니스, 내 페이스 복싱)을 듣는 동안에는 모든 기본기 레터를 무료로 읽을 수 있어요.' },
+      lock: '기본기 수업을 듣고 있다면 수업을 마친 회차의 레터가 무료로 열려요.' },
     'juns-corner': { name: '준코너', unit: '호', cta: ['준코너 수업 보기', './classes.html?class=juns-corner'],
-      lock: '준코너 레터는 준코너 수강생에게 열려 있어요.' }
+      lock: '준코너를 듣고 있다면 수업을 마친 회차의 레터가 무료로 열려요.' }
   };
   document.getElementById('home').hidden = true;
   article.hidden = false;
@@ -389,7 +397,7 @@ if (page === 'letter' && dbLetter) {
     subtitle.textContent = row.subtitle || '';
     subtitle.hidden = !row.subtitle;
     meta.querySelector('strong').textContent = row.author;
-    meta.querySelector('strong + span').textContent = info.name + ' ' + (row.week_no || row.issue_no) + info.unit + ' 복습 레터' + (row.read_minutes ? ' · ' + row.read_minutes + '분 분량' : '');
+    meta.querySelector('strong + span').textContent = info.name + ' ' + (row.week_no || row.issue_no) + info.unit + ' 복습 레터' + (row.read_minutes ? ', ' + row.read_minutes + '분 분량' : '');
     meta.hidden = false;
     next.querySelector('.letter-next-cta').textContent = info.cta[0];
     next.querySelector('.letter-next-cta').href = info.cta[1];
@@ -421,42 +429,57 @@ if (page === 'letter' && dbLetter) {
     if (drills.length) addPracticeLinks();
     window.ownpaceTrack?.('letter_view', row.slug, 'letter');
   };
-  const showLock = (row, info, viewer, db) => {
+  const lockIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+  // Locked letter: the first paragraph (served alone by letter_teaser), blank lines fading out,
+  // then the invitation. The rest of the body never reaches this page.
+  const showLock = (row, info, viewer, teaser) => {
+    const badge = el('span', '구독 레터', 'letter-sub-badge');
+    badge.insertAdjacentHTML('afterbegin', lockIcon);
+    heading.before(badge);
+    if (teaser) {
+      copy.replaceChildren(...renderBody(teaser));
+      copy.hidden = false;
+    }
+    const fade = el('div', null, 'letter-fade');
+    fade.setAttribute('aria-hidden', 'true');
+    for (const width of [100, 96, 98, 72, 0, 100, 94, 60]) {
+      const line = el('span', null, width ? null : 'is-gap');
+      if (width) line.style.width = width + '%';
+      fade.append(line);
+    }
     const lock = el('section', null, 'letter-lock');
     lock.setAttribute('aria-labelledby', 'letter-lock-title');
-    lock.append(el('h2', '이 레터는 수강생과 멤버십 회원에게 열려 있어요'));
-    lock.querySelector('h2').id = 'letter-lock-title';
+    const title = el('h2', '여기서부터는 구독 레터예요');
+    title.id = 'letter-lock-title';
+    lock.append(title);
     const took = (viewer.courses || []).includes(row.course);
-    if (took && !viewer.active_member) lock.append(el('p', '마지막 수업 후 30일이 지나 레터가 잠겼어요. 다음 시즌에 등록하면 다시 열려요.'));
-    else lock.append(el('p', info.lock));
-    lock.append(el('p', '수업을 듣지 않아도 레터 멤버십(월 4,900원)으로 기본기와 준코너의 모든 레터를 읽을 수 있어요.'));
+    const line = took && !viewer.active_member ? '마지막 수업 후 30일이 지나 잠겼어요.'
+      : took ? '이 회차 수업을 마치면 무료로 열려요.'
+      : '월 4,900원으로 모든 레터를 읽을 수 있어요.';
+    lock.append(el('p', line));
     const actions = el('div', null, 'letter-lock-actions');
-    const classLink = el('a', info.cta[0], 'ui-button ui-outline');
-    classLink.href = info.cta[1];
-    if (!viewer.signed_in) {
-      const login = el('button', '카카오로 로그인', 'ui-button ui-primary');
-      login.type = 'button';
-      login.addEventListener('click', () => document.getElementById('login')?.click());
-      actions.append(login, classLink);
-      lock.append(el('p', '이미 수강 중이라면 로그인하면 바로 열려요.', 'letter-lock-note'), actions);
-    } else if (viewer.pending_request) {
-      const mine = el('a', '마이페이지에서 입금 안내 보기', 'ui-text-link');
+    if (viewer.pending_request) {
+      const mine = el('a', '입금 안내 보기', 'ui-button ui-primary letter-lock-cta');
       mine.href = './account.html';
-      lock.append(el('p', '멤버십 신청을 받았어요. 입금이 확인되면 바로 열려요.', 'letter-lock-note'), mine);
+      actions.append(mine);
+    } else if (!viewer.signed_in) {
+      // Subscribing needs an account, so this signs in first and comes back here.
+      const start = el('button', '구독하고 이어 읽기', 'ui-button ui-primary letter-lock-cta');
+      start.type = 'button';
+      start.addEventListener('click', () => document.getElementById('login')?.click());
+      const member = el('button', '수강생이라면 로그인', 'letter-lock-login');
+      member.type = 'button';
+      member.addEventListener('click', () => document.getElementById('login')?.click());
+      actions.append(start, member);
     } else {
-      // Checkout lives on 마이페이지 (card, easy pay or bank transfer), so both pages share one flow.
-      const buy = months => {
-        const link = el('a', months === 1 ? '1개월 4,900원' : '3개월 14,700원', 'ui-button ' + (months === 1 ? 'ui-primary' : 'ui-outline'));
-        link.href = './account.html?buy=membership&months=' + months;
-        return link;
-      };
-      const form = el('div', null, 'letter-lock-actions');
-      form.append(buy(1), buy(3));
-      lock.append(form);
-      actions.append(classLink);
-      lock.append(actions);
+      const buy = el('a', '구독하고 이어 읽기', 'ui-button ui-primary letter-lock-cta');
+      buy.href = './account.html?buy=membership&months=1';
+      const three = el('a', '3개월 14,700원', 'letter-lock-login');
+      three.href = './account.html?buy=membership&months=3';
+      actions.append(buy, three);
     }
-    copy.after(lock);
+    lock.append(actions);
+    copy.after(fade, lock);
   };
   const load = async db => {
     const [letter, content, viewer] = await Promise.all([
@@ -470,7 +493,10 @@ if (page === 'letter' && dbLetter) {
     // A coach previewing as a visitor sees only what a signed-out visitor would.
     const asGuest = query.get('view') === 'guest' && !letter.data.is_free_preview;
     if (content.data && !asGuest) showBody(letter.data, content.data);
-    else showLock(letter.data, info, asGuest ? {} : (viewer.data && viewer.data[0]) || {}, db);
+    else {
+      const teaser = await db.rpc('letter_teaser', { p_slug: letterId }).then(result => result.error ? null : result.data, () => null);
+      showLock(letter.data, info, asGuest ? {} : (viewer.data && viewer.data[0]) || {}, teaser);
+    }
   };
   let started = false;
   const start = db => { if (!started) { started = true; load(db).catch(unavailable); } };
