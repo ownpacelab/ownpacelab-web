@@ -56,3 +56,12 @@ main :is(select,textarea),main form input:not([type=checkbox]){border-color:var(
   #class-form .schedule-fields,.session-filters{grid-template-columns:1fr}
 }
 @media(max-width:22rem){.site-header{gap:.3rem}.site-header .login{padding-inline:.5rem}}
+
+/* Align the heading and content column across secondary pages. */
+main .page{max-width:38rem;margin-inline:auto}
+main :is(.page h1,.detail-heading h1){font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.2;letter-spacing:-.045em}
+.detail-heading{padding-bottom:.65rem;text-align:start}
+#create-page > a:first-child{display:inline-flex;align-items:center;min-height:2.75rem;margin-bottom:.45rem}
+#create-page #creation{margin-top:1.25rem}
+.letter-page .site-header{justify-content:flex-start}
+.letter-page .site-header .login{display:inline-flex;align-items:center;min-height:2.75rem;text-decoration:none;font-weight:700}
