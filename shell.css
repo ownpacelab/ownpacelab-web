@@ -3,13 +3,12 @@
 /* Shared navigation and footer */
 :root{
   --paper:#faf9f6;--surface:#fff;--surface-warm:#f0eee9;--line:#e5e2dc;
-  --ink:#171717;--muted:#5b5a55;--brand-green:#009f73;--brand-green-hover:#15b98a;
+  --ink:#171717;--muted:#666666;--brand-green:#009f73;--brand-green-hover:#15b98a;
   --brand-green-ink:#005842;--green:var(--brand-green-ink);
   --display-font:"Montserrat","Noto Sans KR",system-ui,sans-serif;
-  --card-radius:1.25rem;--card-shadow:0 .4rem 1.25rem #3a30150c;
+  --card-radius:.35rem;--card-shadow:none;--layout-wide:64rem;--layout-focus:40rem;--page-gutter:20px;
 }
 body{min-height:100svh;display:flex;flex-direction:column;background:var(--paper)}
-.site-header,.site-footer{width:min(100% - 2rem,68rem);margin-inline:auto}
 .site-header{min-height:4rem;display:flex;align-items:center;gap:.65rem;position:relative;border-bottom:1px solid var(--line);padding:.55rem 0}
 .site-header .brand{margin-right:auto;color:var(--ink);font-size:1.55rem;font-weight:800;letter-spacing:-.07em;white-space:nowrap;text-decoration:none}
 .site-header .login{border:1px solid var(--line);border-radius:1.5rem;padding:.35rem .7rem;color:var(--ink)}
@@ -27,7 +26,7 @@ body{min-height:100svh;display:flex;flex-direction:column;background:var(--paper
 .site-footer a{color:inherit;display:inline-flex;align-items:center;min-height:2.75rem}
 [hidden]{display:none!important}
 :root{
-  --control-border:#b8b5ad;--control-radius:.75rem;--control-height:2.875rem;
+  --control-border:var(--line);--control-radius:.75rem;--control-height:2.875rem;
   --action:#007653;--action-hover:#005c42;--surface-muted:#f0eee9;
   --positive-ink:#005842;--positive-surface:#dceee1;
   --text-title:clamp(1.8rem,4.8vw,2.55rem);--text-section:clamp(1.25rem,3.4vw,1.65rem);
@@ -55,7 +54,6 @@ main :is(select,textarea),main form input:not([type=checkbox]){border-color:var(
 
 
 
-#create-page #creation{max-width:38rem;margin-inline:auto}
 #class-form{max-width:none;gap:1.5rem}
 .form-group{display:grid;gap:1rem;min-inline-size:0;border:0;border-bottom:1px solid var(--line);padding:0 0 1.35rem;margin:0}
 .form-group > legend{padding:0;margin-bottom:.7rem;font-weight:800;font-size:1.15rem}
@@ -73,7 +71,7 @@ main :is(select,textarea),main form input:not([type=checkbox]){border-color:var(
 @media(max-width:22rem){.site-header{gap:.3rem}.site-header .login{padding-inline:.5rem}}
 
 /* Align the heading and content column across secondary pages. */
-main .page{max-width:38rem;margin-inline:auto}
+main .page{margin-inline:auto}
 main :is(.page h1,.detail-heading h1){font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.2;letter-spacing:-.045em}
 .detail-heading{padding-bottom:.65rem;text-align:start}
 #create-page > a:first-child{display:inline-flex;align-items:center;min-height:2.75rem;margin-bottom:.45rem}
@@ -95,7 +93,7 @@ main :is(.page h1,.detail-heading h1){font-size:clamp(1.9rem,5vw,2.6rem);line-he
 
 
 body:is([data-page="home"],[data-page="classes"]){--soft:var(--surface-warm)}
-body:is([data-page="home"],[data-page="classes"]) main{width:min(100% - 2rem,68rem);padding-bottom:3.5rem}
+body:is([data-page="home"],[data-page="classes"]) main{padding-bottom:3.5rem}
 #home-page,#classes-page{max-width:none;padding-top:clamp(1.6rem,5vw,3.75rem)}
 .discovery-heading{display:flex;justify-content:space-between;align-items:center;gap:.65rem;margin-bottom:1rem}
 .discovery-heading h1,.discovery-heading h2{margin:0;font-size:clamp(1.55rem,4vw,2rem);line-height:1.25;letter-spacing:-.05em}
@@ -197,7 +195,7 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .letter-entry h3{font-size:clamp(1.2rem,4.8vw,1.65rem);line-height:1.35;letter-spacing:-.045em}
 .letter-entry p{line-height:1.65}
 .letter-page .reading > h1{font-size:clamp(2rem,7.5vw,3.4rem);line-height:1.18;letter-spacing:-.055em}
-.letter-page .reading .lead{max-width:34rem;line-height:1.65}
+.letter-page .reading .lead{line-height:1.65}
 .letter-page .reading-copy h2{margin-top:1.9rem;margin-bottom:.65rem}
 @media(max-width:44rem){
   body:has(.mobile-nav:not([hidden])){padding-bottom:calc(5.2rem + env(safe-area-inset-bottom))}
@@ -373,7 +371,7 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .recruitment-media{position:absolute;inset:0}
 .recruitment-media img{object-fit:cover}
 .recruitment-media span{transform:translateY(-1.45rem)}
-.recruitment-card-info{position:absolute;inset:auto 0 0;z-index:1;display:block;padding:2.45rem .85rem .85rem;color:#fff;background:linear-gradient(transparent,#142320f2 40%,#101e1c)}
+.recruitment-card-info{position:absolute;inset:auto 0 0;z-index:1;display:block;padding:2.45rem .85rem .85rem;color:#fff;background:transparent}
 .recruitment-card-info :is(h3,p),.recruitment-card-action,.recruitment-card-action span{color:#fff}
 .recruitment-card-info p{margin-top:.18rem}
 .recruitment-card-action{margin-top:.5rem}
@@ -399,7 +397,7 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .managed-season-chip{justify-self:start;max-width:100%;margin:.35rem 0 .4rem;padding:.15rem .45rem;border-radius:.35rem;background:#edf2ef;color:#355448;font-size:.83rem;overflow-wrap:anywhere}
 #workspace-season-label{display:grid;gap:.25rem;margin:.35rem 0 1rem;font-weight:700}
 #workspace-season{width:100%;max-width:24rem;min-width:0;min-height:2.75rem;padding:.4rem;border:1px solid var(--control-border);font:inherit}
-.public-class-detail{max-width:48rem;margin-inline:auto}
+.public-class-detail{margin-inline:auto}
 .public-class-actions{display:flex;flex-wrap:wrap;gap:.45rem}
 
 .recruitment-media img{object-fit:cover;object-position:50% 50%}
@@ -430,7 +428,7 @@ body[data-embedded="attendance"] #notice:empty{display:none}
 .public-class-enrollment dt{color:var(--muted)}
 .public-class-enrollment dd{margin:0;overflow-wrap:anywhere}
 
-#letter-auth-status{width:min(100% - 2rem,39rem);margin:.5rem auto;color:var(--muted)}
+#letter-auth-status{width:min(100% - 2 * var(--page-gutter),var(--layout-focus));margin:.5rem auto;color:var(--muted)}
 #letter-auth-status:empty{display:none}
 
 .workspace-heading,.workspace-season-controls{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
@@ -584,7 +582,7 @@ main :is(.class-catalog a,.season-overview .managed-class-card,.letter-entry):ho
 }
 main .recruitment-card{border-radius:var(--card-radius);box-shadow:var(--card-shadow);overflow:hidden;background:#154936}
 main .recruitment-card:hover{box-shadow:0 .55rem 1.25rem #12382338}
-main .recruitment-card-info{background:linear-gradient(transparent,#102d23f2 45%,#102d23)}
+main .recruitment-card-info{background:transparent}
 main .recruitment-count,.managed-season-chip,.roster-state:is([data-state=present],[data-state=yes]){
   background:var(--positive-surface);color:var(--positive-ink);border-radius:99rem
 }
@@ -609,7 +607,6 @@ main .letter-levels a{border:0;border-radius:.55rem;padding:.25rem .75rem}
 main .letter-levels a[aria-current=page]{background:var(--surface);color:var(--green);box-shadow:0 1px 4px #3a30151c}
 main .letter-levels a:hover{background:var(--positive-surface)}
 main #class-form > .form-group{background:var(--surface);border-radius:var(--card-radius)}
-main #manage-page{max-width:54rem}
 main #waitlist-operations{margin-top:1.2rem}
 body[data-embedded=attendance]{background:transparent}
 .letter-page .timer-panel{background:#143628;border-radius:var(--card-radius)}
@@ -617,10 +614,10 @@ body[data-embedded=attendance]{background:transparent}
 
 .loading-skeleton{
   display:block;min-height:4.75rem;margin:.65rem 0 1rem;border-radius:var(--card-radius);
-  border:1px solid var(--line);background:linear-gradient(100deg,#ebe9e3 20%,#f6f5f1 45%,#ebe9e3 70%) 100% 0 / 240% 100%;
+  border:1px solid var(--line);background:var(--surface-warm);
   animation:opl-skeleton 1.5s ease-in-out infinite;
 }
-@keyframes opl-skeleton{to{background-position:0 0}}
+@keyframes opl-skeleton{50%{opacity:.55}}
 @media(max-width:43rem){
   .site-footer .mobile-nav{background:var(--surface);border-color:var(--line)}
   .site-footer .mobile-nav a[aria-current=page]{background:var(--positive-surface);color:var(--positive-ink)}
@@ -630,7 +627,6 @@ body[data-embedded=attendance]{background:transparent}
 }
 
 .site-header .desktop-navigation{display:none}
-.standalone-attendance main{width:min(100%,36rem)}
 @media(min-width:48rem){
   .site-header:has(.desktop-navigation) > #menu{display:none}
   .site-header .desktop-navigation{display:flex;gap:.25rem;margin-inline:.75rem .4rem}
@@ -652,7 +648,6 @@ main :is(#manage-page .letter-levels,.coach-tabs){
 main :is(#manage-page .letter-levels,.coach-tabs) a{padding:.25rem 0;border-radius:0;border-bottom:2px solid transparent;box-shadow:none}
 main :is(#manage-page .letter-levels,.coach-tabs) a[aria-current=page]{background:none;border-bottom-color:var(--action);box-shadow:none}
 main :is(#manage-page .letter-levels,.coach-tabs) a:hover{background:none;color:var(--green)}
-main #create-page{max-width:46rem}
 main #create-page #creation{max-width:none;border:0;margin-top:0;padding-top:.25rem}
 main #class-form > .form-group{padding:clamp(.85rem,3vw,1.35rem);box-shadow:var(--card-shadow)}
 main #class-form > .form-group > legend{font-size:1rem;background:var(--paper);border-radius:.35rem}
@@ -717,7 +712,6 @@ main .admin-switch input[role=switch]:checked::before{transform:translateX(1.12r
 @media(max-width:34rem){.admin-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-toolbar label:first-child{grid-column:1/-1}}
 
 /* Public home and account shortcuts */
-body[data-page=home] :is(main,.site-header,.site-footer){width:min(100% - 2.5rem,69rem)}
 body[data-page=home] main{padding-top:0}
 #home-page{--home-rule:#e5e2dc;--home-spacing:clamp(2rem,5vw,4rem)}
 #home-page .class-discovery{margin:0 0 clamp(1.5rem,4vw,2.5rem);padding-top:clamp(1.75rem,5vw,3.25rem)}
@@ -776,7 +770,6 @@ body[data-page=home] .site-header .brand b{color:inherit}
 body[data-page=home] .site-header .desktop-navigation a[aria-current=page],
 body[data-page=home] .mobile-nav a[aria-current=page]{background:var(--surface-warm);color:var(--ink)}
 @media(max-width:40rem){
-  body[data-page=home] :is(main,.site-header,.site-footer){width:calc(100% - 2rem)}
   #home-page .class-choices{grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--home-rule)}
   #home-page .task-actions{max-width:42%}
   #home-page #task-action{text-align:right}
@@ -809,3 +802,90 @@ main :is(.class-catalog,.program-group-list){border-bottom:1px solid var(--line)
 main :is(.public-class-guide,.public-class-enrollment){padding:1rem 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
 #public-class-list .recruitment-card-action .recruitment-date-tag{background:none;color:var(--muted);padding:0}
 #public-class-list .recruitment-card-action span{color:var(--green);padding-left:.6rem}
+
+/* Shared page standards. Component widths are independent of page widths. */
+body :is(main,.site-header,.site-footer,header,footer),
+body:is([data-page=home],[data-page=classes]) :is(main,.site-header,.site-footer){
+  width:min(100% - 2 * var(--page-gutter),var(--layout-wide));max-width:none;margin-inline:auto
+}
+main :is(.page,#manage-page,#create-page),main #create-page #creation{max-width:none}
+main :is(.public-class-detail,.hero){max-width:none}
+body:has(.reading:not([hidden]),.timer:not([hidden])) main,
+body.standalone-attendance main{
+  width:min(100% - 2 * var(--page-gutter),var(--layout-focus));max-width:none
+}
+body.standalone-attendance main{padding-inline:0}
+body.standalone-attendance main :is(header,footer){width:100%}
+body[data-embedded=attendance] main{width:100%;max-width:none;margin:0}
+main :is(.reading,.timer){max-width:var(--layout-focus)}
+main .reading .lead{max-width:none}
+main :is(.next-class,.member-review,.session-summary,.roster-counts,.season-access,.empty-state,.session,.practice,.timer-panel),
+.letter-page main .timer-panel{
+  color:var(--ink);background:transparent;border:0;border-top:1px solid var(--line);
+  border-radius:0;box-shadow:none;padding-inline:0
+}
+main :is(.recruitment-card,.managed-class-card,.letter-entry,.public-class-poster,.waitlist-table-scroll){
+  border-radius:0;box-shadow:none
+}
+main :is(.recruitment-card,.managed-class-card,.letter-entry):hover{box-shadow:none}
+main .waitlist-table :is(th,td){background:transparent;border-color:var(--line)}
+main .waitlist-table tbody tr:hover{background:var(--surface-warm)}
+main :is(.section-note,.muted,.public-class-venue){color:var(--muted)}
+main :is(.cta,button.primary,.hero .button,.practice-action .button,#toggle),
+.letter-page main .timer-panel .controls #toggle{
+  background:var(--brand-green);color:var(--ink);border:1px solid var(--brand-green);border-radius:var(--card-radius)
+}
+main :is(.cta,button.primary,.hero .button,.practice-action .button,#toggle):hover,
+.letter-page main .timer-panel .controls #toggle:hover{background:#008e68;color:var(--ink)}
+main :is(.timer-panel .secondary,.timer-panel #reset),
+.letter-page main .timer-panel .controls #reset{
+  color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:var(--card-radius)
+}
+main .timer-panel .eyebrow{color:var(--muted)}
+main .dial{
+  background:radial-gradient(closest-side,var(--paper) 92%,transparent 93%),
+    conic-gradient(var(--brand-green) var(--remaining),var(--line) 0)
+}
+main progress{accent-color:var(--brand-green)}
+main .timer-panel .sound{color:var(--muted)}
+main .program-mobile-apply{display:none}
+.mobile-nav a#mobile-my-classes{display:none}
+.mobile-nav .shortcut-account::before{width:.38rem;height:.38rem;border-radius:50%;top:.06rem}
+.mobile-nav .shortcut-account::after{content:"";position:absolute;left:.22rem;right:.22rem;bottom:.1rem;height:.4rem;border:1px solid currentColor;border-radius:.4rem .4rem 0 0}
+@media(min-width:48rem){
+  #public-class-detail:has(.public-class-enrollment){
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,21rem);column-gap:clamp(1.5rem,4vw,3.5rem);align-items:start
+  }
+  #public-class-detail > :not(.public-class-enrollment){grid-column:1}
+  #public-class-detail .public-class-enrollment{
+    grid-column:2;grid-row:2/span 6;position:sticky;top:1.25rem;
+    margin-top:0;padding:1.1rem;border:1px solid var(--line);background:#fff
+  }
+}
+@media(max-width:47.999rem){
+  body .site-footer .mobile-nav,body .site-footer .mobile-nav[hidden]{
+    display:flex!important;position:fixed;inset:auto 0 0;justify-content:space-around;align-items:center;
+    z-index:8;margin:0;padding:.25rem var(--page-gutter) calc(.25rem + env(safe-area-inset-bottom));
+    border:0;border-top:1px solid var(--line);border-radius:0;background:var(--paper);box-shadow:none
+  }
+  body .site-footer .mobile-nav a{flex:1;min-height:3.25rem;display:flex;justify-content:center;align-items:center;gap:.15rem;flex-direction:column;color:var(--muted)}
+  body .site-footer .mobile-nav a#mobile-my-classes{display:none}
+  body .site-footer .mobile-nav a[aria-current=page]{background:none;color:var(--brand-green-ink);box-shadow:inset 0 -2px var(--brand-green)}
+  body:has(.mobile-nav),body:has(.timer:not([hidden])){padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
+  body:has(.public-class-detail:not([hidden]),.reading:not([hidden]),.timer:not([hidden])) .site-footer .mobile-nav,
+  body[data-embedded=attendance] .site-footer .mobile-nav{display:none!important}
+  body:has(#class-program:not([hidden]),#public-class-detail:not([hidden]) .public-class-actions){padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
+  #public-class-detail .public-class-actions,#classes-page:has(#class-program:not([hidden])) .program-mobile-apply,
+  #timer:not([hidden]) .controls{
+    position:fixed;inset:auto 0 0;z-index:8;margin:0;display:flex;justify-content:center;gap:.5rem;
+    padding:.55rem var(--page-gutter) calc(.55rem + env(safe-area-inset-bottom));
+    background:var(--paper);border:0;border-top:1px solid var(--line);border-radius:0
+  }
+  #classes-page:has(#class-program:not([hidden])) .program-mobile-apply{
+    color:var(--ink);background:var(--brand-green);border-top-color:var(--brand-green)
+  }
+  #public-class-detail .public-class-actions .cta,#timer:not([hidden]) .controls #toggle{flex:1}
+}
+main :is(.account-actions,.reading-copy,.letter-level){border-top:1px solid var(--line);padding-top:1rem}
+main :is(.reason-card,.copy-season){border-top:1px solid var(--line);border-radius:0;padding-inline:0}
+main :is(#check-in,.standalone-attendance #check-in){background:var(--brand-green);color:var(--ink);border-color:var(--brand-green)}

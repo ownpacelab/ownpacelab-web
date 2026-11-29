@@ -7,10 +7,10 @@
 <title>수업 출석 | 오운랩</title>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap");
-:root {--paper:#faf9f6;--ink:#171717;--muted:#605a4c;--line:#d9d0b8;--green:#006248}
+:root {--paper:#faf9f6;--ink:#171717;--muted:#666666;--line:#E5E2DC;--green:#006248}
 * {box-sizing:border-box}
 body {margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 "Noto Sans KR",system-ui,sans-serif}
-main {max-width:36rem;margin:auto;padding:1.5rem 1rem 3rem}
+main {margin:auto;padding:1.5rem 1rem 3rem}
 header {border-bottom:1px solid var(--line);padding-bottom:1rem}
 header strong {letter-spacing:.08em}
 h1 {font-size:2rem;margin:.7rem 0 .2rem;letter-spacing:-.05em}
@@ -19,7 +19,7 @@ p {margin:.3rem 0}
 .muted {color:var(--muted)}
 .fields {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.75rem;margin:1.25rem 0}
 .fields label,.letter label {display:grid;gap:.3rem;font-weight:700;min-width:0}
-select,input {font:inherit;color:var(--ink);width:100%;min-width:0;min-height:2.75rem;border:1px solid #a59c87;border-radius:.35rem;padding:.45rem;background:#fffaf0}
+select,input {font:inherit;color:var(--ink);width:100%;min-width:0;min-height:2.75rem;border:1px solid #E5E2DC;border-radius:.35rem;padding:.45rem;background:#FFFFFF}
 :focus-visible {outline:3px solid var(--green);outline-offset:3px}
 .heading {display:flex;justify-content:space-between;gap:.5rem;align-items:baseline;flex-wrap:wrap}
 #count {color:var(--green);font-weight:700}
@@ -37,10 +37,10 @@ nav [aria-current] {font-weight:800}
 button {font:inherit;font-weight:700;color:white;background:var(--green);border:0;border-radius:.35rem;min-height:2.75rem;padding:.5rem 1rem;cursor:pointer}
 button:disabled {opacity:.6;cursor:default}
 [hidden] {display:none !important}
-.preview-nav {display:inline-flex;gap:.25rem;padding:.25rem;background:#e9e1cd;border-radius:.55rem}
+.preview-nav {display:inline-flex;gap:.25rem;padding:.25rem;background:transparent;border-radius:.55rem}
 .preview-nav a {padding:.35rem .75rem;text-decoration:none;border-radius:.35rem}
-.preview-nav a[aria-current] {background:#fffaf0;color:var(--ink)}
-.session {margin:1.25rem 0;padding:1.1rem;background:#fffaf0;border:1px solid var(--line);border-radius:.65rem}
+.preview-nav a[aria-current] {background:#FFFFFF;color:var(--ink)}
+.session {margin:1.25rem 0;padding:1.1rem;background:#FFFFFF;border:1px solid var(--line);border-radius:.65rem}
 #session-line {font-weight:750}
 .session .fields {display:block;margin:1rem 0 0}
 .session details {margin-top:.65rem}
@@ -57,13 +57,13 @@ button:disabled {opacity:.6;cursor:default}
 .rsvp-actions button[aria-pressed="true"] {background:var(--green);color:white}
 textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
 .plan-flag {display:block;color:var(--muted);font-size:.9rem}
-.stamp {display:grid;place-content:center;text-align:center;width:6.5rem;aspect-ratio:1;margin:.85rem 0;border:3px double var(--green);border-radius:50%;transform:rotate(-8deg);color:var(--green);background:#eee7d2}
+.stamp {display:grid;place-content:center;text-align:center;width:6.5rem;aspect-ratio:1;margin:.85rem 0;border:3px double var(--green);border-radius:50%;transform:rotate(-8deg);color:var(--green);background:transparent}
 .stamp span {font-size:1.9rem;line-height:1.15}
 .stamp strong {font-size:.9rem}
 .reason-card {border-left:2px solid var(--line);margin:.75rem 0 1.2rem;padding:.25rem .75rem}
 .reason-card h3 {font-size:1rem;margin:0}
 .reason-card p {overflow-wrap:anywhere}
-.stamp[data-issued="false"] {color:#575757;border-color:#8d8d8d;background:#e9e6de;transform:none}
+.stamp[data-issued="false"] {color:var(--muted);border-color:var(--line);background:transparent;transform:none}
 .stamp[data-issued="false"] span {filter:grayscale(1);opacity:.65}
 #coach-fields label + label {margin-top:.75rem}
 #season-editor form {display:grid;gap:.65rem;margin:.4rem 0 1rem}
@@ -74,13 +74,13 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
 .session {background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:0 0 1.1rem}
 .session .fields {display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 #coach-fields label + label {margin-top:0}
-.reason-card {border-left:0;background:#eee7d4;padding:.65rem .85rem;border-radius:.4rem}
+.reason-card {border-left:0;background:transparent;padding:.65rem .85rem;border-radius:.4rem}
 .season-management {border-top:1px solid var(--line);padding-top:1rem}
 #season-editor summary {cursor:pointer;color:var(--green);padding:.6rem 0;font-weight:700}
-.copy-season {background:#eee7d4;border-radius:.4rem;padding:.65rem .85rem}
+.copy-season {background:transparent;border-radius:.4rem;padding:.65rem .85rem}
 .copy-season strong {display:block}
 .copy-season .link-button {text-align:left}
-.stamp {width:9rem;gap:.1rem;position:relative;border:2px solid currentColor;outline:1px dashed currentColor;outline-offset:-7px;background:#f1ebd8;margin:1rem 0 1.15rem}
+.stamp {width:9rem;gap:.1rem;position:relative;border:2px solid currentColor;outline:1px dashed currentColor;outline-offset:-7px;background:transparent;margin:1rem 0 1.15rem}
 .stamp .stamp-brand {font-size:.57rem;font-weight:800;letter-spacing:.16em}
 .stamp strong {font-size:.78rem}
 @media(max-width:25rem) {.session .fields {grid-template-columns:1fr}}
@@ -100,13 +100,9 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
 .stamp .stamp-brand {font-size:.58rem;font-weight:800;letter-spacing:.15em}
 .stamp .stamp-mark {font:clamp(.8rem,4vw,1rem)/1 "Archivo Black",Georgia,serif;letter-spacing:-.035em;border-block:2px solid;padding:.25rem 0}
 .stamp strong {font-size:.7rem}
-.stamp[data-issued="true"] {background:
-  radial-gradient(circle at 14% 26%,var(--paper) 0 1px,transparent 2px),
-  radial-gradient(circle at 80% 66%,var(--paper) 0 1px,transparent 2px),
-  radial-gradient(circle at 47% 92%,var(--paper) 0 1.5px,transparent 2px)}
-.stamp[data-issued="false"] {color:#68665e;background:transparent;transform:none}
+.stamp[data-issued="false"] {color:var(--muted);background:transparent;transform:none}
 </style>
-<link rel="stylesheet" href="./shell.css?v=offwhite-1">
+<link rel="stylesheet" href="./shell.css?v=standards-1">
 </head>
 <body class="standalone-attendance">
 <main>
@@ -194,6 +190,9 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
   <nav class="preview-nav" aria-label="검수 화면 선택"><a href="?view=coach" id="coach-view">강사 화면</a> <a href="?view=student" id="student-view">수강생 화면</a></nav>
   </footer>
 </main>
+<footer class="site-footer attendance-site-footer"><nav class="mobile-nav" aria-label="하단 메뉴">
+  <a href="./home.html">홈</a><a href="./classes.html">클래스</a><a href="./letters.html?level=basics">복습 레터</a><a href="./account.html">마이</a>
+</nav></footer>
 <script>
 const rosters = {
   center: ['수강생 01', '수강생 02', '수강생 03', '수강생 04', '수강생 05'],

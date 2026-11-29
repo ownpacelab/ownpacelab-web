@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex">
 <title>오운랩 홈페이지 검수</title>
 <style>
-:root{--paper:#faf9f6;--ink:#171717;--green:#006248;--line:#d9d0b8;--muted:#5b574d}
+:root{--paper:#faf9f6;--ink:#171717;--green:#006248;--line:#E5E2DC;--muted:#666666}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all}
-header,main,footer{width:min(100% - 2rem,52rem);margin-inline:auto}
+header,main,footer{margin-inline:auto}
 header{position:relative;display:flex;align-items:center;gap:.7rem;padding:1rem 0;border-bottom:1px solid var(--line)}
 .brand{margin-right:auto;font-weight:900;letter-spacing:.08em;text-decoration:none;color:var(--ink)}
 a{color:var(--green);text-underline-offset:.2em}
@@ -18,7 +18,7 @@ button:disabled{opacity:.65}
 .login,.menu summary{display:inline-flex;align-items:center;min-height:2.75rem;padding:.35rem .6rem;background:none;border:0;color:var(--green);font-weight:700}
 .menu summary{cursor:pointer;list-style:none;gap:.4rem}
 .menu summary::-webkit-details-marker{display:none}
-.menu nav{position:absolute;right:0;top:calc(100% + .25rem);z-index:1;min-width:12rem;padding:.45rem;background:#fffaf0;border:1px solid var(--line);border-radius:.45rem}
+.menu nav{position:absolute;right:0;top:calc(100% + .25rem);z-index:1;min-width:12rem;padding:.45rem;background:#FFFFFF;border:1px solid var(--line);border-radius:.45rem}
 .menu nav a{display:block;padding:.5rem .7rem;text-decoration:none}
 .menu nav a:hover{background:var(--paper)}
 
@@ -52,7 +52,7 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
 #creation summary {font-size:1.2rem;font-weight:750;cursor:pointer;color:var(--green)}
 #class-form {display:grid;gap:.8rem;max-width:32rem;margin-top:1rem}
 #class-form label {display:grid;gap:.25rem;font-weight:700;min-width:0}
-#class-form input {min-height:2.8rem;inline-size:100%;min-width:0;font:inherit;color:var(--ink);background:#fffaf0;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem}
+#class-form input {min-height:2.8rem;inline-size:100%;min-width:0;font:inherit;color:var(--ink);background:#FFFFFF;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem}
 .schedule-fields {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
 #class-form button {justify-self:start;border:0}
 
@@ -68,9 +68,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays span{display:grid;place-items:center;min-height:2.75rem;border:1px solid var(--line);border-radius:.35rem}
 .weekdays input:checked + span{background:var(--green);color:#fff;border-color:var(--green)}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
-#class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
+#class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=journeys-1">
+<link rel="stylesheet" href="./shell.css?v=standards-1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -150,6 +150,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <div id="classes-page" class="page" hidden>
     <article id="class-program" class="public-class-detail" hidden></article>
+    <a class="cta program-mobile-apply" href="#class-recruitment">수업 일정·신청 보기</a>
     <article id="public-class-detail" class="public-class-detail" hidden></article>
     <div id="public-class-list">
     <h1>클래스</h1>
@@ -383,6 +384,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <a href="./home.html" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
     <a href="./classes.html" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
     <a href="./letters.html?level=basics" data-nav="letters"><span class="shortcut-icon shortcut-letter" aria-hidden="true"></span><span>복습 레터</span></a>
+    <a href="./account.html" data-nav="account"><span class="shortcut-icon shortcut-account" aria-hidden="true"></span><span>마이</span></a>
     <a id="mobile-my-classes" href="./pilot.html" data-nav="pilot" hidden><span class="shortcut-icon shortcut-check" aria-hidden="true"></span><span>내 수업</span></a>
   </nav>
 </footer>

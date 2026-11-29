@@ -8,12 +8,12 @@
 <title>오운랩 | OWN PACE LAB</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-:root { --paper:#faf9f6; --ink:#171717; --green:#009f73; --dark-green:#00634b; --line:#d9d0b8; --muted:#59554a }
+:root { --paper:#faf9f6; --ink:#171717; --green:#009f73; --dark-green:#00634b; --line:#E5E2DC; --muted:#666666 }
 * { box-sizing:border-box }
 body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.75 "Noto Sans KR",sans-serif; word-break:keep-all }
 a { color:inherit }
 a:focus-visible,button:focus-visible { outline:3px solid var(--dark-green); outline-offset:5px }
-header,main,footer { width:min(100% - 2.5rem, 67rem); margin-inline:auto }
+header,main,footer {  margin-inline:auto }
 header { padding:1.4rem 0; display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--line) }
 .wordmark,.eyebrow { font-family:Montserrat,sans-serif; font-weight:800; letter-spacing:.08em }
 .wordmark { text-decoration:none; line-height:1.25; font-size:1rem }
@@ -23,26 +23,26 @@ h1,h2,p { margin:0 }
 h1 { font-size:clamp(2.4rem,7vw,5rem); line-height:1.21; letter-spacing:-.075em }
 h2 { font-size:clamp(1.25rem,3vw,1.7rem); letter-spacing:-.05em; line-height:1.45 }
 .eyebrow { font-size:.875rem; color:var(--dark-green); margin-bottom:1rem }
-.hero { padding:clamp(3rem,9vw,7rem) 0 clamp(3rem,7vw,5rem); max-width:48rem }
+.hero { padding:clamp(3rem,9vw,7rem) 0 clamp(3rem,7vw,5rem); }
 .hero p:not(.eyebrow) { margin-top:1.3rem; color:var(--muted) }
 .button { display:inline-flex; justify-content:center; align-items:center; background:var(--green); color:var(--ink); text-decoration:none; font:inherit; font-weight:800; border:1px solid transparent; padding:.65rem 1.3rem; min-height:3rem; border-radius:.4rem; cursor:pointer }
-.button:hover { background:#15b98a }
+.button:hover { background:#008E68 }
 .hero .button { margin-top:1.7rem }
 .feature { border-block:1px solid var(--line); padding:1.65rem 0; display:flex; justify-content:space-between; gap:1rem; align-items:center }
 .feature p { color:var(--muted); margin-bottom:.35rem }
 .feature a { font-weight:700; text-underline-offset:.3em }
 footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); color:var(--muted); font-size:.875rem }
 .feature + footer { border:none }
-.reading { max-width:42rem; margin:auto; padding-top:2rem }
+.reading {  margin:auto; padding-top:2rem }
 .reading h1 { font-size:clamp(2rem,6vw,3.6rem); margin:.35rem 0 1.2rem }
 .reading .eyebrow { margin:2.1rem 0 .5rem }
 .reading p + p { margin-top:1rem }
 .reading section { margin-top:1.8rem }
 .reading section h2 { margin-bottom:.6rem }
-.practice { background:#eae3cf; border-left:.24rem solid var(--green); padding:1.1rem 1.3rem }
+.practice { background:transparent; border-top:1px solid var(--line); padding:1.1rem 0 }
 .practice .button { margin-top:1rem }
-.timer { max-width:34rem; margin:2rem auto 0 }
-.reading { max-width:39rem; font-size:1.0625rem; line-height:1.85 }
+.timer {  margin:2rem auto 0 }
+.reading {  font-size:1.0625rem; line-height:1.85 }
 .reading h1 { max-width:17ch; margin-bottom:1.3rem }
 .reading .lead { font-size:1.2rem; line-height:1.65 }
 .reading .reading-copy { margin-top:1.4rem }
@@ -50,29 +50,29 @@ footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); co
 .practice ol { margin:.7rem 0; padding-left:1.5rem }
 .practice .duration { color:var(--muted); font-size:.9rem }
 .dial { --remaining:100%; width:min(100%, 15rem); aspect-ratio:1; margin:1.25rem auto; border-radius:50%;
-  background:radial-gradient(closest-side, var(--ink) 93%, transparent 94%),
-  conic-gradient(#68deb5 var(--remaining), #373b36 0); display:grid; place-items:center }
+  background:radial-gradient(closest-side, var(--paper) 92%, transparent 93%),
+  conic-gradient(var(--green) var(--remaining), var(--line) 0); display:grid; place-items:center }
 .timer-panel #detail { min-height:3.5em }
-.next-up { border-top:1px solid #595950; margin:.85rem 0; padding-top:.8rem; color:#ddd7c7 }
+.next-up { border-top:1px solid var(--muted); margin:.85rem 0; padding-top:.8rem; color:var(--line) }
 .controls { margin-top:.7rem }
 .prep { margin-top:1rem }
 .demo { margin-top:1.25rem; padding:1rem 0; border-block:1px solid var(--line) }
 .demo summary { cursor:pointer; font-weight:700 }
 .demo iframe { display:block; width:min(100%, 15rem); height:auto; aspect-ratio:9/16; margin:.85rem 0; border:0 }
 .demo a { text-underline-offset:.25em }
-.timer-panel { margin-top:1.25rem; padding:clamp(1.3rem,5vw,2.5rem); background:var(--ink); color:var(--paper); border-radius:.9rem }
-.timer-panel .eyebrow { color:#68deb5 }
+.timer-panel { margin-top:1.25rem; padding:clamp(1.3rem,5vw,2.5rem); background:transparent; color:var(--ink) }
+.timer-panel .eyebrow { color:var(--muted) }
 .clock { font:700 clamp(3.3rem,14vw,6rem)/1.2 Montserrat,sans-serif; font-variant-numeric:tabular-nums; margin:.45rem 0 }
-progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
+progress { width:100%; height:.45rem; accent-color:#009F73; margin:1rem 0 }
 .controls { display:flex; gap:.6rem; flex-wrap:wrap }
-.secondary { background:transparent; border-color:#aaa491; color:var(--paper) }
-.secondary:hover { background:#363631 }
+.secondary { background:transparent; border-color:var(--line); color:var(--ink) }
+.secondary:hover { background:var(--surface-warm) }
 .sound { display:flex; min-height:2.75rem; gap:.6rem; align-items:center; margin-top:.6rem }
 .sound input { width:1.1rem; height:1.1rem; accent-color:var(--green) }
 .account { margin:2rem 0; display:grid; justify-items:start; gap:.75rem }
 .account p { color:var(--muted) }
-.kakao { background:#fee500; color:#191919 }
-.kakao:hover { background:#f0d900 }
+.kakao { background:#009F73; color:#171717 }
+.kakao:hover { background:#008E68 }
 .kakao:disabled { opacity:.65; cursor:wait }
 [hidden] { display:none !important }
 @media(max-width:35rem) { .feature { flex-direction:column; align-items:flex-start } }
@@ -103,6 +103,7 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 .drills li + li {margin-top:.85rem}
 .drills p {margin:.2rem 0 0}
 </style>
+<link rel="stylesheet" href="./shell.css?v=standards-1">
 </head>
 <body>
 <header>
