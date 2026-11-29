@@ -32,7 +32,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=studio-1">
+<link rel="stylesheet" href="./shell.css?v=components-1">
 </head>
 <body>
 <!-- site-header -->
@@ -73,7 +73,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
       <label>수업 회차<select id="session"></select></label>
     </div>
   </section>
-  <section id="student-panel" hidden>
+  <section id="student-panel" class="ui-panel" hidden>
     <h2 id="student-heading">수업에 오시나요?</h2>
     <div id="rsvp" hidden>
       <p id="plan"></p>
@@ -98,7 +98,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
     </table>
     <p id="roster-empty" class="empty-state" hidden>이 그룹에 등록된 수강생이 없어요.</p>
   </section>
-  <section id="letter-panel" hidden><a id="letter">복습 레터 보기</a></section>
+  <section id="letter-panel" hidden><a id="letter" class="ui-button ui-secondary">복습 레터 보기</a></section>
   <p id="notice" role="status"></p>
   <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button></div>
   <dialog id="roster-drawer" class="admin-drawer" aria-labelledby="roster-drawer-title">

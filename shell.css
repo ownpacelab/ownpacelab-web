@@ -970,3 +970,111 @@ main #timer .controls #toggle:hover{background:var(--action-hover);color:#fff}
 #login-dialog-status{margin-top:.65rem;color:var(--muted);font-size:.875rem}
 #login-dialog-status:empty{display:none}
 body:not([data-home-role]) main #home-page #class-discovery-title{max-width:19ch}
+
+/* Shared components. The aliases also style controls rendered by the existing app. */
+:root{
+  --ui-button-height:44px;
+  --ui-pill:9999px;
+  --ui-panel:#f3f1ec;
+  --ui-panel-radius:16px;
+  --ui-panel-padding:28px;
+}
+main :is(a:not(.cta),.return-link),.site-footer a{
+  color:var(--ink);text-decoration:none;
+}
+main :is(a:not(.cta),.return-link):hover,.site-footer a:hover{color:var(--brand-green-ink);text-decoration:none}
+.ui-button,
+main :is(.cta,button.primary,.secondary-action,.review-jump,.related-class-link,#task-action,#member-review-link,#check-in,#toggle,#reset),
+#login-dialog #kakao-continue{
+  display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
+  min-height:var(--ui-button-height);padding:.5rem 1rem;border-radius:var(--ui-pill);
+  font-weight:750;line-height:1.3;text-decoration:none;
+}
+:is(.ui-primary,main .cta,main button.primary,main #check-in,main #timer .controls #toggle,#login-dialog #kakao-continue){
+  background:var(--ink);border:1px solid var(--ink);color:#fff;
+}
+:is(.ui-primary,main .cta,main button.primary,main #check-in,main #timer .controls #toggle,#login-dialog #kakao-continue):hover{
+  background:var(--action-hover);border-color:var(--action-hover);color:#fff;
+}
+.ui-secondary,
+main :is(.secondary-action,.related-class-link,.review-jump,#task-action,#member-review-link,#timer #reset,#class-program:has(#waitlist-form) .program-group-list .cta){
+  background:var(--surface-warm);color:var(--ink);border:1px solid transparent;border-radius:var(--ui-pill);text-decoration:none;
+}
+.ui-secondary::after,
+main :is(.secondary-action,.review-jump,.related-class-link,#task-action,#member-review-link,#timer #reset,#class-program:has(#waitlist-form) .program-group-list .cta)::after{
+  content:"→" / "";flex:none;font-weight:600;
+}
+.ui-secondary:hover,
+main :is(.secondary-action,.related-class-link,.review-jump,#task-action,#member-review-link,#timer #reset,#class-program:has(#waitlist-form) .program-group-list .cta):hover{
+  background:var(--surface-warm);border-color:var(--line);color:var(--ink);text-decoration:none;
+}
+main #home-page #task-action{padding:.5rem .85rem;background:var(--surface-warm);color:var(--ink);text-decoration:none}
+main #home-page #task-action::after{display:none}
+main .ui-panel,main .reading .ui-panel,main #student-panel.ui-panel,main #rsvp-panel.ui-panel,
+#class-program:has(#waitlist-form) > .public-class-guide,.letter-page main .timer-panel{
+  background:var(--ui-panel);border:0;border-radius:var(--ui-panel-radius);padding:var(--ui-panel-padding);
+}
+main #inline-timer{margin-top:1.35rem}
+main #inline-timer .ui-panel{box-shadow:inset 0 0 0 1px var(--line)}
+.ui-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.ui-cover,
+main :is(#home-page,#public-class-list) .recruitment-media,
+main :is(#home-page,#public-class-list) .recruitment-media[hidden]{
+  display:grid!important;place-items:center;position:relative;inset:auto;isolation:isolate;
+  width:100%;aspect-ratio:16/10;overflow:hidden;background:#1c1c1e;color:#faf9f6;
+}
+main :is(#home-page,#public-class-list) .recruitment-media[data-track]{background:#1c1c1e;color:#faf9f6}
+main :is(#home-page,#public-class-list) .recruitment-media::before,.letter-cover strong{
+  content:"FITNESS & FLOW";padding:0 .4rem;border:0;text-align:center;line-height:.95;
+  font-family:var(--display-font);font-weight:800;font-size:clamp(1.5rem,4.4vw,3.65rem);letter-spacing:-.07em;
+}
+main :is(#home-page,#public-class-list) .recruitment-media[data-track=basics]::before{content:"BASIC COURSE"}
+main :is(#home-page,#public-class-list) .recruitment-media[data-track=intermediate]::before{content:"ADVANCED COURSE"}
+main :is(#home-page,#public-class-list) .recruitment-media::after,.letter-cover span{
+  content:"클래스";position:absolute;inset:auto auto .8rem .8rem;
+  border:1px solid #faf9f670;border-radius:var(--ui-pill);padding:.15rem .5rem;
+  color:#faf9f6;font-size:.72rem;font-weight:740;
+}
+main :is(#home-page,#public-class-list) .recruitment-media[data-track=basics]::after{content:"기본기"}
+main :is(#home-page,#public-class-list) .recruitment-media[data-track=intermediate]::after{content:"실전"}
+main :is(#home-page,#public-class-list) .recruitment-media img{z-index:1;object-fit:cover}
+main :is(#home-page,#public-class-list) .recruitment-section .recruitment-list.ui-grid{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-auto-columns:auto;gap:24px;border:0;
+}
+main :is(#home-page,#public-class-list) .recruitment-card{
+  display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;
+}
+main :is(#home-page,#public-class-list) .recruitment-card-info{padding:.9rem 0 1rem}
+main #public-class-list .recruitment-card-action span:last-child:not(.recruitment-date-tag){
+  display:inline-flex;align-items:center;min-height:var(--ui-button-height);padding:0 .85rem;
+  background:var(--surface-warm);border-radius:var(--ui-pill);font-size:0;color:var(--ink);text-decoration:none;
+}
+main #public-class-list .recruitment-card-action span:last-child:not(.recruitment-date-tag)::after{content:"자세히 보기 →";font-size:.82rem}
+main #public-class-list #class-catalog{display:none}
+main .category-tabs{display:flex;flex-wrap:wrap;gap:.2rem 1rem;border-bottom:1px solid var(--line);margin-bottom:1.65rem}
+main .category-tabs a{min-height:var(--ui-button-height);display:inline-flex;align-items:center;border-bottom:2px solid transparent;font-size:.9rem}
+main .category-tabs a:is([aria-current=page],:hover){border-bottom-color:var(--ink);font-weight:740}
+#home-page .hero-description{font-size:clamp(.96rem,2vw,1.15rem);color:var(--muted);margin:.9rem 0 1.1rem}
+#home-page .hero-action{width:fit-content}
+main #letters-page .ui-editorial{display:block;border-top:0;border-bottom:1px solid var(--line);padding:0 0 1rem}
+main #letters-page .ui-editorial > span{display:block;margin-top:.8rem}
+main #letters-page .ui-editorial h3{margin:.2rem 0 .35rem}
+main #letters-page .related-class-link{margin-top:1.15rem}
+main #letter > :is(.eyebrow,h1,.lead){text-align:center;margin-inline:auto}
+main #letter > .lead{max-width:34rem}
+main #letter > .review-jump[href="#practice"]{display:flex;width:fit-content;margin:1.15rem auto 0}
+main #letter > .review-jump:not([href="#practice"]){margin-top:1.15rem}
+main .dial{
+  background:radial-gradient(closest-side,var(--ui-panel) calc(100% - 3px),transparent calc(100% - 3px)),
+  conic-gradient(var(--ink) var(--remaining),var(--line) 0);
+}
+@media(min-width:48rem){
+  .ui-grid,main :is(#home-page,#public-class-list) .recruitment-section .recruitment-list.ui-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+}
+@media(max-width:47.999rem){
+  #classes-page:has(#class-program:not([hidden])) .program-mobile-apply{
+    background:var(--surface-warm);color:var(--ink);border-color:var(--line)
+  }
+}

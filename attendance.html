@@ -102,7 +102,7 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
 .stamp strong {font-size:.7rem}
 .stamp[data-issued="false"] {color:var(--muted);background:transparent;transform:none}
 </style>
-<link rel="stylesheet" href="./shell.css?v=studio-1">
+<link rel="stylesheet" href="./shell.css?v=components-1">
 </head>
 <body class="standalone-attendance">
 <main>
@@ -125,7 +125,7 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
       </div>
     </details>
   </section>
-  <section id="rsvp-panel" class="rsvp" hidden aria-labelledby="rsvp-title">
+  <section id="rsvp-panel" class="rsvp ui-panel" hidden aria-labelledby="rsvp-title">
     <h2 id="rsvp-title">수업에 오시나요?</h2>
     <p id="rsvp-status" role="status"></p>
     <button type="button" id="edit-plan" class="link-button" hidden>응답 변경</button>
@@ -138,7 +138,7 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
     <button type="button" id="done-plan" class="link-button" hidden>응답 저장</button>
     </div>
   </section>
-  <section id="student-panel" hidden aria-labelledby="student-title">
+  <section id="student-panel" class="ui-panel" hidden aria-labelledby="student-title">
     <h2 id="student-title">내 출석</h2>
     <div id="stamp" class="stamp" data-issued="false">
       <span class="stamp-brand" aria-hidden="true">OWN PACE LAB</span>
@@ -146,7 +146,7 @@ textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
       <strong id="stamp-label">도장 미발급</strong>
     </div>
     <p id="student-status" aria-live="polite"></p>
-    <button type="button" id="check-in">출석하기</button>
+    <button type="button" id="check-in" class="ui-button ui-primary">출석하기</button>
     <button type="button" id="request-review" class="link-button" hidden>출석 확인 요청</button>
   </section>
   <section id="coach-panel" aria-labelledby="roster-title">

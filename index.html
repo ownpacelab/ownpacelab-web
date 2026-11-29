@@ -103,7 +103,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
 .drills li + li {margin-top:.85rem}
 .drills p {margin:.2rem 0 0}
 </style>
-<link rel="stylesheet" href="./shell.css?v=studio-1">
+<link rel="stylesheet" href="./shell.css?v=components-1">
 </head>
 <body>
 <header>
@@ -129,7 +129,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
     <p class="eyebrow">호신복싱 / 1주차 스트레이트 위크</p>
     <h1>원투를 하고도 다시 움직일 수 있나요?</h1>
     <p class="lead">한 걸음 옮긴 뒤에도 편하게 설 수 있으면, 원투를 하고도 다시 움직일 수 있어요. 이번 수업은 그 자세를 찾는 풋워크부터 시작했어요.</p>
-    <a class="review-jump" href="#practice">바로 연습하기</a>
+    <a class="review-jump ui-button ui-secondary" href="#practice">바로 연습하기</a>
     <div class="reading-copy">
       <p>워밍업이 끝나고 풋워크부터 시작했어요. 먼저 편하게 선 뒤 한 발을 뒤로 뺐어요. 두 발은 일자로 모으지 않고, 무릎은 살짝 풀었어요. 이렇게 움직이기 전에 잡는 기본 자세가 스탠스예요.</p>
       <p>그 자세에서 앞으로 한 걸음, 다시 뒤로 한 걸음 갔어요. 앞으로는 앞발부터, 뒤로는 뒷발부터. 따라오는 발은 처음 간격까지만 가져와요. 한 걸음 간 뒤에도 처음처럼 편하게 설 수 있는지 보면, 내 보폭이 너무 컸는지 알 수 있어요.</p>
@@ -141,7 +141,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
       <p>이번 수업에서는 원투를 하고 백스텝으로 한 걸음 물러나 자세를 되찾은 뒤, 다시 원투를 해봤어요. 상대가 움직이면 거리도 달라져요. 주먹을 뻗은 뒤 가드를 되찾고 한 걸음으로 거리를 바꿔보면, 왜 펀치가 끝난 자리에서도 균형이 필요한지 느껴져요.</p>
       <p>처음에는 원투, 백스텝, 다시 원투 사이에 잠깐 멈춰도 좋아요. 오늘은 몇 번 했는지보다 <strong>펀치 뒤에 다시 움직일 수 있었는지</strong> 한 가지만 기억해보세요.</p>
     </div>
-    <section class="practice" id="practice" aria-labelledby="practice-heading">
+    <section class="practice ui-panel" id="practice" aria-labelledby="practice-heading">
       <h2 id="practice-heading">오늘의 복습</h2>
       <ol class="drills">
         <li><strong>앞뒤 풋워크와 펜듈럼</strong><p>앞뒤로 한 걸음씩 움직이며 발 간격을 확인해요. 익숙해지면 앞뒤로 세 걸음씩 옮기고, 멈춘 자리마다 펜듈럼을 세 번 해요.</p></li>
@@ -158,7 +158,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
       </details>
       <div id="inline-timer"></div>
     </section>
-    <a class="review-jump" href="./classes.html?class=self-defense">호신복싱 수업 일정 보기</a>
+    <a class="review-jump ui-button ui-secondary" href="./classes.html?class=self-defense">호신복싱 수업 일정 보기</a>
     <section class="account" aria-label="오운랩 계정">
       <p>오운랩 계정으로 로그인하거나 처음 가입할 수 있어요.</p>
       <button type="button" class="button kakao" id="kakao-login">카카오로 시작하기</button>
@@ -168,13 +168,13 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
   </article>
   <section id="timer" class="timer" hidden aria-labelledby="timer-title">
     <a class="back" id="timer-return" href="?page=letter&amp;letter=straight-week-1#practice">복습 레터로</a>
-    <div class="timer-panel">
+    <div class="timer-panel ui-panel">
       <p class="eyebrow" id="round-label">1/3R</p>
       <h1 id="timer-title" aria-live="polite">복습 라운드</h1>
       <div id="dial" class="dial"><div id="clock" class="clock" role="timer" aria-label="현재 구간 남은 시간">3:00</div></div>
       <p id="next-up" class="next-up">다음은 휴식 1분</p>
       <div class="controls">
-        <button id="toggle" class="button" type="button">시작</button>
+        <button id="toggle" class="button ui-button ui-primary" type="button">시작</button>
       </div>
       <label class="sound"><input id="sound" type="checkbox" checked> 타이머 알림 소리</label>
     </div>
