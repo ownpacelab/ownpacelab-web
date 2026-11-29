@@ -259,9 +259,38 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <label class="profile-field" for="profile-nickname">닉네임</label>
       <input id="profile-nickname" name="nickname" maxlength="20" autocomplete="nickname" required>
       <p class="profile-note">수업과 출석에서 이 이름으로 보여요. 코치가 알아볼 수 있는 이름이면 좋아요.</p>
+      <label class="profile-field" for="profile-bio" id="profile-bio-label" hidden>코치 소개</label>
+      <textarea id="profile-bio" name="bio" rows="4" maxlength="400" hidden></textarea>
+      <p class="profile-note" id="profile-bio-note" hidden>내가 맡은 모든 클래스 페이지에 이 소개가 똑같이 보여요.</p>
       <button class="ui-button ui-primary" type="submit">저장</button>
       <p id="profile-status" class="profile-note" role="status"></p>
     </form>
+    <section id="member-details" class="member-details" aria-labelledby="member-details-title" hidden>
+      <h2 id="member-details-title">수업 참고 정보</h2>
+      <p id="member-details-intro" class="profile-note">담당 코치만 볼 수 있어요. 수업 안내와 강도 조절에만 써요.</p>
+      <form id="member-details-form" class="member-details-form">
+        <label><span>휴대전화 번호</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
+        <label><span>이메일 <small>(선택)</small></span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
+        <div class="member-details-pair">
+          <label><span>출생연도 <small>(선택)</small></span><input name="birth_year" type="number" inputmode="numeric" min="1930" max="2020" placeholder="예: 1994"></label>
+          <label><span>성별 <small>(선택)</small></span><select name="gender"><option value="">선택 안 함</option><option value="female">여성</option><option value="male">남성</option></select></label>
+        </div>
+        <fieldset class="member-details-choice">
+          <legend>복싱이나 운동 경험</legend>
+          <label><input type="radio" name="experience" value="none" required> 처음이에요</label>
+          <label><input type="radio" name="experience" value="some"> 조금 해봤어요</label>
+          <label><input type="radio" name="experience" value="regular"> 꾸준히 해왔어요</label>
+        </fieldset>
+        <label><span>코치가 알아야 할 부상이나 몸 상태 <small>(선택)</small></span><textarea name="health_note" rows="3" maxlength="300" placeholder="예: 오른쪽 어깨 수술 이력, 허리 디스크"></textarea></label>
+        <label class="member-details-consent" id="health-consent" hidden><input name="health_consent" type="checkbox"> 적어 준 몸 상태를 담당 코치가 수업 강도 조절에 참고하는 데 동의해요.</label>
+        <label class="member-details-consent"><input name="consent" type="checkbox" required> 위 정보를 오운랩 수업 안내와 진행에 쓰는 데 동의해요. 수강이 끝나고 1년이 지나면 지워요.</label>
+        <div class="member-details-actions">
+          <button class="ui-button ui-primary" type="submit">저장</button>
+          <button id="member-details-delete" class="profile-link-button is-quiet" type="button" hidden>정보 지우기</button>
+        </div>
+        <p id="member-details-status" class="profile-note" role="status"></p>
+      </form>
+    </section>
     <div class="account-actions">
       <a id="open-class" href="./pilot.html" hidden>내 수업 열기</a>
       <button id="logout" class="login" type="button" hidden>로그아웃</button>
@@ -505,6 +534,14 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <p id="recruitment-share-status" class="section-note" role="status"></p>
   <p id="notice" role="status"></p>
 </main>
+<dialog id="details-dialog" aria-labelledby="details-dialog-title">
+  <div class="login-dialog-heading">
+    <h2 id="details-dialog-title">신청 전에 알려주세요</h2>
+    <form method="dialog"><button type="submit" class="secondary-action">닫기</button></form>
+  </div>
+  <p class="details-dialog-note">처음 한 번만 적으면 돼요. 마이페이지에서 언제든 고칠 수 있어요.</p>
+  <div id="details-dialog-body"></div>
+</dialog>
 <dialog id="login-dialog" aria-labelledby="login-dialog-title" aria-describedby="login-dialog-description">
   <div class="login-dialog-heading">
     <h2 id="login-dialog-title">오운랩 로그인</h2>
@@ -958,7 +995,12 @@ async function showWorkspaceOverview(course, season, rows) {
     get('ws-students-title').textContent = '수강생 ' + total + '명';
     if (total) {
       get('ws-students-note').textContent = '새 수강생이 있으면 자동 등록 링크를 보내주세요.';
-      get('ws-roster-list').replaceChildren(...enrolled.data.map(member => textNode('li',member.display_name)));
+      get('ws-roster-list').replaceChildren(...enrolled.data.map(member => {
+        const item = textNode('li',member.display_name);
+        item.dataset.member = member.student_id;
+        return item;
+      }));
+      showMemberDetails(enrolled.data.map(member => member.student_id));
       get('ws-roster').hidden = false;
     }
     if (!records.error) for (const record of records.data) counts.set(record.session_id,(counts.get(record.session_id) || 0) + 1);
@@ -1274,6 +1316,10 @@ function applyLink(row, label, className) {
   link.dataset.listing = row.season_id;
   const direct = programForListing(row)?.kind === 'center';
   link.addEventListener('click',event => {
+    if (signedIn && !direct && link.getAttribute('href') !== '#' && askMemberDetails(link.href)) {
+      event.preventDefault();
+      return;
+    }
     if ((signedIn || direct) && link.getAttribute('href') !== '#') return;
     event.preventDefault();
     if (!signedIn) openLogin('apply',row.season_id);
@@ -2094,15 +2140,120 @@ async function showSiteStats() {
   get('site-stats').hidden = false;
 }
 
+// Class reference details: asked once before the first application, editable on 마이페이지.
+let memberDetailsReady = false;
+let memberDetailsSaved = true;
+let pendingApplication;
+function askMemberDetails(href) {
+  if (!memberDetailsReady || memberDetailsSaved) return false;
+  pendingApplication = href;
+  get('details-dialog-body').append(get('member-details-form'));
+  get('details-dialog').showModal();
+  return true;
+}
+
+async function setupMemberDetails(user) {
+  const {data,error} = await db.from('member_details').select('email,phone,birth_year,gender,experience,health_note').eq('user_id',user.id).maybeSingle();
+  if (error) return;
+  const form = get('member-details-form');
+  const status = get('member-details-status');
+  const field = name => form.elements.namedItem(name);
+  const healthConsent = get('health-consent');
+  const deleteButton = get('member-details-delete');
+  function fill(row) {
+    field('phone').value = row?.phone || '';
+    field('email').value = row?.email || user.email || '';
+    field('birth_year').value = row?.birth_year || '';
+    field('gender').value = row?.gender || '';
+    for (const radio of form.querySelectorAll('[name=experience]')) radio.checked = radio.value === row?.experience;
+    field('health_note').value = row?.health_note || '';
+    field('consent').checked = field('health_consent').checked = Boolean(row);
+    syncHealth();
+    deleteButton.hidden = !row;
+  }
+  function syncHealth() {
+    const filled = Boolean(field('health_note').value.trim());
+    healthConsent.hidden = !filled;
+    field('health_consent').required = filled;
+  }
+  field('health_note').addEventListener('input',syncHealth);
+  memberDetailsSaved = Boolean(data);
+  memberDetailsReady = true;
+  fill(data);
+  get('details-dialog').addEventListener('close',() => {
+    get('member-details').append(form);
+    pendingApplication = null;
+  });
+  if (route === 'account') get('member-details').hidden = false;
+
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    const phone = field('phone').value.replace(/[\s().-]/g,'');
+    const email = field('email').value.trim();
+    const note = field('health_note').value.trim();
+    if (!/^\+?[0-9]{8,15}$/.test(phone)) {
+      status.textContent = '휴대전화 번호를 확인해주세요.';
+      field('phone').focus();
+      return;
+    }
+    const button = form.querySelector('button[type=submit]');
+    button.disabled = true;
+    status.textContent = '저장 중이에요.';
+    const now = new Date().toISOString();
+    const row = {user_id:user.id,phone,email:email || null,birth_year:field('birth_year').value ? Number(field('birth_year').value) : null,
+      gender:field('gender').value || null,experience:form.querySelector('[name=experience]:checked').value,
+      health_note:note || null,health_consented_at:note ? now : null,consented_at:now,updated_at:now};
+    try {
+      const {error} = await db.from('member_details').upsert(row);
+      if (error) throw error;
+      memberDetailsSaved = true;
+      deleteButton.hidden = false;
+      status.textContent = '저장했어요.';
+      if (pendingApplication) {
+        const href = pendingApplication;
+        get('details-dialog').close();
+        location.href = href;
+      }
+    } catch {
+      status.textContent = '저장하지 못했어요. 입력한 내용을 확인해주세요.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  deleteButton.addEventListener('click',async () => {
+    deleteButton.disabled = true;
+    const {error} = await db.from('member_details').delete().eq('user_id',user.id);
+    deleteButton.disabled = false;
+    if (error) {
+      status.textContent = '지우지 못했어요. 잠시 후 다시 시도해주세요.';
+      return;
+    }
+    memberDetailsSaved = false;
+    fill(null);
+    status.textContent = '수업 참고 정보를 지웠어요. 다음 신청 때 다시 여쭤볼게요.';
+  });
+}
+
 let coachPhotos;
 function showCoachPhotos(root = document) {
   if (!db) return;
   coachPhotos ||= db.rpc('coach_profiles')
-    .then(({data,error}) => new Map(error ? [] : data.filter(row => row.avatar_url).map(row => [row.coach_name,row.avatar_url])))
+    .then(({data,error}) => new Map(error ? [] : data.map(row => [row.coach_name,row])))
     .catch(() => new Map());
-  coachPhotos.then(photos => {
+  // Coach key: '은서' (a trailing '코치' in the page data is ignored).
+  const coachKey = name => (name || '').replace(/\s*코치$/,'').trim();
+  coachPhotos.then(coaches => {
+    for (const target of root.querySelectorAll('[data-coach-nickname]')) {
+      const nickname = coaches.get(coachKey(target.dataset.coachNickname))?.nickname;
+      if (nickname) target.textContent = nickname;
+    }
+    for (const target of root.querySelectorAll('[data-coach-bio]')) {
+      const bio = coaches.get(coachKey(target.dataset.coachBio))?.bio;
+      if (bio) target.textContent = bio;
+    }
     for (const avatar of root.querySelectorAll('.cls-coach-avatar[data-coach]')) {
-      const url = photos.get(avatar.dataset.coach);
+      const url = coaches.get(coachKey(avatar.dataset.coach))?.avatar_url;
       if (!url || avatar.querySelector('img')) continue;
       const image = new Image();
       image.alt = '';
@@ -2111,6 +2262,20 @@ function showCoachPhotos(root = document) {
       image.src = url;
     }
   });
+}
+
+const experienceLabels = {none:'처음',some:'조금 해봄',regular:'꾸준히 해옴'};
+async function showMemberDetails(ids) {
+  if (!ids.length) return;
+  const {data,error} = await db.from('member_details').select('user_id,phone,birth_year,gender,experience,health_note').in('user_id',ids);
+  if (error) return;
+  for (const row of data) {
+    const item = get('ws-roster-list').querySelector('[data-member="' + row.user_id + '"]');
+    if (!item) continue;
+    const facts = [row.birth_year && row.birth_year + '년생',{female:'여',male:'남'}[row.gender],'경험 ' + experienceLabels[row.experience],row.phone].filter(Boolean);
+    item.append(textNode('small',facts.join(' · ')));
+    if (row.health_note) item.append(textNode('small','몸 상태: ' + row.health_note));
+  }
 }
 
 function showAvatar(target, nickname, url) {
@@ -2156,9 +2321,13 @@ async function squareAvatar(file) {
 }
 
 async function setupProfile(user, kakaoName) {
-  const {data,error} = await db.from('profiles').select('nickname,avatar_url').eq('user_id',user.id).maybeSingle();
+  const {data,error} = await db.from('profiles').select('nickname,avatar_url,coach_name,bio').eq('user_id',user.id).maybeSingle();
   if (error) return;
   const profile = {nickname:data?.nickname || '',avatar_url:data?.avatar_url || null};
+  const bioInput = get('profile-bio');
+  const isCoach = Boolean(data?.coach_name);
+  for (const id of ['profile-bio-label','profile-bio','profile-bio-note']) get(id).hidden = !isCoach;
+  bioInput.value = data?.bio || '';
   const form = get('profile-form');
   const status = get('profile-status');
   const nicknameInput = get('profile-nickname');
@@ -2197,10 +2366,10 @@ async function setupProfile(user, kakaoName) {
     button.disabled = true;
     status.textContent = '저장 중이에요.';
     try {
-      await save({nickname});
+      await save(isCoach ? {nickname,bio:bioInput.value.trim() || null} : {nickname});
       nicknameInput.value = nickname;
       render();
-      status.textContent = '닉네임을 저장했어요.';
+      status.textContent = '저장했어요.';
     } catch {
       status.textContent = '저장하지 못했어요. 20자 이내로 다시 시도해주세요.';
     } finally {
@@ -2589,6 +2758,7 @@ try {
     get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
     setupProfile(user,nickname).catch(() => {});
+    setupMemberDetails(user).catch(() => {});
     const [classes, sessions, enrollments, seasons] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id,organization_name,description,default_poster_url'),
       db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'),
