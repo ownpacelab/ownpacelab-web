@@ -32,7 +32,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=poster-cards-11">
+<link rel="stylesheet" href="./shell.css?v=operations-12">
 </head>
 <body>
 <!-- site-header -->
@@ -65,6 +65,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
     <div class="session-picker" aria-label="회차 변경">
       <div class="session-filters">
       <label id="course-filter" hidden>클래스<select id="course"></select></label>
+      <label id="season-filter" hidden>시즌<select id="season"></select></label>
       <label>수업 월<select id="session-month"></select></label>
     </div>
       <label>수업 회차<select id="session"></select></label>
@@ -215,7 +216,8 @@ async function showAccount() {
   }
   const courses = new Map(sessions.map(row => [row.course.id, row.course]));
   get('course').replaceChildren(...Array.from(courses.values(), course => new Option(course.name, course.id)));
-  get('course-filter').hidden = courses.size < 2;
+  get('course-filter').hidden = !coachView && courses.size < 2;
+  get('course').disabled = courses.size < 2;
   const sessionId = page.searchParams.get('session_id');
   const exact = sessions.find(row => row.id === sessionId);
   if (sessionId && !exact) {
@@ -238,7 +240,7 @@ async function showAccount() {
   const requested = sessions.filter(row => row.course.id === page.searchParams.get('class_id'));
   const initial = sessions.find(row => row.id === active?.id) || exact || nearestSession(requested.length ? requested : todayRows.length ? todayRows : sessions);
   get('course').value = initial.course.id;
-  showMonths(initial);
+  showSeasons(initial);
   get('session-panel').hidden = false;
   await showSession();
 }
@@ -251,12 +253,28 @@ function courseSessions() {
   return sessions.filter(row => row.course.id === get('course').value);
 }
 
+function showSeasons(preferred) {
+  const rows = courseSessions();
+  const current = preferred || nearestSession(rows);
+  const choices = new Map(rows.map(row => [row.season_id,row.seasonName || '시즌']));
+  const select = get('season');
+  select.replaceChildren(...Array.from(choices,([id,name]) => new Option(name,id)));
+  select.value = current.season_id;
+  select.disabled = choices.size < 2;
+  get('season-filter').hidden = !coachView && choices.size < 2;
+  showMonths(current);
+}
+
+function seasonSessions() {
+  return courseSessions().filter(row => row.season_id === get('season').value);
+}
+
 function sessionMonth(row) {
   return monthFormat.format(new Date(row.starts_at));
 }
 
 function showMonths(preferred) {
-  const rows = courseSessions();
+  const rows = seasonSessions();
   const initial = preferred || nearestSession(rows);
   const months = new Set(rows.map(sessionMonth));
   get('session-month').replaceChildren(...Array.from(months, month => new Option(month, month)));
@@ -266,7 +284,7 @@ function showMonths(preferred) {
 
 function showMonthSessions(preferred) {
   const month = get('session-month').value;
-  const rows = courseSessions().filter(row => sessionMonth(row) === month);
+  const rows = seasonSessions().filter(row => sessionMonth(row) === month);
   get('session').replaceChildren(...rows.map(row => {
     const date = dateFormat.format(new Date(row.starts_at));
     return new Option(row.seasonName ? date + ' / ' + row.seasonName : date, row.id);
@@ -338,7 +356,7 @@ function showCoachRoster(session,records,roster,request) {
     const feedback = element('p','');
     feedback.className = 'roster-feedback';
     feedback.setAttribute('role','status');
-    const buttons = Object.entries({present:'출석',absent:'결석'}).map(([value,label]) => {
+    const buttons = Object.entries({present:'출석',absent:'결석',unknown:'미확인'}).map(([value,label]) => {
       const button = element('button',label);
       button.type = 'button';
       button.setAttribute('aria-label',member.display_name + ' ' + label + '으로 기록');
@@ -503,9 +521,10 @@ if (demoRoster) {
     catch {get('notice').textContent = '수업 정보를 불러오지 못했어요.';}
   };
   get('refresh').addEventListener('click',refresh);
-  for (const id of ['course', 'session-month', 'session']) {
+  for (const id of ['course', 'season', 'session-month', 'session']) {
     get(id).addEventListener('change', async () => {
-      if (id === 'course') showMonths();
+      if (id === 'course') showSeasons();
+      if (id === 'season') showMonths();
       if (id === 'session-month') showMonthSessions();
       try {await showSession();} catch {get('notice').textContent = '회차 정보를 불러오지 못했어요.';}
     });
