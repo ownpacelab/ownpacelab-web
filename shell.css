@@ -308,3 +308,18 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .season-detail-actions{display:flex;flex-wrap:wrap;gap:.5rem}
 .secondary-action{display:inline-flex;align-items:center;min-height:2.75rem;padding:.45rem .7rem;border:1px solid var(--control-border);border-radius:var(--control-radius);background:#fff;color:var(--ink);font:inherit;font-size:.9rem;text-decoration:none}
 #season-share-fallback{width:100%;min-width:0;font:inherit;overflow-wrap:anywhere}
+
+.recruitment-list li{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.6rem .8rem;padding:.9rem 0}
+.recruitment-info h3{margin:0 0 .27rem}
+.recruitment-info p{margin:0;line-height:1.5;font-size:.9rem}
+.recruitment-destination{display:grid;justify-self:end;justify-items:end;gap:0;text-align:end;max-width:none}
+.recruitment-deadline{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.recruitment-apply{justify-content:flex-end;font-size:.88rem}
+.season-course{padding:.15rem 0 .45rem}
+.season-course h3{font-size:1.1rem}
+.season-overview ul .season-row{border-top:1px solid var(--line);border-radius:0;padding:.48rem 0}
+.season-overview ul .season-row-status{font-size:.78rem}
+@media(max-width:23rem){
+  .recruitment-list li{gap:.4rem}
+  .recruitment-deadline{font-size:.73rem}
+}
