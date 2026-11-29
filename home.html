@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=next-season-4">
+<link rel="stylesheet" href="./shell.css?v=discovery-5">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -106,8 +106,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <section class="class-discovery" aria-labelledby="class-discovery-title">
       <h1 id="class-discovery-title">복싱 클래스</h1>
       <nav aria-label="과정별 수업" class="class-choices">
-        <a href="./classes.html?level=basics"><span>기본기</span><strong>호신복싱</strong><span aria-hidden="true">↗</span></a>
-        <a href="./classes.html?level=intermediate"><span>중급</span><strong>준코너</strong><span aria-hidden="true">↗</span></a>
+        <a href="./classes.html?level=basics"><span>기본기</span><strong>호신복싱</strong><small>처음 배우거나 기본기를 다지고 싶은 분</small><span aria-hidden="true">↗</span></a>
+        <a href="./classes.html?level=intermediate"><span>중급</span><strong>준코너</strong><small>복싱 경험이 있고 다음 단계로 가고 싶은 분</small><span aria-hidden="true">↗</span></a>
       </nav>
     </section>
     <section class="recruitment-section" aria-labelledby="home-recruitment-heading">
@@ -132,6 +132,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <div id="classes-page" class="page" hidden>
     <div class="discovery-heading"><h1>신청 가능한 수업</h1><a id="all-classes-link" href="./classes.html" hidden>전체 클래스 ›</a></div>
+    <nav class="letter-levels discovery-filters" aria-label="수업 과정">
+      <a data-course-filter="all" href="./classes.html">전체</a>
+      <a data-course-filter="basics" href="./classes.html?level=basics">기본기</a>
+      <a data-course-filter="intermediate" href="./classes.html?level=intermediate">중급</a>
+    </nav>
     <section class="recruitment-section" aria-label="모집 일정">
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
       <ul class="recruitment-list" data-recruitment-list></ul>
@@ -195,6 +200,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label>모집 시작일<input type="date" name="opens" required></label>
           <label>모집 마감일<input type="date" name="closes" required></label>
         </div>
+        <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">중급 / 준코너</option></select></label>
+        <label>수강 대상 <input name="audience" maxlength="100" placeholder="예: 복싱을 처음 배우는 분"></label>
+        <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
         <label>신청 페이지 주소<input type="url" name="url" required maxlength="1000" placeholder="https://"></label>
         <p class="section-note">한국 시간 기준으로 시작일부터 마감일까지 공개돼요. 센터나 오운랩 신청 페이지 주소를 넣어주세요.</p>
         <button class="cta" type="submit">모집 설정 저장</button>
@@ -241,6 +249,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
               <label>모집 시작일<input type="date" name="opens" disabled></label>
               <label>모집 마감일<input type="date" name="closes" disabled></label>
             </div>
+            <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">중급 / 준코너</option></select></label>
+        <label>수강 대상 <input name="audience" maxlength="100" placeholder="예: 복싱을 처음 배우는 분"></label>
+        <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
             <label>신청 페이지 주소<input type="url" name="url" maxlength="1000" placeholder="https://" disabled></label>
             <p class="section-note">모집 기간에만 공개돼요. 개설 후 클래스 관리에서 수정할 수 있어요.</p>
           </div>
@@ -289,6 +300,7 @@ if (route === 'letters') {
   get('intermediate-letters').hidden = selected !== 'intermediate';
   get(selected + '-level').setAttribute('aria-current','page');
 }
+if (route === 'classes') document.querySelector('[data-course-filter="' + (['basics','intermediate'].includes(level) ? level : 'all') + '"]').setAttribute('aria-current','page');
 if (route === 'classes' && ['basics','intermediate'].includes(level)) {
   get('all-classes-link').hidden = false;
   get('classes-page').querySelector('h1').textContent = level === 'basics' ? '호신복싱 수업' : '준코너 수업';
@@ -425,20 +437,32 @@ async function showRecruitment() {
   const list = page.querySelector('[data-recruitment-list]');
   const today = koreaDate.format(new Date());
   let query = db.from('pilot_recruitment')
-    .select('season_id,title,venue,first_session,closes_on,application_url')
+    .select('season_id,title,venue,first_session,closes_on,application_url,track,audience,application_label,weekly_days')
     .lte('opens_on',today).gte('closes_on',today).order('closes_on').order('season_id');
-  if (route === 'classes' && level === 'basics') query = query.or('title.ilike.%호신복싱%,title.ilike.%호신 복싱%');
-  if (route === 'classes' && level === 'intermediate') query = query.or('title.ilike.%준코너%,title.ilike.%준 코너%');
+  if (route === 'classes' && ['basics','intermediate'].includes(level)) query = query.eq('track',level);
   const {data,error} = await query.limit(route === 'home' ? 4 : 100);
   if (error) throw error;
   status.hidden = data.length > 0;
   status.textContent = '지금 신청할 수 있는 클래스가 없어요.';
+  if (!data.length && route === 'classes') {
+    const reading = textNode('a','복습 레터 보기');
+    reading.href = './letters.html?level=' + (level === 'intermediate' ? level : 'basics');
+    status.append(' ',reading);
+  }
   if (route === 'home') get('more-recruitment').hidden = !data.length;
   for (const row of route === 'home' ? data.slice(0,3) : data) {
     const item = document.createElement('li');
     const detail = document.createElement('div');
     const heading = textNode('h3', row.title.replace(' / ', ' '));
     detail.append(heading, textNode('p', row.venue));
+    const audience = row.audience || {basics:'처음 배우거나 기본기를 다지고 싶은 분',intermediate:'복싱 경험이 있고 다음 단계로 가고 싶은 분'}[row.track];
+    if (audience) detail.append(textNode('p',audience));
+    if (row.weekly_days?.length) {
+      const time = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(new Date(row.first_session));
+      const weekly = textNode('p','매주 ' + row.weekly_days.map(day => weekdayNames[day % 7]).join(', ') + ' ' + time);
+      weekly.className = 'weekly-schedule';
+      detail.append(weekly);
+    }
 
     const dates = document.createElement('dl');
     dates.className = 'recruitment-dates';
@@ -455,6 +479,8 @@ async function showRecruitment() {
       dates.append(group);
     }
 
+    const application = document.createElement('div');
+    application.className = 'recruitment-destination';
     const link = textNode('a', '신청하기');
     const arrow = textNode('span', '↗');
     arrow.setAttribute('aria-hidden', 'true');
@@ -462,7 +488,13 @@ async function showRecruitment() {
     link.href = row.application_url;
     link.className = 'recruitment-apply';
     link.setAttribute('aria-label', heading.textContent + ' 신청하기');
-    item.append(detail, dates, link);
+    application.append(link);
+    let destination = row.application_label;
+    if (!destination) {
+      try { destination = new URL(row.application_url).hostname; } catch { destination = '외부 신청 페이지'; }
+    }
+    application.append(textNode('small',destination));
+    item.append(detail, dates, application);
     list.append(item);
   }
 }
@@ -471,7 +503,7 @@ async function setupRecruitmentEditor(classes) {
   const editor = get('recruitment-editor');
   const form = get('recruitment-form');
   const status = get('recruitment-result');
-  const {season, opens, closes, url} = Object.fromEntries(Array.from(form.elements).filter(field => field.name).map(field => [field.name,field]));
+  const {season, opens, closes, url, track, audience, application_label} = Object.fromEntries(Array.from(form.elements).filter(field => field.name).map(field => [field.name,field]));
   editor.hidden = false;
   form.hidden = true;
   status.textContent = '시즌을 불러오는 중이에요.';
@@ -507,6 +539,9 @@ async function setupRecruitmentEditor(classes) {
     opens.value = listing?.opens_on || koreaDate.format(new Date());
     closes.value = listing?.closes_on || '';
     url.value = listing?.application_url || '';
+    track.value = listing?.track || 'other';
+    audience.value = listing?.audience || '';
+    application_label.value = listing?.application_label || '';
     status.textContent = '';
     showSavedState(listing);
   }
@@ -537,11 +572,11 @@ async function setupRecruitmentEditor(classes) {
     }
     const button = form.querySelector('button');
     if (button.disabled) return;
-    const listing = {...choices.get(season.value), opens_on:opens.value, closes_on:closes.value, application_url:url.value};
+    const listing = {...choices.get(season.value), opens_on:opens.value, closes_on:closes.value, application_url:url.value,track:track.value,audience:audience.value.trim() || null,application_label:application_label.value.trim() || null};
     button.disabled = true;
     season.disabled = true;
     try {
-      const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url').single();
+      const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url,track,audience,application_label').single();
       if (error) throw error;
       saved.set(data.season_id,data);
       showSeasonOverview(classes,seasons.data,saved);
@@ -662,9 +697,9 @@ try {
   const recruitmentFields = get('create-recruitment-fields');
   function toggleRecruitment() {
     recruitmentFields.hidden = !publish.checked;
-    for (const input of recruitmentFields.querySelectorAll('input')) {
+    for (const input of recruitmentFields.querySelectorAll('input,select')) {
       input.disabled = !publish.checked;
-      input.required = publish.checked;
+      input.required = publish.checked && ['opens','closes','url'].includes(input.name);
     }
   }
   publish.addEventListener('change',toggleRecruitment);
@@ -729,7 +764,8 @@ try {
           const listing = await db.from('pilot_recruitment').upsert({
             season_id:seasonId, title:(continuingClass?.name || fields.get('name').trim()) + ' / ' + fields.get('season').trim(),
             venue:continuingClass?.organization_name || fields.get('organization').trim(), first_session:starts.toISOString(),
-            opens_on:opensOn, closes_on:closesOn, application_url:applicationUrl
+            opens_on:opensOn, closes_on:closesOn, application_url:applicationUrl,
+            track:fields.get('track'), audience:fields.get('audience')?.trim() || null, application_label:fields.get('application_label')?.trim() || null
           },{onConflict:'season_id'});
           if (listing.error) throw listing.error;
           result.textContent = continuingClass ? '새 시즌과 모집 설정을 저장했어요.' : '클래스와 모집 설정을 저장했어요.';
