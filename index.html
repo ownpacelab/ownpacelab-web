@@ -150,13 +150,13 @@ main .letter-timer-actions .ui-secondary::after{content:none}
 .letter-fade{display:grid;gap:.85rem;margin-top:.4rem;filter:blur(3px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
 .letter-fade span{display:block;height:.8rem;border-radius:.4rem;background:#E5E2DC}
 .letter-fade .is-gap{height:.2rem;background:transparent}
-.letter-lock{margin-top:1.5rem}
+.letter-lock{margin-top:1.5rem;text-align:center}
 .letter-lock h2{margin:0 0 .6rem}
-.letter-lock-price{margin:1rem 0 0}
-.letter-lock-price strong{color:var(--color-text,#171717)}
+.letter-lock-price{margin:1rem 0 0;color:var(--color-text,#171717)!important;font-weight:var(--fw-bold,700)}
 .letter-lock p{color:var(--color-text-muted,#666)}
 .letter-lock .letter-lock-note{font-size:.95rem;margin-top:.9rem}
-.letter-lock-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.letter-lock-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:1.25rem}
+.letter-lock .ui-text-link{display:inline-block;margin-top:.75rem}
 .letter-membership-form{display:grid;gap:.75rem;max-width:22rem;margin-top:1rem}
 .letter-membership-form label{display:grid;gap:.3rem;font-size:.95rem;font-weight:600}
 .letter-membership-form .letter-membership-agree{display:flex;gap:.5rem;align-items:flex-start;font-weight:400;color:var(--color-text-muted,#666)}
@@ -193,7 +193,7 @@ main .letter-timer-actions .ui-secondary::after{content:none}
     <p class="lead letter-subtitle">한 걸음 옮긴 뒤에도 편하게 설 수 있으면, 원투를 하고도 다시 움직일 수 있어요. 이번 수업은 그 자세를 찾는 풋워크부터 시작했어요.</p>
     <div class="letter-meta">
       <span class="letter-avatar" aria-hidden="true">O</span>
-      <span><strong>오운랩 코치</strong><span>호신복싱 1주차 복습 레터 · 3분 분량</span></span>
+      <span><strong>오운랩 코치</strong><span>호신복싱 1주차 복습 레터, 3분 분량</span></span>
     </div>
     <div class="reading-copy">
       <p>워밍업이 끝나고 풋워크부터 시작했어요. 먼저 편하게 선 뒤 한 발을 뒤로 뺐어요. 두 발은 일자로 모으지 않고, 무릎은 살짝 풀었어요. 이렇게 움직이기 전에 잡는 기본 자세가 스탠스예요.</p>
@@ -378,9 +378,9 @@ if (page === 'letter' && dbLetter) {
   });
   const courseInfo = {
     basics: { name: '기본기', unit: '주차', cta: ['기본기 수업 일정 보기', './classes.html?class=self-defense'],
-      lock: '기본기 수업(호신복싱, 복싱피트니스, 내 페이스 복싱)을 듣는 동안에는 모든 기본기 레터를 무료로 읽을 수 있어요.' },
+      lock: '기본기 수업을 듣고 있다면 수업을 마친 회차의 레터가 무료로 열려요.' },
     'juns-corner': { name: '준코너', unit: '호', cta: ['준코너 수업 보기', './classes.html?class=juns-corner'],
-      lock: '준코너 레터는 준코너 수강생에게 열려 있어요.' }
+      lock: '준코너를 듣고 있다면 수업을 마친 회차의 레터가 무료로 열려요.' }
   };
   document.getElementById('home').hidden = true;
   article.hidden = false;
@@ -397,7 +397,7 @@ if (page === 'letter' && dbLetter) {
     subtitle.textContent = row.subtitle || '';
     subtitle.hidden = !row.subtitle;
     meta.querySelector('strong').textContent = row.author;
-    meta.querySelector('strong + span').textContent = info.name + ' ' + (row.week_no || row.issue_no) + info.unit + ' 복습 레터' + (row.read_minutes ? ' · ' + row.read_minutes + '분 분량' : '');
+    meta.querySelector('strong + span').textContent = info.name + ' ' + (row.week_no || row.issue_no) + info.unit + ' 복습 레터' + (row.read_minutes ? ', ' + row.read_minutes + '분 분량' : '');
     meta.hidden = false;
     next.querySelector('.letter-next-cta').textContent = info.cta[0];
     next.querySelector('.letter-next-cta').href = info.cta[1];
@@ -455,21 +455,23 @@ if (page === 'letter' && dbLetter) {
     const took = (viewer.courses || []).includes(row.course);
     if (took && !viewer.active_member) {
       lock.append(el('p', '마지막 수업 후 30일이 지나 레터가 잠겼어요. 다음 시즌에 다시 등록하거나 구독하면 이어서 읽을 수 있어요.'));
+    } else if (took) {
+      lock.append(el('p', '아직 수업에서 다루지 않은 회차예요. 이 회차 수업을 마치면 무료로 열려요. 먼저 읽고 싶다면 구독으로 바로 열 수 있어요.'));
     } else {
       lock.append(el('p', '수업에서 배운 동작을 집에서도 다시 해볼 수 있게, 코치가 매주 한 편씩 정리해요. 혼자 연습할 때 무엇을 보면 되는지까지 담았어요.'));
     }
-    const price = el('p', null, 'letter-lock-price');
-    price.append(el('strong', '월 4,900원'), ' · 기본기와 준코너 레터 전부');
-    lock.append(price);
+    lock.append(el('p', '월 4,900원으로 기본기와 준코너 레터를 모두 읽을 수 있어요.', 'letter-lock-price'));
     const actions = el('div', null, 'letter-lock-actions');
     const classLink = el('a', info.cta[0], 'ui-text-link');
     classLink.href = info.cta[1];
     if (!viewer.signed_in) {
-      const login = el('button', '로그인하고 이어 읽기', 'ui-button ui-primary');
-      login.type = 'button';
-      login.addEventListener('click', () => document.getElementById('login')?.click());
-      actions.append(login);
-      lock.append(actions, el('p', info.lock + ' 수강 중이라면 로그인만 하면 바로 열려요.', 'letter-lock-note'), classLink);
+      // Subscribing needs an account first, so the button says what happens next.
+      const start = el('button', '구독 시작하기', 'ui-button ui-primary');
+      start.type = 'button';
+      start.addEventListener('click', () => document.getElementById('login')?.click());
+      actions.append(start);
+      lock.append(actions, el('p', '카카오로 로그인한 뒤 결제 방법을 고를 수 있어요.', 'letter-lock-note'),
+        el('p', info.lock + ' 로그인하면 바로 확인돼요.', 'letter-lock-note'), classLink);
     } else if (viewer.pending_request) {
       const mine = el('a', '마이페이지에서 입금 안내 보기', 'ui-button ui-outline');
       mine.href = './account.html';
@@ -483,7 +485,9 @@ if (page === 'letter' && dbLetter) {
         return link;
       };
       actions.append(buy(1), buy(3));
-      lock.append(actions, el('p', info.lock, 'letter-lock-note'), classLink);
+      lock.append(actions);
+      if (!took) lock.append(el('p', info.lock, 'letter-lock-note'));
+      lock.append(classLink);
     }
     copy.after(fade, lock);
   };

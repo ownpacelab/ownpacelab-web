@@ -432,7 +432,7 @@ function showCoachRoster(session,records,roster,request) {
           status.dataset.state = value;
           for (const choice of buttons) choice.setAttribute('aria-pressed',String(choice === button));
           updateCounts();
-          get('roster-drawer-state').textContent = '현재 상태 · ' + attendanceLabels[value];
+          get('roster-drawer-state').textContent = '현재 상태: ' + attendanceLabels[value];
           feedback.textContent = '저장했어요.';
         } catch {
           if (request === revision) feedback.textContent = '저장하지 못했어요. 다시 시도해주세요.';
@@ -452,13 +452,13 @@ function showCoachRoster(session,records,roster,request) {
     const trigger = element('summary','⋯');
     trigger.dataset.member = member.student_id;
     trigger.setAttribute('aria-label',member.display_name + ' 작업');
-    const open = element('button',before ? '상세 보기' : '상세 · 출석 변경');
+    const open = element('button',before ? '상세 보기' : '상세와 출석 변경');
     open.type = 'button';
     open.className = 'admin-row-action';
     open.addEventListener('click', () => {
       menu.open = false;
       get('roster-drawer-title').textContent = member.display_name;
-      get('roster-drawer-state').textContent = '현재 상태 · ' + (labels[stateOf(member)] || labels.unknown);
+      get('roster-drawer-state').textContent = '현재 상태: ' + (labels[stateOf(member)] || labels.unknown);
       const actions = get('roster-drawer-actions');
       actions.replaceChildren();
       if (record?.rsvp === 'no' && record.reason) actions.append(element('p','불참 사유: ' + record.reason));
