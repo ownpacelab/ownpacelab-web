@@ -1595,3 +1595,39 @@ main #letter .letter-next-copy{font-size:1.06rem;font-weight:400;line-height:1.8
 main #letter a.letter-next-cta{display:inline-flex;margin-top:.5rem;min-height:2.75rem;align-items:center;color:var(--color-accent);font-weight:700;text-decoration:underline;text-underline-offset:.25em}
 main #letter .account{margin-top:2rem}
 main #letter.reading > h1,main #letter.reading > .lead{text-align:left;margin-inline:0}
+
+/* ---------- Classic pass: home in the same quiet tone as the letters ---------- */
+#home-page .home-section,main #home-page .reference-waitlist{border-top:1px solid var(--color-border);padding-top:1.5rem}
+#home-page .ui-section-heading h2,#home-page .reference-waitlist h2{font-size:clamp(1.35rem,3vw,1.7rem);font-weight:800;letter-spacing:-.03em}
+/* Hero */
+#home-page .home-dateline{padding:0;margin-bottom:1.25rem;border:0}
+#home-page .home-dateline .home-masthead{font:600 .8rem/1.4 "Noto Sans KR",system-ui,sans-serif;letter-spacing:.06em;color:var(--color-text-muted)}
+body:not([data-home-role]) main #home-page #class-discovery-title{font-size:clamp(2rem,4.6vw,3.3rem);font-weight:800;line-height:1.3;letter-spacing:-.045em}
+#home-page .hero-accent{color:inherit}
+#home-page .hero-description{font-size:clamp(1.05rem,2vw,1.2rem);color:var(--color-text-muted)}
+main #home-page .reference-round-ring{width:min(100%,16rem)}
+main #home-page .reference-round-ring strong{font-size:clamp(3rem,6vw,4.4rem);animation:none}
+main #home-page .reference-round-steps i{height:3px}
+.home-hero-figure figcaption{border-top:0;padding-top:0;text-align:center}
+/* Classes: quiet covers when there is no photo */
+main #home-page .home-carousel > li .home-class-card,
+main #home-page .home-carousel > li:nth-child(n) .home-class-card{background:var(--color-panel)}
+main #home-page .home-class-card .recruitment-media::before{display:none}
+main #home-page .home-class-card,main #home-page .home-class-card:hover{aspect-ratio:4/5;border-radius:var(--radius-md)}
+main #home-page .home-class-card .recruitment-date-tag:not(.is-urgent){background:var(--color-surface);color:var(--color-text)}
+.home-class-kicker{opacity:.7;font-weight:600}
+main #home-page .home-class-card .recruitment-card-info h3{font-weight:800}
+main #home-page .home-class-card:hover .recruitment-media img{transform:none}
+/* Letter line: plain, readable */
+main #home-page .home-letter-hook{margin:var(--section-space) 0 0;padding:1.5rem 0 0;background:none;border-top:1px solid var(--color-border)}
+.home-hook-label{font-size:.85rem;color:var(--color-text-muted);margin:0}
+main #home-page .home-hook-quote{margin:.4rem 0 0;font-size:clamp(1.6rem,4vw,2.3rem);font-weight:800;line-height:1.35;letter-spacing:-.04em;color:var(--color-text)}
+.home-hook-context{color:var(--color-text-muted)}
+/* Levels */
+main #home-page .level-cards a.level-card,main #home-page .level-cards a.level-card:hover{padding:1.25rem 0;gap:.35rem}
+main #home-page .level-cards .level-card strong{font-size:clamp(1.25rem,2.6vw,1.5rem);font-weight:800}
+.level-card strong em{color:inherit;font-weight:500;color:var(--color-text-muted)}
+main #home-page .level-card .level-card-link{margin-top:.35rem;text-decoration:underline;text-underline-offset:.25em}
+/* Waitlist */
+main #home-page .level-cards a.level-card,main #home-page .level-cards a.level-card:hover{border-top:0;padding-top:.25rem}
+main #home-page .home-carousel > li:not(.has-photo) .home-class-card{aspect-ratio:auto;min-height:15rem}

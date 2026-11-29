@@ -139,13 +139,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <figcaption>3분 3라운드. 수업이 끝난 뒤에도 같은 리듬으로. <a href="./?page=timer">라운드 타이머 열기 <span aria-hidden="true">→</span></a></figcaption>
       </figure>
     </section>
-    <div class="pace-strip" aria-hidden="true">
-      <div class="pace-strip-track" lang="en"><span>JAB</span><i></i><span>CROSS</span><i></i><span>SLIP</span><i></i><span>STEP BACK</span><i></i><span>BREATHE</span><i></i><span>AT YOUR OWN PACE</span><i></i><span>JAB</span><i></i><span>CROSS</span><i></i><span>SLIP</span><i></i><span>STEP BACK</span><i></i><span>BREATHE</span><i></i><span>AT YOUR OWN PACE</span><i></i></div>
-    </div>
-    <section data-reveal class="recruitment-section home-section" aria-labelledby="home-recruitment-heading">
+    <section class="recruitment-section home-section" aria-labelledby="home-recruitment-heading">
       <div class="discovery-heading ui-section-heading">
         <div>
-          <p class="ui-eyebrow" lang="en">OPEN CLASSES</p>
           <h2 id="home-recruitment-heading">지금 모집 중인 수업 <span class="recruitment-count" data-recruitment-count hidden></span></h2>
         </div>
         <div class="home-carousel-controls" data-carousel-controls hidden>
@@ -158,30 +154,27 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <ul class="recruitment-list ui-grid home-carousel" data-recruitment-list></ul>
       <a id="more-recruitment" class="ui-text-link" href="./classes.html">클래스 전체 보기 <span aria-hidden="true">→</span></a>
     </section>
-    <section data-reveal class="home-letter home-letter-hook" aria-labelledby="home-letter-heading">
-      <p class="ui-eyebrow">1주차 복습 레터에서</p>
-      <h2 id="home-letter-heading" class="home-hook-quote">“처음에는 잠깐<br>멈춰도 좋아요.”</h2>
+    <section class="home-letter home-letter-hook" aria-labelledby="home-letter-heading">
+      <p class="home-hook-label">1주차 복습 레터에서</p>
+      <h2 id="home-letter-heading" class="home-hook-quote">처음에는 잠깐 멈춰도 좋아요.</h2>
       <p class="home-hook-context">원투, 백스텝, 다시 원투. 복싱을 처음 배운 주에 코치가 보낸 복습 레터의 한 문장이에요.</p>
       <div class="home-hook-actions">
         <a class="ui-button ui-primary" href="./?page=letter&amp;letter=straight-week-1">레터 읽어보기 <span aria-hidden="true">→</span></a>
         <a class="home-hook-practice" href="./?page=letter&amp;letter=straight-week-1#practice"><strong>3:00</strong><span>바로 연습하기</span></a>
       </div>
-      <ol class="home-flow" aria-label="오운랩 수업 흐름"><li>수업</li><li>복습 레터</li><li>3분 연습</li></ol>
-    </section>
-    <section data-reveal class="reference-levels home-section" aria-labelledby="reference-levels-heading">
+          </section>
+    <section class="reference-levels home-section" aria-labelledby="reference-levels-heading">
       <div class="ui-section-heading">
         <div>
-          <p class="ui-eyebrow" lang="en">FIND YOUR LEVEL</p>
           <h2 id="reference-levels-heading">나에게 맞는 단계</h2>
         </div>
       </div>
       <nav aria-label="과정별 수업" class="class-choices level-cards">
-        <a class="level-card" href="./classes.html?level=basics"><span class="level-card-number" lang="en">01</span><strong>기본기 <em>호신복싱</em></strong><small>복싱이 처음이라면 여기서 시작해요.</small><span class="level-card-link">수업 보기 <span aria-hidden="true">→</span></span></a>
-        <a class="level-card" href="./classes.html?level=intermediate"><span class="level-card-number" lang="en">02</span><strong>실전 <em>준코너</em></strong><small>기본기를 거리와 타이밍에 맞춰 써봐요.</small><span class="level-card-link">수업 보기 <span aria-hidden="true">→</span></span></a>
+        <a class="level-card" href="./classes.html?level=basics"><strong>기본기 <em>호신복싱</em></strong><small>복싱이 처음이라면 여기서 시작해요.</small><span class="level-card-link">수업 보기 <span aria-hidden="true">→</span></span></a>
+        <a class="level-card" href="./classes.html?level=intermediate"><strong>실전 <em>준코너</em></strong><small>기본기를 거리와 타이밍에 맞춰 써봐요.</small><span class="level-card-link">수업 보기 <span aria-hidden="true">→</span></span></a>
       </nav>
     </section>
-    <section data-reveal class="reference-waitlist home-section" aria-labelledby="reference-waitlist-heading">
-      <p class="ui-eyebrow" lang="en">WAITLIST</p>
+    <section class="reference-waitlist home-section" aria-labelledby="reference-waitlist-heading">
       <div class="reference-waitlist-body">
         <div>
           <h2 id="reference-waitlist-heading">원하는 시간이 없나요?</h2>
@@ -1977,29 +1970,11 @@ window.ownpaceTrack?.('page_view', new URLSearchParams(location.search).get('lis
 })();
 </script>
 <script>
-// Home motion: a live round preview and gentle reveal on scroll.
+// Home motion: a live round preview of the 3-minute timer.
 // Purely decorative; skipped entirely when the visitor prefers reduced motion.
 (() => {
   const home = document.getElementById('home-page');
   if (!home || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.documentElement.classList.add('motion-ready');
-  if ('IntersectionObserver' in window) {
-    const reveal = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        reveal.unobserve(entry.target);
-      }
-    },{rootMargin:'0px 0px -8% 0px',threshold:.08});
-    home.querySelectorAll('[data-reveal]').forEach(node => reveal.observe(node));
-    const list = home.querySelector('[data-recruitment-list]');
-    if (list) new MutationObserver(() => list.querySelectorAll('li:not([data-reveal])').forEach((item,index) => {
-      item.dataset.reveal = '';
-      item.style.setProperty('--reveal-delay',Math.min(index,3) * 90 + 'ms');
-      reveal.observe(item);
-    })).observe(list,{childList:true});
-  } else {
-    home.querySelectorAll('[data-reveal]').forEach(node => node.classList.add('is-visible'));
-  }
   const ring = home.querySelector('[data-round-preview]');
   if (!ring) return;
   const clock = ring.querySelector('[data-round-clock]');
