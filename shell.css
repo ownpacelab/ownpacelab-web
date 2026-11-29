@@ -1995,6 +1995,12 @@ main #letters-page .letter-issue[data-access=locked] h3{color:var(--color-text-m
 .letters-next{margin-top:clamp(2rem,5vw,3rem);font-size:var(--fs-body);font-weight:var(--fw-medium)}
 main #letters-page .letters-class-cta{margin-top:.75rem}
 
+/* Policy pages (환불 규정). Reading width. */
+.policy-page{max-width:var(--layout-focus)}
+.policy-page h2{margin:2rem 0 .6rem;font-size:var(--fs-section,1.25rem)}
+.policy-page ol{margin:0;padding-left:1.2rem;display:grid;gap:.4rem}
+.policy-page p{color:var(--color-text-muted)}
+
 /* Payments: deposit guide, order dialog, my orders, coach deposit list. */
 .order-dialog{width:min(calc(100% - 40px),28rem);padding:1.35rem;border:1px solid var(--color-border);border-radius:.8rem;background:var(--color-bg);color:var(--color-text)}
 .order-dialog::backdrop{background:#17171755}

@@ -259,6 +259,25 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <ul id="my-order-list" class="my-order-list"></ul>
     </section>
   </div>
+  <div id="refund-page" class="page policy-page" hidden>
+    <h1>환불 규정</h1>
+    <p class="section-note">오운랩 수업료와 레터 멤버십의 환불 기준이에요.</p>
+    <h2>수업료</h2>
+    <ol>
+      <li>첫 수업 전날까지 취소하면 전액 환불해요.</li>
+      <li>수업 시작 후에는 전체 회차의 절반이 지나기 전까지 남은 회차만큼 환불해요.</li>
+      <li>전체 회차의 절반이 지난 뒤에는 환불되지 않아요.</li>
+      <li>최소 인원이 모이지 않아 개강하지 않으면 전액 환불해요.</li>
+    </ol>
+    <h2>레터 멤버십</h2>
+    <ol>
+      <li>결제 후 7일 안에 유료 레터를 열람하지 않았다면 전액 환불해요.</li>
+      <li>유료 레터를 한 편이라도 열람했다면 해당 월은 환불되지 않아요.</li>
+      <li>3개월권은 아직 시작하지 않은 달만큼 환불해요.</li>
+    </ol>
+    <h2>환불 방법</h2>
+    <p>카카오톡 채널이나 이메일로 요청해주세요. 요청한 날부터 3영업일 안에 결제한 수단으로 돌려드려요. 카드 결제는 카드 취소로, 계좌이체는 입금한 계좌로 보내드려요.</p>
+  </div>
   <div id="manage-page" class="page" hidden>
     <div class="admin-page-header">
       <h1 id="manage-heading" hidden>운영</h1>
@@ -523,7 +542,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 </dialog>
 <footer class="site-footer">
   <strong>OWN PACE LAB</strong>
-  <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
+  <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="./home.html?page=refund">환불 규정</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
   <nav class="mobile-nav" aria-label="하단 메뉴">
     <a href="../../" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
     <a href="./classes.html" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
@@ -583,8 +602,10 @@ const login = get('login');
 const menu = get('menu');
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
 const file = location.pathname.split('/').pop();
-const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
 const params = new URLSearchParams(location.search);
+const fileRoute = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
+// Policy pages ride on the home shell (?page=refund) so the deploy needs no new file.
+const route = fileRoute === 'home' && params.get('page') === 'refund' ? 'refund' : fileRoute;
 const level = params.get('level');
 const managingClasses = route === 'manage';
 const selectedSeasonId = managingClasses ? params.get('season_id') : null;
