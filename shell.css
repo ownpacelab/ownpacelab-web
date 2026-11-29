@@ -212,3 +212,19 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .season-access code{display:block;padding:.65rem 0;overflow-wrap:anywhere;color:var(--muted)}
 .season-access textarea{width:100%;max-width:100%;font-size:1rem}
 #share-season{margin-top:.65rem}
+
+.roster-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:1rem 0 1.35rem;padding:.85rem 0;border-block:1px solid var(--line)}
+.roster-counts div{min-width:0}
+.roster-counts dt,.roster-reason,.roster-feedback{font-size:.9rem;color:var(--muted)}
+.roster-counts dd{margin:.15rem 0 0;font-size:1.15rem;font-weight:750}
+.roster-list{list-style:none;margin:0;padding:0}
+.roster-person{padding:.9rem 0}
+.roster-person-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem}
+.roster-state{color:var(--muted);font-size:.9rem;font-weight:650;white-space:nowrap}
+.roster-state:is([data-state="present"],[data-state="yes"]){color:#00634b}
+.roster-reason{margin:.35rem 0 0}
+.roster-edit{margin-top:.35rem}
+.roster-edit summary{width:max-content;max-width:100%;min-height:2.75rem;padding:.48rem 0;color:var(--green);cursor:pointer;font-size:.9rem}
+.roster-edit .actions{margin-top:0}
+.roster-feedback{margin:.35rem 0 0}
+.roster-feedback:empty{display:none}
