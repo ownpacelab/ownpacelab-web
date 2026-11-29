@@ -8,6 +8,9 @@
   }
   if (!window.supabase) return;
   const db = window.supabase.createClient(settings.url,settings.key,{auth:{flowType:'pkce'}});
+  // The letter page reads locked letters with the same signed-in client.
+  window.ownpaceDb = db;
+  document.dispatchEvent(new CustomEvent('ownpace:db',{detail:db}));
   db.auth.getSession().then(async ({data}) => {
     if (!data.session) return;
     const {data:account} = await db.auth.getUser();
