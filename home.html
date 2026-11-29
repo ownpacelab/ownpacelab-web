@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-15">
+<link rel="stylesheet" href="./shell.css?v=ds-16">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -385,6 +385,17 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
           <ol id="site-stats-funnel" class="site-stats-funnel"></ol>
           <p id="site-stats-sources" class="section-note"></p>
+        </section>
+        <section id="coach-invites" class="coach-invites" aria-labelledby="coach-invites-title" hidden>
+          <h2 id="coach-invites-title">코치 계정 연결</h2>
+          <p class="section-note">함께하는 코치에게 링크를 보내면, 그 코치가 로그인한 상태로 열었을 때 계정이 연결돼요. 연결된 코치의 사진과 소개가 클래스 페이지에 나와요.</p>
+          <form id="coach-invite-form" class="coach-invite-form">
+            <label>코치 이름<input name="coach_name" maxlength="20" required placeholder="예: 은서" list="coach-invite-names"></label>
+            <datalist id="coach-invite-names"><option value="은서"><option value="준"></datalist>
+            <button class="ui-button ui-primary" type="submit">초대 링크 만들기</button>
+          </form>
+          <p id="coach-invite-status" class="section-note" role="status"></p>
+          <p id="coach-invite-result" hidden><input id="coach-invite-link" readonly aria-label="코치 초대 링크"></p>
         </section>
         <section class="operations-editor" id="class-edit" hidden>
           <a class="return-link" id="class-edit-return" href="./manage.html?tab=classes">‹ 담당 클래스</a>
@@ -2584,6 +2595,54 @@ async function showMemberDetails(ids) {
   }
 }
 
+// Coach invite links (account.html#coach_invite=<token>) survive the Kakao login round trip in sessionStorage.
+function pendingCoachInvite() {
+  try {
+    return sessionStorage.getItem('ownpace-coach-invite');
+  } catch {
+    return null;
+  }
+}
+{
+  const token = new URLSearchParams(location.hash.slice(1)).get('coach_invite');
+  if (token && /^[0-9a-f-]{36}$/i.test(token)) {
+    try { sessionStorage.setItem('ownpace-coach-invite',token); } catch {}
+    history.replaceState(null,'',location.pathname + location.search);
+  }
+}
+
+async function setupCoachInvites() {
+  const section = get('coach-invites');
+  const form = get('coach-invite-form');
+  const status = get('coach-invite-status');
+  section.hidden = false;
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    const name = form.elements.namedItem('coach_name').value.trim();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    status.textContent = '링크를 만드는 중이에요.';
+    try {
+      const {data:token,error} = await db.rpc('create_coach_invite',{p_coach_name:name});
+      if (error) throw error;
+      const url = new URL('./account.html',location.href);
+      url.hash = new URLSearchParams({coach_invite:token}).toString();
+      get('coach-invite-link').value = url.href;
+      get('coach-invite-result').hidden = false;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        status.textContent = name + ' 코치에게 보낼 링크를 복사했어요. 7일 안에 한 번 쓸 수 있어요.';
+      } catch {
+        status.textContent = '링크를 만들었어요. 아래 링크를 복사해 ' + name + ' 코치에게 보내주세요.';
+      }
+    } catch {
+      status.textContent = '링크를 만들지 못했어요. 이름은 20자 이내 한글·영문으로 적어주세요.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 function showAvatar(target, nickname, url) {
   if (url) {
     const image = new Image();
@@ -2631,7 +2690,16 @@ async function setupProfile(user, kakaoName) {
   if (error) return;
   const profile = {nickname:data?.nickname || '',avatar_url:data?.avatar_url || null};
   const introInput = get('profile-intro');
-  const isCoach = Boolean(data?.coach_name);
+  let isCoach = Boolean(data?.coach_name);
+  const invite = pendingCoachInvite();
+  if (invite) {
+    const {data:coachName,error:inviteError} = await db.rpc('claim_coach_invite',{p_token:invite});
+    try { sessionStorage.removeItem('ownpace-coach-invite'); } catch {}
+    get('profile-status').textContent = inviteError
+      ? '코치 초대 링크가 만료됐거나 이미 사용됐어요. 새 링크를 받아주세요.'
+      : coachName + ' 코치로 연결됐어요. 아래에 코치 소개를 적고 저장해주세요.';
+    if (!inviteError) isCoach = true;
+  }
   for (const id of ['profile-intro-label','profile-intro','profile-intro-note']) get(id).hidden = !isCoach;
   introInput.value = data?.bio || '';
   const form = get('profile-form');
@@ -2855,6 +2923,7 @@ async function setupRecruitmentEditor(classes) {
       // Less frequent: how recruitment is going. Kept off the daily screen.
       showOperationsSummary(classes,seasons.data,saved,koreaDate.format(new Date()));
       showSiteStats().catch(() => {});
+      setupCoachInvites();
       if (classes.some(course => programForListing(course)?.waitlist)) await showWaitlistOperations();
       return;
     }
@@ -3081,6 +3150,7 @@ try {
     }
   }
   login.hidden = Boolean(user);
+  if (!user && route === 'account' && pendingCoachInvite()) get('account-status').textContent = '코치 계정 연결을 마치려면 카카오로 로그인해주세요.';
   login.disabled = false;
   get('account').hidden = !user;
   get('logout').hidden = !user;
