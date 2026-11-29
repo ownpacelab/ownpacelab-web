@@ -29,17 +29,10 @@ a{color:var(--green)}
 .person{padding:.75rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .stamp{width:6.5rem;aspect-ratio:1;border:3px double currentColor;border-radius:50%;display:grid;place-content:center;text-align:center;
 font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transform:rotate(-7deg);margin:.5rem 0 .8rem}
-#account-id{overflow-wrap:anywhere}
 [hidden]{display:none!important}
-#connect-panel{margin-top:1rem;border-top:1px solid var(--line);padding-top:.65rem}
-#connect-panel summary{min-height:2.75rem;padding:.45rem 0;font-weight:700;cursor:pointer}
-.connect-form{display:grid;gap:.65rem;margin:.65rem 0}
-.connect-form label{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;font-weight:650}
-.connect-form input{min-height:2.75rem;padding:.4rem .55rem;border:1px solid var(--control-border);font:inherit}
-.connect-form button{justify-self:start}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=quick-join-7">
+<link rel="stylesheet" href="./shell.css?v=ops-clarity-8">
 </head>
 <body>
 <!-- site-header -->
@@ -52,9 +45,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
   </section>
   <section id="no-class" class="season-access" hidden>
     <h2>아직 내 계정에 수업이 연결되지 않았어요</h2>
-    <p>아래 정보를 강사에게 보내주세요. 연결이 끝나면 같은 링크에서 확인할 수 있어요.</p>
-    <code id="account-id"></code>
-    <div class="actions"><button id="copy-connection" type="button">강사에게 전달할 정보 복사</button></div>
+    <p>강사에게 새 자동 등록 링크를 받아 열어주세요.</p>
   </section>
   <section id="copy-result" class="season-access" hidden>
     <p id="copy-status" role="status"></p>
@@ -92,16 +83,6 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
       <tbody id="roster"></tbody>
     </table>
     <p id="roster-empty" class="muted" hidden>이 시즌에 등록된 수강생이 없어요.</p>
-    <section id="connect-panel" aria-labelledby="manual-connect-title">
-      <h2 id="manual-connect-title">계정 ID로 직접 연결</h2>
-      <form id="connect-student" class="connect-form">
-        <p class="muted">센터 신청을 확인한 수강생이 보내준 계정 ID를 입력해주세요.</p>
-        <label>계정 ID<input name="student_id" required autocomplete="off" spellcheck="false" maxlength="36"></label>
-        <label>출석부 이름<input name="display_name" required maxlength="80"></label>
-        <button class="primary" type="submit">이 시즌에 연결</button>
-      </form>
-      <p id="connect-status" role="status"></p>
-    </section>
   </section>
   <section id="letter-panel" hidden><a id="letter">복습 레터 보기</a></section>
   <p id="notice" role="status"></p>
@@ -116,6 +97,7 @@ const coachView = page.searchParams.get('view') === 'coach';
 const invitedSeason = coachView ? null : page.searchParams.get('season_id');
 let inviteToken = new URLSearchParams(page.hash.slice(1)).get('invite');
 const demoRoster = page.searchParams.get('demo') === 'roster';
+if (coachView || demoRoster) document.querySelector('.mobile-nav').hidden = true;
 if (!coachView) document.querySelector('.mobile-nav [data-nav="pilot"]')?.setAttribute('aria-current','page');
 for (const menu of document.querySelectorAll('header details')) {
   menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
@@ -188,7 +170,6 @@ async function showAccount() {
   get('profile-classes').hidden = get('my-class-link').hidden = get('mobile-my-classes').hidden = !enrolledSeasons.size;
   if (invitedSeason && !enrolledSeasons.has(invitedSeason)) {
     get('no-class').hidden = false;
-    get('account-id').textContent = user.id;
     return;
   }
   const isInstructor = classes.some(row => row.coach_id === user.id);
@@ -217,7 +198,6 @@ async function showAccount() {
   }
   if (!sessions.length) {
     get('no-class').hidden = false;
-    get('account-id').textContent = user.id;
     return;
   }
   const courses = new Map(sessions.map(row => [row.course.id, row.course]));
@@ -383,10 +363,6 @@ async function showSession() {
   if (coach) calls.push(data(db.from('pilot_enrollments').select('student_id,display_name').eq('season_id',session.season_id).order('display_name')));
   const [records, roster] = await Promise.all(calls);
   if (request !== revision) return;
-  if (active?.season_id !== session.season_id) {
-    get('connect-student').reset();
-    get('connect-status').textContent = '';
-  }
   active = session;
   get('title').textContent = coach ? '수업 출석' : '내 수업';
   get('back-to-operations').hidden = !coach;
@@ -445,7 +421,6 @@ async function copyText(value, confirmation) {
 if (demoRoster) {
   get('title').textContent = '출석부 샘플';
   get('notice').textContent = '테스트 학생 3명으로 버튼을 눌러볼 수 있어요. 변경은 이 화면에서만 보여요.';
-  get('connect-panel').hidden = true;
   get('coach-panel').hidden = false;
   showCoachRoster({id:'demo',starts_at:new Date(Date.now()-60000).toISOString()},
     [{student_id:'a',status:'present'},{student_id:'b',rsvp:'no',reason:'개인 일정'}],
@@ -472,10 +447,6 @@ if (demoRoster) {
     }
   });
   get('invite-sign-in').addEventListener('click',() => get('login').click());
-  get('copy-connection').addEventListener('click',() => {
-    const context = invitedSeason ? '\n받은 시즌 링크: ' + new URL('./pilot.html?season_id=' + encodeURIComponent(invitedSeason),page).href : '';
-    copyText('수강 연결 확인 요청\n오운랩 계정 ID: ' + user.id + context,'강사에게 전달할 정보를 복사했어요.');
-  });
   get('share-season').addEventListener('click',async () => {
     if (!coachView || active?.course.coach_id !== user.id) return;
     const button = get('share-season');
@@ -502,35 +473,6 @@ if (demoRoster) {
     catch {get('notice').textContent = '수업 정보를 불러오지 못했어요.';}
   };
   get('refresh').addEventListener('click',refresh);
-  get('connect-student').addEventListener('submit',async event => {
-    event.preventDefault();
-    const session = active;
-    if (!coachView || session?.course.coach_id !== user?.id) return;
-    const form = event.currentTarget;
-    const button = form.querySelector('button');
-    if (button.disabled) return;
-    const fields = new FormData(form);
-    const student = fields.get('student_id').trim();
-    const name = fields.get('display_name').trim();
-    const status = get('connect-status');
-    if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(student) || !name) {
-      status.textContent = '계정 ID와 출석부에 표시할 이름을 확인해주세요.';
-      return;
-    }
-    button.disabled = true;
-    status.textContent = '연결 중이에요.';
-    try {
-      await data(db.rpc('pilot_connect_student',{p_season:session.season_id,p_student:student,p_name:name}));
-      if (active?.season_id !== session.season_id) return;
-      form.reset();
-      status.textContent = '이 시즌에 연결했어요. 수강생은 받은 링크를 다시 열면 돼요.';
-      await showSession().catch(() => {get('notice').textContent = '연결은 저장됐어요. 명단을 보려면 새로고침해주세요.';});
-    } catch {
-      if (active?.season_id === session.season_id) status.textContent = '연결하지 못했어요. 계정 ID와 담당 시즌인지 확인해주세요.';
-    } finally {
-      button.disabled = false;
-    }
-  });
   for (const id of ['course', 'session-month', 'session']) {
     get(id).addEventListener('change', async () => {
       if (id === 'course') showMonths();
