@@ -17,8 +17,13 @@ a{color:#006248}
   <a href="../first-letter/home.html">오운랩 홈으로</a>
 </main>
 <script src="./supabase.js"></script>
-<script type="module">
+<script>
+(async () => {
+const status = document.getElementById('status');
 const page = new URL(location.href);
+const timeout = setTimeout(() => {
+  status.textContent = '로그인 확인이 지연되고 있어요. 홈에서 카카오 로그인을 다시 시도해주세요.';
+}, 12000);
 const authFields = ['code', 'error', 'error_code', 'error_description'];
 const fragment = new URLSearchParams(page.hash.slice(1));
 const hasResponse = authFields.some(field => page.searchParams.has(field) || fragment.has(field));
@@ -43,19 +48,27 @@ if (destination === 'pilot' && pilotReturn) {
     if (value && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) next.searchParams.set(key,value);
   }
 }
-if (!hasResponse) {
-  if (destination !== 'home') next.searchParams.set('login', 'failed');
-  location.replace(next.href);
-} else {
-  try {
-    const db = window.supabase.createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
+try {
+  if (failed) {
+    next.searchParams.set('login', 'failed');
+  } else if (hasResponse) {
+    const auth = {flowType:'pkce'};
+    if (navigator.locks && window.supabase.navigatorLock) {
+      auth.lock = (name, wait, run) => window.supabase.navigatorLock(name, wait < 0 ? 8000 : wait, run);
+    }
+    const db = window.supabase.createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth});
     const {data,error} = await db.auth.getSession();
-    if (failed || error || !data.session) next.searchParams.set('login', 'failed');
-  } catch {
+    if (error || !data.session) next.searchParams.set('login', 'failed');
+  } else if (destination !== 'home') {
     next.searchParams.set('login', 'failed');
   }
-  location.replace(next.href);
+} catch {
+  next.searchParams.set('login', 'failed');
+} finally {
+  clearTimeout(timeout);
 }
+location.replace(next.href);
+})();
 </script>
 </body>
 </html>
