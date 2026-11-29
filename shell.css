@@ -249,3 +249,8 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
   .class-choices a{padding-right:1.45rem}
   .class-choices a span[aria-hidden]{right:.6rem}
 }
+
+.member-review{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 0;margin:0 0 1.65rem;border-bottom:1px solid var(--line)}
+.member-review h2{font-size:1.05rem}
+.member-review p{font-size:.9rem;color:var(--muted)}
+.member-review a{display:inline-flex;align-items:center;gap:.3rem;min-height:2.75rem;color:var(--green);font-size:.9rem;font-weight:700;white-space:nowrap}
