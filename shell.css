@@ -28,3 +28,31 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 main .cta,main button.primary{min-height:2.75rem;border-radius:var(--control-radius);padding:.55rem .9rem;background:var(--green);color:#fff;font-weight:700}
 main .cta:hover,main button.primary:hover{background:#004e3a}
 main :is(select,textarea),main form input:not([type=checkbox]){border-color:var(--control-border);border-radius:var(--control-radius);background:#fff}
+
+/* Room for the wordmark and the session controls on narrow screens. */
+.site-header .brand{font-size:clamp(.8rem,3.8vw,1.13rem);letter-spacing:.04em;line-height:1.25}
+.site-header .brand b{color:var(--green);font-weight:inherit}
+.site-header .login{flex-shrink:0;white-space:nowrap;font-size:.875rem}
+#visitor-home{padding-block:clamp(4.5rem,16vw,9rem) clamp(3.5rem,10vw,6rem)}
+#visitor-home h1{line-height:1.08}
+#visitor-home .cta{margin-top:1.75rem}
+.letter-preview{padding-block:2rem 3rem;display:grid;gap:.65rem}
+.letter-preview .letter-series{color:var(--green);font-size:.875rem;font-weight:700}
+.letter-preview > p:not(.letter-series){max-width:36rem;color:var(--muted)}
+.letter-preview a{justify-self:start;display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem}
+#create-page #creation{max-width:38rem;margin-inline:auto}
+#class-form{max-width:none;gap:1.5rem}
+.form-group{display:grid;gap:1rem;min-inline-size:0;border:0;border-bottom:1px solid var(--line);padding:0 0 1.35rem;margin:0}
+.form-group > legend{padding:0;margin-bottom:.7rem;font-weight:800;font-size:1.15rem}
+#class-form :is(input:not([type=checkbox]),select){width:100%;min-height:3rem;padding:.5rem .7rem}
+#class-form .muted{color:var(--muted);font-size:.9rem}
+#class-form .weekdays div{gap:.35rem}
+#class-form .schedule-fields{gap:.75rem;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.session-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:.75rem;margin-bottom:.85rem}
+#session-panel label{display:grid;gap:.3rem;min-width:0;font-weight:700}
+#session-panel select{min-height:2.75rem;color:var(--ink)}
+#session-info{margin-top:.65rem}
+@media(max-width:28rem){
+  #class-form .schedule-fields,.session-filters{grid-template-columns:1fr}
+}
+@media(max-width:22rem){.site-header{gap:.3rem}.site-header .login{padding-inline:.5rem}}
