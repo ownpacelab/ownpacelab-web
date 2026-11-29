@@ -228,3 +228,13 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .roster-edit .actions{margin-top:0}
 .roster-feedback{margin:.35rem 0 0}
 .roster-feedback:empty{display:none}
+
+.season-overview,.season-overview ul{list-style:none;padding:0}
+.season-overview{margin:1rem 0 1.5rem}
+.season-overview > li{padding:.95rem 0;border-top:1px solid var(--line)}
+.season-course,.season-overview ul li{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem}
+.season-course h3{font-size:1rem}
+.season-course p,.season-overview ul li span{color:var(--muted);font-size:.88rem}
+.season-course a,.season-overview ul a{display:inline-flex;align-items:center;min-height:2.75rem;font-size:.9rem}
+.season-overview ul li{padding-left:.75rem}
+#schedule-summary:not(:empty){background:#f3f5f9;border-radius:.6rem;padding:.65rem .8rem}
