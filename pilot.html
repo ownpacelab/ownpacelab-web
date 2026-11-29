@@ -27,8 +27,25 @@ a{color:var(--green)}
 #notice{min-height:1.55em;margin-top:.65rem}
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
 .person{padding:.75rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.stamp{width:6.5rem;aspect-ratio:1;border:3px double currentColor;border-radius:50%;display:grid;place-content:center;text-align:center;
-font-size:var(--fs-meta);font-weight:var(--fw-bold);letter-spacing:.05em;color:var(--green);transform:rotate(-7deg);margin:.5rem 0 .8rem}
+.stamp-card{position:relative;max-inline-size:30rem;margin:.5rem 0 1.5rem;padding:1.4rem 1.25rem 1.25rem;border-radius:.25rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),#FBF7EE;
+box-shadow:0 1px 1px rgba(60,48,30,.08),0 10px 24px -14px rgba(60,48,30,.35);color:#3B342A}
+.stamp-card::before{content:"";position:absolute;inset:.45rem;border:1px solid rgba(59,52,42,.18);border-radius:.15rem;pointer-events:none}
+.stamp-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0;padding-bottom:.55rem;border-bottom:3px double rgba(59,52,42,.3);font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
+.stamp-card-head strong{font-size:1.0625rem;letter-spacing:.08em}
+.stamp-card-head span{color:#7A7064;font-size:.875rem;font-variant-numeric:tabular-nums}
+.stamp-card-note{margin:.6rem 0 1.1rem;color:#7A7064;font-size:.8125rem}
+.stamp-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.9rem .5rem;margin:0;padding:0;list-style:none;justify-items:center}
+.stamp-list li{inline-size:100%;display:grid;justify-items:center}
+.stamp-slot{position:relative;inline-size:3.5rem;block-size:3.5rem;max-inline-size:100%;box-sizing:border-box;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1.15;
+font:400 .8125rem/1 "Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif;color:rgba(59,52,42,.35);border:1px solid rgba(59,52,42,.2)}
+.stamp-slot.is-stamped{border:0;color:transparent}
+.stamp-ink{position:absolute;inset:-.1rem;border-radius:50%;display:grid;place-content:center;gap:.15rem;
+border:2px solid #1F4D3A;box-shadow:inset 0 0 0 3px #FBF7EE,inset 0 0 0 4.5px #1F4D3A;color:#1F4D3A;opacity:.86;mix-blend-mode:multiply;
+transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--tilt,0deg));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23i)'/%3E%3C/svg%3E") center/7rem;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23i)'/%3E%3C/svg%3E") center/7rem}
+.stamp-ink b{font:800 .75rem/1 system-ui,sans-serif;letter-spacing:.06em}
+.stamp-ink small{font:600 .5625rem/1 system-ui,sans-serif}
+@media(prefers-reduced-motion:no-preference){.stamp-slot.is-new .stamp-ink{animation:stamp-in .4s cubic-bezier(.2,1.4,.4,1)}}
+@keyframes stamp-in{from{transform:translate(var(--dx,0),var(--dy,0)) scale(1.7) rotate(0);opacity:0}60%{opacity:.95}to{transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--tilt,0deg));opacity:.86}}
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
@@ -80,7 +97,11 @@ font-size:var(--fs-meta);font-weight:var(--fw-bold);letter-spacing:.05em;color:v
       <label for="reason">불참 사유 (선택)</label><textarea id="reason" maxlength="160" rows="2"></textarea>
       <div class="actions"><button id="going">갈 예정이에요</button><button id="not-going">이번엔 못 가요</button></div>
     </div>
-    <div id="stamp" class="stamp" hidden>CHECKED IN</div>
+    <div id="stamp" class="stamp-card" hidden>
+      <p class="stamp-card-head"><strong>출석 카드</strong><span id="stamp-count"></span></p>
+      <p class="stamp-card-note" id="stamp-note"></p>
+      <ol id="stamp-list" class="stamp-list"></ol>
+    </div>
     <p id="attendance-status"></p><button class="primary" id="check-in" hidden>출석하기</button>
   </section>
   <section id="coach-panel" hidden>
@@ -489,6 +510,62 @@ function showCoachRoster(session,records,roster,request) {
   }
 }
 
+// Stamp card, coffee-card style: every attendance in any class is one stamp, ten to a card.
+// Counted from attendance records, so past classes count too. No coupons or points (user decision 2026-11-30).
+const STAMPS_PER_CARD = 10;
+const textNode = (tag, text) => Object.assign(document.createElement(tag),{textContent:text});
+const stampDay = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'});
+let stampSeen = null; // stamps counted at the first draw, so only a fresh check-in animates
+async function showStampCard(session, record) {
+  const card = get('stamp');
+  let rows = [];
+  try {
+    rows = await data(db.from('pilot_attendance').select('session_id').eq('student_id',user.id).eq('status','present'));
+  } catch {
+    rows = record?.status === 'present' ? [{session_id:session.id}] : [];
+  }
+  if (active !== session) return;
+  const starts = new Map(sessions.map(row => [row.id,row.starts_at]));
+  const stamps = rows.map(row => starts.get(row.session_id) || '').sort();
+  const total = stamps.length;
+  const filled = total % STAMPS_PER_CARD;
+  const fresh = stampSeen !== null && total > stampSeen;
+  // A full card stays visible right after the tenth stamp; otherwise the card shows the stamps since the last full one.
+  const showFull = fresh && filled === 0 && total > 0;
+  const onCard = showFull ? STAMPS_PER_CARD : filled;
+  const current = stamps.slice(total - onCard);
+  get('stamp-count').textContent = onCard + ' / ' + STAMPS_PER_CARD;
+  get('stamp-note').textContent = total ? '지금까지 ' + total + '번 출석했어요.' : '출석하면 도장이 하나씩 찍혀요.';
+  get('stamp-list').replaceChildren(...Array.from({length:STAMPS_PER_CARD},(_,index) => {
+    const item = document.createElement('li');
+    const slot = document.createElement('span');
+    slot.className = 'stamp-slot';
+    if (index < onCard) {
+      slot.classList.add('is-stamped');
+      // Hand-stamped look: each stamp lands a little rotated and off-centre, the same way every time.
+      const seed = (total - onCard + index + 1) * 2654435761 % 997;
+      slot.style.setProperty('--tilt',(seed % 17) - 8 + 'deg');
+      slot.style.setProperty('--dx',((seed >> 2) % 5) - 2 + 'px');
+      slot.style.setProperty('--dy',((seed >> 4) % 5) - 2 + 'px');
+      const day = current[index] ? stampDay.format(new Date(current[index])) : '';
+      const ink = document.createElement('span');
+      ink.className = 'stamp-ink';
+      ink.append(textNode('b','출석'));
+      if (day) ink.append(textNode('small',day));
+      slot.append(String(index + 1),ink);
+      if (fresh && index === onCard - 1) slot.classList.add('is-new');
+      item.setAttribute('aria-label',(index + 1) + '번째 도장' + (day ? ' ' + day : ''));
+    } else {
+      slot.textContent = String(index + 1);
+      item.setAttribute('aria-label',(index + 1) + '번째 빈 칸');
+    }
+    item.append(slot);
+    return item;
+  }));
+  stampSeen = total;
+  card.hidden = false;
+}
+
 async function showSession() {
   clearTimeout(rosterTransition);
   const request = ++revision;
@@ -525,7 +602,7 @@ async function showSession() {
     get('not-going').setAttribute('aria-pressed',String(record?.rsvp === 'no'));
     get('reason').value = record?.reason || '';
     get('check-in').hidden = !open || Boolean(record?.status);
-    get('stamp').hidden = record?.status !== 'present';
+    showStampCard(session,record);
     get('attendance-status').textContent = record?.status === 'present' ? '출석했어요.' : record?.status === 'absent' ? '결석으로 기록됐어요. 변경이 필요하면 강사에게 알려주세요.' : open ? '지금 출석할 수 있어요.' : before ? '출석은 수업 시작 시간에 열려요.' : '출석 시간이 끝났어요.';
   }
   get(coach ? 'coach-panel' : 'student-panel').hidden = false;
