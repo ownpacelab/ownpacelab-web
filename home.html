@@ -161,6 +161,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <p class="section-note">한국 시간 기준으로 시작일부터 마감일까지 공개돼요. 센터나 오운랩 신청 페이지 주소를 넣어주세요.</p>
         <button class="cta" type="submit">모집 설정 저장</button>
       </form>
+      <p class="section-note" id="recruitment-state"></p>
       <p class="section-note" id="recruitment-result" role="status"></p>
     </section>
   </div>
@@ -295,10 +296,24 @@ async function setupRecruitmentEditor(classes) {
     closes.value = listing?.closes_on || '';
     url.value = listing?.application_url || '';
     status.textContent = '';
+    showSavedState(listing);
+  }
+  function showSavedState(listing) {
+    const today = koreaDate.format(new Date());
+    const state = get('recruitment-state');
+    if (!listing) {
+      state.textContent = '미설정: 기간과 신청 링크를 저장하면 모집을 공개할 수 있어요.';
+      return;
+    }
+    const visibility = today < listing.opens_on ? '공개 예정' : today > listing.closes_on ? '모집 마감' : '모집 중';
+    state.textContent = visibility + ' | ' + listing.opens_on + ' ~ ' + listing.closes_on;
   }
   season.addEventListener('change',fill);
   fill();
   form.hidden = false;
+  form.addEventListener('invalid', () => {
+    status.textContent = '모집 시작일, 마감일, 신청 페이지 주소를 모두 확인해주세요.';
+  }, true);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (opens.value > closes.value || !url.value.startsWith('https://')) {
@@ -311,10 +326,14 @@ async function setupRecruitmentEditor(classes) {
     button.disabled = true;
     season.disabled = true;
     try {
-      const {error} = await db.from('pilot_recruitment').upsert(listing);
+      const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url').single();
       if (error) throw error;
-      saved.set(listing.season_id,listing);
-      status.textContent = '저장했어요. 설정한 기간에 클래스 목록에 표시돼요.';
+      saved.set(data.season_id,data);
+      showSavedState(data);
+      status.replaceChildren('모집 설정을 저장했어요. ');
+      const link = textNode('a','신청 가능한 클래스 보기');
+      link.href = './classes.html';
+      status.append(link);
     } catch {
       status.textContent = '저장하지 못했어요. 강사 권한과 입력값을 확인해주세요.';
     } finally {
