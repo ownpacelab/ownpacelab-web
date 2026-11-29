@@ -1631,3 +1631,7 @@ main #home-page .level-card .level-card-link{margin-top:.35rem;text-decoration:u
 /* Waitlist */
 main #home-page .level-cards a.level-card,main #home-page .level-cards a.level-card:hover{border-top:0;padding-top:.25rem}
 main #home-page .home-carousel > li:not(.has-photo) .home-class-card{aspect-ratio:auto;min-height:15rem}
+/* Class cards: keep the deadline badge in the text flow so it never overlaps the kicker */
+main #home-page .home-class-card .recruitment-card-info .recruitment-date-tag{position:static;align-self:flex-start;margin-bottom:auto}
+main #home-page .home-class-card .recruitment-card-info .recruitment-date-tag + .home-class-kicker{margin-top:1rem}
+main #home-page .home-carousel > li:not(.has-photo) .home-class-card .recruitment-card-info{position:relative;inset:auto;min-height:15rem;height:100%}
