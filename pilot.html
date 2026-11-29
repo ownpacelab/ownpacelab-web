@@ -12,12 +12,12 @@ body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,s
 main{margin:0 auto;padding:clamp(2rem,6vw,4rem) 0 3rem}
 header,section{padding:1.1rem 0;border-bottom:1px solid var(--line)}
 h1,h2,p{margin:0 0 .55rem}
-h1{font-size:2rem;letter-spacing:-.055em}
-h2{font-size:1.25rem}
+h1{font-size:var(--fs-title);letter-spacing:var(--ls-tight)}
+h2{font-size:var(--fs-section)}
 .brand{font-size:.85rem;font-weight:800;letter-spacing:.12em}
 .muted{color:var(--muted)}
 button,select,textarea{font:inherit}
-button{min-height:2.75rem;padding:.45rem .85rem;border:1px solid var(--green);border-radius:.35rem;background:transparent;color:var(--green);font-weight:700;cursor:pointer}
+button{min-height:2.75rem;padding:.45rem .85rem;border:1px solid var(--green);border-radius:.35rem;background:transparent;color:var(--green);font-weight:var(--fw-bold);cursor:pointer}
 button.primary{background:var(--green);color:white}
 button:disabled{opacity:.65;cursor:wait}
 select,textarea{width:100%;padding:.45rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#FFFFFF}
@@ -28,11 +28,11 @@ a{color:var(--green)}
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
 .person{padding:.75rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .stamp{width:6.5rem;aspect-ratio:1;border:3px double currentColor;border-radius:50%;display:grid;place-content:center;text-align:center;
-font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transform:rotate(-7deg);margin:.5rem 0 .8rem}
+font-size:var(--fs-meta);font-weight:var(--fw-bold);letter-spacing:.05em;color:var(--green);transform:rotate(-7deg);margin:.5rem 0 .8rem}
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ds-10">
+<link rel="stylesheet" href="./shell.css?v=ds-14">
 </head>
 <body>
 <!-- site-header -->

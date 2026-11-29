@@ -15,26 +15,26 @@ a { color:inherit }
 a:focus-visible,button:focus-visible { outline:3px solid var(--dark-green); outline-offset:5px }
 header,main,footer {  margin-inline:auto }
 header { padding:1.4rem 0; display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--line) }
-.wordmark,.eyebrow { font-family:Montserrat,sans-serif; font-weight:800; letter-spacing:.08em }
+.wordmark,.eyebrow { font-family:Montserrat,sans-serif; font-weight:var(--fw-bold); letter-spacing:.08em }
 .wordmark { text-decoration:none; line-height:1.25; font-size:1rem }
 .wordmark span { color:var(--dark-green) }
-nav a,.back { font-size:.9rem; text-underline-offset:.35em }
+nav a,.back { font-size:var(--fs-small); text-underline-offset:.35em }
 h1,h2,p { margin:0 }
-h1 { font-size:clamp(2.4rem,7vw,5rem); line-height:1.21; letter-spacing:-.075em }
-h2 { font-size:clamp(1.25rem,3vw,1.7rem); letter-spacing:-.05em; line-height:1.45 }
-.eyebrow { font-size:.875rem; color:var(--dark-green); margin-bottom:1rem }
+h1 { font-size:var(--fs-title); line-height:1.21; letter-spacing:var(--ls-tight) }
+h2 { font-size:var(--fs-section); letter-spacing:var(--ls-tight); line-height:1.45 }
+.eyebrow { font-size:var(--fs-meta); color:var(--dark-green); margin-bottom:1rem }
 .hero { padding:clamp(3rem,9vw,7rem) 0 clamp(3rem,7vw,5rem); }
 .hero p:not(.eyebrow) { margin-top:1.3rem; color:var(--muted) }
-.button { display:inline-flex; justify-content:center; align-items:center; background:#171717; color:#FFFFFF; text-decoration:none; font:inherit; font-weight:800; border:1px solid transparent; padding:.65rem 1.3rem; min-height:3rem; border-radius:99rem; cursor:pointer }
+.button { display:inline-flex; justify-content:center; align-items:center; background:#171717; color:#FFFFFF; text-decoration:none; font:inherit; font-weight:var(--fw-bold); border:1px solid transparent; padding:.65rem 1.3rem; min-height:3rem; border-radius:99rem; cursor:pointer }
 .button:hover { background:#303030 }
 .hero .button { margin-top:1.7rem }
 .feature { border-block:1px solid var(--line); padding:1.65rem 0; display:flex; justify-content:space-between; gap:1rem; align-items:center }
 .feature p { color:var(--muted); margin-bottom:.35rem }
-.feature a { font-weight:700; text-underline-offset:.3em }
-footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); color:var(--muted); font-size:.875rem }
+.feature a { font-weight:var(--fw-bold); text-underline-offset:.3em }
+footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); color:var(--muted); font-size:var(--fs-meta) }
 .feature + footer { border:none }
 .reading {  margin:auto; padding-top:2rem }
-.reading h1 { font-size:clamp(2rem,6vw,3.6rem); margin:.35rem 0 1.2rem }
+.reading h1 { font-size:var(--fs-title); margin:.35rem 0 1.2rem }
 .reading .eyebrow { margin:2.1rem 0 .5rem }
 .reading p + p { margin-top:1rem }
 .reading section { margin-top:1.8rem }
@@ -42,13 +42,13 @@ footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); co
 .practice { background:transparent; border-top:1px solid var(--line); padding:1.1rem 0 }
 .practice .button { margin-top:1rem }
 .timer {  margin:2rem auto 0 }
-.reading {  font-size:1.0625rem; line-height:1.85 }
+.reading {  font-size:var(--fs-lead); line-height:1.85 }
 .reading h1 { max-width:17ch; margin-bottom:1.3rem }
-.reading .lead { font-size:1.2rem; line-height:1.65 }
+.reading .lead { font-size:var(--fs-lead); line-height:1.65 }
 .reading .reading-copy { margin-top:1.4rem }
-.reading blockquote { margin:1.5rem 0; padding:0 0 0 1rem; border-left:3px solid var(--green); font-weight:700 }
+.reading blockquote { margin:1.5rem 0; padding:0 0 0 1rem; border-left:3px solid var(--green); font-weight:var(--fw-bold) }
 .practice ol { margin:.7rem 0; padding-left:1.5rem }
-.practice .duration { color:var(--muted); font-size:.9rem }
+.practice .duration { color:var(--muted); font-size:var(--fs-small) }
 .dial { --remaining:100%; width:min(100%, 15rem); aspect-ratio:1; margin:1.25rem auto; border-radius:50%;
   background:radial-gradient(closest-side, var(--paper) 92%, transparent 93%),
   conic-gradient(var(--green) var(--remaining), var(--line) 0); display:grid; place-items:center }
@@ -57,7 +57,7 @@ footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); co
 .controls { margin-top:.7rem }
 .prep { margin-top:1rem }
 .demo { margin-top:1.25rem; padding:1rem 0; border-block:1px solid var(--line) }
-.demo summary { cursor:pointer; font-weight:700 }
+.demo summary { cursor:pointer; font-weight:var(--fw-bold) }
 .demo iframe { display:block; width:min(100%, 15rem); height:auto; aspect-ratio:9/16; margin:.85rem 0; border:0 }
 .demo a { text-underline-offset:.25em }
 .timer-panel { margin-top:1.25rem; padding:clamp(1.3rem,5vw,2.5rem); background:transparent; color:var(--ink) }
@@ -76,7 +76,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
 .kakao:disabled { opacity:.65; cursor:wait }
 [hidden] { display:none !important }
 @media(max-width:35rem) { .feature { flex-direction:column; align-items:flex-start } }
-.reading h1 {max-width:none;font-size:clamp(2rem,6vw,3.45rem);letter-spacing:-.055em}
+.reading h1 {max-width:none;font-size:var(--fs-title);letter-spacing:var(--ls-tight)}
 .reading .lead {margin-bottom:.6rem;color:var(--muted)}
 .reading .reading-copy {margin-top:2rem}
 .reading-copy p + p {margin-top:1.15rem}
@@ -88,7 +88,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
 .timer-panel .controls {justify-content:center}
 .timer-panel .sound {justify-content:center}
 .letter-jumps {display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;margin-top:1rem}
-.letter-jumps a {color:var(--dark-green);font-weight:700;text-underline-offset:.25em}
+.letter-jumps a {color:var(--dark-green);font-weight:var(--fw-bold);text-underline-offset:.25em}
 .practice h2 {scroll-margin-top:1.25rem}
 .practice-action {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:1.15rem}
 .practice-action .button,.practice-action .duration {margin:0}
@@ -103,11 +103,11 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
 .drills li + li {margin-top:.85rem}
 .drills p {margin:.2rem 0 0}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-10">
+<link rel="stylesheet" href="./shell.css?v=ds-14">
 <style>
 /* Round timer. Loaded after shell.css so these rules win without touching the shared sheet. */
 main .letter-timer .eyebrow{font-variant-numeric:tabular-nums}
-main .letter-timer #timer-title{margin:.35rem 0 0;font-size:clamp(1.3rem,4vw,1.6rem);line-height:1.4;letter-spacing:-.03em;color:var(--color-inverse-text);text-wrap:balance}
+main .letter-timer #timer-title{margin:.35rem 0 0;font-size:var(--fs-section);line-height:1.4;letter-spacing:-.03em;color:var(--color-inverse-text);text-wrap:balance}
 main .letter-timer .dial{width:min(100%,17rem,40svh);margin:1.5rem auto 1.25rem;transition:background .3s}
 main .letter-timer .clock{margin:0;font-size:clamp(3.6rem,17vw,5.4rem);letter-spacing:-.02em}
 main .letter-timer[data-phase=rest] .dial,main .letter-timer[data-phase=prep] .dial{
@@ -127,10 +127,10 @@ main #timer .letter-timer .controls #toggle{min-width:9rem}
 .timer-select select{min-height:2.25rem;padding:.2rem .5rem;border:1px solid #ffffff40;border-radius:.5rem;background:transparent;color:var(--color-inverse-text);font:inherit}
 .timer-select select option{color:var(--ink)}
 .timer-select select:disabled{opacity:.5}
-.timer-restore{display:block;margin:1rem auto 0;padding:.6rem 1rem;border:1px solid #ffffff40;border-radius:99rem;background:transparent;color:var(--color-inverse-text);font:inherit;font-weight:700;cursor:pointer}
-.timer-hint{margin:1rem auto 0!important;max-width:22rem;color:var(--color-inverse-muted);font-size:.85rem;line-height:1.6}
+.timer-restore{display:block;margin:1rem auto 0;padding:.6rem 1rem;border:1px solid #ffffff40;border-radius:99rem;background:transparent;color:var(--color-inverse-text);font:inherit;font-weight:var(--fw-bold);cursor:pointer}
+.timer-hint{margin:1rem auto 0!important;max-width:22rem;color:var(--color-inverse-muted);font-size:var(--fs-meta);line-height:1.6}
 .timer-letter-link{margin-top:1.5rem;text-align:center}
-.timer-letter-link a{color:var(--color-accent);font-weight:700}
+.timer-letter-link a{color:var(--color-accent);font-weight:var(--fw-bold)}
 /* On phones shell.css pins the controls to the bottom of the screen, on the light page background. */
 @media(max-width:47.999rem){
   main #timer .letter-timer .controls #reset{color:var(--ink);border-color:var(--line)}
@@ -141,7 +141,7 @@ main #timer .letter-timer .controls #toggle{min-width:9rem}
 .letter-timer-copy{color:var(--color-text-muted)}
 .letter-timer-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
 .letter-timer-actions .ui-button{flex-wrap:wrap;gap:.15rem .5rem}
-.letter-timer-detail{font-weight:500;opacity:.8}
+.letter-timer-detail{font-weight:var(--fw-medium);opacity:.8}
 main .letter-timer-actions .ui-secondary::after{content:none}
 @media(max-width:35rem){.letter-timer-actions .ui-button{width:100%}}
 </style>
