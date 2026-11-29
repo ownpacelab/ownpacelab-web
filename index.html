@@ -144,10 +144,18 @@ main #timer .letter-timer .controls #toggle{min-width:9rem}
 .letter-timer-detail{font-weight:var(--fw-medium);opacity:.8}
 main .letter-timer-actions .ui-secondary::after{content:none}
 @media(max-width:35rem){.letter-timer-actions .ui-button{width:100%}}
-.letter-lock{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--color-border,#E5E2DC)}
+.letter-sub-badge{display:flex;width:fit-content;align-items:center;gap:.3rem;margin:0 0 .75rem;padding:.2rem .6rem;border-radius:99rem;background:#E8F0EC;color:#1B4332;font-size:.85rem;font-weight:var(--fw-bold,700)}
+.letter-sub-badge svg{width:.85rem;height:.85rem;fill:none;stroke:currentColor;stroke-width:1.5}
+.letter-sub-badge + h1{margin-top:0}
+.letter-fade{display:grid;gap:.85rem;margin-top:.4rem;filter:blur(3px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.letter-fade span{display:block;height:.8rem;border-radius:.4rem;background:#E5E2DC}
+.letter-fade .is-gap{height:.2rem;background:transparent}
+.letter-lock{margin-top:1.5rem}
 .letter-lock h2{margin:0 0 .6rem}
+.letter-lock-price{margin:1rem 0 0}
+.letter-lock-price strong{color:var(--color-text,#171717)}
 .letter-lock p{color:var(--color-text-muted,#666)}
-.letter-lock .letter-lock-note{font-size:.95rem}
+.letter-lock .letter-lock-note{font-size:.95rem;margin-top:.9rem}
 .letter-lock-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
 .letter-membership-form{display:grid;gap:.75rem;max-width:22rem;margin-top:1rem}
 .letter-membership-form label{display:grid;gap:.3rem;font-size:.95rem;font-weight:600}
@@ -421,42 +429,63 @@ if (page === 'letter' && dbLetter) {
     if (drills.length) addPracticeLinks();
     window.ownpaceTrack?.('letter_view', row.slug, 'letter');
   };
-  const showLock = (row, info, viewer, db) => {
+  const lockIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+  // Locked letter: the first paragraph (served alone by letter_teaser), blank lines fading out,
+  // then the invitation. The rest of the body never reaches this page.
+  const showLock = (row, info, viewer, teaser) => {
+    const badge = el('span', '구독 레터', 'letter-sub-badge');
+    badge.insertAdjacentHTML('afterbegin', lockIcon);
+    heading.before(badge);
+    if (teaser) {
+      copy.replaceChildren(...renderBody(teaser));
+      copy.hidden = false;
+    }
+    const fade = el('div', null, 'letter-fade');
+    fade.setAttribute('aria-hidden', 'true');
+    for (const width of [100, 96, 98, 72, 0, 100, 94, 60]) {
+      const line = el('span', null, width ? null : 'is-gap');
+      if (width) line.style.width = width + '%';
+      fade.append(line);
+    }
     const lock = el('section', null, 'letter-lock');
     lock.setAttribute('aria-labelledby', 'letter-lock-title');
-    lock.append(el('h2', '이 레터는 수강생과 멤버십 회원에게 열려 있어요'));
-    lock.querySelector('h2').id = 'letter-lock-title';
+    const title = el('h2', '이어지는 이야기는 구독 레터에서 읽을 수 있어요');
+    title.id = 'letter-lock-title';
+    lock.append(title);
     const took = (viewer.courses || []).includes(row.course);
-    if (took && !viewer.active_member) lock.append(el('p', '마지막 수업 후 30일이 지나 레터가 잠겼어요. 다음 시즌에 등록하면 다시 열려요.'));
-    else lock.append(el('p', info.lock));
-    lock.append(el('p', '수업을 듣지 않아도 레터 멤버십(월 4,900원)으로 기본기와 준코너의 모든 레터를 읽을 수 있어요.'));
+    if (took && !viewer.active_member) {
+      lock.append(el('p', '마지막 수업 후 30일이 지나 레터가 잠겼어요. 다음 시즌에 다시 등록하거나 구독하면 이어서 읽을 수 있어요.'));
+    } else {
+      lock.append(el('p', '수업에서 배운 동작을 집에서도 다시 해볼 수 있게, 코치가 매주 한 편씩 정리해요. 혼자 연습할 때 무엇을 보면 되는지까지 담았어요.'));
+    }
+    const price = el('p', null, 'letter-lock-price');
+    price.append(el('strong', '월 4,900원'), ' · 기본기와 준코너 레터 전부');
+    lock.append(price);
     const actions = el('div', null, 'letter-lock-actions');
-    const classLink = el('a', info.cta[0], 'ui-button ui-outline');
+    const classLink = el('a', info.cta[0], 'ui-text-link');
     classLink.href = info.cta[1];
     if (!viewer.signed_in) {
-      const login = el('button', '카카오로 로그인', 'ui-button ui-primary');
+      const login = el('button', '로그인하고 이어 읽기', 'ui-button ui-primary');
       login.type = 'button';
       login.addEventListener('click', () => document.getElementById('login')?.click());
-      actions.append(login, classLink);
-      lock.append(el('p', '이미 수강 중이라면 로그인하면 바로 열려요.', 'letter-lock-note'), actions);
+      actions.append(login);
+      lock.append(actions, el('p', info.lock + ' 수강 중이라면 로그인만 하면 바로 열려요.', 'letter-lock-note'), classLink);
     } else if (viewer.pending_request) {
-      const mine = el('a', '마이페이지에서 입금 안내 보기', 'ui-text-link');
+      const mine = el('a', '마이페이지에서 입금 안내 보기', 'ui-button ui-outline');
       mine.href = './account.html';
-      lock.append(el('p', '멤버십 신청을 받았어요. 입금이 확인되면 바로 열려요.', 'letter-lock-note'), mine);
+      actions.append(mine);
+      lock.append(el('p', '구독 신청을 받았어요. 입금이 확인되면 바로 열려요.', 'letter-lock-note'), actions);
     } else {
-      // Checkout lives on 마이페이지 (card, easy pay or bank transfer), so both pages share one flow.
+      // Checkout lives on 마이페이지, so both pages share one flow.
       const buy = months => {
-        const link = el('a', months === 1 ? '1개월 4,900원' : '3개월 14,700원', 'ui-button ' + (months === 1 ? 'ui-primary' : 'ui-outline'));
+        const link = el('a', months === 1 ? '1개월 구독하기' : '3개월 14,700원', 'ui-button ' + (months === 1 ? 'ui-primary' : 'ui-outline'));
         link.href = './account.html?buy=membership&months=' + months;
         return link;
       };
-      const form = el('div', null, 'letter-lock-actions');
-      form.append(buy(1), buy(3));
-      lock.append(form);
-      actions.append(classLink);
-      lock.append(actions);
+      actions.append(buy(1), buy(3));
+      lock.append(actions, el('p', info.lock, 'letter-lock-note'), classLink);
     }
-    copy.after(lock);
+    copy.after(fade, lock);
   };
   const load = async db => {
     const [letter, content, viewer] = await Promise.all([
@@ -470,7 +499,10 @@ if (page === 'letter' && dbLetter) {
     // A coach previewing as a visitor sees only what a signed-out visitor would.
     const asGuest = query.get('view') === 'guest' && !letter.data.is_free_preview;
     if (content.data && !asGuest) showBody(letter.data, content.data);
-    else showLock(letter.data, info, asGuest ? {} : (viewer.data && viewer.data[0]) || {}, db);
+    else {
+      const teaser = await db.rpc('letter_teaser', { p_slug: letterId }).then(result => result.error ? null : result.data, () => null);
+      showLock(letter.data, info, asGuest ? {} : (viewer.data && viewer.data[0]) || {}, teaser);
+    }
   };
   let started = false;
   const start = db => { if (!started) { started = true; load(db).catch(unavailable); } };
