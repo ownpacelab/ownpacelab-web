@@ -1866,7 +1866,7 @@ main #home-page .home-hero-letter .home-hook-quote{display:block;font-size:clamp
 #manage-page .ws-settings ul{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--color-border)}
 #manage-page .ws-settings a{display:flex;align-items:center;justify-content:space-between;min-height:3rem;border-top:1px solid var(--color-border);color:var(--color-text);text-decoration:none}
 #manage-page .ws-settings a::after{content:"›";color:var(--color-text-muted)}
-#manage-page .ws-settings h3{color:var(--color-text-muted);font-size:.95rem;font-weight:600}
+#manage-page .ws-settings h3{color:var(--color-text)}
 /* Hero letter v2: a sheet folded in half. Tapping the cover unfolds the top half upward. */
 body[data-home-role] #home-page .home-hero.reference-hero{display:grid}
 @media (min-width:768px){body[data-home-role] #home-page .home-hero.reference-hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
@@ -1960,5 +1960,14 @@ main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
 #classes-page .cls-coach-name{display:grid;line-height:1.3}
 #classes-page .cls-coach-name small{color:var(--color-text-muted);font-size:.82rem;font-weight:650}
 #classes-page .cls-coach-name strong{font-size:1.08rem;font-weight:800;color:var(--color-text)}
+/* Tappable rows look tappable: a chevron on class rows and the next-class link. */
+#manage-page .season-overview .managed-class-card{position:relative;padding-right:1.75rem}
+#manage-page .season-overview .managed-class-card::after{content:"›";position:absolute;right:.25rem;top:50%;transform:translateY(-50%);font-size:1.4rem;color:var(--color-text-muted)}
+#manage-page .ops-session-link{display:inline-flex;align-items:center;gap:.5rem;color:var(--color-text);text-decoration:none}
+#manage-page .ops-session-link::after{content:"›";color:var(--color-text-muted);font-weight:400}
+#manage-page #admin-create-class{min-height:40px;padding:.35rem .95rem;font-size:.92rem}
+#manage-page .ws-groups{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+#manage-page .ws-groups a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-pill);background:#fff;color:var(--color-text);text-decoration:none;font-weight:600}
+#manage-page .ws-groups a[aria-current=page]{border-color:var(--color-text);background:var(--color-text);color:#fff}
 main #home-page .home-class-card.is-waiting{background:transparent!important;border-style:dashed!important}
 main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(--color-accent);font-weight:700}
