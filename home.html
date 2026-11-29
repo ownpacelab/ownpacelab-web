@@ -538,6 +538,14 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <p id="login-dialog-description">카카오 계정으로 오운랩에 로그인할 수 있어요.</p>
   <button id="kakao-continue" class="cta" type="button">카카오로 로그인</button>
+  <details class="email-login">
+    <summary>이메일로 로그인</summary>
+    <form id="email-login-form" class="recruitment-form">
+      <label>이메일<input name="email" type="email" autocomplete="username" required></label>
+      <label>비밀번호<input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="ui-button ui-outline is-block">로그인</button>
+    </form>
+  </details>
   <p id="login-dialog-status" role="status"></p>
 </dialog>
 <footer class="site-footer">
@@ -2671,6 +2679,28 @@ kakaoContinue.addEventListener('click',async () => {
     loginStatus.textContent = '카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.';
     kakaoContinue.removeAttribute('aria-busy');
     kakaoContinue.disabled = false;
+  }
+});
+// Email and password: for accounts a coach created in Supabase (e.g. the payment review account).
+// There is no public email sign-up; members join with Kakao.
+get('email-login-form').addEventListener('submit',async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = form.querySelector('button');
+  button.disabled = true;
+  loginStatus.textContent = '';
+  try {
+    if (!db) throw new Error('Supabase client unavailable');
+    const {error} = await db.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});
+    if (error) throw error;
+    if (requestedListing) {
+      const destination = new URL('./classes.html',document.baseURI);
+      destination.searchParams.set('listing',requestedListing);
+      location.assign(destination.href);
+    } else location.reload();
+  } catch {
+    loginStatus.textContent = '이메일이나 비밀번호가 맞지 않아요.';
+    button.disabled = false;
   }
 });
 function createClient(url, key) {
