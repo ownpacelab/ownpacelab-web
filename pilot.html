@@ -33,7 +33,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=season-invite-2">
+<link rel="stylesheet" href="./shell.css?v=coach-roster-3">
 </head>
 <body>
 <!-- site-header -->
@@ -79,7 +79,12 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
     <div id="stamp" class="stamp" hidden>CHECKED IN</div>
     <p id="attendance-status"></p><button class="primary" id="check-in" hidden>출석하기</button>
   </section>
-  <section id="coach-panel" hidden><h2>수강생 출석</h2><p id="counts" class="muted"></p><div id="roster"></div></section>
+  <section id="coach-panel" hidden>
+    <h2 id="roster-heading">수강생 출석</h2>
+    <dl id="counts" class="roster-counts"></dl>
+    <ul id="roster" class="roster-list" aria-labelledby="roster-heading"></ul>
+    <p id="roster-empty" class="muted" hidden>이 시즌에 등록된 수강생이 없어요.</p>
+  </section>
   <section id="letter-panel" hidden><a id="letter">복습 레터 보기</a></section>
   <p id="notice" role="status"></p>
   <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button></div>
@@ -241,7 +246,102 @@ function showLetter(path) {
   get('letter-panel').hidden = false;
 }
 
+
+const responseLabels = {yes:'참석 예정',no:'불참 예정',unknown:'미응답'};
+const attendanceLabels = {present:'출석',absent:'결석',unknown:'미확인'};
+let rosterTransition;
+
+function showCoachRoster(session,records,roster,request) {
+  const starts = Date.parse(session.starts_at);
+  const before = Date.now() < starts;
+  const labels = before ? responseLabels : attendanceLabels;
+  const byStudent = new Map(records.map(record => [record.student_id,record]));
+  const stateOf = member => byStudent.get(member.student_id)?.[before ? 'rsvp' : 'status'] || 'unknown';
+  get('roster-heading').textContent = before ? '참석 응답' : '수강생 출석';
+  get('roster-empty').hidden = roster.length > 0;
+  get('counts').hidden = !roster.length;
+
+  function updateCounts() {
+    const totals = {unknown:0};
+    for (const member of roster) {
+      const state = stateOf(member);
+      totals[state] = (totals[state] || 0) + 1;
+    }
+    get('counts').replaceChildren(...Object.entries(labels).map(([key,label]) => {
+      const group = element('div','');
+      group.append(element('dt',label),element('dd',(totals[key] || 0) + '명'));
+      return group;
+    }));
+  }
+
+  get('roster').replaceChildren(...roster.map(member => {
+    const row = element('li','');
+    row.className = 'person roster-person';
+    const heading = element('div','');
+    heading.className = 'roster-person-heading';
+    const name = element('strong',member.display_name);
+    const status = element('span',labels[stateOf(member)] || labels.unknown);
+    status.className = 'roster-state';
+    status.dataset.state = stateOf(member);
+    heading.append(name,status);
+    row.append(heading);
+    const record = byStudent.get(member.student_id);
+    if (record?.rsvp === 'no' && record.reason) {
+      const reason = element('p','불참 사유: ' + record.reason);
+      reason.className = 'roster-reason';
+      row.append(reason);
+    }
+    if (before) return row;
+
+    const editor = element('details','');
+    editor.className = 'roster-edit';
+    const trigger = element('summary','상태 수정');
+    trigger.setAttribute('aria-label',member.display_name + ' 출석 상태 수정');
+    const choices = element('div','');
+    choices.className = 'actions';
+    const feedback = element('p','');
+    feedback.className = 'roster-feedback';
+    feedback.setAttribute('role','status');
+    const buttons = Object.entries({present:'출석으로 기록',absent:'결석으로 기록'}).map(([value,label]) => {
+      const button = element('button',label);
+      button.type = 'button';
+      button.addEventListener('click',async () => {
+        for (const choice of buttons) choice.disabled = true;
+        feedback.textContent = '저장 중이에요.';
+        try {
+          await data(db.rpc('pilot_correct_attendance',{p_session:session.id,p_student:member.student_id,p_status:value}));
+          if (request !== revision) return;
+          byStudent.set(member.student_id,{...byStudent.get(member.student_id),status:value});
+          status.textContent = attendanceLabels[value];
+          status.dataset.state = value;
+          updateCounts();
+          feedback.textContent = '저장했어요.';
+          if (choices.contains(document.activeElement)) trigger.focus();
+          editor.open = false;
+        } catch {
+          if (request === revision) feedback.textContent = '저장하지 못했어요. 다시 시도해주세요.';
+        } finally {
+          for (const choice of buttons) choice.disabled = false;
+        }
+      });
+      return button;
+    });
+    choices.append(...buttons);
+    editor.append(trigger,choices);
+    row.append(editor,feedback);
+    return row;
+  }));
+  updateCounts();
+  if (before) {
+    rosterTransition = setTimeout(() => {
+      if (request !== revision) return;
+      showSession().catch(() => {get('notice').textContent = '출석 상태를 불러오지 못했어요. 새로고침해주세요.';});
+    },Math.min(Math.max(0,starts - Date.now()),2147483647));
+  }
+}
+
 async function showSession() {
+  clearTimeout(rosterTransition);
   const request = ++revision;
   const session = sessions.find(row => row.id === get('session').value);
   if (!session) return;
@@ -259,36 +359,7 @@ async function showSession() {
   get('back-to-operations').hidden = !coach;
   get('session-info').textContent = dateFormat.format(new Date(session.starts_at));
   if (coach) {
-    const byStudent = new Map(records.map(row => [row.student_id,row]));
-    get('counts').textContent = '참석 예정 ' + records.filter(row => row.rsvp === 'yes').length + '명, 실제 출석 ' + records.filter(row => row.status === 'present').length + '명 / ' + roster.length + '명';
-    get('roster').replaceChildren(...roster.map(member => {
-      const record = byStudent.get(member.student_id);
-      const row = element('div','');
-      row.className = 'person';
-      row.append(element('strong',member.display_name));
-      const planned = record?.rsvp === 'yes' ? '참석 예정' : record?.rsvp === 'no' ? '불참 예정' : '미응답';
-      row.append(element('p',planned + (record?.reason ? ' (' + record.reason + ')' : '')));
-      const select = element('select','');
-      select.setAttribute('aria-label',member.display_name + '의 출석 상태');
-      for (const [value,label] of [['','미확인'],['present','출석'],['absent','결석']]) {
-        const option = element('option',label);
-        option.value = value;
-        option.disabled = !value;
-        select.append(option);
-      }
-      select.value = record?.status || '';
-      select.disabled = Date.now() < new Date(session.starts_at).getTime();
-      select.addEventListener('change',async () => {
-        select.disabled = true;
-        await action(() => data(db.rpc('pilot_correct_attendance',{p_session:session.id,p_student:member.student_id,p_status:select.value})));
-        if (select.isConnected) {
-          select.value = record?.status || '';
-          select.disabled = false;
-        }
-      });
-      row.append(select);
-      return row;
-    }));
+    showCoachRoster(session,records,roster,request);
   } else {
     const record = records.find(row => row.student_id === user.id);
     const now = Date.now();
