@@ -1960,3 +1960,5 @@ main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
 #classes-page .cls-coach-name{display:grid;line-height:1.3}
 #classes-page .cls-coach-name small{color:var(--color-text-muted);font-size:.82rem;font-weight:650}
 #classes-page .cls-coach-name strong{font-size:1.08rem;font-weight:800;color:var(--color-text)}
+main #home-page .home-class-card.is-waiting{background:transparent!important;border-style:dashed!important}
+main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(--color-accent);font-weight:700}
