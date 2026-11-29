@@ -293,3 +293,18 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
   .recruitment-dates,.recruitment-destination,.recruitment-apply{grid-column:auto;grid-row:auto}
   .recruitment-destination{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .75rem}
 }
+
+.operations-attendance{padding:1.3rem 0 1rem}
+.operations-attendance h2{font-size:1.25rem}
+.season-overview ul li{display:block;padding:.05rem 0}
+.season-overview ul .season-row{display:flex;align-items:center;justify-content:space-between;gap:.65rem;padding:.65rem .7rem;color:var(--ink);text-decoration:none;border-radius:.6rem}
+.season-row:hover{background:#f3f5f9}
+.season-row-status{white-space:nowrap}
+#season-detail h2,#recruitment-editor h2{font-size:clamp(1.55rem,5vw,2rem);margin:.35rem 0 .65rem}
+#season-facts{margin:1.05rem 0 1.2rem;border-top:1px solid var(--line)}
+#season-facts div{display:grid;grid-template-columns:minmax(5rem,1fr) minmax(0,2.25fr);gap:.6rem;padding:.7rem 0;border-bottom:1px solid var(--line)}
+#season-facts dt{color:var(--muted)}
+#season-facts dd{margin:0;overflow-wrap:anywhere}
+.season-detail-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.secondary-action{display:inline-flex;align-items:center;min-height:2.75rem;padding:.45rem .7rem;border:1px solid var(--control-border);border-radius:var(--control-radius);background:#fff;color:var(--ink);font:inherit;font-size:.9rem;text-decoration:none}
+#season-share-fallback{width:100%;min-width:0;font:inherit;overflow-wrap:anywhere}
