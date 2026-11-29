@@ -99,6 +99,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 </header>
 <main>
   <div id="home-page" hidden>
+    <nav class="home-shortcuts" aria-label="홈 바로가기">
+      <a href="./classes.html"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span>클래스</a>
+      <a href="./letters.html"><span class="shortcut-icon shortcut-letter" aria-hidden="true"></span>복습 레터</a>
+      <a id="home-my-classes" href="./pilot.html" hidden><span class="shortcut-icon shortcut-check" aria-hidden="true"></span>내 수업</a>
+    </nav>
     <section class="next-class" id="member-home" aria-label="내 수업" hidden>
       <div><strong id="task-title">내 수업</strong><p id="task-detail"></p></div>
       <a id="task-action" class="cta" href="./pilot.html">내 수업 열기</a>
@@ -434,7 +439,7 @@ try {
       if (!staff) get('manage-status').textContent = '이 계정에는 수업 운영 권한이 없어요.';
       const registered = classes.data.length > 0;
       get('profile-manage').hidden = get('staff-link').hidden = get('manage').hidden = !staff;
-      get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = !registered;
+      get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('home-my-classes').hidden = !registered;
       get('manage-status').hidden = staff;
       get('creation').hidden = !staff;
       get('creation-status').hidden = staff;
