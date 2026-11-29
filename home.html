@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=emerald-1">
+<link rel="stylesheet" href="./shell.css?v=admin-1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -185,7 +185,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
   </div>
   <div id="manage-page" class="page" hidden>
-    <h1 id="manage-heading" hidden>수업 운영</h1>
+    <div class="admin-page-header">
+      <h1 id="manage-heading" hidden>수업 운영</h1>
+      <a class="cta" id="admin-create-class" href="./create.html" hidden>+ 클래스 개설</a>
+    </div>
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
       <nav id="operations-navigation" class="letter-levels" aria-label="운영 메뉴" hidden>
@@ -212,8 +215,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <button id="waitlist-next" type="button" class="secondary-action" hidden>다음</button>
           </div>
         </section>
-        <section id="class-overview" class="operations-editor" hidden>
-          <div class="operations-list-heading"><h2>담당 클래스</h2><a class="secondary-action" href="./create.html">클래스 개설</a></div>
+        <section id="class-overview" class="operations-editor" aria-label="담당 클래스" hidden>
           <ul id="season-overview" class="season-overview"></ul>
           <a id="legacy-classes-link" class="return-link" href="./manage.html?tab=tests" hidden>테스트 클래스 보기</a>
         </section>
@@ -290,7 +292,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label>모집 시작일<input type="date" name="opens" required></label>
           <label>모집 마감일<input type="date" name="closes" required></label>
         </div>
-          <label class="evergreen-option"><input type="checkbox" name="evergreen"> 상시 모집</label>
+          <label class="evergreen-option admin-switch"><input type="checkbox" role="switch" name="evergreen"> 상시 모집</label>
         <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">실전 / 준코너</option></select></label>
         <label>수강 대상 <input name="audience" maxlength="100" placeholder="예: 복싱을 처음 배우는 분"></label>
         <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
@@ -306,7 +308,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <div id="create-page" class="page" hidden>
     <a class="return-link" id="create-back" href="./manage.html?tab=classes" hidden><span aria-hidden="true">‹</span> 클래스 관리</a>
-    <h1 id="create-heading" hidden>새 클래스 개설</h1>
+    <div class="admin-page-header">
+      <h1 id="create-heading" hidden>새 클래스 개설</h1>
+      <button class="cta" id="save-class" form="class-form" type="submit" hidden>클래스 개설</button>
+    </div>
     <p id="creation-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <section id="creation" class="section" hidden>
       <p id="creation-intro" class="section-note">클래스 이름, 장소, 대표 이미지와 수업 안내를 등록해요.</p>
@@ -315,6 +320,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <legend>클래스 정보</legend>
         <label id="class-name-field">클래스 이름<input name="name" required maxlength="80" placeholder="예: 저녁 복싱 기초반"></label>
         <label id="class-venue-field">기관 또는 운영 장소<input name="organization" required maxlength="80" placeholder="예: 오운랩 자체 수업"></label>
+        </fieldset>
+        <fieldset id="class-content-fields" class="form-group"><legend>클래스 소개</legend>
         <label id="class-poster-field">대표 이미지<input type="file" name="poster_file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG, WebP · 최대 5MB</small></label>
         <label id="class-description-field">수업 안내<textarea name="description" rows="5" maxlength="4000" placeholder="수업 대상, 진행 방식, 준비물"></textarea></label>
         </fieldset>
@@ -337,13 +344,13 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </fieldset>
         <fieldset id="season-recruitment-fields" class="form-group create-recruitment" hidden disabled>
           <legend>모집 설정</legend>
-          <label class="publish-option"><input type="checkbox" name="publish"> 모집 기간과 신청 링크 설정하기</label>
+          <label class="publish-option admin-switch"><input type="checkbox" role="switch" name="publish"> 모집 기간과 신청 링크 설정하기</label>
           <div id="create-recruitment-fields" class="recruitment-form" hidden>
             <div class="schedule-fields">
               <label>모집 시작일<input type="date" name="opens" disabled></label>
               <label>모집 마감일<input type="date" name="closes" disabled></label>
             </div>
-          <label class="evergreen-option"><input type="checkbox" name="evergreen"> 상시 모집</label>
+          <label class="evergreen-option admin-switch"><input type="checkbox" role="switch" name="evergreen"> 상시 모집</label>
             <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">실전 / 준코너</option></select></label>
         <label>수강 대상 <input name="audience" maxlength="100" placeholder="예: 복싱을 처음 배우는 분"></label>
         <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
@@ -352,7 +359,6 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <p class="section-note">모집 기간에만 공개돼요. 개설 후 클래스 관리에서 수정할 수 있어요.</p>
           </div>
         </fieldset>
-        <button class="cta" id="save-class" type="submit">클래스 개설</button>
         <p id="create-status" role="status"></p>
         <a id="new-class-link" hidden>개설한 그룹 관리</a>
       </form>
@@ -1226,6 +1232,7 @@ async function setupRecruitmentEditor(classes) {
     const canViewWaitlist = classes.some(course => programForListing(course)?.waitlist);
     const viewingWaitlist = params.get('tab') === 'waitlist' && canViewWaitlist;
     get('operations-navigation').hidden = false;
+    get('admin-create-class').hidden = viewingWaitlist || params.get('tab') === 'tests';
     get('operations-waitlist-link').hidden = !canViewWaitlist;
     get(viewingWaitlist ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
     if (viewingWaitlist) {
@@ -1454,14 +1461,14 @@ try {
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
       get('manage-status').hidden = staff;
       if (staff && route === 'manage' && managingClasses) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
-      get('creation').hidden = !staff;
+      get('creation').hidden = get('save-class').hidden = !staff;
       get('creation-status').hidden = staff;
       if (!staff) get('creation-status').textContent = '이 계정에는 클래스 개설 권한이 없어요. 담당 강사 계정인지 확인해주세요.';
       if (staff && route === 'create' && params.has('class_id')) {
         continuingClass = classes.data.find(row => row.id === params.get('class_id') && row.coach_id === user.id);
         if (!continuingClass) {
           canCreateClass = false;
-          get('creation').hidden = true;
+          get('creation').hidden = get('save-class').hidden = true;
           get('creation-status').hidden = false;
           get('creation-status').textContent = '이 클래스에서 그룹을 추가할 수 없어요.';
         } else {
@@ -1469,8 +1476,10 @@ try {
           document.title = '그룹 추가 | 오운랩';
           get('creation-intro').textContent = (programForListing(continuingClass)?.name || continuingClass.name) + ' · ' + continuingClass.organization_name;
           get('create-back').href = workspacePage(continuingClass.id);
-          get('class-information').hidden = true;
-          get('class-information').disabled = true;
+          for (const id of ['class-information','class-content-fields']) {
+            get(id).hidden = true;
+            get(id).disabled = true;
+          }
           get('season-name-label').textContent = '그룹 이름';
           get('save-class').textContent = '그룹 저장';
           for (const fieldset of ['season-schedule-fields','season-recruitment-fields']) {

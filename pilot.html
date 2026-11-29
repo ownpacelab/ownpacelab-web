@@ -32,7 +32,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=emerald-1">
+<link rel="stylesheet" href="./shell.css?v=admin-1">
 </head>
 <body>
 <!-- site-header -->
@@ -86,6 +86,12 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
   <section id="coach-panel" hidden>
     <h2 id="roster-heading">수강생 출석</h2>
     <dl id="counts" class="roster-counts"></dl>
+    <div id="roster-toolbar" class="admin-toolbar" hidden>
+      <label><span>이름 검색</span><input id="roster-search" type="search" placeholder="수강생 이름"></label>
+      <label><span>상태</span><select id="roster-filter"></select></label>
+      <label><span>정렬</span><select id="roster-sort"><option value="default">기본 순서</option><option value="asc">이름 오름차순</option><option value="desc">이름 내림차순</option></select></label>
+    </div>
+    <p id="roster-filter-empty" class="empty-state" role="status" hidden>검색 조건에 맞는 수강생이 없어요.</p>
     <table id="roster-table" class="attendance-table" aria-labelledby="roster-heading">
       <thead><tr><th scope="col">수강생</th><th scope="col">상태</th><th scope="col" id="roster-actions-heading">변경</th></tr></thead>
       <tbody id="roster"></tbody>
@@ -95,6 +101,14 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
   <section id="letter-panel" hidden><a id="letter">복습 레터 보기</a></section>
   <p id="notice" role="status"></p>
   <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button></div>
+  <dialog id="roster-drawer" class="admin-drawer" aria-labelledby="roster-drawer-title">
+    <div class="admin-drawer-header">
+      <h2 id="roster-drawer-title">수강생 상세</h2>
+      <form method="dialog"><button type="submit" class="secondary-action" aria-label="상세 닫기">닫기</button></form>
+    </div>
+    <p id="roster-drawer-state"></p>
+    <div id="roster-drawer-actions"></div>
+  </dialog>
 </main>
 <!-- site-footer -->
 <script src="../kakao/supabase.js"></script>
@@ -311,6 +325,19 @@ const responseLabels = {yes:'참석 예정',no:'불참 예정',unknown:'미응�
 const attendanceLabels = {present:'출석',absent:'결석',unknown:'미확인'};
 let rosterTransition;
 
+document.addEventListener('click',event => {
+  for (const menu of document.querySelectorAll('.admin-row-menu[open]')) {
+    if (!menu.contains(event.target)) menu.open = false;
+  }
+});
+document.addEventListener('keydown',event => {
+  if (event.key !== 'Escape') return;
+  const menu = document.querySelector('.admin-row-menu[open]');
+  if (!menu) return;
+  menu.open = false;
+  menu.querySelector('summary').focus();
+});
+
 function showCoachRoster(session,records,roster,request) {
   const starts = Date.parse(session.starts_at);
   const before = Date.now() < starts;
@@ -320,7 +347,22 @@ function showCoachRoster(session,records,roster,request) {
   get('roster-heading').textContent = before ? '참석 응답' : '수강생 출석';
   get('roster-empty').hidden = roster.length > 0;
   get('counts').hidden = get('roster-table').hidden = !roster.length;
-  get('roster-actions-heading').hidden = before;
+  const drawer = get('roster-drawer');
+  if (drawer.open) drawer.close();
+  drawer.removeAttribute('aria-busy');
+  drawer.querySelector('button').disabled = false;
+  drawer.oncancel = event => {
+    if (drawer.getAttribute('aria-busy') === 'true') event.preventDefault();
+  };
+  const search = get('roster-search');
+  const filter = get('roster-filter');
+  const sort = get('roster-sort');
+  const selected = filter.value;
+  const filterOptions = Object.entries(labels);
+  filter.replaceChildren(new Option('모든 상태',''), ...filterOptions.map(([key,label]) => new Option(label,key)));
+  filter.value = filterOptions.some(([key]) => key === selected) ? selected : '';
+  get('roster-toolbar').hidden = !roster.length;
+  get('roster-actions-heading').textContent = '작업';
 
   function updateCounts() {
     const totals = {unknown:0};
@@ -335,7 +377,18 @@ function showCoachRoster(session,records,roster,request) {
     }));
   }
 
-  get('roster').replaceChildren(...roster.map(member => {
+  function updateView() {
+    const needle = search.value.trim().toLocaleLowerCase('ko-KR');
+    const visible = roster.filter(member => (!filter.value || stateOf(member) === filter.value) &&
+      member.display_name.toLocaleLowerCase('ko-KR').includes(needle));
+    const direction = sort.value === 'desc' ? -1 : 1;
+    if (sort.value !== 'default') visible.sort((a,b) => direction * a.display_name.localeCompare(b.display_name,'ko-KR'));
+    get('roster-filter-empty').hidden = !roster.length || visible.length > 0;
+    get('roster-table').hidden = !visible.length;
+    get('roster').replaceChildren(...visible.map(buildRow));
+  }
+
+  function buildRow(member) {
     const row = element('tr','');
     const heading = element('th','');
     heading.scope = 'row';
@@ -353,8 +406,6 @@ function showCoachRoster(session,records,roster,request) {
       reason.className = 'roster-reason';
       heading.append(reason);
     }
-    if (before) return row;
-
     const editor = element('td','');
     const choices = element('div','');
     choices.className = 'attendance-choices';
@@ -369,6 +420,9 @@ function showCoachRoster(session,records,roster,request) {
       button.setAttribute('aria-pressed',String(stateOf(member) === value));
       button.addEventListener('click',async () => {
         for (const choice of buttons) choice.disabled = true;
+        const close = drawer.querySelector('button');
+        close.disabled = true;
+        drawer.setAttribute('aria-busy','true');
         feedback.textContent = '저장 중이에요.';
         try {
           if (!demoRoster) await data(db.rpc('pilot_correct_attendance',{p_session:session.id,p_student:member.student_id,p_status:value}));
@@ -378,20 +432,54 @@ function showCoachRoster(session,records,roster,request) {
           status.dataset.state = value;
           for (const choice of buttons) choice.setAttribute('aria-pressed',String(choice === button));
           updateCounts();
+          get('roster-drawer-state').textContent = '현재 상태 · ' + attendanceLabels[value];
           feedback.textContent = '저장했어요.';
         } catch {
           if (request === revision) feedback.textContent = '저장하지 못했어요. 다시 시도해주세요.';
         } finally {
           for (const choice of buttons) choice.disabled = false;
+          if (request === revision) {
+            close.disabled = false;
+            drawer.removeAttribute('aria-busy');
+          }
         }
       });
       return button;
     });
     choices.append(...buttons);
-    editor.append(choices,feedback);
+    const menu = document.createElement('details');
+    menu.className = 'admin-row-menu';
+    const trigger = element('summary','⋯');
+    trigger.dataset.member = member.student_id;
+    trigger.setAttribute('aria-label',member.display_name + ' 작업');
+    const open = element('button',before ? '상세 보기' : '상세 · 출석 변경');
+    open.type = 'button';
+    open.className = 'admin-row-action';
+    open.addEventListener('click', () => {
+      menu.open = false;
+      get('roster-drawer-title').textContent = member.display_name;
+      get('roster-drawer-state').textContent = '현재 상태 · ' + (labels[stateOf(member)] || labels.unknown);
+      const actions = get('roster-drawer-actions');
+      actions.replaceChildren();
+      if (record?.rsvp === 'no' && record.reason) actions.append(element('p','불참 사유: ' + record.reason));
+      if (!before) actions.append(choices,feedback);
+      drawer.addEventListener('close', () => {
+        if (request !== revision) return;
+        updateView();
+        const target = [...get('roster').querySelectorAll('summary')].find(item => item.dataset.member === member.student_id);
+        (target || search).focus();
+      }, {once:true});
+      drawer.showModal();
+    });
+    menu.append(trigger,open);
+    editor.append(menu);
     row.append(editor);
     return row;
-  }));
+  }
+  search.oninput = updateView;
+  filter.onchange = updateView;
+  sort.onchange = updateView;
+  updateView();
   updateCounts();
   if (before) {
     rosterTransition = setTimeout(() => {
