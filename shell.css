@@ -398,3 +398,18 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .public-class-description{margin:1.5rem 0;padding:1rem 0;border-top:1px solid var(--line)}
 .public-class-description p{margin-top:.55rem;white-space:pre-line;overflow-wrap:anywhere}
 @media(max-width:38rem){.public-class-intro:has(img){grid-template-columns:minmax(0,1fr)}}
+
+.recruitment-media img,.public-class-intro img{object-fit:cover;object-position:50% 50%}
+.recruitment-media img{position:absolute;inset:0}
+#workspace-roster{display:block;width:100%;min-height:8rem;border:0;margin:.75rem 0 1.25rem}
+#workspace-settings-heading{margin-top:.85rem}
+body[data-embedded="attendance"]{min-height:0;padding:0!important}
+body[data-embedded="attendance"] :is(.site-header,.site-footer,.detail-heading,#coach-tabs,#share-season,#course-filter,#season-filter,#today-choices,#letter-panel,#session-actions){display:none!important}
+body[data-embedded="attendance"] main{width:100%;padding:0;margin:0}
+body[data-embedded="attendance"] #session-panel{padding:.4rem 0 .8rem}
+body[data-embedded="attendance"] .session-summary{background:transparent;padding:0}
+body[data-embedded="attendance"] #session-course{display:none}
+body[data-embedded="attendance"] #coach-panel{padding:.7rem 0 .15rem}
+body[data-embedded="attendance"] #notice:empty{display:none}
+#class-form > .form-group{border-bottom:0;padding-bottom:.2rem}
+#season-detail.operations-editor{border-top:0}
