@@ -1866,7 +1866,7 @@ main #home-page .home-hero-letter .home-hook-quote{display:block;font-size:clamp
 #manage-page .ws-settings ul{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--color-border)}
 #manage-page .ws-settings a{display:flex;align-items:center;justify-content:space-between;min-height:3rem;border-top:1px solid var(--color-border);color:var(--color-text);text-decoration:none}
 #manage-page .ws-settings a::after{content:"›";color:var(--color-text-muted)}
-#manage-page .ws-settings h3{color:var(--color-text-muted);font-size:.95rem;font-weight:600}
+#manage-page .ws-settings h3{color:var(--color-text)}
 /* Hero letter v2: a sheet folded in half. Tapping the cover unfolds the top half upward. */
 body[data-home-role] #home-page .home-hero.reference-hero{display:grid}
 @media (min-width:768px){body[data-home-role] #home-page .home-hero.reference-hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
