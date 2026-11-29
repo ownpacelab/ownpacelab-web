@@ -159,3 +159,11 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
   #class-form .schedule-fields,.recruitment-form .schedule-fields{grid-template-columns:minmax(0,1fr)}
   .letter-track{padding:.65rem .75rem}
 }
+
+.operations-panel{margin:1rem 0 1.35rem;padding:1.1rem;border-radius:.8rem;background:#f3f5f9}
+.operations-panel h2,.operations-editor h2{font-size:1.15rem}
+.operations-panel p{margin:.35rem 0 .85rem;color:var(--muted);font-size:.92rem}
+.operations-editor{padding-top:1rem}
+#class-form .publish-option{display:flex;align-items:center;gap:.6rem;min-height:2.75rem}
+#class-form .publish-option input{width:1.2rem;height:1.2rem;flex:none;accent-color:var(--green)}
+#class-form .create-recruitment .recruitment-form{margin-top:0}
