@@ -77,7 +77,7 @@ body.att-page main{padding:1rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
 <body class="standalone-attendance att-page">
 <main>
   <div class="att-top">
-    <a id="att-back" href="./manage.html"><span aria-hidden="true">‹</span>&nbsp;수업 운영</a>
+    <a id="att-back" href="./manage.html"><span aria-hidden="true">‹</span>&nbsp;운영</a>
     <span id="att-mode" hidden>샘플 화면</span>
   </div>
   <p id="att-loading" class="att-loading" role="status">출석부를 불러오는 중이에요.</p>
@@ -86,7 +86,7 @@ body.att-page main{padding:1rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
     <h1>출석 체크</h1>
     <p id="att-gate-text"></p>
     <button id="att-login" class="ui-button ui-primary" type="button" hidden>카카오로 로그인</button>
-    <a id="att-gate-link" class="ui-button ui-outline" href="./manage.html" hidden>수업 운영으로 가기</a>
+    <a id="att-gate-link" class="ui-button ui-outline" href="./manage.html" hidden>운영 화면으로 가기</a>
   </section>
 
   <div id="att-app" hidden>
@@ -444,7 +444,7 @@ async function start() {
   db = window.supabase.createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
   const {data:{user}} = await db.auth.getUser();
   if (!user) {
-    gate('담당 강사 계정으로 로그인하면 출석부를 열 수 있어요. 로그인 후 수업 운영에서 다시 열어주세요.',{login:true,link:false});
+    gate('담당 강사 계정으로 로그인하면 출석부를 열 수 있어요. 로그인 후 운영 화면에서 다시 열어주세요.',{login:true,link:false});
     get('att-login').onclick = async () => {
       get('att-login').disabled = true;
       try {
@@ -468,7 +468,7 @@ async function start() {
   const seasonById = new Map(seasons.map(row => [row.id,row]));
   const rows = sessions.map(row => ({...row,season:seasonById.get(row.season_id),course:classById.get(seasonById.get(row.season_id)?.class_id)})).filter(row => row.course);
   if (!rows.length) {
-    gate('담당 수업에 등록된 회차가 없어요. 수업 운영에서 일정을 먼저 만들어주세요.');
+    gate('담당 수업에 등록된 회차가 없어요. 운영 화면에서 일정을 먼저 만들어주세요.');
     return;
   }
   const requested = page.searchParams.get('session_id');

@@ -83,7 +83,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a href="./classes.html">클래스</a>
       <a href="./letters.html?level=basics">복습 레터</a>
       <a id="my-class-link" href="./pilot.html" hidden>내 수업</a>
-      <a id="staff-link" href="./manage.html" hidden>수업 운영</a>
+      <a id="staff-link" href="./manage.html" hidden>운영</a>
     </nav>
   </details>
   <a class="brand" href="../../" aria-label="오운랩 홈" lang="en">Own <b>Pace</b> LAB</a>
@@ -98,7 +98,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <nav aria-label="계정 메뉴">
       <a class="profile-overview" href="./account.html"><strong id="profile-name">오운랩 회원</strong><span>마이페이지</span></a>
       <a id="profile-classes" href="./pilot.html" hidden>내 수업</a>
-      <a id="profile-manage" href="./manage.html" hidden>수업 운영</a>
+      <a id="profile-manage" href="./manage.html" hidden>운영</a>
       <button id="header-logout" type="button">로그아웃</button>
     </nav>
   </details>
@@ -253,14 +253,14 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <div id="manage-page" class="page" hidden>
     <div class="admin-page-header">
-      <h1 id="manage-heading" hidden>수업 운영</h1>
+      <h1 id="manage-heading" hidden>운영</h1>
       <a class="cta" id="admin-create-class" href="./create.html" hidden>+ 클래스 개설</a>
     </div>
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
       <nav id="operations-navigation" class="letter-levels" aria-label="운영 메뉴" hidden>
-        <a id="operations-classes-link" href="./manage.html">수업 운영</a>
-        <a id="operations-waitlist-link" href="./manage.html?tab=recruitment">모집 현황</a>
+        <a id="operations-classes-link" href="./manage.html">수업</a>
+        <a id="operations-waitlist-link" href="./manage.html?tab=recruitment">모집</a>
       </nav>
       <div id="operations-classes" hidden>
         <section id="operations-queue" class="ops-next" aria-labelledby="operations-queue-title" hidden>
@@ -843,7 +843,7 @@ function showSeasonDetail(course, season, rows, listing) {
       back.lastChild.textContent = ' ' + (programForListing(course)?.name || course.name);
     } else {
       back.href = './manage.html';
-      back.lastChild.textContent = ' 수업 운영';
+      back.lastChild.textContent = ' 운영';
     }
   }
   if (classWorkspace && !scheduleWorkspace && rows.length) showWorkspaceOverview(course,season,rows);
@@ -2327,10 +2327,10 @@ try {
         const today = koreaDate.format(new Date());
         const todayRows = sessions.data.filter(row => coachedCourses.has(row.season_id) && !isTestClass(coachedCourses.get(row.season_id)) && koreaDate.format(new Date(row.starts_at)) === today);
         const single = todayRows.length === 1 ? todayRows[0] : null;
-        get('task-title').textContent = single ? coachedCourses.get(single.season_id).name : '수업 운영';
+        get('task-title').textContent = single ? coachedCourses.get(single.season_id).name : '운영';
         get('task-detail').textContent = single ? sessionDate.format(new Date(single.starts_at)) : todayRows.length ? '오늘 담당 수업 ' + todayRows.length + '회' : '다음 담당 수업과 출석을 확인하세요.';
         get('task-action').href = single ? attendanceLink(single) : './manage.html';
-        get('task-action').textContent = single ? '출석 체크하기' : '수업 운영';
+        get('task-action').textContent = single ? '출석 체크하기' : '운영 열기';
         if (todayRows.length) {
           Promise.all(todayRows.map(row => db.from('pilot_attendance').select('student_id',{count:'exact',head:true})
             .eq('session_id',row.id).eq('status','present')))
