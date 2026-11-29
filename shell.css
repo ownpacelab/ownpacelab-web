@@ -182,7 +182,7 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .home-letter-entry{border:0;border-top:1px solid var(--line);padding:1.15rem 0}
 .letter-entry h3{font-size:clamp(1.2rem,4.8vw,1.65rem);line-height:1.35;letter-spacing:-.045em}
 .letter-entry p{line-height:1.65}
-.letter-page .reading h1{font-size:clamp(2rem,7.5vw,3.4rem);line-height:1.18;letter-spacing:-.055em}
+.letter-page .reading > h1{font-size:clamp(2rem,7.5vw,3.4rem);line-height:1.18;letter-spacing:-.055em}
 .letter-page .reading .lead{max-width:34rem;line-height:1.65}
 .letter-page .reading-copy h2{margin-top:1.9rem;margin-bottom:.65rem}
 @media(max-width:44rem){
