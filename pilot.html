@@ -27,8 +27,19 @@ a{color:var(--green)}
 #notice{min-height:1.55em;margin-top:.65rem}
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
 .person{padding:.75rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.stamp{width:6.5rem;aspect-ratio:1;border:3px double currentColor;border-radius:50%;display:grid;place-content:center;text-align:center;
-font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transform:rotate(-7deg);margin:.5rem 0 .8rem}
+.stamp-card{margin:.25rem 0 1rem}
+.stamp-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 .75rem}
+.stamp-card-head strong{font-size:1rem}
+.stamp-card-head span{color:#666;font-size:.875rem}
+.stamp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.25rem,1fr));gap:.75rem .5rem;margin:0;padding:0;list-style:none}
+.stamp-list li{display:grid;justify-items:center;gap:.3rem;font-size:.75rem;color:#666}
+.stamp-mark{inline-size:2.75rem;block-size:2.75rem;border:1px solid #E5E2DC;border-radius:50%;display:grid;place-content:center;background:#FFF;font-size:.75rem;font-weight:700;color:#666}
+.stamp-list .is-present .stamp-mark{background:#1B4332;border-color:#1B4332;color:#FFF}
+.stamp-list .is-absent .stamp-mark{color:#999}
+.stamp-list [aria-current] .stamp-mark{box-shadow:0 0 0 2px #FAF9F6,0 0 0 3px #1B4332}
+.stamp-list [aria-current]{color:#171717;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.stamp-list .is-new .stamp-mark{animation:stamp-in .35s ease-out}}
+@keyframes stamp-in{from{transform:scale(1.25);opacity:0}to{transform:none;opacity:1}}
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
@@ -80,7 +91,10 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
       <label for="reason">불참 사유 (선택)</label><textarea id="reason" maxlength="160" rows="2"></textarea>
       <div class="actions"><button id="going">갈 예정이에요</button><button id="not-going">이번엔 못 가요</button></div>
     </div>
-    <div id="stamp" class="stamp" hidden>CHECKED IN</div>
+    <div id="stamp" class="stamp-card" hidden>
+      <p class="stamp-card-head"><strong>출석 도장</strong><span id="stamp-count"></span></p>
+      <ol id="stamp-list" class="stamp-list"></ol>
+    </div>
     <p id="attendance-status"></p><button class="primary" id="check-in" hidden>출석하기</button>
   </section>
   <section id="coach-panel" hidden>
@@ -489,6 +503,41 @@ function showCoachRoster(session,records,roster,request) {
   }
 }
 
+// Stamp card: one circle per session of this season, filled where the member was marked present.
+const stampDate = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'});
+let stampedSessions = null; // filled after the first draw, so only a fresh check-in animates
+async function showStampCard(session, record) {
+  const card = get('stamp');
+  const season = sessions.filter(row => row.season_id === session.season_id).sort((a,b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  let rows = [];
+  try {
+    rows = await data(db.from('pilot_attendance').select('session_id,status').eq('student_id',user.id).in('session_id',season.map(row => row.id)));
+  } catch {
+    rows = record ? [{session_id:session.id,status:record.status}] : [];
+  }
+  if (active !== session) return;
+  const status = new Map(rows.map(row => [row.session_id,row.status]));
+  const present = season.filter(row => status.get(row.id) === 'present').length;
+  get('stamp-count').textContent = present + ' / ' + season.length + '회';
+  get('stamp-list').replaceChildren(...season.map((row,index) => {
+    const item = document.createElement('li');
+    const state = status.get(row.id);
+    const mark = document.createElement('span');
+    mark.className = 'stamp-mark';
+    mark.textContent = state === 'present' ? '출석' : state === 'absent' ? '결석' : String(index + 1);
+    if (state === 'present') item.classList.add('is-present');
+    if (state === 'absent') item.classList.add('is-absent');
+    if (state === 'present' && row.id === session.id && stampedSessions && !stampedSessions.has(row.id)) item.classList.add('is-new');
+    if (row.id === session.id) item.setAttribute('aria-current','true');
+    item.append(mark,document.createTextNode(stampDate.format(new Date(row.starts_at))));
+    item.setAttribute('aria-label',(index + 1) + '회차 ' + stampDate.format(new Date(row.starts_at)) + ' ' + (state === 'present' ? '출석' : state === 'absent' ? '결석' : '기록 없음'));
+    return item;
+  }));
+  stampedSessions ||= new Set();
+  for (const row of season) if (status.get(row.id) === 'present') stampedSessions.add(row.id);
+  card.hidden = !season.length;
+}
+
 async function showSession() {
   clearTimeout(rosterTransition);
   const request = ++revision;
@@ -525,7 +574,7 @@ async function showSession() {
     get('not-going').setAttribute('aria-pressed',String(record?.rsvp === 'no'));
     get('reason').value = record?.reason || '';
     get('check-in').hidden = !open || Boolean(record?.status);
-    get('stamp').hidden = record?.status !== 'present';
+    showStampCard(session,record);
     get('attendance-status').textContent = record?.status === 'present' ? '출석했어요.' : record?.status === 'absent' ? '결석으로 기록됐어요. 변경이 필요하면 강사에게 알려주세요.' : open ? '지금 출석할 수 있어요.' : before ? '출석은 수업 시작 시간에 열려요.' : '출석 시간이 끝났어요.';
   }
   get(coach ? 'coach-panel' : 'student-panel').hidden = false;
