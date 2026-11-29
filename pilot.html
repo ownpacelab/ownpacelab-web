@@ -32,6 +32,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 #account-id{overflow-wrap:anywhere}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="./shell.css">
 </head>
 <body>
@@ -97,6 +98,9 @@ async function showAccount() {
   get('login').hidden = Boolean(user);
   get('account').hidden = !user;
   if (!user) return;
+  const nickname = user.user_metadata?.full_name || user.user_metadata?.name || '오운랩 회원';
+  get('profile-name').textContent = nickname;
+  get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
   let returnTo;
   try {
     returnTo = sessionStorage.getItem('ownpace-login-return');
@@ -112,8 +116,8 @@ async function showAccount() {
     data(db.from('pilot_seasons').select('id,class_id,name')),
     data(db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'))
   ]);
-  get('staff-link').hidden = !classes.some(row => row.coach_id === user.id);
-  get('my-class-link').hidden = !classes.length;
+  get('profile-manage').hidden = get('staff-link').hidden = !classes.some(row => row.coach_id === user.id);
+  get('profile-classes').hidden = get('my-class-link').hidden = !classes.length;
   const seasonById = new Map(seasons.map(row => [row.id,row]));
   const classById = new Map(classes.map(row => [row.id,row]));
   sessions = available.map(row => {
