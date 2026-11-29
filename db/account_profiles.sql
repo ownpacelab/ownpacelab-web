@@ -14,7 +14,7 @@ create table if not exists public.profiles (
 );
 alter table public.profiles add column if not exists bio text check (bio is null or char_length(bio) <= 400);
 comment on table public.profiles is 'Nickname and photo each member sets on the account page; coach_name is set by an admin only.';
-comment on column public.profiles.coach_name is 'Coach key the class pages use (e.g. 은서, 준). Admin-set; members cannot write it.';
+comment on column public.profiles.coach_name is 'Coach key the class pages match (e.g. 은서, 준). Admin-set; members cannot write it.';
 comment on column public.profiles.bio is 'Coach introduction shown on every class page the coach teaches; edited on 마이페이지.';
 
 alter table public.profiles enable row level security;
@@ -36,9 +36,9 @@ grant insert (user_id, nickname, avatar_url, bio, updated_at), update (user_id, 
 -- Public class pages only learn the nickname, photo and introduction of linked coaches, nothing about members.
 drop function if exists public.coach_profiles();
 create function public.coach_profiles()
-returns table (coach_name text, nickname text, avatar_url text, bio text)
+returns table (coach_name text, nickname text, avatar_url text, bio text, intro text)
 language sql stable security definer set search_path = '' as $$
-  select p.coach_name, p.nickname, p.avatar_url, p.bio from public.profiles p where p.coach_name is not null
+  select p.coach_name, p.nickname, p.avatar_url, p.bio, p.bio from public.profiles p where p.coach_name is not null
 $$;
 revoke all on function public.coach_profiles() from public;
 grant execute on function public.coach_profiles() to anon, authenticated;
@@ -62,7 +62,7 @@ notify pgrst, 'reload schema';
 
 -- ─────────────────────────────────────────────────────────────
 -- After each coach logs in and saves a nickname on 마이페이지, link the account to the
--- coach key the class pages use. Once linked, 마이페이지 also shows a 코치 소개 field. Check who is who first:
+-- coach key the class pages use ('은서', '준'). Once linked, 마이페이지 also shows a 코치 소개 field. Check who is who first:
 --   select p.user_id, p.nickname, u.raw_user_meta_data->>'full_name' as kakao_name, p.avatar_url is not null as has_photo
 --   from public.profiles p join auth.users u on u.id = p.user_id order by p.updated_at desc;
 -- Then, with the right user_id:

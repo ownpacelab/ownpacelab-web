@@ -1971,7 +1971,7 @@ main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
 #account-page .profile-photo-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 #account-page .profile-photo-input:focus-visible + .profile-link-button,#account-page label.profile-link-button:has(+ .profile-photo-input:focus-visible){outline:3px solid var(--green);outline-offset:3px}
 #account-page .profile-field{font-weight:750}
-#account-page :is(#profile-nickname,#profile-bio){min-height:var(--control-height);width:100%;max-width:22rem;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--surface);padding:.45rem .7rem;border:1px solid var(--line);border-radius:var(--radius-sm)}
+#account-page :is(#profile-nickname,#profile-intro){min-height:var(--control-height);width:100%;max-width:22rem;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--surface);padding:.45rem .7rem;border:1px solid var(--line);border-radius:var(--radius-sm)}
 #account-page .profile-note{margin:0;color:var(--muted);font-size:var(--text-meta)}
 #account-page .profile-form .ui-button{justify-self:start;margin-top:var(--space-2)}
 #account-page .profile-form #profile-status:empty{display:none}
@@ -2003,6 +2003,6 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 #details-dialog .details-dialog-note{margin:.25rem 0 0;color:var(--muted);font-size:var(--text-meta)}
 #manage-page .ws-roster ul:has(small){columns:1}
 #manage-page .ws-roster li small{display:block;color:var(--muted);font-size:.82rem;margin-top:.1rem}
-#account-page #profile-bio{max-width:100%;resize:vertical;line-height:1.6}
-#account-page #profile-bio-label{margin-top:var(--space-3)}
+#account-page #profile-intro{max-width:100%;resize:vertical;line-height:1.6}
+#account-page #profile-intro-label{margin-top:var(--space-3)}
 :is(main,#details-dialog) .member-details-form :is(input[type=checkbox],input[type=radio]){display:inline-block;inline-size:1.05rem;block-size:1.05rem;min-height:0;flex:none;margin:.2rem 0 0;padding:0}

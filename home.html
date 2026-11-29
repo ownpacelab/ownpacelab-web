@@ -259,9 +259,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <label class="profile-field" for="profile-nickname">닉네임</label>
       <input id="profile-nickname" name="nickname" maxlength="20" autocomplete="nickname" required>
       <p class="profile-note">수업과 출석에서 이 이름으로 보여요. 코치가 알아볼 수 있는 이름이면 좋아요.</p>
-      <label class="profile-field" for="profile-bio" id="profile-bio-label" hidden>코치 소개</label>
-      <textarea id="profile-bio" name="bio" rows="4" maxlength="400" hidden></textarea>
-      <p class="profile-note" id="profile-bio-note" hidden>내가 맡은 모든 클래스 페이지에 이 소개가 똑같이 보여요.</p>
+      <label class="profile-field" for="profile-intro" id="profile-intro-label" hidden>코치 소개</label>
+      <textarea id="profile-intro" name="intro" rows="4" maxlength="400" hidden></textarea>
+      <p class="profile-note" id="profile-intro-note" hidden>내가 맡은 모든 클래스 페이지에 이 소개가 똑같이 보여요.</p>
       <button class="ui-button ui-primary" type="submit">저장</button>
       <p id="profile-status" class="profile-note" role="status"></p>
     </form>
@@ -1572,17 +1572,15 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
     if (item.mainCoach) {
       const main = document.createElement('p');
       main.className = 'cls-coach-main';
-      // Initial until the coach's account photo loads (see showCoachPhotos).
+      // Initial avatar for now; a profile photo from the coach's account can replace it later.
       const avatar = textNode('span',Array.from(item.mainCoach)[0]);
       avatar.className = 'cls-coach-avatar';
-      avatar.dataset.coach = item.mainCoach;
       avatar.setAttribute('aria-hidden','true');
       const name = document.createElement('span');
       name.className = 'cls-coach-name';
       name.append(textNode('small',item.coachLabel || '메인 코치'),textNode('strong',item.mainCoach));
       main.append(avatar,name);
       coach.append(main);
-      showCoachPhotos(main);
     }
     coach.append(textNode('p',item.coach));
     body.append(coach);
@@ -2235,35 +2233,6 @@ async function setupMemberDetails(user) {
   });
 }
 
-let coachPhotos;
-function showCoachPhotos(root = document) {
-  if (!db) return;
-  coachPhotos ||= db.rpc('coach_profiles')
-    .then(({data,error}) => new Map(error ? [] : data.map(row => [row.coach_name,row])))
-    .catch(() => new Map());
-  // Coach key: '은서' (a trailing '코치' in the page data is ignored).
-  const coachKey = name => (name || '').replace(/\s*코치$/,'').trim();
-  coachPhotos.then(coaches => {
-    for (const target of root.querySelectorAll('[data-coach-nickname]')) {
-      const nickname = coaches.get(coachKey(target.dataset.coachNickname))?.nickname;
-      if (nickname) target.textContent = nickname;
-    }
-    for (const target of root.querySelectorAll('[data-coach-bio]')) {
-      const bio = coaches.get(coachKey(target.dataset.coachBio))?.bio;
-      if (bio) target.textContent = bio;
-    }
-    for (const avatar of root.querySelectorAll('.cls-coach-avatar[data-coach]')) {
-      const url = coaches.get(coachKey(avatar.dataset.coach))?.avatar_url;
-      if (!url || avatar.querySelector('img')) continue;
-      const image = new Image();
-      image.alt = '';
-      image.decoding = 'async';
-      image.addEventListener('load',() => avatar.replaceChildren(image));
-      image.src = url;
-    }
-  });
-}
-
 const experienceLabels = {none:'처음',some:'조금 해봄',regular:'꾸준히 해옴'};
 async function showMemberDetails(ids) {
   if (!ids.length) return;
@@ -2324,10 +2293,10 @@ async function setupProfile(user, kakaoName) {
   const {data,error} = await db.from('profiles').select('nickname,avatar_url,coach_name,bio').eq('user_id',user.id).maybeSingle();
   if (error) return;
   const profile = {nickname:data?.nickname || '',avatar_url:data?.avatar_url || null};
-  const bioInput = get('profile-bio');
+  const introInput = get('profile-intro');
   const isCoach = Boolean(data?.coach_name);
-  for (const id of ['profile-bio-label','profile-bio','profile-bio-note']) get(id).hidden = !isCoach;
-  bioInput.value = data?.bio || '';
+  for (const id of ['profile-intro-label','profile-intro','profile-intro-note']) get(id).hidden = !isCoach;
+  introInput.value = data?.bio || '';
   const form = get('profile-form');
   const status = get('profile-status');
   const nicknameInput = get('profile-nickname');
@@ -2366,7 +2335,7 @@ async function setupProfile(user, kakaoName) {
     button.disabled = true;
     status.textContent = '저장 중이에요.';
     try {
-      await save(isCoach ? {nickname,bio:bioInput.value.trim() || null} : {nickname});
+      await save(isCoach ? {nickname,bio:introInput.value.trim() || null} : {nickname});
       nicknameInput.value = nickname;
       render();
       status.textContent = '저장했어요.';
@@ -2713,7 +2682,6 @@ function createClient(url, key) {
 
 try {
   db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm');
-  showCoachPhotos();
   const {data:{session}} = await db.auth.getSession();
   const user = session ? (await db.auth.getUser()).data.user : null;
   signedIn = Boolean(user);
