@@ -1159,8 +1159,8 @@ const programs = [
     learn:[['펀치','원투와 앞뒤 스텝으로 주먹을 바르게 뻗어요.'],['힘','몸통을 써서 훅에 힘을 실어요.'],['피하기','피하고 바로 반격하는 감각을 익혀요.']],
     learnNote:'4주차에는 배운 동작을 이어서 패드를 쳐요.',
     flow:['몸 풀기','기본기와 스텝','함께 연습하기','체력 운동과 마무리'],
-    mainCoach:'은서 코치', coach:'처음 오신 분 눈높이에서 수업을 이끌고 컨디셔닝을 맡아요. 준 코치가 함께하며 기술과 자세를 봐줘요. 두 코치 모두 생활체육 대회에 출전해 왔어요.',
-    faq:[...beginnerFaq,['무엇을 준비하나요?','운동복, 실내 운동화, 물이면 돼요. 패드 훈련 날 글러브는 무료로 빌려드려요.']]},
+    coaches:[['은서 코치','메인 코치'],['준 코치','함께하는 코치']], coach:'은서 코치가 처음 오신 분 눈높이에서 수업을 이끌고 컨디셔닝을 맡아요. 준 코치가 함께하며 기술과 자세를 봐줘요. 두 코치 모두 생활체육 대회에 출전해 왔어요.',
+    faq:[...beginnerFaq,['무엇을 준비하나요?','운동복, 실내 운동화, 물이면 돼요. 12월 패드 훈련 날에는 글러브를 무료로 빌려드려요. 2027년부터는 개인 장비를 공동구매로 준비할 수 있어요. 노바복싱 글러브, 핸드랩, 글러브 주머니 세트가 약 7만 원이에요.',['구매 문의',kakaoInquiry]]]},
   {id:'juns-corner',name:'준코너',tab:'준코너',english:'JUN’s Corner',venue:'오운랩',kind:'own',level:'intermediate',
     description:'기본기를 바탕으로 복싱 동작을 연결하고 응용하는 클래스예요.', match:/준코너|jun[’']?scorner/i,
     waitlist:true, short:'스파링과 대회 준비까지, 배운 기본기를 실전에서 써봐요.',
@@ -1168,21 +1168,21 @@ const programs = [
     learn:[['거리와 타이밍','배운 펀치를 콤보로 잇고, 상대와의 거리를 읽어요.'],['스파링','강도를 조절하며 단계적으로 스파링을 해요.'],['대회 준비','생활체육 대회에 나갈 수 있게 준비해요.']],
     learnNote:'기본기를 익힌 분을 위한 실전반이에요. 오픈 대기가 모이면 새 그룹을 열어요.',
     flow:['몸 풀기','기술과 콤보','스파링과 파트너 드릴','체력 운동과 마무리'],
-    mainCoach:'준 코치', coach:'기술과 콤보, 스파링과 대회 준비를 지도해요. 은서 코치가 함께하며 진행과 컨디셔닝을 맡아요. 두 코치 모두 생활체육 대회에 출전해 왔어요.',
+    coaches:[['준 코치','메인 코치'],['은서 코치','함께하는 코치']], coach:'준 코치가 기술과 콤보, 스파링과 대회 준비를 지도해요. 은서 코치가 함께하며 진행과 컨디셔닝을 맡아요. 두 코치 모두 생활체육 대회에 출전해 왔어요.',
     faq:[['스파링이 처음이어도 괜찮나요?','가벼운 강도부터 단계적으로 시작해요. 코치가 곁에서 강도와 거리를 봐요.'],['누가 들을 수 있나요?','호신 복싱처럼 기본기를 먼저 익힌 분이 대상이에요.',['호신 복싱 보기','./classes.html?class=self-defense']]]},
   {id:'boxing-fitness',name:'복싱피트니스',tab:'복싱피트니스',english:'Boxing Fitness',venue:'언남문화체육센터',kind:'center',level:'basics',
     description:'복싱 기본 동작을 익히고 전신 운동에 활용하는 센터 클래스예요.', match:/복싱피트니스/,
     lead:'복싱 기본 동작으로 땀 흘리는 전신 운동. 센터에서 신청하고 오운랩 코치와 함께해요.',
     learn:[['기본 동작','스탠스, 원투, 가드를 바르게 익혀요.'],['전신 운동','복싱 동작을 이어 온몸을 써요.'],['내 페이스','체력에 맞춰 쉬운 버전과 도전 버전을 골라요.']],
     flow:['몸 풀기','기본기와 스텝','복싱 동작 연결','체력 운동과 마무리'],
-    coach:twoCoaches,
+    coaches:[['준 코치','기술 지도'],['은서 코치','수업 진행']], coach:twoCoaches,
     faq:beginnerFaq},
   {id:'own-pace-boxing',name:'내 페이스 복싱',tab:'내 페이스 복싱',english:'Own Pace Boxing',venue:'송파여성문화회관',kind:'center',level:'basics',
     description:'자기 페이스에 맞춰 복싱 기본기를 익히는 센터 클래스예요.', match:/내페이스복싱/,
     lead:'서두르지 않고, 내 몸에 맞는 속도로 복싱 기본기를 쌓아요.',
     learn:[['자세와 스텝','흔들리지 않는 스탠스와 이동을 익혀요.'],['펀치와 가드','주먹을 뻗고 다시 지키는 기본을 반복해요.'],['피하기','피하고 이어가는 움직임을 연습해요.']],
     flow:['몸 풀기','기본기와 스텝','함께 연습하기','체력 운동과 마무리'],
-    mainCoach:'은서 코치', coachLabel:'담당 코치', coach:'혼자 수업을 맡아요. 처음 오신 분 눈높이에서 기본기와 컨디셔닝을 함께해요. 생활체육 대회에 출전해 온 코치예요.',
+    coaches:[['은서 코치','담당 코치']], coach:'혼자 수업을 맡아요. 처음 오신 분 눈높이에서 기본기와 컨디셔닝을 함께해요. 생활체육 대회에 출전해 온 코치예요.',
     faq:beginnerFaq}
 ];
 const programForListing = row => programs.find(item => item.match.test((row.title || row.name || '').replace(/\s/g,'')));
@@ -1508,18 +1508,25 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
 
   if (item.coach) {
     const coach = detailSection('','코치 소개');
-    if (item.mainCoach) {
-      const main = document.createElement('p');
-      main.className = 'cls-coach-main';
-      // Initial avatar for now; a profile photo from the coach's account can replace it later.
-      const avatar = textNode('span',Array.from(item.mainCoach)[0]);
-      avatar.className = 'cls-coach-avatar';
-      avatar.setAttribute('aria-hidden','true');
-      const name = document.createElement('span');
-      name.className = 'cls-coach-name';
-      name.append(textNode('small',item.coachLabel || '메인 코치'),textNode('strong',item.mainCoach));
-      main.append(avatar,name);
-      coach.append(main);
+    if (item.coaches?.length) {
+      const people = document.createElement('div');
+      people.className = 'cls-coach-list';
+      for (const [coachName,role] of item.coaches) {
+        const main = document.createElement('p');
+        main.className = 'cls-coach-main';
+        // Initial until the coach's account photo loads (showCoachPhotos, account profiles).
+        const avatar = textNode('span',Array.from(coachName)[0]);
+        avatar.className = 'cls-coach-avatar';
+        avatar.dataset.coach = coachName;
+        avatar.setAttribute('aria-hidden','true');
+        const name = document.createElement('span');
+        name.className = 'cls-coach-name';
+        name.append(textNode('small',role),textNode('strong',coachName));
+        main.append(avatar,name);
+        people.append(main);
+      }
+      coach.append(people);
+      if (typeof showCoachPhotos === 'function') showCoachPhotos(people);
     }
     coach.append(textNode('p',item.coach));
     body.append(coach);

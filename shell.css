@@ -1962,3 +1962,6 @@ main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
 #classes-page .cls-coach-name strong{font-size:1.08rem;font-weight:800;color:var(--color-text)}
 main #home-page .home-class-card.is-waiting{background:transparent!important;border-style:dashed!important}
 main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(--color-accent);font-weight:700}
+#classes-page .cls-coach-list{display:flex;flex-wrap:wrap;gap:.75rem 2rem;margin:0 0 .75rem}
+#classes-page .cls-coach-list .cls-coach-main{margin:0}
+#classes-page .cls-coach-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
