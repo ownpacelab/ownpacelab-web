@@ -1,6 +1,6 @@
 /* Shared navigation and footer */
-:root{--paper:#fff;--line:#e7e5e0}
-body{min-height:100svh;display:flex;flex-direction:column;background:#fff}
+:root{--paper:#faf8f0;--line:#e4dfd0}
+body{min-height:100svh;display:flex;flex-direction:column;background:var(--paper)}
 .site-header,.site-footer{width:min(100% - 2rem,68rem);margin-inline:auto}
 .site-header{min-height:4rem;display:flex;align-items:center;gap:.65rem;position:relative;border-bottom:1px solid var(--line);padding:.55rem 0}
 .site-header .brand{margin-right:auto;color:var(--ink);font-size:1.55rem;font-weight:800;letter-spacing:-.07em;white-space:nowrap;text-decoration:none}
@@ -77,3 +77,5 @@ main :is(.page h1,.detail-heading h1){font-size:clamp(1.9rem,5vw,2.6rem);line-he
 .recruitment-form :is(input,select){font:inherit;min-width:0;width:100%;min-height:2.75rem;padding:.4rem .65rem;border:1px solid var(--control-border);color:var(--ink)}
 .recruitment-form button{justify-self:start;border:0}
 @media(max-width:28rem){.recruitment-list li{align-items:flex-start;flex-direction:column}.recruitment-form .schedule-fields{grid-template-columns:1fr}}
+
+.letter-page .timer-panel{color:#fff}
