@@ -1,5 +1,5 @@
 /* Shared navigation and footer */
-:root{--paper:#faf8f0;--line:#e4dfd0}
+:root{--paper:#faf8f0;--line:#e4dfd0;--brand-green:#009f73;--brand-green-hover:#15b98a;--brand-green-ink:#00634b;--green:var(--brand-green-ink)}
 body{min-height:100svh;display:flex;flex-direction:column;background:var(--paper)}
 .site-header,.site-footer{width:min(100% - 2rem,68rem);margin-inline:auto}
 .site-header{min-height:4rem;display:flex;align-items:center;gap:.65rem;position:relative;border-bottom:1px solid var(--line);padding:.55rem 0}
@@ -25,13 +25,13 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .site-header nav .profile-overview{display:flex;flex-direction:column;justify-content:center;gap:.1rem;padding:.7rem .65rem;border-bottom:1px solid var(--line)}
 .profile-overview span{color:var(--muted);font-size:.88rem}
 .site-header nav #header-logout{border-top:1px solid var(--line)}
-main .cta,main button.primary{min-height:2.75rem;border-radius:var(--control-radius);padding:.55rem .9rem;background:var(--green);color:#fff;font-weight:700}
-main .cta:hover,main button.primary:hover{background:#004e3a}
+main .cta,main button.primary{min-height:2.75rem;border-radius:var(--control-radius);padding:.55rem .9rem;background:var(--brand-green);color:var(--ink);font-weight:700}
+main .cta:hover,main button.primary:hover{background:var(--brand-green-hover)}
 main :is(select,textarea),main form input:not([type=checkbox]){border-color:var(--control-border);border-radius:var(--control-radius);background:#fff}
 
 /* Room for the wordmark and the session controls on narrow screens. */
 .site-header .brand{font-size:clamp(.8rem,3.8vw,1.13rem);letter-spacing:.04em;line-height:1.25}
-.site-header .brand b{color:var(--green);font-weight:inherit}
+.site-header .brand b{color:var(--brand-green-ink);font-weight:inherit}
 .site-header .login{flex-shrink:0;white-space:nowrap;font-size:.875rem}
 #visitor-home{padding-block:clamp(4.5rem,16vw,9rem) clamp(3.5rem,10vw,6rem)}
 #visitor-home h1{line-height:1.08}
@@ -79,3 +79,5 @@ main :is(.page h1,.detail-heading h1){font-size:clamp(1.9rem,5vw,2.6rem);line-he
 @media(max-width:28rem){.recruitment-list li{align-items:flex-start;flex-direction:column}.recruitment-form .schedule-fields{grid-template-columns:1fr}}
 
 .letter-page .timer-panel{color:#fff}
+
+#class-form .weekdays input:checked + span{background:var(--brand-green);border-color:var(--brand-green);color:var(--ink)}
