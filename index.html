@@ -153,6 +153,10 @@ main .letter-timer-actions .ui-secondary::after{content:none}
 .letter-membership-form label{display:grid;gap:.3rem;font-size:.95rem;font-weight:600}
 .letter-membership-form .letter-membership-agree{display:flex;gap:.5rem;align-items:flex-start;font-weight:400;color:var(--color-text-muted,#666)}
 .letter-membership-form input,.letter-membership-form select{font:inherit;padding:.65rem .75rem;border:1px solid var(--color-border,#E5E2DC);border-radius:.5rem;background:#fff}
+.letter-deposit-guide{display:grid;gap:.4rem;margin:0}
+.letter-deposit-guide div{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.75rem}
+.letter-deposit-guide dt{color:var(--color-text-muted,#666)}
+.letter-deposit-guide dd{margin:0;font-weight:600}
 @media(max-width:35rem){.letter-lock-actions .ui-button,.letter-membership-form .ui-button{width:100%}}
 </style>
 </head>
@@ -436,10 +440,11 @@ if (page === 'letter' && dbLetter) {
       actions.append(login, classLink);
       lock.append(el('p', '이미 수강 중이라면 로그인하면 바로 열려요.', 'letter-lock-note'), actions);
     } else if (viewer.pending_request) {
-      lock.append(el('p', '멤버십 신청을 받았어요. 입금을 확인하면 바로 열려요.', 'letter-lock-note'));
+      const mine = el('a', '마이페이지에서 입금 안내 보기', 'ui-text-link');
+      mine.href = './account.html';
+      lock.append(el('p', '멤버십 신청을 받았어요. 입금이 확인되면 바로 열려요.', 'letter-lock-note'), mine);
     } else {
       const form = el('form', null, 'letter-membership-form');
-      form.append(el('p', '입금 계좌: 카카오뱅크 7942-36-82699 (예금주 김*서). 입금 후 아래에 입금자명을 적어주세요.', 'letter-lock-note'));
       const months = el('label', '기간');
       const select = el('select');
       select.name = 'months';
@@ -456,7 +461,7 @@ if (page === 'letter' && dbLetter) {
       input.maxLength = 40;
       input.autocomplete = 'name';
       name.append(input);
-      const submit = el('button', '입금했어요, 멤버십 신청', 'ui-button ui-primary');
+      const submit = el('button', '신청하고 입금 안내 받기', 'ui-button ui-primary');
       submit.type = 'submit';
       const status = el('p', '', 'letter-lock-note');
       status.setAttribute('role', 'status');
@@ -469,13 +474,21 @@ if (page === 'letter' && dbLetter) {
       form.addEventListener('submit', async event => {
         event.preventDefault();
         submit.disabled = true;
-        const { error } = await db.from('membership_requests').insert({ depositor_name: input.value.trim(), months: Number(select.value) });
+        const { data: order, error } = await db.rpc('create_membership_order', { p_months: Number(select.value), p_depositor: input.value.trim() });
         if (error) {
           submit.disabled = false;
           status.textContent = '신청하지 못했어요. 다시 눌러주세요.';
           return;
         }
-        form.replaceChildren(el('p', '신청을 받았어요. 입금을 확인하면 바로 열려요.', 'letter-lock-note'));
+        // Bank transfer for now: show where to send it. A coach confirms and the letters open.
+        const deadline = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(order.expires_at));
+        const guide = el('dl', null, 'letter-deposit-guide');
+        [['입금 계좌', '카카오뱅크 7942-36-82699 (김*서)'], ['금액', order.amount_krw.toLocaleString('ko-KR') + '원'], ['입금자명', order.depositor_name], ['입금 기한', deadline]].forEach(([term, value]) => {
+          const row = el('div');
+          row.append(el('dt', term), el('dd', value));
+          guide.append(row);
+        });
+        form.replaceChildren(el('p', '입금하면 신청이 끝나요. 확인되는 대로 모든 레터가 열려요.', 'letter-lock-note'), guide);
       });
       lock.append(form);
       actions.append(classLink);
