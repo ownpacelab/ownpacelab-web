@@ -1159,7 +1159,7 @@ const programs = [
     learn:[['펀치','원투와 앞뒤 스텝으로 주먹을 바르게 뻗어요.'],['힘','몸통을 써서 훅에 힘을 실어요.'],['피하기','피하고 바로 반격하는 감각을 익혀요.']],
     learnNote:'4주차에는 배운 동작을 이어서 패드를 쳐요.',
     flow:['몸 풀기','기본기와 스텝','함께 연습하기','체력 운동과 마무리'],
-    coach:twoCoaches,
+    mainCoach:'은서 코치', coach:'처음 오신 분 눈높이에서 수업을 이끌고 컨디셔닝을 맡아요. 준 코치가 함께하며 기술과 자세를 봐줘요. 두 코치 모두 생활체육 대회에 출전해 왔어요.',
     faq:[...beginnerFaq,['무엇을 준비하나요?','운동복, 실내 운동화, 물이면 돼요. 패드 훈련 날 글러브는 무료로 빌려드려요.']]},
   {id:'juns-corner',name:'준코너',tab:'준코너',english:'JUN’s Corner',venue:'오운랩',kind:'own',level:'intermediate',
     description:'기본기를 바탕으로 복싱 동작을 연결하고 응용하는 클래스예요.', match:/준코너|jun[’']?scorner/i,
@@ -1168,7 +1168,7 @@ const programs = [
     learn:[['거리와 타이밍','배운 펀치를 콤보로 잇고, 상대와의 거리를 읽어요.'],['스파링','강도를 조절하며 단계적으로 스파링을 해요.'],['대회 준비','생활체육 대회에 나갈 수 있게 준비해요.']],
     learnNote:'기본기를 익힌 분을 위한 실전반이에요. 오픈 대기가 모이면 새 그룹을 열어요.',
     flow:['몸 풀기','기술과 콤보','스파링과 파트너 드릴','체력 운동과 마무리'],
-    coach:twoCoaches,
+    mainCoach:'준 코치', coach:'기술과 콤보, 스파링과 대회 준비를 지도해요. 은서 코치가 함께하며 진행과 컨디셔닝을 맡아요. 두 코치 모두 생활체육 대회에 출전해 왔어요.',
     faq:[['스파링이 처음이어도 괜찮나요?','가벼운 강도부터 단계적으로 시작해요. 코치가 곁에서 강도와 거리를 봐요.'],['누가 들을 수 있나요?','호신 복싱처럼 기본기를 먼저 익힌 분이 대상이에요.',['호신 복싱 보기','./classes.html?class=self-defense']]]},
   {id:'boxing-fitness',name:'복싱피트니스',tab:'복싱피트니스',english:'Boxing Fitness',venue:'언남문화체육센터',kind:'center',level:'basics',
     description:'복싱 기본 동작을 익히고 전신 운동에 활용하는 센터 클래스예요.', match:/복싱피트니스/,
@@ -1508,6 +1508,12 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
 
   if (item.coach) {
     const coach = detailSection('','코치 소개');
+    if (item.mainCoach) {
+      const main = document.createElement('p');
+      main.className = 'cls-coach-main';
+      main.append(textNode('span','메인 코치'),textNode('strong',item.mainCoach));
+      coach.append(main);
+    }
     coach.append(textNode('p',item.coach));
     body.append(coach);
   }

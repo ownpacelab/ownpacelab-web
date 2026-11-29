@@ -1955,3 +1955,6 @@ main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
   #classes-page .cls-grid > li.has-photo .cls-card-media{grid-row:1 / span 6;align-self:stretch;aspect-ratio:auto;height:100%;min-height:8.4rem}
   #classes-page .cls-grid > li.has-photo a.cls-card > :not(.cls-card-media){align-self:start}
 }
+#classes-page .cls-coach-main{display:flex;align-items:baseline;gap:.6rem;margin:0 0 .5rem}
+#classes-page .cls-coach-main span{color:var(--color-text-muted);font-size:.88rem;font-weight:650}
+#classes-page .cls-coach-main strong{font-size:1.1rem;font-weight:800;color:var(--color-text)}
