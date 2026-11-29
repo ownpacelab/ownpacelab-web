@@ -2347,13 +2347,31 @@ function openOrder(row, item = {kind:'class', row}) {
   receipt.name = 'cash_receipt';
   receipt.inputMode = 'numeric';
   receipt.maxLength = 20;
-  receipt.placeholder = '휴대폰 번호 또는 사업자번호';
-  const receiptLabel = textNode('label','현금영수증 (선택)');
-  receiptLabel.append(receipt);
+  receipt.placeholder = '010-0000-0000';
+  receipt.autocomplete = 'tel';
+  // Cash receipt for every bank transfer: personal (phone) or business (사업자번호).
+  const receiptKind = document.createElement('select');
+  receiptKind.name = 'cash_receipt_kind';
+  for (const [value,text] of [['personal','개인 소득공제 (휴대폰 번호)'],['business','사업자 지출증빙 (사업자번호)']]) {
+    const option = textNode('option',text);
+    option.value = value;
+    receiptKind.append(option);
+  }
+  receiptKind.addEventListener('change',() => {
+    const business = receiptKind.value === 'business';
+    receipt.placeholder = business ? '000-00-00000' : '010-0000-0000';
+    receipt.autocomplete = business ? 'off' : 'tel';
+    if (business) receipt.value = '';
+  });
+  const receiptLabel = textNode('label','현금영수증');
+  receiptLabel.append(receiptKind,receipt);
   bank.append(depositorLabel,receiptLabel);
-  const terms = document.createElement('details');
+  // Prefill the phone the member gave in their class details, when that table exists.
+  if (currentUserId) Promise.resolve(db.from('member_details').select('phone').eq('user_id',currentUserId).maybeSingle())
+    .then(({data}) => { if (data?.phone && !receipt.value && receiptKind.value === 'personal') receipt.value = data.phone; }).catch(() => {});
+  const terms = document.createElement('div');
   terms.className = 'order-terms';
-  terms.append(textNode('summary','환불 기준'));
+  terms.append(textNode('p','환불 기준'));
   const list = document.createElement('ul');
   list.append(...(isClass ? classRefundTerms : membershipRefundTerms).map(text => textNode('li',text)));
   terms.append(list);
@@ -2377,7 +2395,7 @@ function openOrder(row, item = {kind:'class', row}) {
     const usingToss = method() === 'toss';
     toss.hidden = !usingToss;
     bank.hidden = usingToss;
-    depositor.required = !usingToss;
+    depositor.required = receipt.required = !usingToss;
     submit.textContent = usingToss ? won(amount()) + ' 결제하기' : '신청하고 입금 안내 받기';
     if (!usingToss || widgets) return;
     try {
@@ -2402,7 +2420,8 @@ function openOrder(row, item = {kind:'class', row}) {
     if (usingToss && !widgets) { status.textContent = '결제창을 불러오는 중이에요. 잠시 후 다시 눌러주세요.'; return; }
     submit.disabled = true;
     status.textContent = '';
-    const args = {p_depositor:usingToss ? null : depositor.value.trim(),p_cash_receipt:usingToss ? null : receipt.value.trim() || null,p_method:usingToss ? 'toss' : 'bank-transfer'};
+    // p_method only for Toss, so bank transfer keeps working before db/payments_toss.sql is run.
+    const args = usingToss ? {p_depositor:null,p_cash_receipt:null,p_method:'toss'} : {p_depositor:depositor.value.trim(),p_cash_receipt:receipt.value.trim()};
     const {data,error} = isClass
       ? await db.rpc('create_class_order',{p_season:row.season_id,...args})
       : await db.rpc('create_membership_order',{p_months:months,...args});
@@ -2503,7 +2522,7 @@ async function showDepositOrders() {
     const text = textNode('p','');
     text.append(textNode('strong',row.depositor_name + ' · ' + won(row.amount_krw)),
       ' ' + row.item_name + (row.member_name && row.member_name !== row.depositor_name ? ' · 회원 ' + row.member_name : '') +
-      (row.cash_receipt ? ' · 현금영수증 ' + row.cash_receipt : row.amount_krw >= 100000 ? ' · 현금영수증 자진발급' : '') +
+      (row.cash_receipt ? ' · 현금영수증 ' + (/^01/.test(row.cash_receipt) ? '소득공제 ' : '지출증빙 ') + row.cash_receipt : ' · 현금영수증 자진발급') +
       ' · ' + (row.expired ? '기한 지남' : '기한 ' + deadlineFormat.format(new Date(row.expires_at))));
     const actions = document.createElement('div');
     actions.className = 'deposit-order-actions';
