@@ -1960,3 +1960,20 @@ main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
 #classes-page .cls-coach-name{display:grid;line-height:1.3}
 #classes-page .cls-coach-name small{color:var(--color-text-muted);font-size:.82rem;font-weight:650}
 #classes-page .cls-coach-name strong{font-size:1.08rem;font-weight:800;color:var(--color-text)}
+
+/* Account profile: photo and nickname */
+#account-page .profile-form{display:grid;gap:.5rem;max-width:var(--layout-focus);margin:var(--space-5) 0 var(--space-4);padding-top:var(--space-5);border-top:1px solid var(--line)}
+#account-page .profile-photo-row{display:flex;align-items:center;gap:1rem;margin-bottom:var(--space-4)}
+#account-page .profile-avatar{display:grid;place-items:center;flex:none;width:5rem;height:5rem;border-radius:50%;background:var(--color-accent-tint);color:var(--color-accent);font-weight:800;font-size:1.8rem;overflow:hidden}
+#account-page .profile-photo-actions{display:flex;flex-wrap:wrap;gap:.25rem 1rem}
+#account-page .profile-link-button{display:inline-flex;align-items:center;min-height:2.75rem;padding:0;border:0;background:none;color:var(--color-accent);font:inherit;font-weight:750;cursor:pointer}
+#account-page .profile-link-button.is-quiet{color:var(--muted);font-weight:600}
+#account-page .profile-photo-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#account-page .profile-photo-input:focus-visible + .profile-link-button,#account-page label.profile-link-button:has(+ .profile-photo-input:focus-visible){outline:3px solid var(--green);outline-offset:3px}
+#account-page .profile-field{font-weight:750}
+#account-page #profile-nickname{min-height:var(--control-height);width:100%;max-width:22rem;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--surface);padding:.45rem .7rem;border:1px solid var(--line);border-radius:var(--radius-sm)}
+#account-page .profile-note{margin:0;color:var(--muted);font-size:var(--text-meta)}
+#account-page .profile-form .ui-button{justify-self:start;margin-top:var(--space-2)}
+#account-page .profile-form #profile-status:empty{display:none}
+.profile-avatar img,.site-header .profile-initial img,#classes-page .cls-coach-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.site-header .profile-initial{overflow:hidden}
