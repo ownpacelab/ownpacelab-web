@@ -32,7 +32,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=class-workspace-14">
+<link rel="stylesheet" href="./shell.css?v=type-17">
 </head>
 <body>
 <!-- site-header -->
@@ -363,6 +363,8 @@ function showCoachRoster(session,records,roster,request) {
       const button = element('button',label);
       button.type = 'button';
       button.setAttribute('aria-label',member.display_name + ' ' + label + '으로 기록');
+      button.dataset.choice = value;
+      button.setAttribute('aria-pressed',String(stateOf(member) === value));
       button.addEventListener('click',async () => {
         for (const choice of buttons) choice.disabled = true;
         feedback.textContent = '저장 중이에요.';
@@ -372,6 +374,7 @@ function showCoachRoster(session,records,roster,request) {
           byStudent.set(member.student_id,{...byStudent.get(member.student_id),status:value});
           status.textContent = attendanceLabels[value];
           status.dataset.state = value;
+          for (const choice of buttons) choice.setAttribute('aria-pressed',String(choice === button));
           updateCounts();
           feedback.textContent = '저장했어요.';
         } catch {
@@ -428,6 +431,8 @@ async function showSession() {
     get('student-heading').textContent = before ? '수업에 오시나요?' : '내 출석';
     get('rsvp').hidden = !before;
     get('plan').textContent = record?.rsvp === 'yes' ? '참석 예정이에요.' : record?.rsvp === 'no' ? '불참 예정이에요.' : '아직 답변하지 않았어요.';
+    get('going').setAttribute('aria-pressed',String(record?.rsvp === 'yes'));
+    get('not-going').setAttribute('aria-pressed',String(record?.rsvp === 'no'));
     get('reason').value = record?.reason || '';
     get('check-in').hidden = !open || Boolean(record?.status);
     get('stamp').hidden = record?.status !== 'present';
