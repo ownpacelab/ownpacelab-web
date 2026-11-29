@@ -43,7 +43,11 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
     <h2>연결된 수업이 없어요</h2><p>파일럿에 참여하려면 아래 계정 ID를 운영자에게 알려주세요.</p><code id="account-id"></code>
   </section>
   <section id="session-panel" hidden>
-    <label for="session">수업 회차</label><select id="session"></select>
+    <div class="session-filters">
+      <label id="course-filter" hidden>클래스<select id="course"></select></label>
+      <label>수업 월<select id="session-month"></select></label>
+    </div>
+    <label>수업 회차<select id="session"></select></label>
     <p id="session-info" class="muted"></p>
   </section>
   <section id="student-panel" hidden>
@@ -70,6 +74,7 @@ for (const menu of document.querySelectorAll('header details')) {
   menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
 }
 const dateFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'});
+const monthFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', year:'numeric', month:'long'});
 const previewRoot = new URL('./', page);
 let db, user, sessions = [], active;
 let busy = false;
@@ -122,23 +127,53 @@ async function showAccount() {
   const classById = new Map(classes.map(row => [row.id,row]));
   sessions = available.map(row => {
     const season = seasonById.get(row.season_id);
-    return {...row, course: classById.get(season?.class_id)};
+    return {...row, seasonName: season?.name, course: classById.get(season?.class_id)};
   }).filter(row => row.course);
   if (!sessions.length) {
     get('no-class').hidden = false;
     get('account-id').textContent = user.id;
     return;
   }
-  get('session').replaceChildren(...sessions.map(row => {
-    const option = element('option', row.course.name + ' (' + dateFormat.format(new Date(row.starts_at)) + ')');
-    option.value = row.id;
-    return option;
-  }));
-  const requestedClass = page.searchParams.get('class_id');
-  const nearest = sessions.find(row => row.course.id === requestedClass) || sessions.find(row => new Date(row.check_in_closes_at).getTime() > Date.now()) || sessions.at(-1);
-  get('session').value = sessions.some(row => row.id === active?.id) ? active.id : nearest.id;
+  const courses = new Map(sessions.map(row => [row.course.id, row.course]));
+  get('course').replaceChildren(...Array.from(courses.values(), course => new Option(course.name, course.id)));
+  get('course-filter').hidden = courses.size < 2;
+  const requested = sessions.filter(row => row.course.id === page.searchParams.get('class_id'));
+  const initial = sessions.find(row => row.id === active?.id) || nearestSession(requested.length ? requested : sessions);
+  get('course').value = initial.course.id;
+  showMonths(initial);
   get('session-panel').hidden = false;
   await showSession();
+}
+
+function nearestSession(rows) {
+  return rows.find(row => new Date(row.check_in_closes_at).getTime() > Date.now()) || rows.at(-1);
+}
+
+function courseSessions() {
+  return sessions.filter(row => row.course.id === get('course').value);
+}
+
+function sessionMonth(row) {
+  return monthFormat.format(new Date(row.starts_at));
+}
+
+function showMonths(preferred) {
+  const rows = courseSessions();
+  const initial = preferred || nearestSession(rows);
+  const months = new Set(rows.map(sessionMonth));
+  get('session-month').replaceChildren(...Array.from(months, month => new Option(month, month)));
+  get('session-month').value = sessionMonth(initial);
+  showMonthSessions(initial);
+}
+
+function showMonthSessions(preferred) {
+  const month = get('session-month').value;
+  const rows = courseSessions().filter(row => sessionMonth(row) === month);
+  get('session').replaceChildren(...rows.map(row => {
+    const date = dateFormat.format(new Date(row.starts_at));
+    return new Option(row.seasonName ? date + ' / ' + row.seasonName : date, row.id);
+  }));
+  get('session').value = (preferred || nearestSession(rows)).id;
 }
 
 function showLetter(path) {
@@ -251,9 +286,13 @@ try {
     catch {get('notice').textContent = '수업 정보를 불러오지 못했어요.';}
   };
   get('refresh').addEventListener('click',refresh);
-  get('session').addEventListener('change',async () => {
-    try {await showSession();} catch {get('notice').textContent = '회차 정보를 불러오지 못했어요.';}
-  });
+  for (const id of ['course', 'session-month', 'session']) {
+    get(id).addEventListener('change', async () => {
+      if (id === 'course') showMonths();
+      if (id === 'session-month') showMonthSessions();
+      try {await showSession();} catch {get('notice').textContent = '회차 정보를 불러오지 못했어요.';}
+    });
+  }
   for (const [id,plan] of [['going','yes'],['not-going','no']]) {
     get(id).addEventListener('click', () => action(() => data(db.rpc('pilot_save_rsvp',{p_session:active.id,p_plan:plan,p_reason:plan === 'no' ? get('reason').value.trim() : null})),get(id)));
   }
