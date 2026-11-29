@@ -76,7 +76,7 @@ jobs:
           auth = '<p id="letter-auth-status" role="status"></p><script src="../kakao/supabase.js"></script>'
           auth += '<script src="./letter-header.js" data-url="' + config[1] + '" data-key="' + config[2] + '"></script>'
           content = content.replace('</body>', auth + '</body>', 1)
-          content = content.replace('</head>', '<link rel="stylesheet" href="./shell.css">\n</head>', 1)
+          content = content.replace('</head>', '<link rel="stylesheet" href="./shell.css?v=type-17">\n</head>', 1)
           content = content.replace('<body>', '<body class="letter-page">', 1)
           content = content.replace('class="back" href="./home.html">홈으로', 'class="back" href="./letters.html">복습 레터 목록')
           footer = re.search(r'<footer class="site-footer">.*?</footer>', shell, re.S).group()
