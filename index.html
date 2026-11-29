@@ -36,7 +36,7 @@ const next = new URL('../first-letter/' + destination + '.html', page);
 if (destination === 'pilot' && pilotReturn) {
   const context = new URLSearchParams(pilotReturn);
   if (context.get('view') === 'coach') next.searchParams.set('view','coach');
-  for (const key of ['session_id','class_id']) {
+  for (const key of ['session_id','class_id','season_id']) {
     const value = context.get(key);
     if (value && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) next.searchParams.set(key,value);
   }
