@@ -121,8 +121,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
     <section class="class-discovery reference-hero home-hero" aria-labelledby="class-discovery-title">
       <div class="reference-hero-copy">
-        <p class="home-masthead ui-eyebrow" lang="en">BOXING AT YOUR OWN PACE</p>
-        <p class="ui-badge home-status-badge" data-recruitment-badge hidden><span class="ui-dot" aria-hidden="true"></span><span data-recruitment-badge-text></span></p>
+        <div class="home-dateline">
+          <p class="home-masthead ui-eyebrow" lang="en">BOXING AT YOUR OWN PACE</p>
+          <p class="ui-badge home-status-badge" data-recruitment-badge hidden><span class="ui-dot" aria-hidden="true"></span><span data-recruitment-badge-text></span></p>
+        </div>
         <h1 id="class-discovery-title">내 페이스대로 쌓아가는,<br>나를 지키는 <span class="hero-accent">자신감</span></h1>
         <p class="hero-description">복싱이 처음이어도 괜찮아요. 내 속도에 맞춰 기본기를 배우고, 수업에서 짚은 포인트는 코치의 복습 레터와 3분 라운드 타이머로 이어서 연습해요.</p>
         <div class="reference-hero-actions">
@@ -130,20 +132,32 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <a class="ui-button ui-outline" href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a>
         </div>
       </div>
-      <a class="reference-round ui-panel" href="./?page=timer" aria-label="3분 라운드 타이머 열기">
-        <span class="reference-round-ring" aria-hidden="true" data-round-preview><span lang="en" data-round-label>ROUND 1 / 3</span><strong data-round-clock>3:00</strong><span data-round-next>다음은 휴식 1:00</span></span>
-        <span class="reference-round-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="reference-round-link">라운드 타이머 열기 <span aria-hidden="true">→</span></span>
-      </a>
+      <figure class="home-hero-figure">
+        <a class="reference-round" href="./?page=timer" aria-label="3분 라운드 타이머 열기">
+          <span class="reference-round-ring" aria-hidden="true" data-round-preview><span lang="en" data-round-label>ROUND 1 / 3</span><strong data-round-clock>3:00</strong><span data-round-next>다음은 휴식 1:00</span></span>
+          <span class="reference-round-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </a>
+        <figcaption><span lang="en">3 MIN · 3 ROUNDS</span> 수업이 끝난 뒤에도 같은 리듬으로. <a href="./?page=timer">라운드 타이머 열기 <span aria-hidden="true">→</span></a></figcaption>
+      </figure>
     </section>
     <div class="pace-strip" aria-hidden="true">
       <div class="pace-strip-track" lang="en"><span>JAB</span><i></i><span>CROSS</span><i></i><span>SLIP</span><i></i><span>STEP BACK</span><i></i><span>BREATHE</span><i></i><span>AT YOUR OWN PACE</span><i></i><span>JAB</span><i></i><span>CROSS</span><i></i><span>SLIP</span><i></i><span>STEP BACK</span><i></i><span>BREATHE</span><i></i><span>AT YOUR OWN PACE</span><i></i></div>
     </div>
+    <section data-reveal class="home-manifesto home-section" aria-labelledby="home-manifesto-heading">
+      <p class="ui-eyebrow" lang="en">WHY OWN PACE</p>
+      <h2 id="home-manifesto-heading" class="home-manifesto-quote">복싱이 무섭고 힘들 것 같아<br>망설이고 있다면.</h2>
+      <p class="home-manifesto-lead">괜찮아요. 오운랩은 누군가를 이기는 법보다 나를 지키는 기본기를 먼저 배우는 곳이에요. 숨이 차면 쉬어 가고, 익숙해지면 한 걸음 더 나아가요.</p>
+      <ol class="home-manifesto-points">
+        <li><strong>처음이어도</strong><span>스탠스와 풋워크부터 차근차근 시작해요. 펀치는 그다음이에요.</span></li>
+        <li><strong>비교하지 않아요</strong><span>옆 사람의 속도가 아니라 어제의 나와 비교하며 쌓아가요.</span></li>
+        <li><strong>수업 뒤에도</strong><span>코치의 복습 레터와 3분 타이머가 다음 연습을 이어줘요.</span></li>
+      </ol>
+    </section>
     <section data-reveal class="recruitment-section home-section" aria-labelledby="home-recruitment-heading">
       <div class="discovery-heading ui-section-heading">
         <div>
           <p class="ui-eyebrow" lang="en">OPEN CLASSES</p>
-          <h2 id="home-recruitment-heading">모집 중인 수업 <span class="recruitment-count" data-recruitment-count hidden></span></h2>
+          <h2 id="home-recruitment-heading">지금 모집 중인 수업 <span class="recruitment-count" data-recruitment-count hidden></span></h2>
         </div>
         <a id="more-recruitment" class="ui-text-link" href="./classes.html">클래스 전체 보기 <span aria-hidden="true">→</span></a>
       </div>
@@ -159,8 +173,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </div>
       </div>
       <nav aria-label="과정별 수업" class="class-choices level-cards">
-        <a class="ui-card level-card" href="./classes.html?level=basics"><span class="ui-eyebrow" lang="en">STEP 1</span><strong>기본기 <em>호신복싱</em></strong><small>자세, 풋워크, 펀치의 기초부터 배워요. 복싱이 처음인 분께 맞아요.</small><span class="level-card-link">기본기 수업 보기 <span aria-hidden="true">→</span></span></a>
-        <a class="ui-card level-card" href="./classes.html?level=intermediate"><span class="ui-eyebrow" lang="en">STEP 2</span><strong>실전 <em>준코너</em></strong><small>배운 기술을 거리와 타이밍에 맞춰 써봐요. 기본기를 마친 분께 맞아요.</small><span class="level-card-link">실전 수업 보기 <span aria-hidden="true">→</span></span></a>
+        <a class="level-card" href="./classes.html?level=basics"><span class="level-card-number" lang="en">01</span><span class="ui-eyebrow" lang="en">STEP 1 · BASICS</span><strong>기본기 <em>호신복싱</em></strong><small>자세, 풋워크, 펀치의 기초부터 배워요. 복싱이 처음인 분께 맞아요.</small><span class="level-card-link">기본기 수업 보기 <span aria-hidden="true">→</span></span></a>
+        <a class="level-card" href="./classes.html?level=intermediate"><span class="level-card-number" lang="en">02</span><span class="ui-eyebrow" lang="en">STEP 2 · IN THE RING</span><strong>실전 <em>준코너</em></strong><small>배운 기술을 거리와 타이밍에 맞춰 써봐요. 기본기를 마친 분께 맞아요.</small><span class="level-card-link">실전 수업 보기 <span aria-hidden="true">→</span></span></a>
       </nav>
     </section>
     <section data-reveal class="home-letter reference-review ui-inverse" aria-labelledby="home-letter-heading">
@@ -173,12 +187,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <li><strong>바로 연습</strong><span>3분 라운드 타이머로 내 페이스에 맞춰 반복해요.</span></li>
         </ol>
       </div>
-      <div class="reference-review-feature ui-card">
+      <div class="reference-review-feature">
+        <p class="ui-eyebrow" lang="en">FROM THIS WEEK'S LETTER</p>
         <a class="letter-entry home-letter-entry" href="./?page=letter&amp;letter=straight-week-1">
-          <span class="ui-badge">이번 주 복습 레터</span>
-          <span class="home-letter-context">호신복싱 · 1주차 스트레이트 위크</span>
-          <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
-          <p>원투를 거둔 뒤 편하게 한 걸음 물러날 수 있나요? 코치가 수업에서 짚은 균형의 기준과 복습 방법을 담았어요.</p>
+          <blockquote class="home-pullquote">“오늘은 몇 번 했는지보다, 펀치 뒤에 다시 움직일 수 있었는지 한 가지만 기억해보세요.”</blockquote>
+          <span class="home-letter-context">호신복싱 · 1주차 스트레이트 위크 — 원투를 하고도 다시 움직일 수 있나요?</span>
           <span class="reference-read-more">레터 읽기 <span aria-hidden="true">→</span></span>
         </a>
         <a class="home-practice" href="./?page=letter&amp;letter=straight-week-1#practice">
@@ -189,13 +202,15 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <a class="ui-text-link" href="./letters.html?level=basics">레터 전체 보기 <span aria-hidden="true">→</span></a>
       </div>
     </section>
-    <section data-reveal class="reference-waitlist ui-panel" aria-labelledby="reference-waitlist-heading">
-      <div>
-        <p class="ui-eyebrow" lang="en">WAITLIST</p>
-        <h2 id="reference-waitlist-heading">원하는 시간이 없나요?</h2>
-        <p>희망 지역과 시간대를 남기면 새 그룹을 열 때 가장 먼저 알려드려요.</p>
+    <section data-reveal class="reference-waitlist home-section" aria-labelledby="reference-waitlist-heading">
+      <p class="ui-eyebrow" lang="en">WAITLIST</p>
+      <div class="reference-waitlist-body">
+        <div>
+          <h2 id="reference-waitlist-heading">원하는 시간이 없나요?</h2>
+          <p>희망 지역과 시간대를 남기면 새 그룹을 열 때 가장 먼저 알려드려요.</p>
+        </div>
+        <a class="ui-button ui-primary" href="./classes.html?class=self-defense">오픈 대기 신청 <span aria-hidden="true">→</span></a>
       </div>
-      <a class="ui-button ui-primary" href="./classes.html?class=self-defense">오픈 대기 신청 <span aria-hidden="true">→</span></a>
     </section>
   </div>
   <div id="classes-page" class="page" hidden>
@@ -1335,7 +1350,7 @@ async function showRecruitment(url, key) {
       else if (daysLeft > 0 && daysLeft <= 3) deadline.textContent = '마감 임박 · ' + deadline.textContent;
       deadline.classList.toggle('is-urgent',daysLeft >= 0 && daysLeft <= 3);
       deadline.classList.add('ui-badge');
-      link.classList.add('home-class-card','ui-card');
+      link.classList.add('home-class-card');
       const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(first).map(part => [part.type,part.value]));
       const top = document.createElement('div');
       top.className = 'home-class-card-top';
@@ -1359,7 +1374,7 @@ async function showRecruitment(url, key) {
         meta.append(entry);
       }
       const cta = textNode('span','일정·신청 보기 →');
-      cta.className = 'ui-button ui-primary home-class-cta';
+      cta.className = 'ui-text-link home-class-cta';
       detail.append(top,heading,textNode('p',row.venue || ''),meta,cta);
     } else {
       action.append(deadline,textNode('span','상세 ›'));
