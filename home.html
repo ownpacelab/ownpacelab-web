@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-9">
+<link rel="stylesheet" href="./shell.css?v=ds-10">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -2020,7 +2020,8 @@ async function showRecruitment(url, key) {
         ? siblings.map(shortTime).join(', ') + ' 중 선택'
         : (group ? facts.schedule || group : facts.schedule);
       if (siblings.length > 1) link.setAttribute('aria-label',name + ' 수업 상세 보기, 시간 ' + siblings.length + '개 중 선택');
-      const line = textNode('p',[when, row.venue].filter(Boolean).join(' · '));
+      // The card keeps the place short; details in brackets stay on the class page.
+      const line = textNode('p',[when, (row.venue || '').replace(/\s*\([^)]*\)\s*$/,'')].filter(Boolean).join(' · '));
       line.className = 'home-class-line';
       const factLine = document.createElement('p');
       factLine.className = 'home-class-facts';

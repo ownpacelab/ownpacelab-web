@@ -1971,3 +1971,10 @@ main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
 #manage-page .ws-groups a[aria-current=page]{border-color:var(--color-text);background:var(--color-text);color:#fff}
 main #home-page .home-class-card.is-waiting{background:transparent!important;border-style:dashed!important}
 main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(--color-accent);font-weight:700}
+/* Home photo cards: a landscape crop (3:2) so a photo never makes its card much taller than the others */
+main #home-page .home-carousel > li.has-photo .home-class-card .recruitment-media{aspect-ratio:3/2}
+main #home-page .home-carousel > li.has-photo .home-class-card .recruitment-media img{object-position:center 35%}
+/* Home carousel keeps one-third columns on wide screens even with fewer cards, so a photo card never grows */
+@media (min-width:64rem){
+  main #home-page .recruitment-section .recruitment-list.home-carousel:not(:has(> li:nth-child(3))){grid-auto-columns:calc((100% - 40px) / 3)}
+}
