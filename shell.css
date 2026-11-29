@@ -2054,8 +2054,9 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 .order-summary div,.deposit-guide dl div{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.75rem}
 .order-summary dt,.deposit-guide dt{color:var(--color-text-muted)}
 .order-summary dd,.deposit-guide dd{margin:0;font-weight:var(--fw-medium,600)}
-.order-terms summary{cursor:pointer;color:var(--color-text-muted)}
-.order-terms ul{margin:.5rem 0 0;padding-left:1.1rem;color:var(--color-text-muted);font-size:var(--fs-meta,.9rem)}
+.order-terms{color:var(--color-text-muted);font-size:var(--fs-meta,.9rem)}
+.order-terms p{margin:0;font-weight:var(--fw-medium,600)}
+.order-terms ul{margin:.35rem 0 0;padding-left:1.1rem;display:grid;gap:.2rem}
 .order-form .order-agree{display:flex;flex-direction:row;gap:.5rem;align-items:center;font-weight:400}
 .order-form .order-agree input{inline-size:1.1rem;block-size:1.1rem;min-height:0;margin:0;padding:0;accent-color:var(--color-accent)}
 .deposit-guide{display:grid;gap:.75rem;padding:1rem 0;border-top:1px solid var(--color-border);border-bottom:1px solid var(--color-border)}
@@ -2074,3 +2075,14 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 .email-login{margin-top:1rem}
 .email-login summary{cursor:pointer;color:var(--color-text-muted);font-size:var(--fs-meta,.9rem);text-align:center}
 .email-login form{display:grid;gap:.75rem;margin-top:.75rem}
+.order-methods{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;border:0;margin:0;padding:0;min-inline-size:0}
+.order-methods legend{padding:0;margin-bottom:.4rem;font-size:var(--fs-meta,.9rem);color:var(--color-text-muted)}
+.order-form .order-methods label{display:inline-flex;flex-direction:row;align-items:center;gap:.4rem;font-weight:400}
+.order-form .order-methods input{inline-size:1.1rem;block-size:1.1rem;min-height:0;margin:0;padding:0;accent-color:var(--color-accent)}
+.order-toss{margin:0 -.5rem}
+.order-form label select + input{margin-top:.4rem}
+.letter-import{margin:2.5rem 0}
+.letter-import input[type=file]{margin-top:.75rem;font:inherit}
+.paid-orders{margin-top:1.5rem}
+.paid-orders summary{cursor:pointer;color:var(--color-text-muted)}
+.letter-guest-switch{margin:0 0 1.25rem}

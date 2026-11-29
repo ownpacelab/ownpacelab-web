@@ -334,6 +334,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <p class="section-note">통장에 같은 이름과 금액이 들어왔으면 '입금 확인'을 눌러주세요. 수업은 바로 등록되고, 멤버십은 바로 열려요.</p>
         <ul id="deposit-order-list" class="deposit-order-list"></ul>
         <p id="deposit-order-status" class="section-note" role="status"></p>
+        <details id="paid-orders" class="paid-orders" hidden>
+          <summary>최근 결제 · 환불 처리</summary>
+          <p class="section-note">통장에서 돈을 먼저 돌려보낸 뒤 '환불 처리'를 눌러주세요. 수업 등록이나 멤버십 기간이 함께 풀려요.</p>
+          <ul id="paid-order-list" class="deposit-order-list"></ul>
+        </details>
       </section>
       <nav id="operations-navigation" class="letter-levels" aria-label="운영 메뉴" hidden>
         <a id="operations-classes-link" href="./manage.html">수업</a>
@@ -380,6 +385,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <section id="legacy-classes" hidden>
           <h2>테스트 클래스</h2>
           <ul id="legacy-class-list" class="season-overview"></ul>
+        </section>
+        <section id="letter-import" class="letter-import" aria-labelledby="letter-import-title" hidden>
+          <h2 id="letter-import-title" class="ops-heading">복습 레터 가져오기</h2>
+          <p class="section-note">레터 JSON 파일을 고르면 DB에 저장해요. 본문은 저장소(GitHub)에 올리지 않고 잠긴 상태로만 보관돼요. 같은 slug는 새 내용으로 바뀌어요.</p>
+          <input id="letter-import-file" type="file" accept="application/json,.json">
+          <p id="letter-import-status" class="section-note" role="status"></p>
         </section>
         <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
           <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
@@ -2248,13 +2259,31 @@ async function showRecruitment(url, key) {
 // Letter list from the database. The server decides who can read a body;
 // here we only label each letter so nobody taps into a lock by surprise.
 const letterCourses = {basics:{section:'basics-letters',label:'기본기'},'juns-corner':{section:'intermediate-letters',label:'준코너'}};
+function showGuestSwitch(asGuest) {
+  let note = get('letter-guest-switch');
+  if (!note) {
+    note = document.createElement('p');
+    note.id = 'letter-guest-switch';
+    note.className = 'section-note letter-guest-switch';
+    get(Object.values(letterCourses)[0].section).before(note);
+  }
+  const link = textNode('a',asGuest ? '코치 화면으로 돌아가기' : '방문자에게 보이는 화면 보기');
+  link.href = asGuest ? './letters.html' : './letters.html?view=guest';
+  note.replaceChildren(asGuest ? '지금 방문자 화면이에요. 잠긴 레터는 자물쇠로 보여요. ' : '코치는 모든 레터가 열려 보여요. ',link);
+}
+
 async function renderLetterIndex() {
   const [list, viewer] = await Promise.all([
-    db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no'),
+    db.from('letters').select('slug,course,issue_no,week_no,stage,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no')
+      .then(result => result.error ? db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no') : result),
     db.rpc('letter_viewer')
   ]);
   if (list.error || !list.data.length) return;
-  const me = viewer.error ? {} : viewer.data[0] || {};
+  const real = viewer.error ? {} : viewer.data[0] || {};
+  // Coaches can see the list the way a signed-out visitor sees it (locks included).
+  const asGuest = real.is_coach && params.get('view') === 'guest';
+  const me = asGuest ? {} : real;
+  if (real.is_coach) showGuestSwitch(asGuest);
   const open = row => row.is_free_preview || me.is_coach || me.membership_until || (me.active_member && (me.courses || []).includes(row.course));
   for (const [course, {section, label}] of Object.entries(letterCourses)) {
     const rows = list.data.filter(row => row.course === course);
@@ -2274,8 +2303,8 @@ async function renderLetterIndex() {
       const link = document.createElement('a');
       link.className = 'letter-issue';
       link.dataset.access = free ? 'free' : 'locked';
-      link.href = './?page=letter&letter=' + encodeURIComponent(row.slug);
-      const meta = textNode('span',label + ' · ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' · 초안' : ''));
+      link.href = './?page=letter&letter=' + encodeURIComponent(row.slug) + (asGuest ? '&view=guest' : '');
+      const meta = textNode('span',label + (row.stage ? ' · ' + row.stage + '단계' : '') + ' · ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' · 초안' : ''));
       meta.className = 'letter-issue-meta';
       link.append(meta,textNode('h3',row.title));
       if (row.subtitle) link.append(textNode('p',row.subtitle));
@@ -2318,22 +2347,89 @@ function depositGuide(order) {
   return box;
 }
 
-function openOrder(row) {
+// Toss Payments: card and easy pay. Only the public client key lives here; the secret key is a
+// Supabase Edge Function secret (supabase/functions/toss-confirm). Empty key = bank transfer only.
+const tossClientKey = 'test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm';
+// A test key charges nobody, so a confirmed test payment would enroll for free. Until the live key
+// is set, only email-login accounts (the payment review account) see the card option.
+const tossAvailable = () => Boolean(tossClientKey) && (tossClientKey.startsWith('live_') || currentUserProvider === 'email');
+const membershipRefundTerms = ['결제 후 7일 안에 유료 레터를 열지 않았다면 전액 돌려드려요.','유료 레터를 한 편이라도 열었다면 그달은 환불되지 않아요.','3개월권은 아직 시작하지 않은 달만큼 돌려드려요.'];
+let tossLoading;
+function loadToss() {
+  tossLoading ||= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://js.tosspayments.com/v2/standard';
+    script.onload = () => window.TossPayments ? resolve(window.TossPayments) : reject(new Error('Toss SDK missing'));
+    script.onerror = () => { tossLoading = null; reject(new Error('Toss SDK failed')); };
+    document.head.append(script);
+  });
+  return tossLoading;
+}
+
+// item: {kind:'class', row} or {kind:'membership', months}
+function openOrder(row, item = {kind:'class', row}) {
   const dialog = get('order-dialog');
   const body = get('order-dialog-body');
-  get('order-dialog-title').textContent = '수업 신청';
+  const isClass = item.kind === 'class';
+  let months = item.months || 1;
+  const amount = () => isClass ? row.fee_krw : 4900 * months;
+  get('order-dialog-title').textContent = isClass ? '수업 신청' : '레터 멤버십';
   const form = document.createElement('form');
   form.className = 'recruitment-form order-form';
   const summary = document.createElement('dl');
   summary.className = 'order-summary';
-  for (const [label,value] of [['수업',row.title],['수강료',won(row.fee_krw)]]) {
+  const price = textNode('dd',won(amount()));
+  for (const [label,value] of [[isClass ? '수업' : '상품',isClass ? row.title : '모든 복습 레터 열람'],[isClass ? '수강료' : '금액',price]]) {
     const entry = document.createElement('div');
-    entry.append(textNode('dt',label),textNode('dd',value));
+    entry.append(textNode('dt',label),value instanceof Node ? value : textNode('dd',value));
     summary.append(entry);
   }
+  form.append(summary);
+  if (!isClass) {
+    const select = document.createElement('select');
+    select.name = 'months';
+    for (const [value,text] of [[1,'1개월 4,900원'],[3,'3개월 14,700원']]) {
+      const option = textNode('option',text);
+      option.value = value;
+      option.selected = value === months;
+      select.append(option);
+    }
+    select.addEventListener('change',() => {
+      months = Number(select.value);
+      price.textContent = won(amount());
+      widgets?.setAmount({currency:'KRW',value:amount()}).catch(() => {});
+    });
+    const label = textNode('label','기간');
+    label.append(select);
+    form.append(label);
+  }
+  // Payment method: card / easy pay through Toss, or bank transfer with a coach check.
+  const methods = document.createElement('fieldset');
+  methods.className = 'order-methods';
+  methods.append(textNode('legend','결제 방법'));
+  const choices = tossAvailable() ? [['toss','카드·간편결제'],['bank-transfer','계좌이체']] : [['bank-transfer','계좌이체']];
+  for (const [value,text] of choices) {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    radio.type = 'radio';
+    radio.name = 'method';
+    radio.value = value;
+    radio.checked = value === choices[0][0];
+    label.append(radio,' ' + text);
+    methods.append(label);
+  }
+  if (choices.length > 1) form.append(methods);
+  const toss = document.createElement('div');
+  toss.className = 'order-toss';
+  const tossMethods = document.createElement('div');
+  tossMethods.id = 'toss-payment-methods';
+  const tossAgreement = document.createElement('div');
+  tossAgreement.id = 'toss-agreement';
+  toss.append(tossMethods,tossAgreement);
+  const bank = document.createElement('div');
+  bank.className = 'order-bank';
   const depositor = document.createElement('input');
   depositor.name = 'depositor';
-  depositor.required = true;
   depositor.maxLength = 40;
   depositor.autocomplete = 'name';
   const depositorLabel = textNode('label','입금자명');
@@ -2342,14 +2438,33 @@ function openOrder(row) {
   receipt.name = 'cash_receipt';
   receipt.inputMode = 'numeric';
   receipt.maxLength = 20;
-  receipt.placeholder = '휴대폰 번호 또는 사업자번호';
-  const receiptLabel = textNode('label','현금영수증 (선택)');
-  receiptLabel.append(receipt);
-  const terms = document.createElement('details');
+  receipt.placeholder = '010-0000-0000';
+  receipt.autocomplete = 'tel';
+  // Cash receipt for every bank transfer: personal (phone) or business (사업자번호).
+  const receiptKind = document.createElement('select');
+  receiptKind.name = 'cash_receipt_kind';
+  for (const [value,text] of [['personal','개인 소득공제 (휴대폰 번호)'],['business','사업자 지출증빙 (사업자번호)']]) {
+    const option = textNode('option',text);
+    option.value = value;
+    receiptKind.append(option);
+  }
+  receiptKind.addEventListener('change',() => {
+    const business = receiptKind.value === 'business';
+    receipt.placeholder = business ? '000-00-00000' : '010-0000-0000';
+    receipt.autocomplete = business ? 'off' : 'tel';
+    if (business) receipt.value = '';
+  });
+  const receiptLabel = textNode('label','현금영수증');
+  receiptLabel.append(receiptKind,receipt);
+  bank.append(depositorLabel,receiptLabel);
+  // Prefill the phone the member gave in their class details, when that table exists.
+  if (currentUserId) Promise.resolve(db.from('member_details').select('phone').eq('user_id',currentUserId).maybeSingle())
+    .then(({data}) => { if (data?.phone && !receipt.value && receiptKind.value === 'personal') receipt.value = data.phone; }).catch(() => {});
+  const terms = document.createElement('div');
   terms.className = 'order-terms';
-  terms.append(textNode('summary','환불 기준'));
+  terms.append(textNode('p','환불 기준'));
   const list = document.createElement('ul');
-  list.append(...classRefundTerms.map(text => textNode('li',text)));
+  list.append(...(isClass ? classRefundTerms : membershipRefundTerms).map(text => textNode('li',text)));
   terms.append(list);
   const agree = document.createElement('label');
   agree.className = 'order-agree';
@@ -2357,26 +2472,75 @@ function openOrder(row) {
   check.type = 'checkbox';
   check.required = true;
   agree.append(check,' 환불 기준을 확인했어요.');
-  const submit = textNode('button','신청하고 입금 안내 받기');
+  const submit = textNode('button','');
   submit.type = 'submit';
   submit.className = 'ui-button ui-primary is-block';
   const status = textNode('p','');
   status.className = 'section-note';
   status.setAttribute('role','status');
-  form.append(summary,depositorLabel,receiptLabel,terms,agree,submit,status);
+  form.append(toss,bank,terms,agree,submit,status);
+
+  let widgets = null;
+  const method = () => form.elements.method?.value || choices[0][0];
+  const showMethod = async () => {
+    const usingToss = method() === 'toss';
+    toss.hidden = !usingToss;
+    bank.hidden = usingToss;
+    depositor.required = receipt.required = !usingToss;
+    submit.textContent = usingToss ? won(amount()) + ' 결제하기' : '신청하고 입금 안내 받기';
+    if (!usingToss || widgets) return;
+    try {
+      const TossPayments = await loadToss();
+      const created = TossPayments(tossClientKey).widgets({customerKey:currentUserId});
+      await created.setAmount({currency:'KRW',value:amount()});
+      await Promise.all([
+        created.renderPaymentMethods({selector:'#toss-payment-methods',variantKey:'DEFAULT'}),
+        created.renderAgreement({selector:'#toss-agreement',variantKey:'AGREEMENT'})
+      ]);
+      widgets = created;
+    } catch {
+      status.textContent = '카드 결제창을 불러오지 못했어요. 계좌이체로 신청하거나 잠시 후 다시 열어주세요.';
+    }
+  };
+  methods.addEventListener('change',showMethod);
+  form.querySelector('select[name=months]')?.addEventListener('change',() => { if (method() === 'toss') submit.textContent = won(amount()) + ' 결제하기'; });
+
   form.addEventListener('submit',async event => {
     event.preventDefault();
+    const usingToss = method() === 'toss';
+    if (usingToss && !widgets) { status.textContent = '결제창을 불러오는 중이에요. 잠시 후 다시 눌러주세요.'; return; }
     submit.disabled = true;
     status.textContent = '';
-    const {data,error} = await db.rpc('create_class_order',{p_season:row.season_id,p_depositor:depositor.value.trim(),p_cash_receipt:receipt.value.trim() || null});
+    // p_method only for Toss, so bank transfer keeps working before db/payments_toss.sql is run.
+    const args = usingToss ? {p_depositor:null,p_cash_receipt:null,p_method:'toss'} : {p_depositor:depositor.value.trim(),p_cash_receipt:receipt.value.trim()};
+    const {data,error} = isClass
+      ? await db.rpc('create_class_order',{p_season:row.season_id,...args})
+      : await db.rpc('create_membership_order',{p_months:months,...args});
     if (error) {
       submit.disabled = false;
       status.textContent = /full/i.test(error.message) ? '방금 자리가 모두 찼어요. 오픈 대기를 남겨주시면 다음 그룹을 열 때 먼저 알려드려요.'
         : /enrolled/i.test(error.message) ? '이미 등록된 수업이에요. 마이페이지에서 확인할 수 있어요.'
+        : /function|schema/i.test(error.message) ? '아직 이 방법으로 신청을 받을 준비가 안 됐어요. 카카오톡으로 문의해주세요.'
         : '신청하지 못했어요. 잠시 후 다시 눌러주세요.';
       return;
     }
-    window.ownpaceTrack?.('apply_click',row.season_id);
+    if (isClass) window.ownpaceTrack?.('apply_click',row.season_id);
+    if (usingToss) {
+      // Toss sends the member back to 마이페이지 with paymentKey; that page asks the server to confirm.
+      const back = status => {
+        const url = new URL('./account.html',document.baseURI);
+        url.searchParams.set('toss',status);
+        return url.href;
+      };
+      try {
+        await widgets.setAmount({currency:'KRW',value:data.amount_krw});
+        await widgets.requestPayment({orderId:data.order_code,orderName:data.item_name,successUrl:back('success'),failUrl:back('fail')});
+      } catch (problem) {
+        submit.disabled = false;
+        status.textContent = problem?.code === 'USER_CANCEL' ? '결제를 취소했어요.' : '결제를 시작하지 못했어요. 다시 눌러주세요.';
+      }
+      return;
+    }
     get('order-dialog-title').textContent = '입금하면 신청이 끝나요';
     const done = depositGuide(data);
     const account = arrowLink('마이페이지에서 다시 보기','./account.html','ui-text-link');
@@ -2384,17 +2548,40 @@ function openOrder(row) {
   });
   body.replaceChildren(form);
   if (!dialog.open) dialog.showModal();
-  depositor.focus();
+  showMethod();
+}
+
+// Back from the Toss payment window (account.html?toss=success&paymentKey=…&orderId=…&amount=…).
+async function finishTossReturn() {
+  const status = params.get('toss');
+  if (!status) return;
+  const note = get('account-status');
+  const clean = () => history.replaceState(null,'','./account.html');
+  if (status === 'fail') {
+    note.textContent = params.get('code') === 'PAY_PROCESS_CANCELED' ? '결제를 취소했어요.' : '결제가 완료되지 않았어요. ' + (params.get('message') || '다시 시도해주세요.');
+    clean();
+    return;
+  }
+  note.textContent = '결제를 확인하고 있어요.';
+  const {data,error} = await db.functions.invoke('toss-confirm',{body:{paymentKey:params.get('paymentKey'),orderId:params.get('orderId'),amount:Number(params.get('amount'))}});
+  clean();
+  if (error || data?.status !== 'paid') {
+    note.textContent = '결제를 확인하지 못했어요. 카드에서 돈이 빠져나갔다면 카카오톡으로 알려주세요. 바로 확인해 드릴게요.';
+    return;
+  }
+  note.textContent = data.kind === 'membership' ? '결제가 끝났어요. 이제 모든 복습 레터를 읽을 수 있어요.' : '결제가 끝났어요. 수업에 등록됐어요.';
 }
 
 async function showMyOrders() {
-  const {data,error} = await db.from('orders').select('id,kind,item_name,amount_krw,status,depositor_name,expires_at,created_at').order('created_at',{ascending:false}).limit(10);
+  const {data,error} = await db.from('orders').select('id,kind,item_name,amount_krw,status,method,depositor_name,expires_at,created_at').order('created_at',{ascending:false}).limit(10);
   if (error || !data.length) return;
   const labels = {paid:'입금 확인됨',canceled:'취소됨',refunded:'환불됨'};
   get('my-order-list').replaceChildren(...data.map(order => {
     const item = document.createElement('li');
+    // Card payments that never finished stay 'pending' at Toss's side; show them as unfinished, not as a deposit to make.
+    if (order.method === 'toss' && order.status === 'pending') return null;
     const open = order.status === 'pending' && Date.parse(order.expires_at) > Date.now();
-    const state = open ? '입금 대기' : order.status === 'pending' ? '기한 지남' : labels[order.status];
+    const state = open ? '입금 대기' : order.status === 'pending' ? '기한 지남' : order.status === 'paid' && order.method === 'toss' ? '결제 완료' : labels[order.status];
     const head = textNode('p','');
     head.append(textNode('strong',order.item_name),' · ' + won(order.amount_krw) + ' · ' + state);
     item.append(head);
@@ -2403,20 +2590,69 @@ async function showMyOrders() {
       const cancel = textNode('button','신청 취소');
       cancel.type = 'button';
       cancel.className = 'secondary-action';
+      // Two taps: someone who already sent money should message us instead of cancelling.
+      const warning = textNode('p','이미 입금하셨다면 취소하지 말고 카카오톡으로 알려주세요. 입금 전이라면 한 번 더 누르면 취소돼요.');
+      warning.className = 'section-note';
+      warning.hidden = true;
       cancel.addEventListener('click',async () => {
+        if (warning.hidden) {
+          warning.hidden = false;
+          cancel.textContent = '입금 전이에요, 취소할게요';
+          return;
+        }
         cancel.disabled = true;
         const {error} = await db.rpc('cancel_my_order',{p_order:order.id});
         if (error) { cancel.disabled = false; return; }
         item.replaceChildren(textNode('p',order.item_name + ' 신청을 취소했어요.'));
       });
-      item.append(cancel);
+      item.append(warning,cancel);
+    } else if (order.status === 'canceled' || (order.status === 'pending' && !open)) {
+      const note = textNode('p','이미 입금하셨다면 카카오톡으로 알려주세요. 확인 후 등록해 드리거나 3영업일 안에 돌려드려요.');
+      note.className = 'section-note';
+      item.append(note);
+    } else if (order.status === 'refunded') {
+      const note = textNode('p','입금하신 계좌로 돌려드렸어요.');
+      note.className = 'section-note';
+      item.append(note);
     }
     return item;
+  }).filter(Boolean));
+  get('my-orders').hidden = !get('my-order-list').children.length;
+}
+
+async function showPaidOrders() {
+  const since = new Date(Date.now() - 60 * 864e5).toISOString();
+  const {data, error} = await db.from('orders').select('id,kind,item_name,amount_krw,depositor_name,method,paid_at').eq('status','paid').gte('paid_at',since).order('paid_at',{ascending:false}).limit(50);
+  if (error || !data.length) return;
+  const status = get('deposit-order-status');
+  get('paid-order-list').replaceChildren(...data.map(row => {
+    const item = document.createElement('li');
+    const text = textNode('p','');
+    text.append(textNode('strong',(row.depositor_name || '카드 결제') + ' · ' + won(row.amount_krw)),' ' + row.item_name + ' · ' + deadlineFormat.format(new Date(row.paid_at)) + ' 결제');
+    const refund = textNode('button','환불 처리');
+    refund.type = 'button';
+    refund.className = 'secondary-action';
+    refund.addEventListener('click',async () => {
+      if (refund.dataset.armed !== '1') {
+        refund.dataset.armed = '1';
+        refund.textContent = row.method === 'toss' ? '카드 취소했어요, 처리' : '돈을 보냈어요, 처리';
+        return;
+      }
+      refund.disabled = true;
+      const {error} = await db.rpc('close_order',{p_order:row.id,p_status:'refunded'});
+      if (error) { refund.disabled = false; status.textContent = '환불 처리를 하지 못했어요. 다시 눌러주세요.'; return; }
+      item.remove();
+      status.textContent = (row.depositor_name || '회원') + ' 님 환불을 기록했어요. ' + (row.kind === 'class' ? '수업 등록이 풀렸어요.' : '멤버십 기간이 줄었어요.');
+    });
+    item.append(text,refund);
+    return item;
   }));
-  get('my-orders').hidden = false;
+  get('paid-orders').hidden = false;
+  get('deposit-orders').hidden = false;
 }
 
 async function showDepositOrders() {
+  showPaidOrders().catch(() => {});
   const {data, error} = await db.rpc('coach_orders');
   if (error || !data.length) return;
   const status = get('deposit-order-status');
@@ -2426,7 +2662,7 @@ async function showDepositOrders() {
     const text = textNode('p','');
     text.append(textNode('strong',row.depositor_name + ' · ' + won(row.amount_krw)),
       ' ' + row.item_name + (row.member_name && row.member_name !== row.depositor_name ? ' · 회원 ' + row.member_name : '') +
-      (row.cash_receipt ? ' · 현금영수증 ' + row.cash_receipt : row.amount_krw >= 100000 ? ' · 현금영수증 자진발급' : '') +
+      (row.cash_receipt ? ' · 현금영수증 ' + (/^01/.test(row.cash_receipt) ? '소득공제 ' : '지출증빙 ') + row.cash_receipt : ' · 현금영수증 자진발급') +
       ' · ' + (row.expired ? '기한 지남' : '기한 ' + deadlineFormat.format(new Date(row.expires_at))));
     const actions = document.createElement('div');
     actions.className = 'deposit-order-actions';
@@ -2454,6 +2690,48 @@ async function showDepositOrders() {
     return item;
   }));
   get('deposit-orders').hidden = false;
+}
+
+// Letter bodies are copyrighted, so they never live in the public repository. A coach picks the
+// private JSON file here and it goes straight into letters / letter_contents under coach RLS.
+function setupLetterImport() {
+  const input = get('letter-import-file');
+  const status = get('letter-import-status');
+  get('letter-import').hidden = false;
+  input.addEventListener('change',async () => {
+    const file = input.files[0];
+    if (!file) return;
+    status.textContent = '읽는 중이에요.';
+    let rows;
+    try {
+      const parsed = JSON.parse(await file.text());
+      rows = Array.isArray(parsed) ? parsed : parsed.letters;
+      if (!Array.isArray(rows) || !rows.length) throw new Error('empty');
+    } catch {
+      status.textContent = 'JSON 파일을 읽지 못했어요. 레터 배열이 담긴 파일인지 확인해주세요.';
+      return;
+    }
+    const keys = ['slug','course','issue_no','week_no','stage','title','subtitle','read_minutes','author','status','published_at','is_free_preview','source','source_ref'];
+    const meta = [], bodies = [];
+    for (const row of rows) {
+      if (!row?.slug || !row.title || !row.course || !row.contents?.body_md) continue;
+      const item = {};
+      for (const key of keys) if (key in row) item[key] = row[key];
+      if (item.stage == null) delete item.stage;
+      meta.push(item);
+      bodies.push({slug:row.slug,body_md:row.contents.body_md,drills:row.contents.drills || [],videos:row.contents.videos || []});
+    }
+    if (!meta.length) { status.textContent = '가져올 레터가 없어요. slug, course, title, contents.body_md가 있어야 해요.'; return; }
+    status.textContent = meta.length + '편 저장하는 중이에요.';
+    let saved = await db.from('letters').upsert(meta,{onConflict:'slug'});
+    if (saved.error && /stage/.test(saved.error.message)) saved = await db.from('letters').upsert(meta.map(({stage,...rest}) => rest),{onConflict:'slug'});
+    if (saved.error) { status.textContent = '목록을 저장하지 못했어요: ' + saved.error.message; return; }
+    const body = await db.from('letter_contents').upsert(bodies,{onConflict:'slug'});
+    if (body.error) { status.textContent = '본문을 저장하지 못했어요: ' + body.error.message; return; }
+    const drafts = meta.filter(row => row.status !== 'published').length;
+    status.textContent = meta.length + '편을 저장했어요.' + (drafts ? ' 그중 ' + drafts + '편은 초안이라 코치에게만 보여요.' : '');
+    input.value = '';
+  });
 }
 
 async function showSiteStats() {
@@ -2955,6 +3233,8 @@ async function setupRecruitmentEditor(classes) {
 }
 
 let signedIn = false;
+let currentUserId = null;
+let currentUserProvider = null;
 let applicationLink;
 let applicationUrl;
 let requestedListing;
@@ -3058,6 +3338,8 @@ try {
   const {data:{session}} = await db.auth.getSession();
   const user = session ? (await db.auth.getUser()).data.user : null;
   signedIn = Boolean(user);
+  currentUserId = user?.id || null;
+  currentUserProvider = user?.app_metadata?.provider || null;
   if (route === 'letters') renderLetterIndex().catch(() => {});
   if (signedIn && applicationLink) applicationLink.href = applicationUrl;
   if (route === 'home' && !canonicalHome) {
@@ -3101,7 +3383,14 @@ try {
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
     setupProfile(user,nickname).catch(() => {});
     setupMemberDetails(user).catch(() => {});
-    if (route === 'account') showMyOrders().catch(() => {});
+    if (route === 'account') {
+      // Paying from a locked letter lands here: open the membership checkout.
+      if (params.get('buy') === 'membership') {
+        history.replaceState(null,'','./account.html');
+        openOrder(null,{kind:'membership',months:params.get('months') === '3' ? 3 : 1});
+      }
+      finishTossReturn().catch(() => {}).finally(() => showMyOrders().catch(() => {}));
+    }
     const [classes, sessions, enrollments, seasons] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id,organization_name,description,default_poster_url'),
       db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'),
@@ -3122,7 +3411,10 @@ try {
       get('profile-manage').hidden = get('staff-link').hidden = get('manage').hidden = !staff;
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
       get('manage-status').hidden = staff;
-      if (staff && route === 'manage') showDepositOrders().catch(() => {});
+      if (staff && route === 'manage') {
+        showDepositOrders().catch(() => {});
+        setupLetterImport();
+      }
       if (staff && route === 'manage' && managingClasses) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
       get('creation').hidden = get('save-class').hidden = !staff;
       get('creation-status').hidden = staff;

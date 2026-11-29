@@ -444,52 +444,14 @@ if (page === 'letter' && dbLetter) {
       mine.href = './account.html';
       lock.append(el('p', '멤버십 신청을 받았어요. 입금이 확인되면 바로 열려요.', 'letter-lock-note'), mine);
     } else {
-      const form = el('form', null, 'letter-membership-form');
-      const months = el('label', '기간');
-      const select = el('select');
-      select.name = 'months';
-      [[1, '1개월 4,900원'], [3, '3개월 14,700원']].forEach(([value, text]) => {
-        const option = el('option', text);
-        option.value = value;
-        select.append(option);
-      });
-      months.append(select);
-      const name = el('label', '입금자명');
-      const input = el('input');
-      input.name = 'depositor';
-      input.required = true;
-      input.maxLength = 40;
-      input.autocomplete = 'name';
-      name.append(input);
-      const submit = el('button', '신청하고 입금 안내 받기', 'ui-button ui-primary');
-      submit.type = 'submit';
-      const status = el('p', '', 'letter-lock-note');
-      status.setAttribute('role', 'status');
-      const agree = el('label', null, 'letter-membership-agree');
-      const check = el('input');
-      check.type = 'checkbox';
-      check.required = true;
-      agree.append(check, ' 환불 기준을 확인했어요. 승인 후 7일 안에 잠긴 레터를 열지 않았다면 전액, 3개월권은 시작하지 않은 달만큼 돌려드려요.');
-      form.append(months, name, agree, submit, status);
-      form.addEventListener('submit', async event => {
-        event.preventDefault();
-        submit.disabled = true;
-        const { data: order, error } = await db.rpc('create_membership_order', { p_months: Number(select.value), p_depositor: input.value.trim() });
-        if (error) {
-          submit.disabled = false;
-          status.textContent = '신청하지 못했어요. 다시 눌러주세요.';
-          return;
-        }
-        // Bank transfer for now: show where to send it. A coach confirms and the letters open.
-        const deadline = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(order.expires_at));
-        const guide = el('dl', null, 'letter-deposit-guide');
-        [['입금 계좌', '카카오뱅크 7942-36-82699 (김*서)'], ['금액', order.amount_krw.toLocaleString('ko-KR') + '원'], ['입금자명', order.depositor_name], ['입금 기한', deadline]].forEach(([term, value]) => {
-          const row = el('div');
-          row.append(el('dt', term), el('dd', value));
-          guide.append(row);
-        });
-        form.replaceChildren(el('p', '입금하면 신청이 끝나요. 확인되는 대로 모든 레터가 열려요.', 'letter-lock-note'), guide);
-      });
+      // Checkout lives on 마이페이지 (card, easy pay or bank transfer), so both pages share one flow.
+      const buy = months => {
+        const link = el('a', months === 1 ? '1개월 4,900원' : '3개월 14,700원', 'ui-button ' + (months === 1 ? 'ui-primary' : 'ui-outline'));
+        link.href = './account.html?buy=membership&months=' + months;
+        return link;
+      };
+      const form = el('div', null, 'letter-lock-actions');
+      form.append(buy(1), buy(3));
       lock.append(form);
       actions.append(classLink);
       lock.append(actions);
@@ -498,15 +460,17 @@ if (page === 'letter' && dbLetter) {
   };
   const load = async db => {
     const [letter, content, viewer] = await Promise.all([
-      db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author').eq('slug', letterId).maybeSingle(),
+      db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview').eq('slug', letterId).maybeSingle(),
       db.from('letter_contents').select('body_md,drills,videos').eq('slug', letterId).maybeSingle(),
       db.rpc('letter_viewer')
     ]);
     if (letter.error || !letter.data) return unavailable();
     const info = courseInfo[letter.data.course] || courseInfo.basics;
     showLetter(letter.data, info);
-    if (content.data) showBody(letter.data, content.data);
-    else showLock(letter.data, info, (viewer.data && viewer.data[0]) || {}, db);
+    // A coach previewing as a visitor sees only what a signed-out visitor would.
+    const asGuest = query.get('view') === 'guest' && !letter.data.is_free_preview;
+    if (content.data && !asGuest) showBody(letter.data, content.data);
+    else showLock(letter.data, info, asGuest ? {} : (viewer.data && viewer.data[0]) || {}, db);
   };
   let started = false;
   const start = db => { if (!started) { started = true; load(db).catch(unavailable); } };
