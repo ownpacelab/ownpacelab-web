@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=editorial-5">
+<link rel="stylesheet" href="./shell.css?v=session-1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -100,7 +100,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 <main>
   <div id="home-page" hidden>
     <section class="next-class" id="member-home" aria-label="내 수업" hidden>
-      <div><strong id="task-title">내 수업</strong><p id="task-detail"></p></div>
+      <div><strong id="task-title">내 수업</strong><p id="task-detail"></p><p id="task-status"></p></div>
       <a id="task-action" class="cta" href="./pilot.html">내 수업 열기</a>
     </section>
     <section class="class-discovery" aria-labelledby="class-discovery-title">
@@ -173,9 +173,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <a id="classes-tab" href="./manage.html?tab=classes">클래스 관리</a>
       </nav>
       <section id="operations-attendance" class="operations-panel">
-        <h2>회차별 출석</h2>
-        <p>참석 응답과 수강생 출석을 확인하고 필요한 경우 수정할 수 있어요.</p>
-        <a class="cta" href="./pilot.html?view=coach">출석 화면 열기</a>
+        <h2 id="coach-schedule-title">오늘 담당 수업</h2>
+        <ul id="coach-schedule"></ul>
+        <p id="coach-schedule-status" class="section-note" role="status"></p>
+        <a href="./pilot.html?view=coach">다른 회차 보기</a>
       </section>
       <div id="operations-classes" hidden>
         <section class="operations-panel">
@@ -294,6 +295,67 @@ const protectedPage = route === 'create' || route === 'manage';
 if (route !== 'home') document.title = protectedPage ? '오운랩' : get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 let db;
 let canCreateClass = false;
+
+function sessionLink(session, coach = false) {
+  const query = new URLSearchParams();
+  if (coach) query.set('view','coach');
+  if (session) query.set('session_id',session.id);
+  return './pilot.html' + (query.size ? '?' + query : '');
+}
+
+function showCoachSchedule(rows, courses) {
+  const now = new Date();
+  const today = koreaDate.format(now);
+  const scheduled = rows.filter(row => courses.has(row.season_id));
+  const todayRows = scheduled.filter(row => koreaDate.format(new Date(row.starts_at)) === today);
+  const next = scheduled.find(row => new Date(row.starts_at) > now);
+  const visible = todayRows.length ? todayRows : next ? [next] : [];
+  get('coach-schedule-title').textContent = todayRows.length ? '오늘 담당 수업' : '다음 담당 수업';
+  get('coach-schedule-status').textContent = visible.length ? '' : '예정된 담당 수업이 없어요.';
+  get('coach-schedule').replaceChildren(...visible.map(row => {
+    const course = courses.get(row.season_id);
+    const li = document.createElement('li');
+    const link = document.createElement('a');
+    const info = document.createElement('div');
+    info.append(textNode('strong',course.name),textNode('span',course.organization_name + ' / ' + sessionDate.format(new Date(row.starts_at))));
+    link.href = sessionLink(row,true);
+    link.append(info,textNode('span','출석부 ›'));
+    li.append(link);
+    return li;
+  }));
+}
+
+async function showMemberTask(rows, courses, id) {
+  const now = Date.now();
+  const next = rows.find(row => courses.has(row.season_id) && Date.parse(row.check_in_closes_at) > now);
+  const task = get('task-action');
+  get('member-home').hidden = false;
+  get('task-title').textContent = next ? courses.get(next.season_id).name : '내 수업';
+  get('task-detail').textContent = next ? courses.get(next.season_id).organization_name + ' / ' + sessionDate.format(new Date(next.starts_at)) : '예정된 회차가 없어요.';
+  task.href = sessionLink(next);
+  if (!next) {
+    task.textContent = '지난 수업 보기';
+    return;
+  }
+  const before = Date.parse(next.starts_at) > now;
+  task.textContent = before ? '참석 여부 답하기' : '출석하러 가기';
+  try {
+    const {data:record,error} = await db.from('pilot_attendance').select('rsvp,status').eq('session_id',next.id).eq('student_id',id).maybeSingle();
+    if (error || !record) return;
+    let status = '';
+    if (before && ['yes','no'].includes(record.rsvp)) {
+      status = record.rsvp === 'yes' ? '참석 예정' : '불참 예정';
+      task.textContent = '응답 확인·변경';
+    } else if (record.status === 'present' || record.status === 'absent') {
+      status = record.status === 'present' ? '출석 완료' : '결석으로 기록됨';
+      task.textContent = '출석 기록 보기';
+    }
+    get('task-status').textContent = status;
+  } catch {
+    // The session link remains available if the response status cannot be loaded.
+  }
+}
+
 
 const koreaDate = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit'});
 const listingDate = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', weekday:'short'});
@@ -477,12 +539,13 @@ try {
     get('profile-name').textContent = nickname;
     get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
-    const [classes, sessions, enrollments] = await Promise.all([
+    const [classes, sessions, enrollments, seasons] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id,organization_name'),
       db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at').order('starts_at'),
-      db.from('pilot_enrollments').select('season_id').eq('student_id',user.id)
+      db.from('pilot_enrollments').select('season_id').eq('student_id',user.id),
+      db.from('pilot_seasons').select('id,class_id')
     ]);
-    if (classes.error || sessions.error || enrollments.error) {
+    if (classes.error || sessions.error || enrollments.error || seasons.error) {
       notice.textContent = '연결된 수업 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
     } else {
       const staff = classes.data.some(row => row.coach_id === user.id);
@@ -500,17 +563,20 @@ try {
       get('creation').hidden = !staff;
       get('creation-status').hidden = staff;
       if (!staff) get('creation-status').textContent = '이 계정에는 클래스 개설 권한이 없어요. 담당 강사 계정인지 확인해주세요.';
-      if (registered || staff) {
+      const byClass = new Map(classes.data.map(row => [row.id,row]));
+      const seasonCourses = seasons.data.flatMap(row => byClass.has(row.class_id) ? [[row.id, byClass.get(row.class_id)]] : []);
+      if (staff && route === 'manage' && !managingClasses) {
+        showCoachSchedule(sessions.data,new Map(seasonCourses.filter(([,course]) => course.coach_id === user.id)));
+      }
+      if (route === 'home' && registered) {
+        const studentCourses = new Map(seasonCourses.filter(([id]) => enrolledSeasons.has(id)));
+        await showMemberTask(sessions.data,studentCourses,user.id);
+      } else if (route === 'home' && staff) {
         get('member-home').hidden = false;
-        const now = Date.now();
-        const next = sessions.data.find(row => enrolledSeasons.has(row.season_id) && new Date(row.check_in_closes_at).getTime() > now);
-        const coaching = staff && !registered;
-        const date = next ? new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(next.starts_at)) : '';
-        get('task-title').textContent = coaching ? '수업 운영' : next ? '다음 수업' : '내 수업';
-        get('task-detail').textContent = coaching ? '담당 회차의 참석 응답과 출석을 확인하세요.' : date || '예정된 회차가 없어요.';
-        const task = get('task-action');
-        task.href = coaching ? './pilot.html?view=coach' : './pilot.html';
-        task.textContent = coaching ? '출석 관리' : !next ? '지난 수업 보기' : new Date(next.starts_at).getTime() > now ? '참석 여부 답하기' : '출석 화면 열기';
+        get('task-title').textContent = '수업 운영';
+        get('task-detail').textContent = '오늘 담당 수업과 출석을 확인하세요.';
+        get('task-action').href = './manage.html';
+        get('task-action').textContent = '오늘 담당 수업 보기';
       }
     }
   }
