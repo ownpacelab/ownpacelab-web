@@ -901,13 +901,17 @@ function showRecentReview(rows, courses, now) {
     const fold = document.querySelector('[data-letter-fold]');
     if (fold) {
       // Signed-in member: the hero letter becomes their own latest review letter.
-      fold.querySelector('.letter-fold-label').textContent = '지난 수업 복습 레터';
-      fold.querySelector('.letter-fold-to').textContent = context.replace(' / ',', ') + ' 수업';
+      // Written like a letter: who it is for up front, the date only in the signature.
+      const course = courses.get(row.season_id).name;
+      const weekday = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',weekday:'long'}).format(new Date(row.starts_at));
+      const to = weekday + ' ' + course + ', 땀 흘린 당신에게';
+      fold.querySelector('.letter-fold-label').textContent = '코치가 보낸 편지 한 통';
+      fold.querySelector('.letter-fold-to').textContent = to;
+      fold.querySelector('.home-letter-to').textContent = to;
       if (params.get('letter') !== 'straight-week-1') {
-        fold.querySelector('.home-letter-to').textContent = '지난 수업을 마친 당신에게';
         fold.querySelector('.home-hook-quote').textContent = '오늘 배운 동작, 한 번 더 천천히 해봐요.';
       }
-      fold.querySelector('.home-letter-from').textContent = '오운랩 코치, ' + context.replace(' / ',' ');
+      fold.querySelector('.home-letter-from').textContent = '오운랩 코치, ' + listingDate.format(new Date(row.starts_at)) + ' 수업을 마치고';
       fold.querySelector('.home-letter-open').href = letter.href;
       return;
     }
