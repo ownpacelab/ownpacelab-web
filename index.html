@@ -151,6 +151,7 @@ main .letter-timer-actions .ui-secondary::after{content:none}
 .letter-lock-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
 .letter-membership-form{display:grid;gap:.75rem;max-width:22rem;margin-top:1rem}
 .letter-membership-form label{display:grid;gap:.3rem;font-size:.95rem;font-weight:600}
+.letter-membership-form .letter-membership-agree{display:flex;gap:.5rem;align-items:flex-start;font-weight:400;color:var(--color-text-muted,#666)}
 .letter-membership-form input,.letter-membership-form select{font:inherit;padding:.65rem .75rem;border:1px solid var(--color-border,#E5E2DC);border-radius:.5rem;background:#fff}
 @media(max-width:35rem){.letter-lock-actions .ui-button,.letter-membership-form .ui-button{width:100%}}
 </style>
@@ -438,8 +439,7 @@ if (page === 'letter' && dbLetter) {
       lock.append(el('p', '멤버십 신청을 받았어요. 입금을 확인하면 바로 열려요.', 'letter-lock-note'));
     } else {
       const form = el('form', null, 'letter-membership-form');
-      const account = window.OWNPACE_MEMBERSHIP_ACCOUNT;
-      form.append(el('p', account ? '입금 계좌: ' + account : '신청하시면 입금 계좌를 카카오톡으로 안내해드려요.', 'letter-lock-note'));
+      form.append(el('p', '입금 계좌: 카카오뱅크 7942-36-82699 (예금주 김*서). 입금 후 아래에 입금자명을 적어주세요.', 'letter-lock-note'));
       const months = el('label', '기간');
       const select = el('select');
       select.name = 'months';
@@ -460,7 +460,12 @@ if (page === 'letter' && dbLetter) {
       submit.type = 'submit';
       const status = el('p', '', 'letter-lock-note');
       status.setAttribute('role', 'status');
-      form.append(months, name, submit, status);
+      const agree = el('label', null, 'letter-membership-agree');
+      const check = el('input');
+      check.type = 'checkbox';
+      check.required = true;
+      agree.append(check, ' 환불 기준을 확인했어요. 승인 후 7일 안에 잠긴 레터를 열지 않았다면 전액, 3개월권은 시작하지 않은 달만큼 돌려드려요.');
+      form.append(months, name, agree, submit, status);
       form.addEventListener('submit', async event => {
         event.preventDefault();
         submit.disabled = true;
