@@ -254,3 +254,28 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .member-review h2{font-size:1.05rem}
 .member-review p{font-size:.9rem;color:var(--muted)}
 .member-review a{display:inline-flex;align-items:center;gap:.3rem;min-height:2.75rem;color:var(--green);font-size:.9rem;font-weight:700;white-space:nowrap}
+
+.return-link{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;color:var(--muted);font-size:.9rem;text-decoration:none}
+.return-link span{font-size:1.25rem}
+.recruitment-list li > div,.recruitment-destination,.recruitment-form label{min-width:0}
+.recruitment-destination small{min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recruitment-apply{border:0;background:transparent;padding:.45rem 0;color:var(--green);border-radius:0}
+.recruitment-apply:hover{background:transparent;text-decoration:underline}
+.session-picker{padding-top:.65rem}
+#session-panel .session-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.season-overview ul li{align-items:flex-start;padding:.65rem 0 .65rem .65rem}
+.season-overview ul li p{font-size:.85rem;color:var(--muted)}
+.season-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 .65rem;text-align:right}
+.season-controls span{flex-basis:100%}
+.is-check-in{background:#eaf3ee;border:1px solid #c7ddce}
+.is-check-in #task-status{color:#00634b}
+.attendance-table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:start}
+.attendance-table :is(td,th){text-align:start;vertical-align:top;padding:.7rem .2rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.attendance-table thead th{font-size:.82rem;color:var(--muted)}
+.attendance-table th:nth-child(2){width:24%}
+.attendance-table th:nth-child(3){width:36%}
+.attendance-table tbody th{font-weight:400}
+.attendance-choices{display:flex;flex-wrap:wrap;gap:.2rem}
+.attendance-choices button{min-height:2.75rem;padding:.25rem .35rem;font-size:.82rem}
+#connect-student input[type="text"],#connect-student input,.recruitment-form input[type="url"]{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+@media(max-width:44rem){body:has(.mobile-nav) .site-header #menu{display:none}}
