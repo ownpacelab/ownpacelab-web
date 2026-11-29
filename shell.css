@@ -1852,3 +1852,20 @@ main #home-page .home-hero-letter .home-hook-quote{display:block;font-size:clamp
 #classes-page .cls-bar-change{flex:none;min-height:44px;padding:0 .25rem;border:0;background:none;color:var(--color-text-muted);font:inherit;font-size:.88rem;font-weight:650;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 #classes-page .cls-faq-link{color:var(--color-accent);font-weight:700;text-decoration:none;white-space:nowrap}
 #classes-page .cls-faq-link:hover{text-decoration:underline}
+/* Classes: own classes first, culture-center classes grouped below; catalog rows of equal height */
+#classes-page .cls-section-dek{margin:-.5rem 0 1rem;color:var(--color-text-muted);font-size:.95rem}
+#classes-page .cls-centers{margin-top:var(--section-space);padding-top:1.5rem;border-top:1px solid var(--color-border)}
+#classes-page .cls-center-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border)}
+#classes-page .cls-center-link{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem 1rem;padding:1rem 0;border-bottom:1px solid var(--color-border);color:var(--color-text);text-decoration:none}
+#classes-page .cls-center-link h3{margin:0;font-size:1.02rem;font-weight:800}
+#classes-page .cls-center-link p{margin:.1rem 0 0;color:var(--color-text-muted);font-size:.9rem}
+#classes-page .cls-center-facts{grid-column:1;color:var(--color-text);font-size:.9rem;font-weight:700}
+#classes-page .cls-center-arrow{grid-column:2;grid-row:1 / span 2;color:var(--color-text-muted)}
+#classes-page .cls-center-link:hover h3{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+@media(min-width:48rem){
+  #classes-page .cls-center-link{grid-template-columns:minmax(0,1fr) auto auto}
+  #classes-page .cls-center-facts{grid-column:2;grid-row:1}
+  #classes-page .cls-center-arrow{grid-column:3;grid-row:1}
+}
+main #public-class-list #class-catalog.cls-catalog > li{display:flex}
+main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}

@@ -185,14 +185,15 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       </div>
       <nav id="class-filter" class="cls-filter" aria-label="클래스 카테고리"></nav>
       <section id="class-recruitment" class="cls-groups" aria-labelledby="class-recruitment-title">
-        <h2 id="class-recruitment-title" class="cls-section-title">모집 중인 클래스 <span class="cls-count" data-recruitment-count hidden></span></h2>
+        <h2 id="class-recruitment-title" class="cls-section-title">오운랩 클래스 <span class="cls-count" data-recruitment-count hidden></span></h2>
         <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
         <div data-recruitment-skeleton class="ui-skeleton-grid" aria-hidden="true"><span class="ui-skeleton"></span><span class="ui-skeleton"></span></div>
         <ul class="cls-grid" data-recruitment-list></ul>
       </section>
-      <section class="cls-programs" aria-labelledby="class-catalog-title">
-        <h2 id="class-catalog-title" class="cls-section-title">클래스 소개</h2>
-        <ul id="class-catalog" class="cls-catalog"></ul>
+      <section id="class-centers" class="cls-centers" aria-labelledby="class-centers-title" hidden>
+        <h2 id="class-centers-title" class="cls-section-title">문화센터 수업</h2>
+        <p class="cls-section-dek">동네 문화센터에서도 오운랩 코치가 복싱 기본기를 함께 나눠요. 신청은 각 센터에서 받아요.</p>
+        <ul id="center-list" class="cls-center-list"></ul>
       </section>
     </div>
     <article id="class-detail" class="cls-detail" hidden></article>
@@ -1043,7 +1044,7 @@ const beginnerFaq = [
 const programs = [
   {id:'self-defense',name:'호신 복싱',tab:'호신복싱',english:'hosin boxing',venue:'오운랩 · 양재',kind:'own',level:'basics',
     description:'스탠스와 풋워크, 기본 펀치와 방어를 단계적으로 익혀요.', match:/호신복싱/,
-    waitlist:true,
+    waitlist:true, short:'복싱이 처음이라면 여기서 시작해요.',
     lead:'주먹을 뻗는 기본부터 스텝과 피하기까지. 처음이어도 내 페이스로 배우고 반복해요.',
     learn:[['펀치','원투와 앞뒤 스텝으로 주먹을 바르게 뻗어요.'],['힘','몸통을 써서 훅에 힘을 실어요.'],['피하기','피하고 바로 반격하는 감각을 익혀요.']],
     learnNote:'4주차에는 배운 동작을 이어서 패드를 쳐요.',
@@ -1052,7 +1053,7 @@ const programs = [
     faq:[...beginnerFaq,['무엇을 준비하나요?','운동복, 실내 운동화, 물이면 돼요. 패드 훈련 날 글러브는 무료로 빌려드려요.']]},
   {id:'juns-corner',name:'준코너',tab:'준코너',english:'JUN’s Corner',venue:'오운랩',kind:'own',level:'intermediate',
     description:'기본기를 바탕으로 복싱 동작을 연결하고 응용하는 클래스예요.', match:/준코너|jun[’']?scorner/i,
-    waitlist:true,
+    waitlist:true, short:'기본기를 거리와 타이밍에 맞춰 써봐요.',
     lead:'기본기를 배웠다면, 이제 거리와 타이밍에 맞춰 써볼 차례예요.',
     learn:[['연결','배운 펀치를 콤보로 이어요.'],['거리','상대와의 거리와 타이밍을 맞춰요.'],['반응','짝 드릴과 패드로 반응을 연습해요.']],
     learnNote:'오픈 대기가 모이면 새 그룹을 열어요.',
@@ -1169,26 +1170,10 @@ function renderClassFilter(rows) {
       history.replaceState(null,'',link.href);
       renderClassFilter(rows);
       if (rows) renderClassList(rows);
-      renderCatalog();
     });
     return link;
   });
   nav.replaceChildren(...tabs);
-}
-
-function renderCatalog() {
-  const current = activeFilter();
-  get('class-catalog').replaceChildren(...programs.filter(item => !current || item === current).map(item => {
-    const entry = document.createElement('li');
-    const link = programLink('',classPage(item),'cls-catalog-link');
-    const name = textNode('h3',item.name);
-    const note = textNode('p',item.lead || item.description);
-    const where = textNode('span',item.kind === 'center' ? item.venue + ' 센터 수업' : '오운랩 클래스');
-    where.className = 'cls-catalog-kind';
-    link.append(where,name,note);
-    entry.append(link);
-    return entry;
-  }));
 }
 
 // One card per class and place: groups that differ only by time (e.g. 양재 호신 복싱 18시, 20시) share a card,
@@ -1211,26 +1196,73 @@ const shortTime = row => {
   return days + ' ' + clockTime.format(first);
 };
 
+// Culture-center classes sit apart from Own Pace LAB's own classes: one quiet row per center class.
+function renderCenters(rows) {
+  const current = activeFilter();
+  const centers = programs.filter(item => item.kind === 'center' && (!current || item === current));
+  get('class-centers').hidden = !centers.length;
+  get('center-list').replaceChildren(...centers.map(item => {
+    const open = rows.filter(row => programForListing(row) === item);
+    const row = open[0];
+    const entry = document.createElement('li');
+    const link = programLink('',row && open.length === 1 ? listingPage(row) : classPage(item),'cls-center-link');
+    const text = document.createElement('div');
+    text.append(textNode('h3',item.name),textNode('p',row ? [row.venue || item.venue,groupFacts(row).schedule].filter(Boolean).join(', ') : item.venue));
+    const facts = row ? groupFacts(row) : null;
+    const side = textNode('span',row ? [facts.start && facts.start + ' 시작',facts.fee].filter(Boolean).join(', ') : '다음 일정 준비 중');
+    side.className = 'cls-center-facts';
+    const arrow = textNode('span','→');
+    arrow.className = 'cls-center-arrow';
+    arrow.setAttribute('aria-hidden','true');
+    link.append(text,side,arrow);
+    entry.append(link);
+    return entry;
+  }));
+}
+
 function renderClassList(rows) {
   const section = get('class-recruitment');
   const list = section.querySelector('[data-recruitment-list]');
   const status = section.querySelector('[data-recruitment-status]');
   const count = section.querySelector('[data-recruitment-count]');
   const current = activeFilter();
-  const shown = rows.filter(row => !current || programForListing(row) === current)
+  const sorted = rows.filter(row => !current || programForListing(row) === current)
     .sort((a,b) => Date.parse(a.first_session) - Date.parse(b.first_session));
+  const isCenter = row => programForListing(row)?.kind === 'center';
+  const shown = sorted.filter(row => !isCenter(row));
+  renderCenters(sorted.filter(isCenter));
+  section.hidden = current?.kind === 'center';
   const cards = classCards(shown);
-  count.textContent = cards.length ? cards.length + '개' : '';
-  count.hidden = !cards.length;
+  // Own classes with no open group still get a card, so 준코너 and new classes stay findable (waitlist).
+  const waiting = programs.filter(item => item.kind !== 'center' && (!current || item === current) && !cards.some(card => card.parent === item));
+  for (const item of waiting) cards.push({parent:item,rows:[],waiting:true});
+  count.hidden = true;
   status.hidden = cards.length > 0;
   status.classList.toggle('empty-state',!cards.length);
   if (!cards.length) {
-    status.textContent = current ? '지금 모집 중인 ' + current.name + ' 그룹이 없어요. ' : '지금 모집 중인 그룹이 없어요. ';
+    status.textContent = current ? '지금 모집 중인 ' + current.name + ' 그룹이 없어요. ' : '지금 모집 중인 오운랩 클래스가 없어요. ';
     if (current?.waitlist) status.append(arrowLink('오픈 대기 신청',classPage(current) + '#waitlist','ui-text-link'));
+    else if (!current) status.append(arrowLink('오픈 대기 신청',classPage(programs[0]) + '#waitlist','ui-text-link'));
     else if (current) status.append(arrowLink('카카오톡으로 일정 문의',kakaoInquiry,'ui-text-link'));
     else status.append(arrowLink('복습 레터 먼저 읽어보기','./letters.html?level=basics','ui-text-link'));
   }
-  list.replaceChildren(...cards.map(({parent,rows:group}) => {
+  list.replaceChildren(...cards.map(({parent,rows:group,waiting}) => {
+    if (waiting) {
+      const item = document.createElement('li');
+      const link = programLink('',classPage(parent) + (parent.waitlist ? '#waitlist' : ''),'cls-card');
+      const badge = textNode('span','다음 그룹 준비 중');
+      badge.className = 'ui-badge is-quiet';
+      const line = textNode('p',parent.short || parent.description);
+      line.className = 'cls-card-venue';
+      const cta = textNode('span',(parent.waitlist ? '오픈 대기 신청' : '자세히 보기') + ' ');
+      cta.className = 'cls-card-cta';
+      const arrow = textNode('span','→');
+      arrow.setAttribute('aria-hidden','true');
+      cta.append(arrow);
+      link.append(badge,textNode('h3',parent.name),line,cta);
+      item.append(link);
+      return item;
+    }
     const row = group[0];
     const soonest = group.slice().sort((a,b) => (a.closes_on || '9999').localeCompare(b.closes_on || '9999'))[0];
     const facts = groupFacts(row);
@@ -1266,7 +1298,9 @@ function renderClassList(rows) {
     const arrow = textNode('span','→');
     arrow.setAttribute('aria-hidden','true');
     cta.append(arrow);
-    link.append(deadlineBadge(groupFacts(soonest)),kicker,heading,venue,times,factLine,cta);
+    const parts = [deadlineBadge(groupFacts(soonest))];
+    if (kicker.textContent !== heading.textContent) parts.push(kicker);
+    link.append(...parts,heading,parent?.short ? Object.assign(textNode('p',parent.short),{className:'cls-card-venue'}) : '',venue,times,factLine,cta);
     item.append(link);
     return item;
   }));
@@ -1557,7 +1591,6 @@ function renderClassCatalog() {
   }
   if (!program) {
     renderClassFilter(null);
-    renderCatalog();
     return;
   }
   buildClassDetail(program);
