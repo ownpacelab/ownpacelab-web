@@ -1913,3 +1913,50 @@ main #home-page .home-center-meta{grid-column:1;font-size:.88rem;color:var(--col
 main #home-page .home-center-arrow{grid-area:1/2/3/3;color:var(--color-text-muted);transition:transform .2s ease}
 main #home-page a.home-center-entry:hover strong{text-decoration:underline;text-underline-offset:.25em}
 main #home-page a.home-center-entry:hover .home-center-arrow{transform:translateX(3px);color:var(--color-text)}
+/* Classes: choose a time inside the apply card */
+#classes-page .cls-times{display:flex;flex-wrap:wrap;gap:.5rem}
+#classes-page .cls-times button{min-height:44px;padding:.45rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer}
+#classes-page .cls-times button:hover{border-color:var(--color-text)}
+#classes-page .cls-times button[aria-pressed=true]{border-color:var(--color-accent);background:var(--color-accent-tint);color:var(--color-accent)}
+#classes-page .cls-bar-change{flex:none;min-height:44px;padding:0 .25rem;border:0;background:none;color:var(--color-text-muted);font:inherit;font-size:.88rem;font-weight:650;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+#classes-page .cls-faq-link{color:var(--color-accent);font-weight:700;text-decoration:none;white-space:nowrap}
+#classes-page .cls-faq-link:hover{text-decoration:underline}
+/* Classes: own classes first, culture-center classes grouped below; catalog rows of equal height */
+#classes-page .cls-section-dek{margin:-.5rem 0 1rem;color:var(--color-text-muted);font-size:.95rem}
+#classes-page .cls-centers{margin-top:var(--section-space);padding-top:1.5rem;border-top:1px solid var(--color-border)}
+#classes-page .cls-center-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border)}
+#classes-page .cls-center-link{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem 1rem;padding:1rem 0;border-bottom:1px solid var(--color-border);color:var(--color-text);text-decoration:none}
+#classes-page .cls-center-link h3{margin:0;font-size:1.02rem;font-weight:800}
+#classes-page .cls-center-link p{margin:.1rem 0 0;color:var(--color-text-muted);font-size:.9rem}
+#classes-page .cls-center-facts{grid-column:1;color:var(--color-text);font-size:.9rem;font-weight:700}
+#classes-page .cls-center-arrow{grid-column:2;grid-row:1 / span 2;color:var(--color-text-muted)}
+#classes-page .cls-center-link:hover h3{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+@media(min-width:48rem){
+  #classes-page .cls-center-link{grid-template-columns:minmax(0,1fr) auto auto}
+  #classes-page .cls-center-facts{grid-column:2;grid-row:1}
+  #classes-page .cls-center-arrow{grid-column:3;grid-row:1}
+}
+main #public-class-list #class-catalog.cls-catalog > li{display:flex}
+main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
+/* Classes: own-class cards are horizontal, a small 4:5 thumbnail beside the text */
+#classes-page .cls-grid > li.has-photo a.cls-card{display:grid;grid-template-columns:6.5rem minmax(0,1fr);column-gap:1.1rem;row-gap:.35rem;align-content:start;align-items:start}
+#classes-page .cls-grid > li.has-photo .cls-card-media{grid-column:1;grid-row:1 / span 8;margin:0;border-radius:var(--radius-sm,8px)}
+#classes-page .cls-grid > li.has-photo a.cls-card > :not(.cls-card-media){grid-column:2;justify-self:start}
+@media(min-width:48rem){
+  #classes-page .cls-grid > li.has-photo a.cls-card{grid-template-columns:8.5rem minmax(0,1fr);column-gap:1.4rem}
+}
+@media(min-width:56rem){
+  #classes-page .cls-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5rem}
+}
+/* Phones: thumbnail matches the text height; the one-line intro is left for wider screens */
+@media(max-width:47.999rem){
+  #classes-page .cls-grid > li.has-photo .cls-card-short{display:none}
+  #classes-page .cls-grid > li.has-photo a.cls-card{grid-template-columns:6.75rem minmax(0,1fr);align-items:stretch}
+  #classes-page .cls-grid > li.has-photo .cls-card-media{grid-row:1 / span 6;align-self:stretch;aspect-ratio:auto;height:100%;min-height:8.4rem}
+  #classes-page .cls-grid > li.has-photo a.cls-card > :not(.cls-card-media){align-self:start}
+}
+#classes-page .cls-coach-main{display:flex;align-items:center;gap:.8rem;margin:0 0 .75rem}
+#classes-page .cls-coach-avatar{display:grid;place-items:center;flex:none;width:3rem;height:3rem;border-radius:50%;background:var(--color-accent-tint);color:var(--color-accent);font-weight:800;font-size:1.15rem;overflow:hidden}
+#classes-page .cls-coach-name{display:grid;line-height:1.3}
+#classes-page .cls-coach-name small{color:var(--color-text-muted);font-size:.82rem;font-weight:650}
+#classes-page .cls-coach-name strong{font-size:1.08rem;font-weight:800;color:var(--color-text)}
