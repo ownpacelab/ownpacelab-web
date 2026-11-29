@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=type-17">
+<link rel="stylesheet" href="./shell.css?v=operations-1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -186,8 +186,13 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
       <div id="operations-classes" hidden>
+        <section id="operations-queue" aria-labelledby="operations-queue-title" hidden>
+          <h2 id="operations-queue-title">오늘 수업</h2>
+          <p id="operations-queue-note" class="section-note" hidden></p>
+          <ul id="operations-sessions" class="operations-sessions"></ul>
+        </section>
         <section id="class-overview" class="operations-editor" hidden>
-          <div class="operations-list-heading"><h2>담당 클래스</h2><a class="cta" href="./create.html">클래스 개설</a></div>
+          <div class="operations-list-heading"><h2>담당 클래스</h2><a class="secondary-action" href="./create.html">클래스 개설</a></div>
           <ul id="season-overview" class="season-overview"></ul>
         </section>
         <section class="operations-editor" id="class-edit" hidden>
@@ -205,13 +210,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </section>
         <section class="operations-editor" id="season-detail" hidden>
           <a class="return-link" href="./manage.html?tab=classes"><span aria-hidden="true">‹</span> 담당 클래스</a>
-          <div class="workspace-heading">
-            <div><h2 id="season-class">클래스</h2><p id="workspace-venue" class="section-note"></p></div>
-            <a class="secondary-action" id="workspace-class-edit">클래스 정보 수정</a>
-          </div>
+          <h2 id="season-class">클래스</h2>
+          <p id="workspace-venue" class="section-note"></p>
           <div class="workspace-season-controls">
             <label id="workspace-season-label" hidden>시즌<select id="workspace-season"></select></label>
-            <a class="secondary-action" id="workspace-new-season">새 시즌 열기</a>
+            <a class="secondary-action" id="workspace-new-season">첫 시즌 열기</a>
           </div>
           <nav id="workspace-panels" class="letter-levels" aria-label="시즌 작업" hidden>
             <a id="workspace-attendance-tab">출석부</a>
@@ -221,10 +224,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <h3 id="season-detail-title">시즌 정보</h3>
             <div class="season-detail-actions">
               <a class="cta" id="season-attendance" hidden>출석부 열기</a>
-              <button type="button" id="season-share" class="secondary-action">자동 등록 링크 복사</button>
+
             </div>
-            <p class="section-note" id="season-action-status" role="status"></p>
-            <textarea id="season-share-fallback" aria-label="자동 등록 링크" rows="3" readonly hidden></textarea>
+            <p class="section-note" id="season-empty-note" hidden>아직 시즌이 없어요. 첫 시즌을 열면 출석과 모집을 관리할 수 있어요.</p>
             <iframe id="workspace-roster" title="현재 시즌 출석부" hidden></iframe>
           </section>
           <section id="workspace-settings">
@@ -244,6 +246,16 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <p id="reschedule-status" class="section-note" role="status"></p>
           </section>
           </section>
+          <details id="workspace-tools" class="workspace-tools">
+            <summary>클래스 관리</summary>
+            <div class="workspace-tool-actions">
+              <a class="secondary-action" id="workspace-class-edit">클래스 정보 수정</a>
+              <a class="secondary-action" id="workspace-add-season" hidden>새 시즌 열기</a>
+              <button type="button" id="season-share" class="secondary-action">자동 등록 링크 복사</button>
+            </div>
+            <p class="section-note" id="season-action-status" role="status"></p>
+            <textarea id="season-share-fallback" aria-label="자동 등록 링크" rows="3" readonly hidden></textarea>
+          </details>
         </section>
         <section class="operations-editor" id="recruitment-editor" hidden>
           <a class="return-link" id="back-to-season" href="./manage.html?tab=classes"><span aria-hidden="true">‹</span> 시즌 정보</a>
@@ -403,6 +415,35 @@ function recruitmentState(row,today) {
   if (today < row.opens_on) return '공개 예정';
   if (!row.closes_on) return '상시 모집';
   return today > row.closes_on ? '모집 마감' : '모집 중';
+}
+
+function showOperationsQueue(classes, seasons, sessions) {
+  const courses = new Map(classes.map(course => [course.id,course]));
+  const bySeason = new Map(seasons.map(season => [season.id,season]));
+  const now = Date.now();
+  const today = koreaDate.format(new Date(now));
+  const assigned = sessions.filter(row => courses.has(bySeason.get(row.season_id)?.class_id));
+  const todayRows = assigned.filter(row => koreaDate.format(new Date(row.starts_at)) === today);
+  const next = assigned.find(row => Date.parse(row.starts_at) > now);
+  const rows = todayRows.length ? todayRows : next ? [next] : [];
+  get('operations-queue-title').textContent = !todayRows.length && next ? '다음 수업' : '오늘 수업';
+  const note = get('operations-queue-note');
+  note.textContent = next ? '오늘 예정된 수업이 없어요.' : '예정된 수업이 없어요. 담당 클래스에서 일정을 확인할 수 있어요.';
+  note.hidden = todayRows.length > 0;
+  get('operations-sessions').replaceChildren(...rows.map(row => {
+    const season = bySeason.get(row.season_id);
+    const course = courses.get(season.class_id);
+    const item = document.createElement('li');
+    const info = document.createElement('div');
+    const action = textNode('a',todayRows.length ? '출석부 열기' : '회차 보기');
+    action.className = todayRows.length ? 'cta' : 'secondary-action';
+    action.href = sessionLink(row,true);
+    action.setAttribute('aria-label',course.name + ' ' + sessionDate.format(new Date(row.starts_at)) + ' ' + action.textContent);
+    info.append(textNode('h3',course.name),textNode('p',sessionDate.format(new Date(row.starts_at))),textNode('p',course.organization_name + ' · ' + season.name));
+    item.append(info,action);
+    return item;
+  }));
+  get('operations-queue').hidden = false;
 }
 
 function showSeasonOverview(classes, seasons, saved, sessions) {
@@ -917,7 +958,7 @@ async function setupRecruitmentEditor(classes) {
       get('workspace-venue').textContent = course.organization_name;
       get('season-detail-title').hidden = true;
       get('workspace-settings').hidden = true;
-      get('season-action-status').textContent = '아직 시즌이 없어요. 첫 시즌을 열면 출석과 모집을 관리할 수 있어요.';
+      get('season-empty-note').hidden = false;
       get('season-share').hidden = true;
       get('workspace-class-edit').href = './manage.html?' + new URLSearchParams({view:'edit-class',class_id:course.id});
       get('workspace-new-season').href = './create.html?class_id=' + encodeURIComponent(course.id);
@@ -935,6 +976,7 @@ async function setupRecruitmentEditor(classes) {
   if (!selectedSeasonId) {
     editor.hidden = true;
     get('class-overview').hidden = false;
+    showOperationsQueue(classes,seasons.data,sessions.data);
     showSeasonOverview(classes,seasons.data,saved,sessions.data);
     return;
   }

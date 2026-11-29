@@ -474,7 +474,7 @@ main :is(.related-class-link,.return-link,.review-jump){
 main .return-link{color:var(--muted);text-decoration:none}
 main .public-class-actions{gap:.55rem}
 main .next-class:not(.is-check-in),main #coach-panel .roster-counts{background:var(--surface-muted)}
-main :is(#going,#not-going,.attendance-choices button)[aria-pressed="true"]{
+main #going[aria-pressed="true"],main .attendance-choices button[data-choice="present"][aria-pressed="true"]{
   border-color:#a9c2b3;background:var(--positive-surface);color:var(--positive-ink)
 }
 main #not-going[aria-pressed="true"],main .attendance-choices button[data-choice="absent"][aria-pressed="true"],
@@ -490,3 +490,18 @@ main .attendance-choices button{min-height:var(--control-height);border-radius:v
 .letter-page main .timer-panel .controls .button:hover{background:#e8f5ef}
 
 main #season-detail #season-class{font-size:var(--text-title);line-height:1.2;letter-spacing:-.045em}
+
+#operations-queue{margin-block:1.25rem var(--section-gap)}
+#operations-queue h2{font-size:var(--text-section);line-height:1.32;letter-spacing:-.035em}
+.operations-sessions{display:grid;gap:.55rem;list-style:none;padding:0;margin:.65rem 0 0}
+.operations-sessions li{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.8rem;border:1px solid var(--line);border-radius:.75rem;background:var(--surface-muted)}
+.operations-sessions h3{margin:0;font-size:var(--text-item);overflow-wrap:anywhere}
+.operations-sessions p{margin:.15rem 0 0;color:var(--muted);font-size:var(--text-meta);overflow-wrap:anywhere}
+.operations-sessions a{flex:none}
+.workspace-tools{margin-top:1rem;border-top:1px solid var(--line)}
+.workspace-tools summary{padding:.7rem 0;cursor:pointer;color:var(--muted);font-weight:700}
+.workspace-tool-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+#season-action-status:empty{display:none}
+@media(max-width:360px){
+  .operations-sessions li{align-items:flex-start;flex-direction:column}
+}
