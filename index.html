@@ -31,8 +31,8 @@ try {
   pilotReturn = sessionStorage.getItem('ownpace-pilot-return');
   sessionStorage.removeItem('ownpace-pilot-return');
 } catch {}
-if (!['home', 'pilot', 'create', 'manage', 'account'].includes(destination)) destination = 'home';
-const next = new URL('../first-letter/' + destination + '.html', page);
+if (!['home', 'pilot', 'create', 'manage', 'account', 'letter'].includes(destination)) destination = 'home';
+const next = new URL(destination === 'letter' ? '../first-letter/?page=letter&letter=straight-week-1' : '../first-letter/' + destination + '.html', page);
 if (destination === 'pilot' && pilotReturn) {
   const context = new URLSearchParams(pilotReturn);
   const invite = context.get('invite');
