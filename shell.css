@@ -159,7 +159,7 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 
 .site-footer .mobile-nav{display:none}
 @media(max-width:44rem){
-  body:has(.mobile-nav){padding-bottom:calc(3.8rem + env(safe-area-inset-bottom))}
+  body:has(.mobile-nav:not([hidden])){padding-bottom:calc(3.8rem + env(safe-area-inset-bottom))}
   .site-footer .mobile-nav{position:fixed;display:flex;justify-content:space-evenly;gap:0;z-index:3;inset:auto 0 0;padding:.25rem .5rem calc(.25rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
   .mobile-nav a{justify-content:center;min-width:0;min-height:2.85rem;flex:1;color:#526074;font-size:.84rem;text-decoration:none}
   .mobile-nav a[aria-current="page"]{color:#172033;font-weight:800;text-decoration:underline;text-underline-offset:.35em}
@@ -186,7 +186,7 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .letter-page .reading .lead{max-width:34rem;line-height:1.65}
 .letter-page .reading-copy h2{margin-top:1.9rem;margin-bottom:.65rem}
 @media(max-width:44rem){
-  body:has(.mobile-nav){padding-bottom:calc(5.2rem + env(safe-area-inset-bottom))}
+  body:has(.mobile-nav:not([hidden])){padding-bottom:calc(5.2rem + env(safe-area-inset-bottom))}
   .site-footer .mobile-nav{inset:auto .75rem max(.55rem,env(safe-area-inset-bottom));padding:.2rem .35rem;border:1px solid var(--line);border-radius:1rem;box-shadow:0 .45rem 1.6rem #1720331a}
   .mobile-nav a{display:flex;flex-direction:column;gap:.12rem;min-height:3.15rem;border-radius:.7rem;padding:.22rem .15rem;font-size:.74rem}
   .mobile-nav a[aria-current="page"]{text-decoration:none;background:#f1f3f6}
@@ -278,4 +278,18 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .attendance-choices{display:flex;flex-wrap:wrap;gap:.2rem}
 .attendance-choices button{min-height:2.75rem;padding:.25rem .35rem;font-size:.82rem}
 #connect-student input[type="text"],#connect-student input,.recruitment-form input[type="url"]{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
-@media(max-width:44rem){body:has(.mobile-nav) .site-header #menu{display:none}}
+@media(max-width:44rem){body:has(.mobile-nav:not([hidden])) .site-header #menu{display:none}}
+
+.operations-list-heading{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.operations-list-heading h2,.operations-editor h2{font-size:1.2rem}
+.operations-list-heading .cta{flex:none}
+#recruitment-title{overflow-wrap:anywhere}
+.recruitment-destination{min-width:0;max-width:none;justify-self:start}
+.recruitment-destination small{display:block;width:auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.recruitment-apply{width:max-content;max-width:100%;white-space:nowrap;gap:.35rem;flex-wrap:nowrap}
+.recruitment-apply span{flex:none}
+@media(max-width:39rem){
+  .recruitment-list li{grid-template-columns:minmax(0,1fr);gap:.45rem}
+  .recruitment-dates,.recruitment-destination,.recruitment-apply{grid-column:auto;grid-row:auto}
+  .recruitment-destination{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .75rem}
+}
