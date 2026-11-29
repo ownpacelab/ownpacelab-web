@@ -52,6 +52,7 @@ jobs:
           cp review-letter-source/pilot.html site/preview/first-letter/pilot.html
           cp review-letter-source/home.html site/preview/first-letter/home.html
           cp review-letter-source/shell.css site/preview/first-letter/shell.css
+          cp review-letter-source/letter-header.js site/preview/first-letter/letter-header.js
           for page in classes letters account manage create; do
             cp review-letter-source/home.html "site/preview/first-letter/${page}.html"
           done
@@ -70,9 +71,13 @@ jobs:
           letter = root / 'index.html'
           content = letter.read_text()
           header = re.search(r'<header class="site-header">.*?</header>', shell, re.S).group()
-          header = re.sub(r'<button id="login"[^>]*>.*?</button>', '<a class="login" href="./account.html">마이페이지</a>', header, flags=re.S)
           header = re.sub(r'  <details id="account".*?</details>\n', '', header, flags=re.S)
+          header = header.replace('</header>', '<a id="letter-profile" class="login" href="./account.html" hidden>마이페이지</a></header>')
           content = re.sub(r'<header>.*?</header>', lambda _: header, content, count=1, flags=re.S)
+          config = re.search(r"createClient\('([^']+)','([^']+)'", shell)
+          auth = '<p id="letter-auth-status" role="status"></p><script src="../kakao/supabase.js"></script>'
+          auth += '<script src="./letter-header.js" data-url="' + config[1] + '" data-key="' + config[2] + '"></script>'
+          content = content.replace('</body>', auth + '</body>', 1)
           content = content.replace('</head>', '<link rel="stylesheet" href="./shell.css">\n</head>', 1)
           content = content.replace('<body>', '<body class="letter-page">', 1)
           content = content.replace('class="back" href="./home.html">홈으로', 'class="back" href="./letters.html">복습 레터 목록')
