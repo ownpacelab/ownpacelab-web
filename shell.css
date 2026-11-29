@@ -375,3 +375,26 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .attendance-table tr:last-child :is(td,th){border-bottom:0}
 .attendance-choices button{border-color:var(--control-border);color:var(--ink);white-space:nowrap}
 #roster .roster-reason{font-weight:400}
+
+#season-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.8rem}
+#season-overview > li{padding:0;border:0}
+.season-overview .managed-class-card{display:grid;gap:.25rem;padding:1rem;border:1px solid var(--line);border-radius:.75rem;color:var(--ink);text-decoration:none;background:#fff}
+.managed-class-card:hover{background:#f7f8fa}
+.managed-class-card h3{font-size:1.15rem}
+.managed-class-card p,.managed-class-card small{font-size:.87rem;color:var(--muted)}
+.managed-season-chip{justify-self:start;max-width:100%;margin:.35rem 0 .4rem;padding:.15rem .45rem;border-radius:.35rem;background:#edf2ef;color:#355448;font-size:.83rem;overflow-wrap:anywhere}
+#workspace-season-label{display:grid;gap:.25rem;margin:.35rem 0 1rem;font-weight:700}
+#workspace-season{width:100%;max-width:24rem;min-width:0;min-height:2.75rem;padding:.4rem;border:1px solid var(--control-border);font:inherit}
+.public-class-detail{max-width:48rem;margin-inline:auto}
+.public-class-intro{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.public-class-intro:has(img){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.public-class-intro img{width:100%;aspect-ratio:4/5;object-fit:contain;border-radius:.8rem;background:#eef1f5}
+#classes-page .public-class-intro h1{margin:.25rem 0 .4rem;overflow-wrap:anywhere}
+.public-class-intro dl{margin:.8rem 0}
+.public-class-intro dl div{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:.45rem;padding:.35rem 0}
+.public-class-intro dt{color:var(--muted)}
+.public-class-intro dd{margin:0;overflow-wrap:anywhere}
+.public-class-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+.public-class-description{margin:1.5rem 0;padding:1rem 0;border-top:1px solid var(--line)}
+.public-class-description p{margin-top:.55rem;white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:38rem){.public-class-intro:has(img){grid-template-columns:minmax(0,1fr)}}
