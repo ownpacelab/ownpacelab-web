@@ -161,8 +161,14 @@ async function showAccount() {
   const courses = new Map(sessions.map(row => [row.course.id, row.course]));
   get('course').replaceChildren(...Array.from(courses.values(), course => new Option(course.name, course.id)));
   get('course-filter').hidden = courses.size < 2;
+  const sessionId = page.searchParams.get('session_id');
+  const exact = sessions.find(row => row.id === sessionId);
+  if (sessionId && !exact) {
+    get('notice').replaceChildren('이 회차를 열 수 없어요. ', Object.assign(element('a','수업 목록으로'),{href:coachView ? './manage.html' : './pilot.html'}));
+    return;
+  }
   const requested = sessions.filter(row => row.course.id === page.searchParams.get('class_id'));
-  const initial = sessions.find(row => row.id === active?.id) || nearestSession(requested.length ? requested : sessions);
+  const initial = sessions.find(row => row.id === active?.id) || exact || nearestSession(requested.length ? requested : sessions);
   get('course').value = initial.course.id;
   showMonths(initial);
   get('session-panel').hidden = false;
@@ -296,6 +302,12 @@ try {
     get('login').disabled = true;
     try {
       sessionStorage.setItem('ownpace-login-return', 'pilot');
+      const context = new URLSearchParams();
+      if (coachView) context.set('view','coach');
+      for (const key of ['session_id','class_id']) {
+        if (page.searchParams.has(key)) context.set(key,page.searchParams.get(key));
+      }
+      sessionStorage.setItem('ownpace-pilot-return',context.toString());
       await data(db.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:new URL('../kakao/?page=letter',page).href,queryParams:{scope:'profile_nickname'}}}));
     } catch {
       try { sessionStorage.removeItem('ownpace-login-return'); } catch {}
