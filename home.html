@@ -55,14 +55,23 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
 #class-form input {min-height:2.8rem;inline-size:100%;min-width:0;font:inherit;color:var(--ink);background:#fffaf0;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem}
 .schedule-fields {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
 #class-form button {justify-self:start;border:0}
-.hero h1{font-family:Montserrat,"Noto Sans KR",system-ui,sans-serif;font-weight:700;letter-spacing:-.055em;max-width:15ch}
+.hero h1{font-family:"Source Serif 4",Georgia,serif;font-weight:700;letter-spacing:-.04em;max-width:15ch}
 .hero {padding:clamp(3.5rem,10vw,6rem) 0 2.5rem}
 .hero .cta {border-radius:1.5rem}
 #manage-page>.cta{margin-top:1rem}
 body{font-family:"Noto Sans KR",system-ui,sans-serif}
+.weekdays{border:0;padding:0;margin:0}
+.weekdays legend{font-weight:700;margin-bottom:.35rem}
+.weekdays div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem}
+#class-form .weekdays label{position:relative;display:block}
+#class-form .weekdays input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.weekdays span{display:grid;place-items:center;min-height:2.75rem;border:1px solid var(--line);border-radius:.35rem}
+.weekdays input:checked + span{background:var(--green);color:#fff;border-color:var(--green)}
+.weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
+#class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
 <link rel="stylesheet" href="./shell.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
 <header class="site-header">
@@ -79,8 +88,13 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <a class="brand" href="./home.html">오운랩</a>
   <button id="login" class="login" type="button">카카오 로그인</button>
   <details id="account" class="menu account-menu" hidden>
-    <summary>내 계정</summary>
-    <nav aria-label="계정 메뉴"><a href="./account.html">마이페이지</a><button id="header-logout" type="button">로그아웃</button></nav>
+    <summary aria-label="내 계정"><span class="profile-initial" id="profile-initial" aria-hidden="true">O</span></summary>
+    <nav aria-label="계정 메뉴">
+      <a class="profile-overview" href="./account.html"><strong id="profile-name">오운랩 회원</strong><span>마이페이지</span></a>
+      <a id="profile-classes" href="./pilot.html" hidden>내 수업</a>
+      <a id="profile-manage" href="./manage.html" hidden>수업 운영</a>
+      <button id="header-logout" type="button">로그아웃</button>
+    </nav>
   </details>
 </header>
 <main>
@@ -131,7 +145,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <h1>새 클래스 개설</h1>
     <p id="creation-status" class="section-note">담당 강사 계정으로 로그인하면 개설할 수 있어요.</p>
     <section id="creation" class="section" hidden>
-      <p class="section-note">클래스와 첫 시즌, 첫 수업을 함께 만들어요. 개설한 클래스는 강사 운영 화면에 표시돼요.</p>
+      <p class="section-note">클래스와 첫 시즌의 수업 일정을 함께 만들어요. 개설한 클래스는 강사 운영 화면에 표시돼요.</p>
       <form id="class-form">
         <label>기관 또는 운영 장소<input name="organization" required maxlength="80" placeholder="예: 오운랩 자체 수업"></label>
         <label>클래스 이름<input name="name" required maxlength="80" placeholder="예: 저녁 복싱 기초반"></label>
@@ -140,7 +154,14 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label>첫 수업 날짜<input type="date" name="date" required></label>
           <label>시작 시간<input type="time" name="time" required></label>
         </div>
-        <p class="muted">한국 시간 기준이에요. 출석은 수업 시작부터 15분 동안 열려요.</p>
+        <fieldset class="weekdays">
+          <legend>수업 요일</legend>
+          <div><label><input type="checkbox" name="weekday" value="1"><span>월</span></label><label><input type="checkbox" name="weekday" value="2"><span>화</span></label><label><input type="checkbox" name="weekday" value="3"><span>수</span></label><label><input type="checkbox" name="weekday" value="4"><span>목</span></label><label><input type="checkbox" name="weekday" value="5"><span>금</span></label><label><input type="checkbox" name="weekday" value="6"><span>토</span></label><label><input type="checkbox" name="weekday" value="7"><span>일</span></label></div>
+          <p class="muted">주 2회라면 요일을 두 개 선택하세요. 첫 수업 날짜의 요일은 포함해주세요.</p>
+        </fieldset>
+        <label>시즌 기간<select name="months"><option value="1">1개월</option><option value="2">2개월</option><option value="3" selected>3개월</option><option value="4">4개월</option><option value="5">5개월</option><option value="6">6개월</option></select></label>
+        <p id="schedule-summary" class="muted" aria-live="polite"></p>
+        <p class="muted">매회 시작 시간은 같아요. 출석은 수업 시작부터 15분 동안 열려요.</p>
         <button class="cta" id="save-class" type="submit">클래스 개설</button>
         <p id="create-status" role="status"></p>
         <a id="new-class-link" hidden>개설한 클래스 열기</a>
@@ -195,6 +216,9 @@ try {
   get('account').hidden = !user;
   get('logout').hidden = !user;
   if (user) {
+    const nickname = user.user_metadata?.full_name || user.user_metadata?.name || '오운랩 회원';
+    get('profile-name').textContent = nickname;
+    get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
     const [classes, sessions] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id'),
@@ -205,8 +229,8 @@ try {
     } else {
       const staff = classes.data.some(row => row.coach_id === user.id);
       const registered = classes.data.length > 0;
-      get('staff-link').hidden = get('manage').hidden = !staff;
-      get('my-class-link').hidden = get('open-class').hidden = !registered;
+      get('profile-manage').hidden = get('staff-link').hidden = get('manage').hidden = !staff;
+      get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = !registered;
       get('manage-status').hidden = staff;
       get('creation').hidden = !staff;
       get('creation-status').hidden = staff;
@@ -227,13 +251,24 @@ try {
   }
   const form = get('class-form');
   let requestId;
+  form.addEventListener('input', () => {
+    const fields = new FormData(form);
+    const count = fields.getAll('weekday').length;
+    get('schedule-summary').textContent = count ? '주 ' + count + '회, ' + fields.get('months') + '개월 과정' : '';
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const fields = new FormData(form);
     const starts = new Date(fields.get('date') + 'T' + fields.get('time') + ':00+09:00');
     const result = get('create-status');
+    const weekdays = fields.getAll('weekday').map(Number);
     if (!Number.isFinite(starts.getTime()) || starts.getTime() <= Date.now()) {
       result.textContent = '첫 수업은 앞으로 열릴 날짜와 시간으로 선택해주세요.';
+      return;
+    }
+    const startDay = new Date(fields.get('date') + 'T12:00:00Z').getUTCDay() || 7;
+    if (!weekdays.includes(startDay)) {
+      result.textContent = '첫 수업 날짜와 같은 요일을 수업 요일에 포함해주세요.';
       return;
     }
     const button = get('save-class');
@@ -241,16 +276,18 @@ try {
     button.disabled = true;
     try {
       requestId ??= crypto.randomUUID();
-      const {data, error} = await db.rpc('pilot_open_class', {
+      const {data, error} = await db.rpc('pilot_open_class_schedule', {
         p_request:requestId, p_organization:fields.get('organization'), p_name:fields.get('name'),
-        p_season:fields.get('season'), p_starts_at:starts.toISOString()
+        p_season:fields.get('season'), p_starts_at:starts.toISOString(),
+        p_weekdays:weekdays, p_months:Number(fields.get('months'))
       });
       if (error) throw error;
       const link = get('new-class-link');
       link.href = './pilot.html?class_id=' + encodeURIComponent(data);
       link.hidden = false;
-      result.textContent = '클래스와 첫 회차를 개설했어요.';
+      result.textContent = '클래스와 주간 수업 일정을 만들었어요.';
       form.reset();
+      get('schedule-summary').textContent = '';
       requestId = undefined;
     } catch {
       result.textContent = '클래스를 개설하지 못했어요. 입력값과 강사 권한을 확인해주세요.';
