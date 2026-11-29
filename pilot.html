@@ -32,7 +32,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=class-detail-13">
+<link rel="stylesheet" href="./shell.css?v=class-workspace-14">
 </head>
 <body>
 <!-- site-header -->
@@ -100,6 +100,8 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 const get = id => document.getElementById(id);
 const page = new URL(location.href);
 const coachView = page.searchParams.get('view') === 'coach';
+const embedded = coachView && page.searchParams.get('embed') === 'attendance' && window.parent !== window;
+if (embedded) document.body.dataset.embedded = 'attendance';
 const selectedSeason = page.searchParams.get('season_id');
 const invitedSeason = coachView ? null : selectedSeason;
 let inviteToken = new URLSearchParams(page.hash.slice(1)).get('invite');
