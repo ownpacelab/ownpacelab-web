@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=practice-6">
+<link rel="stylesheet" href="./shell.css?v=quick-join-7">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -220,7 +220,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
   </div>
   <div id="create-page" class="page" hidden>
-    <a id="create-back" href="./manage.html?tab=classes" hidden>‹ 클래스 관리</a>
+    <a class="return-link" id="create-back" href="./manage.html?tab=classes" hidden><span aria-hidden="true">‹</span> 클래스 관리</a>
     <h1 id="create-heading" hidden>새 클래스 개설</h1>
     <p id="creation-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <section id="creation" class="section" hidden>
@@ -339,7 +339,7 @@ function previousSeasonSchedule(course, seasons, sessions) {
   copy.textContent = previous.name + ' 시즌의 ' + (previous.schedule_months ? '요일, 시간, 기간' : '요일과 시간') + '을 가져왔어요. 새 시작일을 선택하고 일정을 확인해주세요.';
 }
 
-function showSeasonOverview(classes, seasons, saved) {
+function showSeasonOverview(classes, seasons, saved, sessions) {
   const today = koreaDate.format(new Date());
   get('season-overview').replaceChildren(...classes.map(course => {
     const li = document.createElement('li');
@@ -358,7 +358,25 @@ function showSeasonOverview(classes, seasons, saved) {
       const item = document.createElement('li');
       const edit = textNode('a',season.name);
       edit.href = './manage.html?tab=classes&season_id=' + encodeURIComponent(season.id) + '#recruitment-form';
-      item.append(edit,textNode('span',status));
+      const planned = sessions.filter(row => row.season_id === season.id);
+      const info = document.createElement('div');
+      info.append(textNode('strong',season.name));
+      if (planned.length) {
+        info.append(textNode('p',listingDate.format(new Date(planned[0].starts_at)) +
+          (planned.length > 1 ? ' ~ ' + listingDate.format(new Date(planned.at(-1).starts_at)) : '') + ' / ' + planned.length + '회'));
+      } else {
+        info.append(textNode('p','등록된 회차 없음'));
+      }
+      const controls = document.createElement('div');
+      controls.className = 'season-controls';
+      edit.textContent = '모집 수정';
+      controls.append(textNode('span',status),edit);
+      if (planned.length) {
+        const attendance = textNode('a','회차 보기');
+        attendance.href = sessionLink(planned[0],true);
+        controls.append(attendance);
+      }
+      item.append(info,controls);
       list.append(item);
     }
     li.append(list);
@@ -415,7 +433,13 @@ function showRecentReview(rows, courses, now) {
   }
 }
 
+let memberTaskTimer;
+let memberTaskRevision = 0;
 async function showMemberTask(rows, courses, id) {
+  clearTimeout(memberTaskTimer);
+  const revision = ++memberTaskRevision;
+  get('task-status').textContent = '';
+  get('member-home').classList.remove('is-check-in');
   const now = Date.now();
   showRecentReview(rows,courses,now);
   const next = rows.find(row => courses.has(row.season_id) && Date.parse(row.check_in_closes_at) > now);
@@ -429,17 +453,22 @@ async function showMemberTask(rows, courses, id) {
     return;
   }
   const before = Date.parse(next.starts_at) > now;
+  const boundary = Date.parse(before ? next.starts_at : next.check_in_closes_at);
+  memberTaskTimer = setTimeout(() => showMemberTask(rows,courses,id),Math.min(2147483647,Math.max(0,boundary - Date.now())));
+  get('member-home').classList.toggle('is-check-in',!before);
+  if (!before) get('task-status').textContent = '지금 출석할 수 있어요.';
   task.textContent = before ? '참석 여부 답하기' : '출석하러 가기';
   try {
     const {data:record,error} = await db.from('pilot_attendance').select('rsvp,status').eq('session_id',next.id).eq('student_id',id).maybeSingle();
-    if (error || !record) return;
-    let status = '';
+    if (revision !== memberTaskRevision || error || !record) return;
+    let status = before ? '' : '지금 출석할 수 있어요.';
     if (before && ['yes','no'].includes(record.rsvp)) {
       status = record.rsvp === 'yes' ? '참석 예정' : '불참 예정';
       task.textContent = '응답 확인·변경';
     } else if (record.status === 'present' || record.status === 'absent') {
       status = record.status === 'present' ? '출석 완료' : '결석으로 기록됨';
       task.textContent = '출석 기록 보기';
+      get('member-home').classList.remove('is-check-in');
     }
     get('task-status').textContent = status;
   } catch {
@@ -546,7 +575,7 @@ async function setupRecruitmentEditor(classes) {
   const byClass = new Map(classes.map(row => [row.id,row]));
   const choices = new Map();
   const saved = new Map(listings.data.map(row => [row.season_id,row]));
-  showSeasonOverview(classes,seasons.data,saved);
+  showSeasonOverview(classes,seasons.data,saved,sessions.data);
   const first = new Map();
   for (const row of sessions.data) if (!first.has(row.season_id)) first.set(row.season_id,row.starts_at);
   for (const row of seasons.data) {
@@ -606,7 +635,7 @@ async function setupRecruitmentEditor(classes) {
       const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url,track,audience,application_label').single();
       if (error) throw error;
       saved.set(data.season_id,data);
-      showSeasonOverview(classes,seasons.data,saved);
+      showSeasonOverview(classes,seasons.data,saved,sessions.data);
       showSavedState(data);
       status.replaceChildren('모집 설정을 저장했어요. ');
       const link = textNode('a','신청 가능한 클래스 보기');
