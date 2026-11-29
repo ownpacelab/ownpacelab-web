@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=role-nav-4">
+<link rel="stylesheet" href="./shell.css?v=editorial-5">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -99,18 +99,20 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 </header>
 <main>
   <div id="home-page" hidden>
-    <nav class="home-shortcuts" aria-label="홈 바로가기">
-      <a href="./classes.html"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span>클래스</a>
-      <a href="./letters.html?level=basics"><span class="shortcut-icon shortcut-letter" aria-hidden="true"></span>복습 레터</a>
-      <a id="home-my-classes" href="./pilot.html" hidden><span class="shortcut-icon shortcut-check" aria-hidden="true"></span>내 수업</a>
-    </nav>
     <section class="next-class" id="member-home" aria-label="내 수업" hidden>
       <div><strong id="task-title">내 수업</strong><p id="task-detail"></p></div>
       <a id="task-action" class="cta" href="./pilot.html">내 수업 열기</a>
     </section>
+    <section class="class-discovery" aria-labelledby="class-discovery-title">
+      <h1 id="class-discovery-title">복싱 클래스</h1>
+      <nav aria-label="과정별 수업" class="class-choices">
+        <a href="./classes.html?level=basics"><span>기본기</span><strong>호신복싱</strong><span aria-hidden="true">↗</span></a>
+        <a href="./classes.html?level=intermediate"><span>중급</span><strong>준코너</strong><span aria-hidden="true">↗</span></a>
+      </nav>
+    </section>
     <section class="recruitment-section" aria-labelledby="home-recruitment-heading">
       <div class="discovery-heading">
-        <h1 id="home-recruitment-heading">모집 중인 클래스</h1>
+        <h2 id="home-recruitment-heading">모집 중인 수업</h2>
         <a id="more-recruitment" href="./classes.html" hidden>전체 보기 <span aria-hidden="true">›</span></a>
       </div>
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
@@ -121,10 +123,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <h2 id="home-letter-heading">복습 레터</h2>
         <a href="./letters.html?level=basics">전체 보기 <span aria-hidden="true">›</span></a>
       </div>
-      <div class="letter-tracks">
-        <a class="letter-track" href="./letters.html?level=basics"><div><strong>기본기</strong><span>호신복싱</span></div><span aria-hidden="true">›</span></a>
-        <a class="letter-track" href="./letters.html?level=intermediate"><div><strong>중급</strong><span>준코너</span></div><span aria-hidden="true">›</span></a>
-      </div>
+      <a class="letter-entry home-letter-entry" href="./?page=letter">
+        <span>호신복싱 / 1주차 스트레이트 위크</span>
+        <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
+        <p>풋워크부터 백스텝까지, 펀치 뒤에도 균형을 지키는 연습.</p>
+      </a>
     </section>
   </div>
   <div id="classes-page" class="page" hidden>
@@ -250,10 +253,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <strong>OWN PACE LAB</strong>
   <nav aria-label="오운랩 정보"><a href="mailto:ownpacelab@gmail.com">문의</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
   <nav class="mobile-nav" aria-label="하단 메뉴">
-    <a href="./home.html" data-nav="home">홈</a>
-    <a href="./classes.html" data-nav="classes">클래스</a>
-    <a href="./letters.html?level=basics" data-nav="letters">복습 레터</a>
-    <a id="mobile-my-classes" href="./pilot.html" data-nav="pilot" hidden>내 수업</a>
+    <a href="./home.html" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
+    <a href="./classes.html" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
+    <a href="./letters.html?level=basics" data-nav="letters"><span class="shortcut-icon shortcut-letter" aria-hidden="true"></span><span>복습 레터</span></a>
+    <a id="mobile-my-classes" href="./pilot.html" data-nav="pilot" hidden><span class="shortcut-icon shortcut-check" aria-hidden="true"></span><span>내 수업</span></a>
   </nav>
 </footer>
 <script src="../kakao/supabase.js"></script>
@@ -491,7 +494,7 @@ try {
       const registered = enrolledSeasons.size > 0;
       get('manage-heading').hidden = get('create-heading').hidden = get('create-back').hidden = !staff;
       get('profile-manage').hidden = get('staff-link').hidden = get('manage').hidden = !staff;
-      get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('home-my-classes').hidden = get('mobile-my-classes').hidden = !registered;
+      get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
       get('manage-status').hidden = staff;
       if (staff && route === 'manage' && managingClasses) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
       get('creation').hidden = !staff;
