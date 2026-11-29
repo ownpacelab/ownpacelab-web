@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=manage-2">
+<link rel="stylesheet" href="./shell.css?v=operations-3">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -183,24 +183,29 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <h1 id="manage-heading" hidden>수업 운영</h1>
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
+      <nav id="operations-navigation" class="letter-levels" aria-label="운영 메뉴" hidden>
+        <a id="operations-classes-link" href="./manage.html">수업 운영</a>
+        <a id="operations-waitlist-link" href="./manage.html?tab=waitlist" hidden>오픈 대기</a>
+      </nav>
       <div id="operations-classes" hidden>
         <section id="operations-queue" aria-labelledby="operations-queue-title" hidden>
           <h2 id="operations-queue-title">오늘 수업</h2>
           <p id="operations-queue-note" class="section-note" hidden></p>
           <ul id="operations-sessions" class="operations-sessions"></ul>
         </section>
-        <details id="waitlist-operations" class="workspace-tools" hidden>
-          <summary>오픈 대기 신청</summary>
+        <section id="waitlist-operations" aria-labelledby="waitlist-heading" hidden>
+          <h2 id="waitlist-heading">오픈 대기 신청</h2>
           <p id="waitlist-operations-status" class="section-note" role="status"></p>
           <ul id="waitlist-operations-list" class="program-group-list"></ul>
-        </details>
+        </section>
         <section id="class-overview" class="operations-editor" hidden>
           <div class="operations-list-heading"><h2>담당 클래스</h2><a class="secondary-action" href="./create.html">클래스 개설</a></div>
           <ul id="season-overview" class="season-overview"></ul>
-          <details id="legacy-classes" class="workspace-tools" hidden>
-            <summary>기존 테스트 클래스</summary>
-            <ul id="legacy-class-list" class="season-overview"></ul>
-          </details>
+          <a id="legacy-classes-link" class="return-link" href="./manage.html?tab=tests" hidden>테스트 클래스 보기</a>
+        </section>
+        <section id="legacy-classes" hidden>
+          <h2>테스트 클래스</h2>
+          <ul id="legacy-class-list" class="season-overview"></ul>
         </section>
         <section class="operations-editor" id="class-edit" hidden>
           <a class="return-link" id="class-edit-return" href="./manage.html?tab=classes">‹ 담당 클래스</a>
@@ -476,7 +481,10 @@ function showSeasonOverview(classes, seasons, saved, sessions) {
   }
   get('season-overview').replaceChildren(...currentClasses);
   get('legacy-class-list').replaceChildren(...testClasses);
-  get('legacy-classes').hidden = !testClasses.length;
+  const showTests = params.get('tab') === 'tests' && testClasses.length > 0;
+  get('legacy-classes-link').hidden = !testClasses.length;
+  get('legacy-classes').hidden = !showTests;
+  get('class-overview').hidden = showTests;
 }
 
 
@@ -921,31 +929,24 @@ async function setupWaitlist(user) {
   });
 }
 
-function setupWaitlistOperations(courses) {
-  if (!courses.some(course => programForListing(course)?.waitlist)) return;
-  const panel = get('waitlist-operations');
-  panel.hidden = false;
-  panel.addEventListener('toggle', async () => {
-    if (!panel.open) return;
-    const status = get('waitlist-operations-status');
-    status.textContent = '신청을 불러오는 중이에요.';
-    const list = get('waitlist-operations-list');
-    list.replaceChildren();
-    const {data,error} = await db.from('class_waitlist')
-      .select('program,region,time_preference,display_name,created_at')
-      .order('created_at',{ascending:false}).limit(100);
-    if (error) {
-      status.textContent = '대기 신청을 불러오지 못했어요.';
-      return;
-    }
-    status.textContent = data.length ? '최근 신청 ' + data.length + '건' : '아직 대기 신청이 없어요.';
-    list.replaceChildren(...data.map(row => {
-      const entry = document.createElement('li');
-      entry.append(textNode('h3',programs.find(item => item.id === row.program).name),
-        textNode('p',row.region + ' · ' + row.time_preference),textNode('p',row.display_name));
-      return entry;
-    }));
-  });
+async function showWaitlistOperations() {
+  get('waitlist-operations').hidden = false;
+  const status = get('waitlist-operations-status');
+  status.textContent = '신청을 불러오는 중이에요.';
+  const {data,error} = await db.from('class_waitlist')
+    .select('program,region,time_preference,display_name,created_at')
+    .order('created_at',{ascending:false}).limit(100);
+  if (error) {
+    status.textContent = '대기 신청을 불러오지 못했어요.';
+    return;
+  }
+  status.textContent = data.length ? '최근 신청 ' + data.length + '건' : '아직 대기 신청이 없어요.';
+  get('waitlist-operations-list').replaceChildren(...data.map(row => {
+    const entry = document.createElement('li');
+    entry.append(textNode('h3',programs.find(item => item.id === row.program).name),
+      textNode('p',row.region + ' · ' + row.time_preference),textNode('p',row.display_name));
+    return entry;
+  }));
 }
 
 function showProgramGroups(rows) {
@@ -1024,7 +1025,7 @@ async function showRecruitment(url, key) {
     showProgramGroups(data.filter(row => programForListing(row) === program));
     return;
   }
-  data = data.filter(programForListing);
+  data = data.filter(row => !isTestClass({name:row.title,organization_name:row.venue}));
   status.hidden = data.length > 0;
   status.textContent = listingId ? '이 수업의 모집이 끝났거나 공개되지 않았어요.' : '지금 신청할 수 있는 클래스가 없어요.';
   if (!data.length && route === 'classes') {
@@ -1041,7 +1042,8 @@ async function showRecruitment(url, key) {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.className = 'recruitment-card';
-    link.href = classPage(programForListing(row));
+    const parent = programForListing(row);
+    link.href = parent ? classPage(parent) : './classes.html?' + new URLSearchParams({listing:row.season_id});
     link.setAttribute('aria-label',row.title + ' 수업 상세 보기');
     const media = document.createElement('div');
     media.className = 'recruitment-media';
@@ -1136,6 +1138,19 @@ async function setupRecruitmentEditor(classes) {
     setupClassEditor(classes.find(row => row.id === params.get('class_id')));
     return;
   }
+  if (!classWorkspace && !selectedSeasonId) {
+    const canViewWaitlist = classes.some(course => programForListing(course)?.waitlist);
+    const viewingWaitlist = params.get('tab') === 'waitlist' && canViewWaitlist;
+    get('operations-navigation').hidden = false;
+    get('operations-waitlist-link').hidden = !canViewWaitlist;
+    get(viewingWaitlist ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
+    if (viewingWaitlist) {
+      get('manage-heading').textContent = '모집 관리';
+      document.title = '오픈 대기 | 오운랩';
+      await showWaitlistOperations();
+      return;
+    }
+  }
   const editor = get('recruitment-editor');
   const form = get('recruitment-form');
   const status = get('recruitment-result');
@@ -1186,10 +1201,8 @@ async function setupRecruitmentEditor(classes) {
   }
   if (!selectedSeasonId) {
     editor.hidden = true;
-    get('class-overview').hidden = false;
-    setupWaitlistOperations(classes);
-    showOperationsQueue(classes,seasons.data,sessions.data);
     showSeasonOverview(classes,seasons.data,saved,sessions.data);
+    if (get('legacy-classes').hidden) showOperationsQueue(classes,seasons.data,sessions.data);
     return;
   }
   const selected = seasons.data.find(row => row.id === selectedSeasonId);
