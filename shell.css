@@ -1633,6 +1633,43 @@ main #home-page .level-card .level-card-link{margin-top:.35rem;text-decoration:u
 /* Waitlist */
 main #home-page .level-cards a.level-card,main #home-page .level-cards a.level-card:hover{border-top:0;padding-top:.25rem}
 main #home-page .home-carousel > li:not(.has-photo) .home-class-card{aspect-ratio:auto;min-height:15rem}
+
+/* Operations dashboard (manage): next class, recruitment summary, my classes. Plain rules, no boxes. */
+#manage-page .ops-next{margin-block:1rem var(--section-gap)}
+#manage-page .ops-sessions{list-style:none;margin:.75rem 0 0;padding:0;border-bottom:1px solid var(--color-border)}
+#manage-page .ops-session{display:grid;gap:.2rem;padding:1.1rem 0 1.25rem;border-top:1px solid var(--color-border)}
+#manage-page .ops-session h3{font-size:clamp(1.25rem,3.6vw,1.5rem);line-height:1.35;letter-spacing:-.03em;overflow-wrap:anywhere}
+#manage-page .ops-session-time{font-size:1.05rem;font-weight:700;color:var(--color-text)}
+#manage-page .ops-session-place{color:var(--color-text-muted);font-size:.92rem}
+#manage-page .ops-session-count{margin-top:.35rem;color:var(--color-accent);font-weight:700;font-size:.95rem}
+#manage-page .ops-session-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
+#manage-page .ops-session-actions .ui-button{min-height:48px}
+#manage-page #operations-share-status:empty{display:none}
+#manage-page #operations-share-status{margin-top:.75rem}
+#manage-page .ops-share-fallback{width:100%;margin-top:.5rem;padding:.6rem;font:inherit;font-size:.88rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:#fff}
+#manage-page .ops-summary{margin-block:0 var(--section-gap)}
+#manage-page .ops-summary dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;border-block:1px solid var(--color-border)}
+#manage-page .ops-summary dl > div{display:grid;gap:.15rem;padding:.9rem 0}
+#manage-page .ops-summary dl > div + div{padding-left:1rem;border-left:1px solid var(--color-border)}
+#manage-page .ops-summary dt{color:var(--color-text-muted);font-size:.88rem}
+#manage-page .ops-summary dd{margin:0;font-size:1.25rem;font-weight:700}
+#manage-page .ops-summary dd a{color:var(--color-text);text-decoration:none}
+#manage-page .ops-summary dd a:hover{color:var(--color-accent);text-decoration:underline;text-underline-offset:.2em}
+#manage-page .ops-heading{font-size:var(--text-section);letter-spacing:-.035em;margin-bottom:.25rem}
+#manage-page #site-stats{margin-top:var(--section-gap)}
+#manage-page #workspace-check{margin-bottom:1rem}
+@media(max-width:47.999rem){
+  #manage-page .ops-session-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+  #manage-page .ops-session-actions .ui-button{width:100%}
+}
+/* The next-class rows replace the old dark first-row card: keep them plain. */
+#manage-page #operations-sessions li.ops-session{display:grid;background:none;color:var(--color-text);border:0;border-top:1px solid var(--color-border);border-radius:0;padding:1.1rem 0 1.25rem;margin:0}
+#manage-page #operations-sessions li.ops-session :is(h3,p){display:block;margin:0}
+#manage-page #operations-sessions li.ops-session .ops-session-place{color:var(--color-text-muted)}
+#manage-page #operations-sessions li.ops-session .ops-session-count{margin-top:.35rem;color:var(--color-accent)}
+#manage-page #operations-sessions li.ops-session .ops-session-actions{margin-top:.9rem}
+#manage-page #operations-sessions li.ops-session a.ui-primary{background:var(--color-accent);border-color:var(--color-accent);color:#fff}
+#manage-page #operations-sessions li.ops-session .ops-session-time{color:var(--color-text)}
 /* Class cards: keep the deadline badge in the text flow so it never overlaps the kicker */
 main #home-page .home-class-card .recruitment-card-info .recruitment-date-tag{position:static;align-self:flex-start;margin-bottom:auto}
 main #home-page .home-class-card .recruitment-card-info .recruitment-date-tag + .home-class-kicker{margin-top:1rem}
