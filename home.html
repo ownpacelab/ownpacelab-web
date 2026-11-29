@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-10">
+<link rel="stylesheet" href="./shell.css?v=ds-12">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -418,6 +418,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label>정원 (명)<input type="number" name="capacity" min="1" max="1000" step="1" inputmode="numeric" placeholder="예: 8"></label>
           <label>최소 개강 인원 (명)<input type="number" name="min_headcount" min="1" max="1000" step="1" inputmode="numeric" placeholder="예: 3"></label>
         </div>
+        <fieldset class="coach-picks"><legend>참여 코치</legend><label><input type="checkbox" name="coach_names" value="은서"> 은서</label><label><input type="checkbox" name="coach_names" value="준"> 준</label><p class="field-note">고르지 않으면 클래스 기본 코치가 보여요.</p></fieldset>
         <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
         <label>홈 카드 사진<input type="file" name="recruitment_poster_file" accept="image/jpeg,image/png,image/webp"><small>홈의 클래스 카드에 크게 보여요. JPG, PNG, WebP · 최대 5MB. 비워두면 클래스 대표 이미지를 써요.</small></label>
         <label>포스터·사진 주소 <input type="url" name="poster_url" maxlength="1000" placeholder="https://로 시작하는 이미지 링크"></label>
@@ -482,6 +483,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label>정원 (명)<input type="number" name="capacity" min="1" max="1000" step="1" inputmode="numeric" placeholder="예: 8"></label>
           <label>최소 개강 인원 (명)<input type="number" name="min_headcount" min="1" max="1000" step="1" inputmode="numeric" placeholder="예: 3"></label>
         </div>
+        <fieldset class="coach-picks"><legend>참여 코치</legend><label><input type="checkbox" name="coach_names" value="은서"> 은서</label><label><input type="checkbox" name="coach_names" value="준"> 준</label><p class="field-note">고르지 않으면 클래스 기본 코치가 보여요.</p></fieldset>
         <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
             <label>포스터·사진 주소 <input type="url" name="poster_url" maxlength="1000" placeholder="https://로 시작하는 이미지 링크"></label>
         <label>신청 페이지 주소<input type="url" name="url" maxlength="1000" placeholder="https://" disabled></label>
@@ -1151,7 +1153,12 @@ async function shareRecruitment(row,button) {
 // To add a center, partner or company (B2B) class later, add an entry here: kind is 'own' (오운랩이 신청을 받아요),
 // 'center' (센터에서 신청해요) or 'partner'. Groups are matched to an entry by title (spaces removed).
 const kakaoInquiry = 'https://pf.kakao.com/_xfrAFX';
-const twoCoaches = '생활체육 대회에 출전해 온 두 코치가 함께 가르쳐요. 준 코치가 기술 시범과 지도를, 은서 코치가 수업 진행과 컨디셔닝을 맡아요.';
+// Coaches are the same on every class. Name, photo and intro come from each coach's account profile
+// (마이페이지, coach_profiles); these are only shown until a profile is filled in.
+const coachDefaults = {
+  '은서':{name:'은서',intro:'생활체육 대회에 출전해 왔어요. 처음 오신 분 눈높이에서 수업을 이끌어요.'},
+  '준':{name:'준',intro:'생활체육 대회에 출전해 왔어요. 기술과 스파링을 지도해요.'}
+};
 const beginnerFaq = [
   ['처음인데 따라갈 수 있을까요?','처음 오신 분 기준으로 안내해요. 동작마다 쉬운 버전이 있고, 힘들면 쉬어 가도 괜찮아요.'],
   ['스파링을 하나요?','하지 않아요. 섀도우와 파트너 드릴로 거리를 두고 연습해요. 스파링이나 대회 준비를 원하면 기본기를 마친 뒤 실전반 준코너로 이어갈 수 있어요.',['준코너 보기','./classes.html?class=juns-corner']]
@@ -1164,8 +1171,8 @@ const programs = [
     learn:[['펀치','원투와 앞뒤 스텝으로 주먹을 바르게 뻗어요.'],['힘','몸통을 써서 훅에 힘을 실어요.'],['피하기','피하고 바로 반격하는 감각을 익혀요.']],
     learnNote:'4주차에는 배운 동작을 이어서 패드를 쳐요.',
     flow:['몸 풀기','기본기와 스텝','함께 연습하기','체력 운동과 마무리'],
-    mainCoach:'은서 코치', coach:'처음 오신 분 눈높이에서 수업을 이끌고 컨디셔닝을 맡아요. 준 코치가 함께하며 기술과 자세를 봐줘요. 두 코치 모두 생활체육 대회에 출전해 왔어요.',
-    faq:[...beginnerFaq,['무엇을 준비하나요?','운동복, 실내 운동화, 물이면 돼요. 패드 훈련 날 글러브는 무료로 빌려드려요.']]},
+    coaches:['은서','준'],
+    faq:[...beginnerFaq,['무엇을 준비하나요?','운동복, 실내 운동화, 물이면 돼요. 12월 패드 훈련 날에는 글러브를 무료로 빌려드려요. 2027년부터는 개인 장비를 공동구매로 준비할 수 있어요.',['구매 문의',kakaoInquiry]]]},
   {id:'juns-corner',name:'준코너',tab:'준코너',english:'JUN’s Corner',venue:'오운랩',kind:'own',level:'intermediate',
     description:'기본기를 바탕으로 복싱 동작을 연결하고 응용하는 클래스예요.', match:/준코너|jun[’']?scorner/i,
     waitlist:true, short:'스파링과 대회 준비까지, 배운 기본기를 실전에서 써봐요.',
@@ -1173,21 +1180,21 @@ const programs = [
     learn:[['거리와 타이밍','배운 펀치를 콤보로 잇고, 상대와의 거리를 읽어요.'],['스파링','강도를 조절하며 단계적으로 스파링을 해요.'],['대회 준비','생활체육 대회에 나갈 수 있게 준비해요.']],
     learnNote:'기본기를 익힌 분을 위한 실전반이에요. 오픈 대기가 모이면 새 그룹을 열어요.',
     flow:['몸 풀기','기술과 콤보','스파링과 파트너 드릴','체력 운동과 마무리'],
-    mainCoach:'준 코치', coach:'기술과 콤보, 스파링과 대회 준비를 지도해요. 은서 코치가 함께하며 진행과 컨디셔닝을 맡아요. 두 코치 모두 생활체육 대회에 출전해 왔어요.',
+    coaches:['준','은서'],
     faq:[['스파링이 처음이어도 괜찮나요?','가벼운 강도부터 단계적으로 시작해요. 코치가 곁에서 강도와 거리를 봐요.'],['누가 들을 수 있나요?','호신 복싱처럼 기본기를 먼저 익힌 분이 대상이에요.',['호신 복싱 보기','./classes.html?class=self-defense']]]},
   {id:'boxing-fitness',name:'복싱피트니스',tab:'복싱피트니스',english:'Boxing Fitness',venue:'언남문화체육센터',kind:'center',level:'basics',
     description:'복싱 기본 동작을 익히고 전신 운동에 활용하는 센터 클래스예요.', match:/복싱피트니스/,
     lead:'복싱 기본 동작으로 땀 흘리는 전신 운동. 센터에서 신청하고 오운랩 코치와 함께해요.',
     learn:[['기본 동작','스탠스, 원투, 가드를 바르게 익혀요.'],['전신 운동','복싱 동작을 이어 온몸을 써요.'],['내 페이스','체력에 맞춰 쉬운 버전과 도전 버전을 골라요.']],
     flow:['몸 풀기','기본기와 스텝','복싱 동작 연결','체력 운동과 마무리'],
-    coach:twoCoaches,
+    coaches:['준','은서'],
     faq:beginnerFaq},
   {id:'own-pace-boxing',name:'내 페이스 복싱',tab:'내 페이스 복싱',english:'Own Pace Boxing',venue:'송파여성문화회관',kind:'center',level:'basics',
     description:'자기 페이스에 맞춰 복싱 기본기를 익히는 센터 클래스예요.', match:/내페이스복싱/,
     lead:'서두르지 않고, 내 몸에 맞는 속도로 복싱 기본기를 쌓아요.',
     learn:[['자세와 스텝','흔들리지 않는 스탠스와 이동을 익혀요.'],['펀치와 가드','주먹을 뻗고 다시 지키는 기본을 반복해요.'],['피하기','피하고 이어가는 움직임을 연습해요.']],
     flow:['몸 풀기','기본기와 스텝','함께 연습하기','체력 운동과 마무리'],
-    mainCoach:'은서 코치', coachLabel:'담당 코치', coach:'혼자 수업을 맡아요. 처음 오신 분 눈높이에서 기본기와 컨디셔닝을 함께해요. 생활체육 대회에 출전해 온 코치예요.',
+    coaches:['은서'],
     faq:beginnerFaq}
 ];
 const programForListing = row => programs.find(item => item.match.test((row.title || row.name || '').replace(/\s/g,'')));
@@ -1429,6 +1436,45 @@ function detailSection(id, title) {
   return section;
 }
 
+// Fills coach nickname, photo and bio from account profiles (coach_profiles RPC: coach_name key such as '은서', nickname, avatar_url, bio).
+// Falls back to coachDefaults when a profile or field is empty, or before the database is ready.
+let coachProfiles;
+const pendingCoachLists = new Set();
+function fillCoachProfiles(root) {
+  if (root) pendingCoachLists.add(root);
+  if (!db) return;
+  coachProfiles ||= db.rpc('coach_profiles')
+    .then(({data,error}) => new Map(error || !Array.isArray(data) ? [] : data.map(row => [row.coach_name,row])))
+    .catch(() => new Map());
+  coachProfiles.then(profiles => {
+    for (const list of pendingCoachLists) {
+      for (const entry of list.querySelectorAll('.cls-coach[data-coach]')) {
+        const profile = profiles.get(entry.dataset.coach);
+        if (!profile) continue;
+        // Pages already print "코치" after the name, so a nickname typed as "은서 코치" is shown as "은서".
+        const nickname = profile.nickname?.trim().replace(/\s*코치$/,'');
+        if (nickname) {
+          entry.querySelector('.cls-coach-name strong').textContent = nickname;
+          const avatar = entry.querySelector('.cls-coach-avatar');
+          if (!avatar.querySelector('img')) avatar.textContent = Array.from(nickname)[0];
+        }
+        const intro = profile.bio?.trim();
+        if (intro) entry.querySelector('.cls-coach-intro').textContent = intro;
+        if (profile.avatar_url?.startsWith('https://')) {
+          const avatar = entry.querySelector('.cls-coach-avatar');
+          const image = new Image();
+          image.alt = '';
+          image.decoding = 'async';
+          image.referrerPolicy = 'no-referrer';
+          image.addEventListener('load',() => avatar.replaceChildren(image));
+          image.src = profile.avatar_url;
+        }
+      }
+    }
+    pendingCoachLists.clear();
+  });
+}
+
 // Builds the detail page once. Schedule parts (group list, apply card, bottom bar) are filled by fillClassSchedule.
 function buildClassDetail(item, {listing = false, row = null} = {}) {
   const article = get('class-detail');
@@ -1511,23 +1557,13 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
   groups.append(groupStatus,groupList);
   body.append(groups);
 
-  if (item.coach) {
-    const coach = detailSection('','코치 소개');
-    if (item.mainCoach) {
-      const main = document.createElement('p');
-      main.className = 'cls-coach-main';
-      // Initial avatar for now; a profile photo from the coach's account can replace it later.
-      const avatar = textNode('span',Array.from(item.mainCoach)[0]);
-      avatar.className = 'cls-coach-avatar';
-      avatar.setAttribute('aria-hidden','true');
-      const name = document.createElement('span');
-      name.className = 'cls-coach-name';
-      name.append(textNode('small',item.coachLabel || '메인 코치'),textNode('strong',item.mainCoach));
-      main.append(avatar,name);
-      coach.append(main);
-    }
-    coach.append(textNode('p',item.coach));
+  if (item.coaches?.length) {
+    const coach = detailSection('class-coaches','코치');
+    const people = document.createElement('ul');
+    people.className = 'cls-coach-list';
+    coach.append(people);
     body.append(coach);
+    fillCoachList(people,item.coaches);
   }
   if (item.level) {
     const letter = detailSection('','수업이 끝나도 이어가요');
@@ -1575,6 +1611,33 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
   article.append(head,aside,body,bar);
   if (!listing && item.waitlist) get('waitlist-login').addEventListener('click',() => openLogin('waitlist'));
   if (location.hash === '#waitlist') requestAnimationFrame(() => get('waitlist')?.scrollIntoView());
+}
+
+// Coaches shown for a class: the selected group's coach_names when the coach picked them, otherwise the class default.
+function fillCoachList(people, names) {
+  const key = names.join(',');
+  if (people.dataset.coaches === key) return;
+  people.dataset.coaches = key;
+  people.replaceChildren(...names.map(coachName => {
+    const fallback = coachDefaults[coachName] || {name:coachName,intro:''};
+    const entry = document.createElement('li');
+    entry.className = 'cls-coach';
+    entry.dataset.coach = coachName;
+    const avatar = textNode('span',Array.from(fallback.name)[0]);
+    avatar.className = 'cls-coach-avatar';
+    avatar.dataset.coach = coachName;
+    avatar.setAttribute('aria-hidden','true');
+    const text = document.createElement('div');
+    const name = document.createElement('p');
+    name.className = 'cls-coach-name';
+    name.append(textNode('strong',fallback.name),textNode('span','코치'));
+    const intro = textNode('p',fallback.intro);
+    intro.className = 'cls-coach-intro';
+    text.append(name,intro);
+    entry.append(avatar,text);
+    return entry;
+  }));
+  fillCoachProfiles(people);
 }
 
 function fillClassSchedule(item, rows, selected) {
@@ -1673,6 +1736,8 @@ function fillClassSchedule(item, rows, selected) {
       return;
     }
 
+    const coachList = document.querySelector('#class-coaches .cls-coach-list');
+    if (coachList) fillCoachList(coachList,selected.coach_names?.length ? selected.coach_names : item.coaches);
     const facts = groupFacts(selected);
     const start = textNode('p',facts.start ? facts.start + ' 시작' : '일정 확인 중');
     start.className = 'cls-apply-date';
@@ -1911,7 +1976,7 @@ async function showRecruitment(url, key) {
   const endpoint = new URL('/rest/v1/pilot_recruitment', url);
   const query = endpoint.searchParams;
   const fields = 'season_id,title,venue,first_session,closes_on,application_url,track,audience,application_label,weekly_days,poster_url,class_description,fee_krw,capacity';
-  query.set('select',fields + ',min_headcount');
+  query.set('select',fields + ',min_headcount,coach_names');
   query.set('opens_on','lte.' + today);
   query.set('or','(closes_on.is.null,closes_on.gte.' + today + ')');
   query.set('order','closes_on.asc,season_id.asc');
@@ -1923,9 +1988,10 @@ async function showRecruitment(url, key) {
   let data;
   try {
     let response = await fetch(endpoint, {headers:{apikey:key}, signal:controller.signal});
-    // Before db/pilot_recruitment_min_headcount.sql is applied the column is missing: ask again without it.
-    if (response.status === 400) {
-      query.set('select',fields);
+    // Newer columns (min_headcount, coach_names) may not be applied yet: drop them one at a time and ask again.
+    for (const select of [fields + ',min_headcount',fields]) {
+      if (response.status !== 400) break;
+      query.set('select',select);
       response = await fetch(endpoint, {headers:{apikey:key}, signal:controller.signal});
     }
     if (!response.ok) throw new Error('Recruitment request failed');
@@ -2088,24 +2154,26 @@ async function renderLetterIndex() {
       box.querySelector('.empty-state')?.replaceWith(index);
       if (!index.isConnected) box.prepend(index);
     }
+    // Same markup as the static entry: data-access="free|locked" drives the label and the dimmed title.
     index.replaceChildren(...rows.map(row => {
+      const free = Boolean(open(row));
       const item = document.createElement('li');
       const link = document.createElement('a');
-      link.className = 'letter-entry letter-issue';
+      link.className = 'letter-issue';
+      link.dataset.access = free ? 'free' : 'locked';
       link.href = './?page=letter&letter=' + encodeURIComponent(row.slug);
-      const body = document.createElement('span');
-      body.className = 'letter-issue-body';
-      const meta = textNode('span',label + ' ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호'));
+      const meta = textNode('span',label + ' · ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' · 초안' : ''));
       meta.className = 'letter-issue-meta';
-      const read = textNode('span',row.author + (row.read_minutes ? ' · ' + row.read_minutes + '분 분량' : ''));
-      read.className = 'letter-issue-read';
-      const access = textNode('span',row.status !== 'published' ? '초안 · 코치만 보여요' : row.is_free_preview ? '누구나 무료' : open(row) ? '읽을 수 있어요' : '수강생·멤버십 전용');
-      access.className = 'letter-access' + (open(row) ? '' : ' is-locked');
-      read.append(' · ',access);
-      body.append(meta,textNode('h3',row.title));
-      if (row.subtitle) body.append(textNode('p',row.subtitle));
-      body.append(read);
-      link.append(body);
+      link.append(meta,textNode('h3',row.title));
+      if (row.subtitle) link.append(textNode('p',row.subtitle));
+      const foot = document.createElement('span');
+      foot.className = 'letter-issue-foot';
+      if (row.read_minutes) foot.append(textNode('span',row.read_minutes + '분 분량'));
+      const access = textNode('span',free ? (row.is_free_preview ? '무료로 읽기' : '읽기') : '구독 레터');
+      access.className = 'letter-access letter-access-' + (free ? 'free' : 'locked');
+      if (!free) access.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>');
+      foot.append(access);
+      link.append(foot);
       item.append(link);
       return item;
     }));
@@ -2329,6 +2397,7 @@ async function setupRecruitmentEditor(classes) {
     fee_krw.value = listing?.fee_krw ?? '';
     capacity.value = listing?.capacity ?? '';
     min_headcount.value = listing?.min_headcount ?? '';
+    for (const box of form.querySelectorAll('input[name=coach_names]')) box.checked = Boolean(listing?.coach_names?.includes(box.value));
     application_label.value = listing?.application_label || '';
     poster_url.value = listing?.poster_url || course.default_poster_url || '';
     status.textContent = '';
@@ -2363,6 +2432,9 @@ async function setupRecruitmentEditor(classes) {
     if (button.disabled) return;
     const photo = form.elements.namedItem('recruitment_poster_file');
     const listing = {...selectedListing, opens_on:opens.value, closes_on:evergreen.checked ? null : closes.value, application_url:url.value,track:track.value,audience:audience.value.trim() || null,application_label:application_label.value.trim() || null,poster_url:poster_url.value.trim() || null,fee_krw:fee_krw.value === '' ? null : Number(fee_krw.value),capacity:capacity.value === '' ? null : Number(capacity.value),min_headcount:min_headcount.value === '' ? null : Number(min_headcount.value)};
+    // coach_names arrives with db/pilot_recruitment_coach_names.sql; leave it out of the save until someone ticks a coach or the column is there.
+    const coachNames = Array.from(form.querySelectorAll('input[name=coach_names]:checked'),box => box.value);
+    if (coachNames.length || 'coach_names' in (saved.get(selectedListing.season_id) || {})) listing.coach_names = coachNames.length ? coachNames : null;
     button.disabled = true;
     try {
       if (photo?.files?.[0]) {
@@ -2371,7 +2443,7 @@ async function setupRecruitmentEditor(classes) {
         poster_url.value = listing.poster_url;
         photo.value = '';
       }
-      const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url,track,audience,application_label,poster_url,fee_krw,capacity,min_headcount').single();
+      const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url,track,audience,application_label,poster_url,fee_krw,capacity,min_headcount' + ('coach_names' in listing ? ',coach_names' : '')).single();
       if (error) throw error;
       saved.set(data.season_id,data);
       showSavedState(data);
@@ -2465,6 +2537,7 @@ function createClient(url, key) {
 
 try {
   db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm');
+  fillCoachProfiles();
   const {data:{session}} = await db.auth.getSession();
   const user = session ? (await db.auth.getUser()).data.user : null;
   signedIn = Boolean(user);
@@ -2684,7 +2757,8 @@ try {
             opens_on:opensOn, closes_on:closesOn || null, application_url:applicationUrl,
             track:fields.get('track'), audience:fields.get('audience')?.trim() || null, application_label:fields.get('application_label')?.trim() || null, poster_url:fields.get('poster_url')?.trim() || continuingClass.default_poster_url || null,
             fee_krw:fields.get('fee_krw') ? Number(fields.get('fee_krw')) : null, capacity:fields.get('capacity') ? Number(fields.get('capacity')) : null,
-            min_headcount:fields.get('min_headcount') ? Number(fields.get('min_headcount')) : null
+            min_headcount:fields.get('min_headcount') ? Number(fields.get('min_headcount')) : null,
+            ...(fields.getAll('coach_names').length ? {coach_names:fields.getAll('coach_names')} : {})
           },{onConflict:'season_id'});
           if (listing.error) throw listing.error;
           result.textContent = '새 그룹과 모집 설정을 저장했어요.';
