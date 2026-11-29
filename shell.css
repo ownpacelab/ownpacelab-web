@@ -1955,6 +1955,8 @@ main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
   #classes-page .cls-grid > li.has-photo .cls-card-media{grid-row:1 / span 6;align-self:stretch;aspect-ratio:auto;height:100%;min-height:8.4rem}
   #classes-page .cls-grid > li.has-photo a.cls-card > :not(.cls-card-media){align-self:start}
 }
-#classes-page .cls-coach-main{display:flex;align-items:baseline;gap:.6rem;margin:0 0 .5rem}
-#classes-page .cls-coach-main span{color:var(--color-text-muted);font-size:.88rem;font-weight:650}
-#classes-page .cls-coach-main strong{font-size:1.1rem;font-weight:800;color:var(--color-text)}
+#classes-page .cls-coach-main{display:flex;align-items:center;gap:.8rem;margin:0 0 .75rem}
+#classes-page .cls-coach-avatar{display:grid;place-items:center;flex:none;width:3rem;height:3rem;border-radius:50%;background:var(--color-accent-tint);color:var(--color-accent);font-weight:800;font-size:1.15rem;overflow:hidden}
+#classes-page .cls-coach-name{display:grid;line-height:1.3}
+#classes-page .cls-coach-name small{color:var(--color-text-muted);font-size:.82rem;font-weight:650}
+#classes-page .cls-coach-name strong{font-size:1.08rem;font-weight:800;color:var(--color-text)}

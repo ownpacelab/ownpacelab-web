@@ -1182,7 +1182,7 @@ const programs = [
     lead:'서두르지 않고, 내 몸에 맞는 속도로 복싱 기본기를 쌓아요.',
     learn:[['자세와 스텝','흔들리지 않는 스탠스와 이동을 익혀요.'],['펀치와 가드','주먹을 뻗고 다시 지키는 기본을 반복해요.'],['피하기','피하고 이어가는 움직임을 연습해요.']],
     flow:['몸 풀기','기본기와 스텝','함께 연습하기','체력 운동과 마무리'],
-    coach:twoCoaches,
+    mainCoach:'은서 코치', coachLabel:'담당 코치', coach:'혼자 수업을 맡아요. 처음 오신 분 눈높이에서 기본기와 컨디셔닝을 함께해요. 생활체육 대회에 출전해 온 코치예요.',
     faq:beginnerFaq}
 ];
 const programForListing = row => programs.find(item => item.match.test((row.title || row.name || '').replace(/\s/g,'')));
@@ -1511,7 +1511,14 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
     if (item.mainCoach) {
       const main = document.createElement('p');
       main.className = 'cls-coach-main';
-      main.append(textNode('span','메인 코치'),textNode('strong',item.mainCoach));
+      // Initial avatar for now; a profile photo from the coach's account can replace it later.
+      const avatar = textNode('span',Array.from(item.mainCoach)[0]);
+      avatar.className = 'cls-coach-avatar';
+      avatar.setAttribute('aria-hidden','true');
+      const name = document.createElement('span');
+      name.className = 'cls-coach-name';
+      name.append(textNode('small',item.coachLabel || '메인 코치'),textNode('strong',item.mainCoach));
+      main.append(avatar,name);
       coach.append(main);
     }
     coach.append(textNode('p',item.coach));
