@@ -1,5 +1,5 @@
 /* Shared navigation and footer */
-:root{--paper:#faf8f0;--line:#e4dfd0;--brand-green:#009f73;--brand-green-hover:#15b98a;--brand-green-ink:#00634b;--green:var(--brand-green-ink)}
+:root{--paper:#fff;--line:#e5e8ef;--brand-green:#009f73;--brand-green-hover:#15b98a;--brand-green-ink:#00634b;--green:var(--brand-green-ink)}
 body{min-height:100svh;display:flex;flex-direction:column;background:var(--paper)}
 .site-header,.site-footer{width:min(100% - 2rem,68rem);margin-inline:auto}
 .site-header{min-height:4rem;display:flex;align-items:center;gap:.65rem;position:relative;border-bottom:1px solid var(--line);padding:.55rem 0}
@@ -18,28 +18,28 @@ body{min-height:100svh;display:flex;flex-direction:column;background:var(--paper
 .site-footer nav{display:flex;gap:1rem}
 .site-footer a{color:inherit;display:inline-flex;align-items:center;min-height:2.75rem}
 [hidden]{display:none!important}
-:root{--control-border:#c7c4bc;--control-radius:.5rem}
+:root{--control-border:#c9cfda;--control-radius:.5rem}
 body{font-family:"Noto Sans KR",system-ui,sans-serif}
-.site-header .profile-initial{width:2.25rem;aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#f5f0df;color:var(--green);font-weight:800}
+.site-header .profile-initial{width:2.25rem;aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#f1f3f7;color:var(--ink);font-weight:800}
 .site-header .account-menu nav{width:min(17rem,calc(100vw - 2rem));padding:.4rem .75rem;border-radius:.45rem}
 .site-header nav .profile-overview{display:flex;flex-direction:column;justify-content:center;gap:.1rem;padding:.7rem .65rem;border-bottom:1px solid var(--line)}
 .profile-overview span{color:var(--muted);font-size:.88rem}
 .site-header nav #header-logout{border-top:1px solid var(--line)}
-main .cta,main button.primary{min-height:2.75rem;border-radius:var(--control-radius);padding:.55rem .9rem;background:var(--brand-green);color:var(--ink);font-weight:700}
-main .cta:hover,main button.primary:hover{background:var(--brand-green-hover)}
+main .cta,main button.primary{min-height:2.75rem;border-radius:var(--control-radius);padding:.55rem .9rem;background:#1b2538;color:#fff;font-weight:700}
+main .cta:hover,main button.primary:hover{background:#303e57}
 main :is(select,textarea),main form input:not([type=checkbox]){border-color:var(--control-border);border-radius:var(--control-radius);background:#fff}
 
 /* Room for the wordmark and the session controls on narrow screens. */
 .site-header .brand{font-size:clamp(.8rem,3.8vw,1.13rem);letter-spacing:.04em;line-height:1.25}
 .site-header .brand b{color:var(--brand-green-ink);font-weight:inherit}
 .site-header .login{flex-shrink:0;white-space:nowrap;font-size:.875rem}
-#visitor-home{padding-block:clamp(4.5rem,16vw,9rem) clamp(3.5rem,10vw,6rem)}
-#visitor-home h1{line-height:1.08}
-#visitor-home .cta{margin-top:1.75rem}
-.letter-preview{padding-block:2rem 3rem;display:grid;gap:.65rem}
-.letter-preview .letter-series{color:var(--green);font-size:.875rem;font-weight:700}
-.letter-preview > p:not(.letter-series){max-width:36rem;color:var(--muted)}
-.letter-preview a{justify-self:start;display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem}
+
+
+
+
+
+
+
 #create-page #creation{max-width:38rem;margin-inline:auto}
 #class-form{max-width:none;gap:1.5rem}
 .form-group{display:grid;gap:1rem;min-inline-size:0;border:0;border-bottom:1px solid var(--line);padding:0 0 1.35rem;margin:0}
@@ -66,7 +66,7 @@ main :is(.page h1,.detail-heading h1){font-size:clamp(1.9rem,5vw,2.6rem);line-he
 .letter-page .site-header{justify-content:flex-start}
 .letter-page .site-header .login{display:inline-flex;align-items:center;min-height:2.75rem;text-decoration:none;font-weight:700}
 
-#more-recruitment{display:inline-block;margin-top:.85rem}
+
 #recruitment-editor{margin-top:1.5rem}
 .recruitment-form{display:grid;gap:1rem;margin-top:1rem}
 .recruitment-form label{display:grid;gap:.3rem;min-width:0;font-weight:700}
@@ -78,16 +78,38 @@ main :is(.page h1,.detail-heading h1){font-size:clamp(1.9rem,5vw,2.6rem);line-he
 
 #class-form .weekdays input:checked + span{background:var(--brand-green);border-color:var(--brand-green);color:var(--ink)}
 
-.recruitment-section .recruitment-list{list-style:none;padding:0;margin:1rem 0 0}
-.recruitment-list li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;align-items:center;gap:1rem 1.5rem;padding:1.4rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.recruitment-list h3{margin-top:.25rem;font-size:clamp(1.15rem,2.2vw,1.45rem);line-height:1.35;letter-spacing:-.035em}
-.recruitment-list p,.recruitment-dates dt{font-size:.875rem;color:var(--muted)}
-.recruitment-dates{display:grid;gap:.3rem;margin:0}
-.recruitment-dates > div{display:grid;grid-template-columns:4.25rem minmax(0,1fr);align-items:baseline}
-.recruitment-dates dd{margin:0;font-size:.94rem;font-variant-numeric:tabular-nums}
-.recruitment-apply{display:inline-flex;align-items:center;justify-content:space-between;gap:.65rem;min-height:2.75rem;padding:.4rem .75rem;border:1px solid var(--line);border-radius:var(--control-radius);color:var(--green);font-size:.92rem;font-weight:700;text-decoration:none;white-space:nowrap}
-.recruitment-apply:hover{border-color:currentColor;background:#fff}
-@media(max-width:44rem){
-  .recruitment-list li{grid-template-columns:minmax(0,1fr);gap:.7rem;padding:1.2rem 0}
-  .recruitment-apply{justify-self:start}
+
+body:is([data-page="home"],[data-page="classes"]){--ink:#172033;--muted:#505d70;--soft:#f3f5f9}
+body:is([data-page="home"],[data-page="classes"]) main{width:min(100% - 2rem,68rem);padding-bottom:3.5rem}
+#home-page,#classes-page{max-width:none;padding-top:clamp(1.6rem,5vw,3.75rem)}
+.discovery-heading{display:flex;justify-content:space-between;align-items:center;gap:.65rem;margin-bottom:1rem}
+.discovery-heading h1,.discovery-heading h2{margin:0;font-size:clamp(1.55rem,4vw,2rem);line-height:1.25;letter-spacing:-.05em}
+.discovery-heading a{display:inline-flex;align-items:center;min-height:2.75rem;gap:.35rem;color:var(--muted);font-size:.875rem;font-weight:700;text-decoration:none;white-space:nowrap}
+.discovery-heading a:hover{text-decoration:underline}
+.discovery-heading a span{font-size:1.2rem}
+.recruitment-section .recruitment-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;list-style:none;padding:0;margin:0}
+#classes-page .recruitment-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.recruitment-list li{display:grid;grid-template-rows:auto 1fr auto;gap:1rem;padding:1.2rem;border:1px solid var(--line);border-radius:1rem;overflow-wrap:anywhere}
+.recruitment-list h3{font-size:clamp(1.1rem,2vw,1.35rem);line-height:1.35;letter-spacing:-.035em}
+.recruitment-list p{margin-top:.25rem;color:var(--muted);font-size:.9rem}
+.recruitment-dates{display:grid;align-content:start;gap:.38rem;margin:0}
+.recruitment-dates > div{display:grid;grid-template-columns:4.2rem minmax(0,1fr);align-items:baseline}
+.recruitment-dates dt{font-size:.875rem;color:var(--muted)}
+.recruitment-dates dd{margin:0;font-size:.9rem;font-variant-numeric:tabular-nums}
+.recruitment-apply{display:flex;align-items:center;justify-content:space-between;gap:.65rem;min-height:2.75rem;padding:.5rem .75rem;border-radius:.65rem;background:var(--soft);color:var(--ink);font-size:.92rem;font-weight:700;text-decoration:none}
+.recruitment-apply:hover,.featured-letter:hover{background:#e9edf5}
+.recruitment-section [role="status"]{padding:1rem;border-radius:.85rem;background:var(--soft)}
+.home-letter{margin-top:clamp(1.75rem,5vw,3.25rem)}
+.featured-letter,.next-class{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.2rem;border-radius:1rem;background:var(--soft);color:var(--ink)}
+.featured-letter{text-decoration:none}
+.featured-letter .letter-series,.featured-letter p,.next-class p{color:var(--muted);font-size:.9rem}
+.featured-letter h3{margin:.25rem 0;font-size:clamp(1.1rem,2.4vw,1.4rem)}
+.next-class{margin-bottom:1.5rem}
+.next-class strong{font-size:1.2rem}
+.next-class .cta{flex-shrink:0}
+@media(max-width:63rem){.recruitment-section .recruitment-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:39rem){
+  .recruitment-section .recruitment-list,#classes-page .recruitment-list{grid-template-columns:minmax(0,1fr);gap:.75rem}
+  .recruitment-list li,.featured-letter,.next-class{padding:1rem}
+  .next-class{align-items:flex-start;flex-direction:column}
 }
