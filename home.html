@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=poster-cards-11">
+<link rel="stylesheet" href="./shell.css?v=operations-12">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -211,6 +211,18 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           </div>
           <p class="section-note" id="season-action-status" role="status"></p>
           <textarea id="season-share-fallback" aria-label="자동 등록 링크" rows="3" readonly hidden></textarea>
+          <section id="season-schedule-editor" class="season-schedule-editor" hidden>
+            <h3>회차 일정 수정</h3>
+            <form id="reschedule-form" class="recruitment-form">
+              <label>변경할 회차<select name="session" required></select></label>
+              <div class="schedule-fields">
+                <label>새 날짜<input type="date" name="date" required></label>
+                <label>새 시작 시간<input type="time" name="time" required></label>
+              </div>
+              <button type="submit" class="secondary-action">일정 저장</button>
+            </form>
+            <p id="reschedule-status" class="section-note" role="status"></p>
+          </section>
         </section>
         <section class="operations-editor" id="recruitment-editor" hidden>
           <a class="return-link" id="back-to-season" href="./manage.html?tab=classes"><span aria-hidden="true">‹</span> 시즌 정보</a>
@@ -222,6 +234,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label>모집 시작일<input type="date" name="opens" required></label>
           <label>모집 마감일<input type="date" name="closes" required></label>
         </div>
+          <label class="evergreen-option"><input type="checkbox" name="evergreen"> 상시 모집</label>
         <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">실전 / 준코너</option></select></label>
         <label>수강 대상 <input name="audience" maxlength="100" placeholder="예: 복싱을 처음 배우는 분"></label>
         <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
@@ -272,6 +285,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
               <label>모집 시작일<input type="date" name="opens" disabled></label>
               <label>모집 마감일<input type="date" name="closes" disabled></label>
             </div>
+          <label class="evergreen-option"><input type="checkbox" name="evergreen"> 상시 모집</label>
             <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">실전 / 준코너</option></select></label>
         <label>수강 대상 <input name="audience" maxlength="100" placeholder="예: 복싱을 처음 배우는 분"></label>
         <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
@@ -286,11 +300,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       </form>
     </section>
   </div>
+  <p id="recruitment-share-status" class="section-note" role="status"></p>
   <p id="notice" role="status"></p>
 </main>
 <footer class="site-footer">
   <strong>OWN PACE LAB</strong>
-  <nav aria-label="오운랩 정보"><a href="mailto:ownpacelab@gmail.com">문의</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
+  <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
   <nav class="mobile-nav" aria-label="하단 메뉴">
     <a href="./home.html" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
     <a href="./classes.html" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
@@ -360,6 +375,13 @@ function previousSeasonSchedule(course, seasons, sessions) {
   copy.textContent = previous.name + ' 시즌의 ' + (previous.schedule_months ? '요일, 시간, 기간' : '요일과 시간') + '을 가져왔어요. 새 시작일을 선택하고 일정을 확인해주세요.';
 }
 
+function recruitmentState(row,today) {
+  if (!row) return '미설정';
+  if (today < row.opens_on) return '공개 예정';
+  if (!row.closes_on) return '상시 모집';
+  return today > row.closes_on ? '모집 마감' : '모집 중';
+}
+
 function showSeasonOverview(classes, seasons, saved, sessions) {
   const today = koreaDate.format(new Date());
   get('season-overview').replaceChildren(...classes.map(course => {
@@ -378,6 +400,7 @@ function showSeasonOverview(classes, seasons, saved, sessions) {
     heading.append(detail,actions);
     li.append(heading);
     const list = document.createElement('ul');
+    const history = document.createElement('ul');
     const courseSeasons = seasons.filter(row => row.class_id === course.id).map(season => ({
       season,planned:sessions.filter(row => row.season_id === season.id)
     }));
@@ -388,7 +411,7 @@ function showSeasonOverview(classes, seasons, saved, sessions) {
     });
     for (const {season,planned} of courseSeasons) {
       const recruitment = saved.get(season.id);
-      const status = !recruitment ? '미설정' : today < recruitment.opens_on ? '공개 예정' : today > recruitment.closes_on ? '마감' : '모집 중';
+      const status = recruitmentState(recruitment,today);
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.className = 'season-row';
@@ -399,9 +422,16 @@ function showSeasonOverview(classes, seasons, saved, sessions) {
       label.className = 'season-row-status';
       link.append(info,label);
       item.append(link);
-      list.append(item);
+      const isPast = planned.length && Date.parse(planned.at(-1).check_in_closes_at || planned.at(-1).starts_at) < Date.now();
+      (isPast ? history : list).append(item);
     }
     li.append(list);
+    if (history.childElementCount) {
+      const archive = document.createElement('details');
+      archive.className = 'season-archive';
+      archive.append(textNode('summary','지난 시즌 ' + history.childElementCount + '개'),history);
+      li.append(archive);
+    }
     return li;
   }));
 }
@@ -424,7 +454,7 @@ function showSeasonDetail(course, season, rows, listing) {
   get('season-class').textContent = course.name + ' / ' + course.organization_name;
   get('season-detail-title').textContent = season.name;
   const today = koreaDate.format(new Date());
-  const status = !listing ? '미설정' : today < listing.opens_on ? '공개 예정' : today > listing.closes_on ? '마감' : '모집 중';
+  const status = recruitmentState(listing,today);
   const next = rows.find(row => Date.parse(row.check_in_closes_at) > Date.now());
   const facts = [['전체 일정',seasonDateRange(rows)],['다음 수업',next ? sessionDate.format(new Date(next.starts_at)) : '예정된 회차 없음'],['모집 상태',status]];
   get('season-facts').replaceChildren(...facts.map(([label,value]) => {
@@ -439,6 +469,7 @@ function showSeasonDetail(course, season, rows, listing) {
   if (next) query.set('session_id',next.id);
   attendance.href = './pilot.html?' + query;
   recruitment.href = seasonPage(season.id,true);
+  setupReschedule(rows);
   const share = get('season-share');
   const feedback = get('season-action-status');
   const fallback = get('season-share-fallback');
@@ -550,6 +581,62 @@ function textNode(tag, value) {
   return node;
 }
 
+
+function setupReschedule(rows) {
+  const upcoming = rows.filter(row => Date.parse(row.starts_at) > Date.now());
+  if (!upcoming.length) return;
+  const form = get('reschedule-form');
+  const select = form.elements.namedItem('session');
+  const date = form.elements.namedItem('date');
+  const time = form.elements.namedItem('time');
+  const status = get('reschedule-status');
+  const timeFormat = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  get('season-schedule-editor').hidden = false;
+  select.replaceChildren(...upcoming.map(row => new Option(sessionDate.format(new Date(row.starts_at)),row.id)));
+  function fill() {
+    const row = upcoming.find(item => item.id === select.value);
+    date.value = koreaDate.format(new Date(row.starts_at));
+    time.value = timeFormat.format(new Date(row.starts_at));
+  }
+  select.addEventListener('change',fill);
+  fill();
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    const next = new Date(date.value + 'T' + time.value + ':00+09:00');
+    if (!Number.isFinite(next.getTime()) || next.getTime() <= Date.now()) {
+      status.textContent = '앞으로 열릴 날짜와 시간을 선택해주세요.';
+      return;
+    }
+    button.disabled = true;
+    try {
+      const {error} = await db.rpc('pilot_reschedule_session',{p_session:select.value,p_starts_at:next.toISOString()});
+      if (error) throw error;
+      const url = new URL(location.href);
+      url.searchParams.set('schedule_saved','1');
+      location.replace(url.href);
+    } catch {
+      status.textContent = '일정을 저장하지 못했어요. 이미 시작했거나 시간이 겹치는 회차가 있는지 확인해주세요.';
+      button.disabled = false;
+    }
+  });
+  if (params.get('schedule_saved') === '1') status.textContent = '회차 일정을 저장했어요.';
+}
+
+async function shareRecruitment(row,button) {
+  const url = new URL('./classes.html',location.href);
+  url.searchParams.set('listing',row.season_id);
+  if (navigator.share) {
+    try { await navigator.share({title:row.title,url:url.href}); return; }
+    catch (error) { if (error.name === 'AbortError') return; }
+  }
+  const status = get('recruitment-share-status');
+  try { await navigator.clipboard.writeText(url.href); status.textContent = '수업 링크를 복사했어요.'; }
+  catch { window.prompt('수업 링크를 복사해주세요.',url.href); }
+  button.focus();
+}
+
 async function showRecruitment() {
   const page = get(route + '-page');
   const status = page.querySelector('[data-recruitment-status]');
@@ -557,20 +644,24 @@ async function showRecruitment() {
   const today = koreaDate.format(new Date());
   let query = db.from('pilot_recruitment')
     .select('season_id,title,venue,first_session,closes_on,application_url,track,application_label,weekly_days,poster_url',{count:'exact'})
-    .lte('opens_on',today).gte('closes_on',today).order('closes_on').order('season_id');
+    .lte('opens_on',today).or('closes_on.is.null,closes_on.gte.' + today).order('closes_on').order('season_id');
   if (route === 'classes' && ['basics','intermediate'].includes(level)) query = query.eq('track',level);
+  const listingId = route === 'classes' ? params.get('listing') : null;
+  if (listingId) query = query.eq('season_id',listingId);
   const {data,error,count} = await query.limit(route === 'home' ? 4 : 100);
   if (error) throw error;
   status.hidden = data.length > 0;
-  status.textContent = '지금 신청할 수 있는 클래스가 없어요.';
+  status.textContent = listingId ? '이 수업의 모집이 끝났거나 공개되지 않았어요.' : '지금 신청할 수 있는 클래스가 없어요.';
   if (!data.length && route === 'classes') {
     const reading = textNode('a','복습 레터 보기');
     reading.href = './letters.html?level=' + (level === 'intermediate' ? level : 'basics');
     status.append(' ',reading);
   }
   const badge = page.querySelector('[data-recruitment-count]');
-  badge.textContent = (count ?? data.length) + '개';
-  badge.hidden = false;
+  const total = count ?? data.length;
+  badge.textContent = total;
+  badge.setAttribute('aria-label','모집 ' + total + '건');
+  badge.hidden = !total;
   if (route === 'home') get('more-recruitment').hidden = !data.length;
   for (const row of route === 'home' ? data.slice(0,3) : data) {
     const item = document.createElement('li');
@@ -604,12 +695,18 @@ async function showRecruitment() {
       : '첫 수업 ' + sessionDate.format(first);
     const action = document.createElement('div');
     action.className = 'recruitment-card-action';
-    const deadline = textNode('time',listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00')) + ' 마감');
-    deadline.dateTime = row.closes_on;
+    const deadline = row.closes_on ? textNode('time',listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00')) + ' 마감') : textNode('span','상시 모집');
+    deadline.className = 'recruitment-date-tag';
+    if (row.closes_on) deadline.dateTime = row.closes_on;
     action.append(deadline,textNode('span','신청 ↗'));
     detail.append(heading,textNode('p',row.venue),textNode('p',schedule),action);
     link.append(media,detail);
-    item.append(link);
+    const share = textNode('button','공유');
+    share.type = 'button';
+    share.className = 'recruitment-share';
+    share.setAttribute('aria-label',row.title + ' 공유');
+    share.addEventListener('click',() => shareRecruitment(row,share));
+    item.append(link,share);
     list.append(item);
   }
 }
@@ -653,7 +750,7 @@ async function setupRecruitmentEditor(classes) {
   const editor = get('recruitment-editor');
   const form = get('recruitment-form');
   const status = get('recruitment-result');
-  const {opens, closes, url, track, audience, application_label, poster_url} = Object.fromEntries(Array.from(form.elements).filter(field => field.name).map(field => [field.name,field]));
+  const {opens, closes, evergreen, url, track, audience, application_label, poster_url} = Object.fromEntries(Array.from(form.elements).filter(field => field.name).map(field => [field.name,field]));
   editor.hidden = false;
   form.hidden = true;
   status.textContent = '시즌을 불러오는 중이에요.';
@@ -695,6 +792,8 @@ async function setupRecruitmentEditor(classes) {
     const listing = saved.get(selected.id);
     opens.value = listing?.opens_on || koreaDate.format(new Date());
     closes.value = listing?.closes_on || '';
+    evergreen.checked = Boolean(listing && !listing.closes_on);
+    updateCloseField();
     url.value = listing?.application_url || '';
     track.value = listing?.track || 'other';
     audience.value = listing?.audience || '';
@@ -703,6 +802,11 @@ async function setupRecruitmentEditor(classes) {
     status.textContent = '';
     showSavedState(listing);
   }
+  function updateCloseField() {
+    closes.disabled = evergreen.checked;
+    closes.required = !evergreen.checked;
+  }
+  evergreen.addEventListener('change',updateCloseField);
   function showSavedState(listing) {
     const today = koreaDate.format(new Date());
     const state = get('recruitment-state');
@@ -710,8 +814,7 @@ async function setupRecruitmentEditor(classes) {
       state.textContent = '미설정: 기간과 신청 링크를 저장하면 모집을 공개할 수 있어요.';
       return;
     }
-    const visibility = today < listing.opens_on ? '공개 예정' : today > listing.closes_on ? '모집 마감' : '모집 중';
-    state.textContent = visibility + ' | ' + listing.opens_on + ' ~ ' + listing.closes_on;
+    state.textContent = recruitmentState(listing,today) + ' / ' + listing.opens_on + (listing.closes_on ? ' ~ ' + listing.closes_on : '부터');
   }
   fill();
   form.hidden = false;
@@ -720,13 +823,13 @@ async function setupRecruitmentEditor(classes) {
   }, true);
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (opens.value > closes.value || !url.value.startsWith('https://')) {
+    if ((!evergreen.checked && opens.value > closes.value) || !url.value.startsWith('https://')) {
       status.textContent = '시작일 이후의 마감일과 https://로 시작하는 신청 주소를 입력해주세요.';
       return;
     }
     const button = form.querySelector('button');
     if (button.disabled) return;
-    const listing = {...selectedListing, opens_on:opens.value, closes_on:closes.value, application_url:url.value,track:track.value,audience:audience.value.trim() || null,application_label:application_label.value.trim() || null,poster_url:poster_url.value.trim() || null};
+    const listing = {...selectedListing, opens_on:opens.value, closes_on:evergreen.checked ? null : closes.value, application_url:url.value,track:track.value,audience:audience.value.trim() || null,application_label:application_label.value.trim() || null,poster_url:poster_url.value.trim() || null};
     button.disabled = true;
     try {
       const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url,track,audience,application_label,poster_url').single();
@@ -850,14 +953,17 @@ try {
   let requestId;
   const publish = form.elements.namedItem('publish');
   const recruitmentFields = get('create-recruitment-fields');
+  const evergreen = form.elements.namedItem('evergreen');
   function toggleRecruitment() {
     recruitmentFields.hidden = !publish.checked;
     for (const input of recruitmentFields.querySelectorAll('input,select')) {
       input.disabled = !publish.checked;
       input.required = publish.checked && ['opens','closes','url'].includes(input.name);
+      if (input.name === 'closes' && evergreen.checked) input.disabled = true;
     }
   }
   publish.addEventListener('change',toggleRecruitment);
+  evergreen.addEventListener('change',toggleRecruitment);
   toggleRecruitment();
   function updateScheduleSummary() {
     const fields = new FormData(form);
@@ -887,7 +993,7 @@ try {
     const opensOn = fields.get('opens');
     const closesOn = fields.get('closes');
     const applicationUrl = fields.get('url');
-    if (publish.checked && (opensOn > closesOn || !applicationUrl?.startsWith('https://'))) {
+    if (publish.checked && ((!evergreen.checked && opensOn > closesOn) || !applicationUrl?.startsWith('https://'))) {
       result.textContent = '모집 날짜 순서와 https://로 시작하는 신청 주소를 확인해주세요.';
       return;
     }
@@ -919,7 +1025,7 @@ try {
           const listing = await db.from('pilot_recruitment').upsert({
             season_id:seasonId, title:(continuingClass?.name || fields.get('name').trim()) + ' / ' + fields.get('season').trim(),
             venue:continuingClass?.organization_name || fields.get('organization').trim(), first_session:starts.toISOString(),
-            opens_on:opensOn, closes_on:closesOn, application_url:applicationUrl,
+            opens_on:opensOn, closes_on:closesOn || null, application_url:applicationUrl,
             track:fields.get('track'), audience:fields.get('audience')?.trim() || null, application_label:fields.get('application_label')?.trim() || null, poster_url:fields.get('poster_url')?.trim() || null
           },{onConflict:'season_id'});
           if (listing.error) throw listing.error;
