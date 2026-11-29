@@ -85,7 +85,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a id="staff-link" href="./manage.html" hidden>수업 운영</a>
     </nav>
   </details>
-  <a class="brand" href="./home.html">오운랩</a>
+  <a class="brand" href="./home.html" aria-label="오운랩 홈" lang="en">OWN <b>PACE</b> LAB</a>
   <button id="login" class="login" type="button">카카오 로그인</button>
   <details id="account" class="menu account-menu" hidden>
     <summary aria-label="내 계정"><span class="profile-initial" id="profile-initial" aria-hidden="true">O</span></summary>
@@ -108,7 +108,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <p id="task-detail"></p>
       <a id="task-action" class="cta" href="./pilot.html">내 수업 열기</a>
     </section>
-    <section class="section"><h2>복습 레터 맛보기</h2><a href="./?page=letter">원투를 하고도 다시 움직일 수 있나요?</a></section>
+    <section class="section letter-preview" aria-label="복습 레터">
+      <p class="letter-series">복습 레터 / 1주차 스트레이트 위크</p>
+      <h2>원투를 하고도 다시 움직일 수 있나요?</h2>
+      <p>한 걸음 옮겨도 자세가 흔들리지 않으면 원투 뒤에도 바로 움직일 수 있어요. 수업에서 연습한 풋워크와 백스텝을 집에서 다시 해보세요.</p>
+      <a href="./?page=letter">첫 레터 읽기 <span aria-hidden="true">→</span></a>
+    </section>
   </div>
   <div id="classes-page" class="page" hidden>
     <h1>신청 가능한 수업</h1>
@@ -147,9 +152,14 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <section id="creation" class="section" hidden>
       <p class="section-note">클래스와 첫 시즌의 수업 일정을 함께 만들어요. 개설한 클래스는 강사 운영 화면에 표시돼요.</p>
       <form id="class-form">
+        <fieldset class="form-group">
+        <legend>클래스 정보</legend>
         <label>기관 또는 운영 장소<input name="organization" required maxlength="80" placeholder="예: 오운랩 자체 수업"></label>
         <label>클래스 이름<input name="name" required maxlength="80" placeholder="예: 저녁 복싱 기초반"></label>
         <label>첫 시즌 이름<input name="season" required maxlength="60" placeholder="예: 봄 시즌"></label>
+        </fieldset>
+        <fieldset class="form-group">
+        <legend>반복 일정</legend>
         <div class="schedule-fields">
           <label>첫 수업 날짜<input type="date" name="date" required></label>
           <label>시작 시간<input type="time" name="time" required></label>
@@ -162,6 +172,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <label>시즌 기간<select name="months"><option value="1">1개월</option><option value="2">2개월</option><option value="3" selected>3개월</option><option value="4">4개월</option><option value="5">5개월</option><option value="6">6개월</option></select></label>
         <p id="schedule-summary" class="muted" aria-live="polite"></p>
         <p class="muted">매회 시작 시간은 같아요. 출석은 수업 시작부터 15분 동안 열려요.</p>
+        </fieldset>
         <button class="cta" id="save-class" type="submit">클래스 개설</button>
         <p id="create-status" role="status"></p>
         <a id="new-class-link" hidden>개설한 클래스 열기</a>
