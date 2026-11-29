@@ -2029,3 +2029,8 @@ main #letters-page .letters-class-cta{margin-top:.75rem}
 .email-login{margin-top:1rem}
 .email-login summary{cursor:pointer;color:var(--color-text-muted);font-size:var(--fs-meta,.9rem);text-align:center}
 .email-login form{display:grid;gap:.75rem;margin-top:.75rem}
+.order-methods{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;border:0;margin:0;padding:0;min-inline-size:0}
+.order-methods legend{padding:0;margin-bottom:.4rem;font-size:var(--fs-meta,.9rem);color:var(--color-text-muted)}
+.order-form .order-methods label{display:inline-flex;flex-direction:row;align-items:center;gap:.4rem;font-weight:400}
+.order-form .order-methods input{inline-size:1.1rem;block-size:1.1rem;min-height:0;margin:0;padding:0;accent-color:var(--color-accent)}
+.order-toss{margin:0 -.5rem}
