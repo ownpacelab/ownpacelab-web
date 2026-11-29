@@ -122,12 +122,13 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
       <a href="?page=letter">레터 읽기</a>
     </section>
   </div>
+  <section class="reading" id="letter-unavailable" hidden><h1>레터를 찾을 수 없어요</h1><a href="./letters.html?level=basics">복습 레터 목록</a></section>
   <article id="letter" class="reading" hidden>
     <a class="back" href="./">홈으로</a>
-    <p class="eyebrow">1주차 스트레이트 위크</p>
+    <p class="eyebrow">호신복싱 / 1주차 스트레이트 위크</p>
     <h1>원투를 하고도 다시 움직일 수 있나요?</h1>
     <p class="lead">한 걸음 옮긴 뒤에도 편하게 설 수 있으면, 원투를 하고도 다시 움직일 수 있어요. 이번 수업은 그 자세를 찾는 풋워크부터 시작했어요.</p>
-    <a class="review-jump" href="#practice">복습으로 이동</a>
+    <a class="review-jump" href="#practice">바로 연습하기</a>
     <div class="reading-copy">
       <p>워밍업이 끝나고 풋워크부터 시작했어요. 먼저 편하게 선 뒤 한 발을 뒤로 뺐어요. 두 발은 일자로 모으지 않고, 무릎은 살짝 풀었어요. 이렇게 움직이기 전에 잡는 기본 자세가 스탠스예요.</p>
       <p>그 자세에서 앞으로 한 걸음, 다시 뒤로 한 걸음 갔어요. 앞으로는 앞발부터, 뒤로는 뒷발부터. 따라오는 발은 처음 간격까지만 가져와요. 한 걸음 간 뒤에도 처음처럼 편하게 설 수 있는지 보면, 내 보폭이 너무 컸는지 알 수 있어요.</p>
@@ -164,7 +165,7 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
     </section>
   </article>
   <section id="timer" class="timer" hidden aria-labelledby="timer-title">
-    <a class="back" id="timer-return" href="?page=letter#practice">복습 레터로</a>
+    <a class="back" id="timer-return" href="?page=letter&amp;letter=straight-week-1#practice">복습 레터로</a>
     <div class="timer-panel">
       <p class="eyebrow" id="round-label">1/3R</p>
       <h1 id="timer-title" style="font-size:1.8rem" aria-live="polite">복습 라운드</h1>
@@ -180,14 +181,22 @@ progress { width:100%; height:.45rem; accent-color:#68deb5; margin:1rem 0 }
 <footer>오운랩 <a href="mailto:ownpacelab@gmail.com">문의하기</a></footer>
 <noscript><p style="margin:1rem">레터와 타이머를 이용하려면 브라우저에서 JavaScript를 켜주세요.</p></noscript>
 <script>
-const page = new URLSearchParams(location.search).get('page');
+const query = new URLSearchParams(location.search);
+const page = query.get('page');
+const letterId = query.get('letter') || 'straight-week-1';
+const letterMissing = page === 'letter' && letterId !== 'straight-week-1';
+if (letterMissing) {
+  document.getElementById('home').hidden = true;
+  document.getElementById('letter-unavailable').hidden = false;
+  document.title = '복습 레터 | 오운랩';
+}
 if (!page && location.pathname.includes('/preview/first-letter/')) location.replace('./home.html');
-if (page === 'letter' || page === 'timer') {
+if (!letterMissing && (page === 'letter' || page === 'timer')) {
   document.getElementById('home').hidden = true;
   document.getElementById(page).hidden = false;
   document.title = (page === 'letter' ? '복습 레터' : '복습 타이머') + ' | 오운랩';
 }
-if (page === 'letter' || page === 'timer') {
+if (!letterMissing && (page === 'letter' || page === 'timer')) {
   const preset = { title: '복습 라운드', rounds: 3, work: 180, rest: 60, halfway: 90 };
   const timer = document.getElementById('timer');
   const returnLink = document.getElementById('timer-return');
