@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-7">
+<link rel="stylesheet" href="./shell.css?v=ds-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -165,6 +165,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
       <div data-recruitment-skeleton class="loading-skeleton ui-skeleton-grid" aria-hidden="true"><span class="ui-skeleton"></span><span class="ui-skeleton"></span></div>
       <ul class="recruitment-list ui-grid home-carousel" data-recruitment-list></ul>
+      <div class="home-center" data-center-block hidden>
+        <h3 class="home-center-title">문화센터에서도 만나요</h3>
+        <p class="home-center-note">가까운 문화센터에서 오운랩 코치와 같은 기본기를 배워요. 신청은 각 센터에서 받아요.</p>
+        <ul class="home-center-list" data-center-list></ul>
+      </div>
       <a id="more-recruitment" class="ui-text-link" href="./classes.html">클래스 전체 보기 <span aria-hidden="true">→</span></a>
     </section>
     <section class="reference-levels home-section" aria-labelledby="reference-levels-heading">
@@ -890,8 +895,22 @@ function showRecentReview(rows, courses, now) {
         [root.pathname,root.pathname + 'index.html'].includes(letter.pathname)) {
       params.set('letter','straight-week-1');
     }
-    get('member-review-context').textContent = courses.get(row.season_id).name + ' / ' + listingDate.format(new Date(row.starts_at));
+    const context = courses.get(row.season_id).name + ' / ' + listingDate.format(new Date(row.starts_at));
+    get('member-review-context').textContent = context;
     get('member-review-link').href = letter.href;
+    const fold = document.querySelector('[data-letter-fold]');
+    if (fold) {
+      // Signed-in member: the hero letter becomes their own latest review letter.
+      fold.querySelector('.letter-fold-label').textContent = '지난 수업 복습 레터';
+      fold.querySelector('.letter-fold-to').textContent = context.replace(' / ',', ') + ' 수업';
+      if (params.get('letter') !== 'straight-week-1') {
+        fold.querySelector('.home-letter-to').textContent = '지난 수업을 마친 당신에게';
+        fold.querySelector('.home-hook-quote').textContent = '오늘 배운 동작, 한 번 더 천천히 해봐요.';
+      }
+      fold.querySelector('.home-letter-from').textContent = '오운랩 코치, ' + context.replace(' / ',' ');
+      fold.querySelector('.home-letter-open').href = letter.href;
+      return;
+    }
     get('member-review').hidden = false;
     return;
   }
@@ -1659,6 +1678,30 @@ async function showWaitlistOperations() {
 
 renderClassCatalog();
 
+function renderHomeCenters(rows) {
+  const block = document.querySelector('[data-center-block]');
+  if (!block) return;
+  const list = block.querySelector('[data-center-list]');
+  list.replaceChildren();
+  for (const row of rows) {
+    const facts = groupFacts(row);
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'home-center-entry';
+    link.href = listingPage(row);
+    const name = document.createElement('strong');
+    name.textContent = (programForListing(row)?.name || row.title.split(' / ')[0]) + ' ';
+    name.append(Object.assign(textNode('span',row.venue || ''),{className:'home-center-venue'}));
+    const meta = textNode('span',[facts.schedule,facts.fee,facts.start && facts.start + ' 시작'].filter(Boolean).join(' · '));
+    meta.className = 'home-center-meta';
+    link.append(name,meta,Object.assign(textNode('span','→'),{className:'home-center-arrow'}));
+    link.querySelector('.home-center-arrow').setAttribute('aria-hidden','true');
+    item.append(link);
+    list.append(item);
+  }
+  block.hidden = !rows.length;
+}
+
 async function showRecruitment(url, key) {
   const page = get(route + '-page');
   const status = page.querySelector('[data-recruitment-status]');
@@ -1707,9 +1750,15 @@ async function showRecruitment(url, key) {
     renderClassList(data);
     return;
   }
+  if (route === 'home') {
+    // Own classes lead the carousel; culture-center classes get a quieter list below it.
+    const centers = data.filter(row => programForListing(row)?.kind === 'center');
+    data = data.filter(row => !centers.includes(row));
+    renderHomeCenters(centers);
+  }
   status.hidden = data.length > 0;
   status.classList.toggle('empty-state',!data.length);
-  status.textContent = '지금 모집 중인 그룹이 없어요.';
+  status.textContent = route === 'home' ? '지금 모집 중인 오운랩 수업이 없어요.' : '지금 모집 중인 그룹이 없어요.';
   if (!data.length && route === 'classes') {
     const reading = textNode('a','복습 레터 보기');
     reading.href = './letters.html?level=' + (level === 'intermediate' ? level : 'basics');
