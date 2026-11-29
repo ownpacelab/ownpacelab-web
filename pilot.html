@@ -33,7 +33,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=operations-2">
+<link rel="stylesheet" href="./shell.css?v=role-nav-4">
 </head>
 <body>
 <!-- site-header -->
@@ -76,6 +76,8 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 <script type="module">
 const get = id => document.getElementById(id);
 const page = new URL(location.href);
+const coachView = page.searchParams.get('view') === 'coach';
+if (!coachView) document.querySelector('.mobile-nav [data-nav="pilot"]')?.setAttribute('aria-current','page');
 for (const menu of document.querySelectorAll('header details')) {
   menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
 }
@@ -122,19 +124,35 @@ async function showAccount() {
     return;
   }
   get('session-actions').hidden = false;
-  const [classes, seasons, available] = await Promise.all([
+  const [classes, seasons, available, enrollments] = await Promise.all([
     data(db.from('pilot_classes').select('id,name,coach_id')),
     data(db.from('pilot_seasons').select('id,class_id,name')),
-    data(db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'))
+    data(db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at')),
+    data(db.from('pilot_enrollments').select('season_id').eq('student_id',user.id))
   ]);
   get('profile-manage').hidden = get('staff-link').hidden = !classes.some(row => row.coach_id === user.id);
-  get('profile-classes').hidden = get('my-class-link').hidden = !classes.length;
+  const enrolledSeasons = new Set(enrollments.map(row => row.season_id));
+  get('profile-classes').hidden = get('my-class-link').hidden = get('mobile-my-classes').hidden = !enrolledSeasons.size;
+  const isInstructor = classes.some(row => row.coach_id === user.id);
+  if (coachView && !isInstructor) {
+    get('session-actions').hidden = true;
+    get('notice').textContent = '담당 강사 계정에서 출석 관리를 열 수 있어요.';
+    return;
+  }
+  if (coachView) {
+    get('title').textContent = '수업 출석';
+    get('back-to-operations').hidden = false;
+  }
   const seasonById = new Map(seasons.map(row => [row.id,row]));
   const classById = new Map(classes.map(row => [row.id,row]));
   sessions = available.map(row => {
     const season = seasonById.get(row.season_id);
     return {...row, seasonName: season?.name, course: classById.get(season?.class_id)};
-  }).filter(row => row.course && (page.searchParams.get('view') !== 'coach' || row.course.coach_id === user.id));
+  }).filter(row => row.course && (coachView ? row.course.coach_id === user.id : enrolledSeasons.has(row.season_id)));
+  if (!sessions.length && coachView) {
+    get('notice').textContent = '담당 수업에 등록된 회차가 없어요.';
+    return;
+  }
   if (!sessions.length) {
     get('no-class').hidden = false;
     get('account-id').textContent = user.id;
@@ -195,7 +213,7 @@ async function showSession() {
   const request = ++revision;
   const session = sessions.find(row => row.id === get('session').value);
   if (!session) return;
-  const coach = session.course.coach_id === user.id;
+  const coach = coachView && session.course.coach_id === user.id;
   get('session-course').textContent = session.course.name;
   get('student-panel').hidden = true;
   get('coach-panel').hidden = true;
