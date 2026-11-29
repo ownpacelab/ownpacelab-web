@@ -1637,3 +1637,15 @@ main #home-page .home-carousel > li:not(.has-photo) .home-class-card{aspect-rati
 main #home-page .home-class-card .recruitment-card-info .recruitment-date-tag{position:static;align-self:flex-start;margin-bottom:auto}
 main #home-page .home-class-card .recruitment-card-info .recruitment-date-tag + .home-class-kicker{margin-top:1rem}
 main #home-page .home-carousel > li:not(.has-photo) .home-class-card .recruitment-card-info{position:relative;inset:auto;min-height:15rem;height:100%}
+/* Photo cards: 4:5 photo on top (cropped to fill), short text underneath, never over the poster */
+main #home-page .home-carousel > li.has-photo .home-class-card,
+main #home-page .home-carousel > li.has-photo .home-class-card:hover{display:flex;flex-direction:column;aspect-ratio:auto;height:auto;overflow:visible;background:none;border-radius:0;color:var(--color-text)}
+main #home-page .home-carousel > li.has-photo .home-class-card::after{display:none}
+main #home-page .home-carousel > li.has-photo .home-class-card .recruitment-media{position:relative;inset:auto;z-index:auto;aspect-ratio:4/5;height:auto;overflow:hidden;border-radius:var(--radius-md);background:var(--color-panel)}
+main #home-page .home-carousel > li.has-photo .home-class-card .recruitment-media img{object-position:center}
+main #home-page .home-carousel > li.has-photo .home-class-card .recruitment-card-info{position:static;padding:.9rem 0 0;gap:.3rem;justify-content:flex-start}
+main #home-page .home-carousel > li.has-photo .recruitment-card-info .recruitment-date-tag{margin-bottom:.35rem}
+main #home-page .home-carousel > li.has-photo .recruitment-card-info .recruitment-date-tag:not(.is-urgent){background:var(--color-panel)}
+main #home-page .home-carousel > li.has-photo .recruitment-card-info .recruitment-date-tag + .home-class-kicker{margin-top:0}
+main #home-page .home-carousel > li.has-photo .home-class-card .recruitment-card-info h3{font-size:clamp(1.15rem,2.2vw,1.3rem)}
+main #home-page .home-carousel > li.has-photo :is(.home-class-line,.home-class-cta){display:none}
