@@ -270,7 +270,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </form>
     <section id="member-details" class="member-details" aria-labelledby="member-details-title" hidden>
       <h2 id="member-details-title">수업 참고 정보</h2>
-      <p id="member-details-intro" class="profile-note">담당 코치만 볼 수 있어요. 수업 안내와 강도 조절에만 써요.</p>
+      <p id="member-details-intro" class="profile-note">오운랩 운영진과 담당 코치만 볼 수 있어요. 수업 안내와 회원 관리에만 써요.</p>
       <form id="member-details-form" class="member-details-form">
         <label><span>휴대전화 번호</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
         <label><span>이메일 <small>(선택)</small></span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
@@ -285,8 +285,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label><input type="radio" name="experience" value="regular"> 꾸준히 해왔어요</label>
         </fieldset>
         <label><span>코치가 알아야 할 부상이나 몸 상태 <small>(선택)</small></span><textarea name="health_note" rows="3" maxlength="300" placeholder="예: 오른쪽 어깨 수술 이력, 허리 디스크"></textarea></label>
-        <label class="member-details-consent" id="health-consent" hidden><input name="health_consent" type="checkbox"> 적어 준 몸 상태를 담당 코치가 수업 강도 조절에 참고하는 데 동의해요.</label>
-        <label class="member-details-consent"><input name="consent" type="checkbox" required> 위 정보를 오운랩 수업 안내와 진행에 쓰는 데 동의해요. 수강이 끝나고 1년이 지나면 지워요.</label>
+        <label class="member-details-consent" id="health-consent" hidden><input name="health_consent" type="checkbox"> 적어 준 몸 상태를 담당 코치와 오운랩 운영진이 수업 강도 조절에 참고하는 데 동의해요.</label>
+        <label class="member-details-consent"><input name="consent" type="checkbox" required> 위 정보를 오운랩 수업 안내와 회원 관리에 쓰는 데 동의해요. 수강이 끝나고 1년이 지나면 지워요.</label>
         <div class="member-details-actions">
           <button class="ui-button ui-primary" type="submit">저장</button>
           <button id="member-details-delete" class="profile-link-button is-quiet" type="button" hidden>정보 지우기</button>
@@ -343,7 +343,35 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <nav id="operations-navigation" class="letter-levels" aria-label="운영 메뉴" hidden>
         <a id="operations-classes-link" href="./manage.html">수업</a>
         <a id="operations-waitlist-link" href="./manage.html?tab=recruitment">모집</a>
+        <a id="operations-members-link" href="./manage.html?tab=members" hidden>회원</a>
       </nav>
+      <section id="member-directory" class="member-directory" aria-label="회원" hidden>
+        <form id="member-search" class="member-search" role="search">
+          <input id="member-search-input" name="q" type="search" placeholder="이름이나 전화번호" aria-label="회원 검색" autocomplete="off" enterkeyhint="search">
+        </form>
+        <p id="member-search-status" class="section-note" role="status"></p>
+        <ul id="member-results" class="member-results"></ul>
+      </section>
+      <section id="member-profile" class="member-profile" aria-labelledby="member-name" hidden>
+        <a class="return-link" id="member-back" href="./manage.html?tab=members"><span aria-hidden="true">‹</span> 회원</a>
+        <div class="member-profile-head">
+          <img id="member-avatar" alt="" width="56" height="56" hidden>
+          <div><h2 id="member-name"></h2><p id="member-sub" class="section-note"></p></div>
+        </div>
+        <p id="member-profile-status" class="section-note" role="status"></p>
+        <dl id="member-facts" class="member-facts"></dl>
+        <h3 class="member-section-title">출석</h3>
+        <p id="member-attendance-total" class="member-total"></p>
+        <ul id="member-classes" class="member-lines"></ul>
+        <h3 class="member-section-title" id="member-recent-title">최근 수업</h3>
+        <ul id="member-recent" class="member-lines"></ul>
+        <h3 class="member-section-title">복습 레터</h3>
+        <p id="member-membership"></p>
+        <h3 class="member-section-title" id="member-orders-title">결제</h3>
+        <ul id="member-orders" class="member-lines"></ul>
+        <h3 class="member-section-title" id="member-waitlist-title" hidden>오픈 대기</h3>
+        <ul id="member-waitlist" class="member-lines" hidden></ul>
+      </section>
       <div id="operations-classes" hidden>
         <section id="operations-queue" class="ops-next" aria-labelledby="operations-queue-title" hidden>
           <h2 id="operations-queue-title">오늘 수업</h2>
@@ -694,6 +722,7 @@ const selectedSeasonId = managingClasses ? params.get('season_id') : null;
 const editingClass = managingClasses && params.get('view') === 'edit-class';
 const classWorkspace = managingClasses && params.get('view') === 'workspace';
 const viewingRecruitment = managingClasses && ['recruitment','waitlist'].includes(params.get('tab'));
+const viewingMembers = managingClasses && params.get('tab') === 'members';
 const scheduleWorkspace = classWorkspace && params.get('panel') === 'schedule';
 const viewingSeason = Boolean(selectedSeasonId && params.get('view') === 'season');
 const publicListing = route === 'classes' ? params.get('listing') : null;
@@ -702,7 +731,7 @@ if (publicListing || ['create','account','manage'].includes(route)) document.que
 document.querySelector('.mobile-nav [data-nav="' + route + '"]')?.setAttribute('aria-current','page');
 document.querySelector('[data-desktop-nav="' + route + '"]')?.setAttribute('aria-current','page');
 get(route + '-page').hidden = false;
-if (route === 'manage') get('operations-classes').hidden = false;
+if (route === 'manage' && !viewingMembers) get('operations-classes').hidden = false;
 if (route === 'letters') {
   const selected = level === 'intermediate' ? 'intermediate' : 'basics';
   get('basics-letters').hidden = selected !== 'basics';
@@ -714,6 +743,7 @@ const protectedPage = route === 'create' || route === 'manage';
 if (route !== 'home') document.title = protectedPage ? '오운랩' : get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 let db;
 let canCreateClass = false;
+let isOperator = false;
 let continuingClass;
 const weekdayNames = ['일','월','화','수','목','금','토'];
 
@@ -2665,6 +2695,173 @@ async function showPaidOrders() {
   get('deposit-orders').hidden = false;
 }
 
+// 회원 tab: one search across every center and class. Operators only (checked again on the server).
+const memberDay = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', year:'numeric', month:'long', day:'numeric'});
+const memberShortDay = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', weekday:'short'});
+const memberPhone = value => {
+  const digits = String(value || '').replace(/\D/g,'');
+  // Non-breaking hyphens keep the number on one line.
+  return digits.length === 11 ? digits.replace(/(\d{3})(\d{4})(\d{4})/,'$1\u2011$2\u2011$3') : digits.length === 10 ? digits.replace(/(\d{3})(\d{3})(\d{4})/,'$1\u2011$2\u2011$3') : (value || '');
+};
+
+function memberLine(main, side, sideClass) {
+  const item = document.createElement('li');
+  item.append(textNode('span',main));
+  if (side) {
+    const right = textNode('span',side);
+    if (sideClass) right.className = sideClass;
+    item.append(right);
+  }
+  return item;
+}
+
+function setupMemberDirectory() {
+  document.title = '회원 | 오운랩';
+  get('manage-heading').hidden = false;
+  get('admin-create-class').hidden = true;
+  get('operations-navigation').hidden = false;
+  get('operations-members-link').hidden = false;
+  get('operations-members-link').setAttribute('aria-current','page');
+  const form = get('member-search');
+  const input = get('member-search-input');
+  let timer;
+  let asked = 0;
+  const search = async () => {
+    const ask = ++asked;
+    const query = input.value.trim();
+    get('member-search-status').textContent = '찾는 중';
+    const {data, error} = await db.rpc('operator_search_members',{p_query:query});
+    if (ask !== asked) return;
+    if (error) {
+      get('member-search-status').textContent = '회원 목록을 불러오지 못했어요.';
+      get('member-results').replaceChildren();
+      return;
+    }
+    get('member-search-status').textContent = data.length ? (query ? '' : '최근 가입한 순서예요.') : '찾는 회원이 없어요.';
+    get('member-results').replaceChildren(...data.map(row => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = './manage.html?' + new URLSearchParams({tab:'members',member:row.user_id});
+      const text = document.createElement('div');
+      text.append(textNode('strong',row.name));
+      const meta = [row.classes || '수업 없음', row.present_count ? '출석 ' + row.present_count + '회' : '', memberPhone(row.phone)].filter(Boolean).join(', ');
+      text.append(textNode('p',meta));
+      link.append(text);
+      if (row.active) link.append(textNode('span','수강 중'));
+      link.addEventListener('click',event => {
+        event.preventDefault();
+        history.pushState({member:row.user_id},'',link.href);
+        showMemberProfile(row.user_id);
+      });
+      item.append(link);
+      return item;
+    }));
+  };
+  form.addEventListener('submit',event => { event.preventDefault(); clearTimeout(timer); search(); });
+  input.addEventListener('input',() => { clearTimeout(timer); timer = setTimeout(search,250); });
+  get('member-back').addEventListener('click',event => {
+    if (history.state?.member) { event.preventDefault(); history.back(); }
+  });
+  const render = () => {
+    const member = new URLSearchParams(location.search).get('member');
+    if (member) showMemberProfile(member);
+    else {
+      get('member-profile').hidden = true;
+      get('member-directory').hidden = false;
+      get('operations-navigation').hidden = get('manage-heading').hidden = false;
+      document.title = '회원 | 오운랩';
+      if (!get('member-results').children.length) search();
+    }
+  };
+  window.addEventListener('popstate',render);
+  render();
+}
+
+async function showMemberProfile(memberId) {
+  get('member-directory').hidden = true;
+  get('operations-navigation').hidden = get('manage-heading').hidden = true;
+  get('member-profile').hidden = false;
+  window.scrollTo(0,0);
+  const status = get('member-profile-status');
+  for (const id of ['member-facts','member-classes','member-recent','member-orders','member-waitlist']) get(id).replaceChildren();
+  get('member-name').textContent = '';
+  get('member-sub').textContent = get('member-attendance-total').textContent = get('member-membership').textContent = '';
+  get('member-avatar').hidden = true;
+  status.textContent = '불러오는 중';
+  const {data, error} = await db.rpc('operator_member',{p_user:memberId});
+  if (error || !data) {
+    status.textContent = error ? '회원 정보를 불러오지 못했어요.' : '찾는 회원이 없어요.';
+    return;
+  }
+  status.textContent = '';
+  document.title = data.name + ' | 오운랩';
+  get('member-name').textContent = data.name;
+  const sub = [];
+  if (data.kakao_name && data.kakao_name !== data.name) sub.push('카카오 ' + data.kakao_name);
+  if (data.coach_name) sub.push(data.coach_name + ' 코치 계정');
+  sub.push(memberDay.format(new Date(data.joined_at)) + ' 가입');
+  get('member-sub').textContent = sub.join(', ');
+  if (data.avatar_url) {
+    get('member-avatar').src = data.avatar_url;
+    get('member-avatar').hidden = false;
+  }
+
+  const facts = [];
+  const experience = {none:'처음이에요',some:'조금 해봤어요',regular:'꾸준히 해왔어요'}[data.experience];
+  if (data.phone) {
+    const call = document.createElement('a');
+    call.href = 'tel:' + String(data.phone).replace(/[^0-9+]/g,'');
+    call.textContent = memberPhone(data.phone);
+    facts.push(['전화',call]);
+  }
+  if (data.email) facts.push(['이메일',data.email]);
+  if (data.birth_year) facts.push(['출생연도',String(data.birth_year)]);
+  if (data.gender) facts.push(['성별',data.gender === 'female' ? '여성' : '남성']);
+  if (experience) facts.push(['운동 경험',experience]);
+  if (data.health_note) facts.push(['몸 상태',data.health_note]);
+  if (!data.phone) facts.push(['수업 참고 정보','아직 적지 않았어요']);
+  get('member-facts').replaceChildren(...facts.map(([label,value]) => {
+    const row = document.createElement('div');
+    const dd = document.createElement('dd');
+    dd.append(value);
+    row.append(textNode('dt',label),dd);
+    return row;
+  }));
+
+  get('member-attendance-total').textContent = data.present_count ? '누적 ' + data.present_count + '회 출석' + (data.absent_count ? ', 결석 ' + data.absent_count + '회' : '') : '아직 출석 기록이 없어요.';
+  const now = Date.now();
+  get('member-classes').replaceChildren(...data.classes.map(row => {
+    const item = memberLine(row.class_name + ' ' + row.season_name, row.held ? row.present + ' / ' + row.held + '회' : '시작 전');
+    const ended = row.last_at && Date.parse(row.last_at) < now;
+    const when = row.first_at ? memberShortDay.format(new Date(row.first_at)) + ' 시작' + (row.last_at ? ', ' + memberShortDay.format(new Date(row.last_at)) + (ended ? ' 끝남' : ' 끝') : '') : '일정 없음';
+    item.append(textNode('small',[row.venue,when].filter(Boolean).join(', ')));
+    return item;
+  }));
+  if (!data.classes.length) get('member-classes').append(memberLine('들은 수업이 없어요.'));
+  const statusLabel = {present:['출석','is-present'],absent:['결석','is-absent']};
+  get('member-recent-title').hidden = get('member-recent').hidden = !data.recent.length;
+  get('member-recent').replaceChildren(...data.recent.map(row => {
+    const [label, className] = statusLabel[row.status] || ['기록 없음','is-quiet'];
+    return memberLine(memberShortDay.format(new Date(row.starts_at)) + '  ' + row.class_name, label, className);
+  }));
+
+  const membership = data.membership;
+  const activeMembership = membership && membership.status === 'active' && Date.parse(membership.current_period_end) > now;
+  get('member-membership').textContent = activeMembership
+    ? '멤버십 이용 중, ' + memberDay.format(new Date(membership.current_period_end)) + '까지' + (membership.provider === 'comp' ? ' (무료 제공)' : '')
+    : membership ? '멤버십 끝남, ' + memberDay.format(new Date(membership.current_period_end)) : '멤버십 없음';
+
+  const orderStatus = {pending:'입금 대기',paid:'결제 완료',canceled:'취소',refunded:'환불'};
+  get('member-orders-title').hidden = get('member-orders').hidden = !data.orders.length;
+  get('member-orders').replaceChildren(...data.orders.map(row => {
+    const item = memberLine(row.item_name + ' ' + won(row.amount_krw), orderStatus[row.status] || row.status, row.status === 'paid' ? '' : 'is-quiet');
+    item.append(textNode('small',memberDay.format(new Date(row.paid_at || row.created_at))));
+    return item;
+  }));
+  get('member-waitlist-title').hidden = get('member-waitlist').hidden = !data.waitlist.length;
+  get('member-waitlist').replaceChildren(...data.waitlist.map(row => memberLine([row.program,row.region].filter(Boolean).join(' '),memberDay.format(new Date(row.created_at)),'is-quiet')));
+}
+
 async function showDepositOrders() {
   showPaidOrders().catch(() => {});
   const {data, error} = await db.rpc('coach_orders');
@@ -3139,6 +3336,7 @@ async function setupRecruitmentEditor(classes) {
     get('operations-navigation').hidden = false;
     get('admin-create-class').hidden = viewingRecruitment || params.get('tab') === 'tests';
     get(viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
+    get('operations-members-link').hidden = !isOperator;
     if (viewingRecruitment) document.title = '모집 현황 | 오운랩';
   }
   const editor = get('recruitment-editor');
@@ -3474,21 +3672,32 @@ try {
       notice.textContent = '연결된 수업 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
     } else {
       const staff = classes.data.some(row => row.coach_id === user.id);
+      // Operators (오운랩 운영진) see every member; the server checks this again on each call.
+      isOperator = await db.rpc('am_operator').then(({data}) => data === true, () => false);
       canCreateClass = staff;
       if (staff && protectedPage) document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 
-      if (!staff) get('manage-status').textContent = '이 계정에는 수업 운영 권한이 없어요.';
+      if (!staff && !isOperator) get('manage-status').textContent = '이 계정에는 수업 운영 권한이 없어요.';
+      if (route === 'manage' && !staff && isOperator && !viewingMembers) {
+        location.replace('./manage.html?tab=members');
+        return;
+      }
       const enrolledSeasons = new Set(enrollments.data.map(row => row.season_id));
       const registered = enrolledSeasons.size > 0;
       get('manage-heading').hidden = get('create-heading').hidden = get('create-back').hidden = !staff;
-      get('profile-manage').hidden = get('staff-link').hidden = get('manage').hidden = !staff;
+      get('profile-manage').hidden = get('staff-link').hidden = !(staff || isOperator);
+      get('manage').hidden = viewingMembers ? !isOperator : !staff;
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
-      get('manage-status').hidden = staff;
-      if (staff && route === 'manage') {
+      get('manage-status').hidden = viewingMembers ? isOperator : staff;
+      if (viewingMembers) {
+        if (isOperator) setupMemberDirectory();
+        else get('manage-status').textContent = '이 계정에는 회원 관리 권한이 없어요.';
+      }
+      if (staff && route === 'manage' && !viewingMembers) {
         showDepositOrders().catch(() => {});
         setupLetterImport();
       }
-      if (staff && route === 'manage' && managingClasses) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
+      if (staff && route === 'manage' && managingClasses && !viewingMembers) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
       get('creation').hidden = get('save-class').hidden = !staff;
       get('creation-status').hidden = staff;
       if (!staff) get('creation-status').textContent = '이 계정에는 클래스 개설 권한이 없어요. 담당 강사 계정인지 확인해주세요.';
