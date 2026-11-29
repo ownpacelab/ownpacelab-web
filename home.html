@@ -21,13 +21,13 @@ button:disabled{opacity:.65}
 .menu nav{position:absolute;right:0;top:calc(100% + .25rem);z-index:1;min-width:12rem;padding:.45rem;background:#fffaf0;border:1px solid var(--line);border-radius:.45rem}
 .menu nav a{display:block;padding:.5rem .7rem;text-decoration:none}
 .menu nav a:hover{background:var(--paper)}
-.hero{padding:clamp(3rem,9vw,6rem) 0 2.4rem;max-width:42rem}
+
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(2.4rem,7.5vw,4.5rem);line-height:1.2;letter-spacing:-.07em}
 h2{font-size:1.55rem;letter-spacing:-.04em}
 h3{font-size:1.1rem}
-.hero p,.section-note{margin-top:.6rem;color:var(--muted)}
-.hero .cta{margin-top:1.3rem}
+
+
 .cta{display:inline-flex;min-height:2.75rem;align-items:center;padding:.45rem .8rem;background:var(--green);color:#fff;border-radius:.35rem;text-decoration:none;font-weight:750}
 .section{padding:1.45rem 0;border-top:1px solid var(--line)}
 .locations,.manage{display:grid;gap:.8rem;margin-top:1rem}
@@ -55,9 +55,9 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:.9rem}
 #class-form input {min-height:2.8rem;inline-size:100%;min-width:0;font:inherit;color:var(--ink);background:#fffaf0;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem}
 .schedule-fields {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
 #class-form button {justify-self:start;border:0}
-.hero h1{font-family:"Source Serif 4",Georgia,serif;font-weight:700;letter-spacing:-.04em;max-width:15ch}
-.hero {padding:clamp(3.5rem,10vw,6rem) 0 2.5rem}
-.hero .cta {border-radius:1.5rem}
+
+
+
 #manage-page>.cta{margin-top:1rem}
 body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays{border:0;padding:0;margin:0}
@@ -99,30 +99,39 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 </header>
 <main>
   <div id="home-page" hidden>
-    <section class="hero" id="visitor-home">
-      <h1 lang="en">Boxing At<br>Your Own Pace</h1>
-      <a class="cta" href="./classes.html">클래스 보기</a>
-    </section>
-    <section class="hero" id="member-home" hidden>
-      <h1 id="task-title">내 수업</h1>
-      <p id="task-detail"></p>
+    <section class="next-class" id="member-home" aria-label="내 수업" hidden>
+      <div><strong id="task-title">내 수업</strong><p id="task-detail"></p></div>
       <a id="task-action" class="cta" href="./pilot.html">내 수업 열기</a>
     </section>
-    <section class="section recruitment-section" aria-labelledby="home-recruitment-heading">
-      <h2 id="home-recruitment-heading">모집 중인 클래스</h2>
-      <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p><ul class="recruitment-list" data-recruitment-list></ul>
-      <a id="more-recruitment" href="./classes.html" hidden>모집 일정 모두 보기</a>
+    <section class="recruitment-section" aria-labelledby="home-recruitment-heading">
+      <div class="discovery-heading">
+        <h1 id="home-recruitment-heading">모집 중인 클래스</h1>
+        <a id="more-recruitment" href="./classes.html" hidden>전체 보기 <span aria-hidden="true">›</span></a>
+      </div>
+      <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
+      <ul class="recruitment-list" data-recruitment-list></ul>
     </section>
-    <section class="section letter-preview" aria-label="복습 레터">
-      <p class="letter-series">복습 레터 / 1주차 스트레이트 위크</p>
-      <h2>원투를 하고도 다시 움직일 수 있나요?</h2>
-      <p>한 걸음 옮겨도 자세가 흔들리지 않으면 원투 뒤에도 바로 움직일 수 있어요. 수업에서 연습한 풋워크와 백스텝을 집에서 다시 해보세요.</p>
-      <a href="./?page=letter">첫 레터 읽기 <span aria-hidden="true">→</span></a>
+    <section class="home-letter" aria-labelledby="home-letter-heading">
+      <div class="discovery-heading">
+        <h2 id="home-letter-heading">복습 레터</h2>
+        <a href="./letters.html">전체 보기 <span aria-hidden="true">›</span></a>
+      </div>
+      <a class="featured-letter" href="./?page=letter">
+        <div>
+          <p class="letter-series">1주차 스트레이트 위크</p>
+          <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
+          <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
+        </div>
+        <span aria-hidden="true">→</span>
+      </a>
     </section>
   </div>
   <div id="classes-page" class="page" hidden>
-    <h1>신청 가능한 수업</h1>
-    <section class="section recruitment-section" aria-label="모집 일정"><p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p><ul class="recruitment-list" data-recruitment-list></ul></section>
+    <div class="discovery-heading"><h1>신청 가능한 수업</h1></div>
+    <section class="recruitment-section" aria-label="모집 일정">
+      <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
+      <ul class="recruitment-list" data-recruitment-list></ul>
+    </section>
   </div>
   <div id="letters-page" class="page" hidden>
     <h1>복습 레터</h1>
@@ -214,6 +223,7 @@ const menu = get('menu');
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
 const file = location.pathname.split('/').at(-1);
 const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
+document.body.dataset.page = route;
 get(route + '-page').hidden = false;
 if (new URLSearchParams(location.search).get('login') === 'failed') notice.textContent = '로그인이 완료되지 않았어요. 카카오 로그인을 다시 눌러주세요.';
 if (route !== 'home') document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
@@ -242,12 +252,12 @@ async function showRecruitment() {
   if (error) throw error;
   status.hidden = data.length > 0;
   status.textContent = '지금 신청할 수 있는 클래스가 없어요.';
-  if (route === 'home') get('more-recruitment').hidden = data.length <= 3;
+  if (route === 'home') get('more-recruitment').hidden = !data.length;
   for (const row of route === 'home' ? data.slice(0,3) : data) {
     const item = document.createElement('li');
     const detail = document.createElement('div');
     const heading = textNode('h3', row.title.replace(' / ', ' '));
-    detail.append(textNode('p', row.venue), heading);
+    detail.append(heading, textNode('p', row.venue));
 
     const dates = document.createElement('dl');
     dates.className = 'recruitment-dates';
@@ -418,7 +428,6 @@ try {
       get('creation-status').hidden = staff;
       if (!staff) get('creation-status').textContent = '이 계정에는 클래스 개설 권한이 없어요. 담당 강사 계정인지 확인해주세요.';
       if (registered) {
-        get('visitor-home').hidden = true;
         get('member-home').hidden = false;
         const now = Date.now();
         const next = sessions.data.find(row => new Date(row.check_in_closes_at).getTime() > now);
