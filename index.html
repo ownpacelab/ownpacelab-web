@@ -24,12 +24,23 @@ const fragment = new URLSearchParams(page.hash.slice(1));
 const hasResponse = authFields.some(field => page.searchParams.has(field) || fragment.has(field));
 const failed = authFields.slice(1).some(field => page.searchParams.has(field) || fragment.has(field));
 let destination;
+let pilotReturn;
 try {
   destination = sessionStorage.getItem('ownpace-login-return');
   sessionStorage.removeItem('ownpace-login-return');
+  pilotReturn = sessionStorage.getItem('ownpace-pilot-return');
+  sessionStorage.removeItem('ownpace-pilot-return');
 } catch {}
 if (!['home', 'pilot', 'create', 'manage', 'account'].includes(destination)) destination = 'home';
 const next = new URL('../first-letter/' + destination + '.html', page);
+if (destination === 'pilot' && pilotReturn) {
+  const context = new URLSearchParams(pilotReturn);
+  if (context.get('view') === 'coach') next.searchParams.set('view','coach');
+  for (const key of ['session_id','class_id']) {
+    const value = context.get(key);
+    if (value && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) next.searchParams.set(key,value);
+  }
+}
 if (!hasResponse) {
   if (destination !== 'home') next.searchParams.set('login', 'failed');
   location.replace(next.href);
