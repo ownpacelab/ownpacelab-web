@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=discovery-5">
+<link rel="stylesheet" href="./shell.css?v=practice-6">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -103,6 +103,13 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <div><strong id="task-title">내 수업</strong><p id="task-detail"></p><p id="task-status"></p></div>
       <a id="task-action" class="cta" href="./pilot.html">내 수업 열기</a>
     </section>
+    <section class="member-review" id="member-review" aria-labelledby="member-review-title" hidden>
+      <div>
+        <h2 id="member-review-title">지난 수업 복습</h2>
+        <p id="member-review-context"></p>
+      </div>
+      <a id="member-review-link">레터 열기 <span aria-hidden="true">›</span></a>
+    </section>
     <section class="class-discovery" aria-labelledby="class-discovery-title">
       <h1 id="class-discovery-title">복싱 클래스</h1>
       <nav aria-label="과정별 수업" class="class-choices">
@@ -123,7 +130,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <h2 id="home-letter-heading">복습 레터</h2>
         <a href="./letters.html?level=basics">전체 보기 <span aria-hidden="true">›</span></a>
       </div>
-      <a class="letter-entry home-letter-entry" href="./?page=letter">
+      <a class="letter-entry home-letter-entry" href="./?page=letter&amp;letter=straight-week-1">
         <span>호신복싱 / 1주차 스트레이트 위크</span>
         <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
         <p>풋워크부터 백스텝까지, 펀치 뒤에도 균형을 지키는 연습.</p>
@@ -150,7 +157,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </nav>
     <section id="basics-letters" class="letter-level">
       <header class="letter-level-heading"><h2>호신복싱</h2><a href="./classes.html?level=basics">수업 일정 보기 <span aria-hidden="true">›</span></a></header>
-      <a class="letter-entry" href="./?page=letter">
+      <a class="letter-entry" href="./?page=letter&amp;letter=straight-week-1">
         <span>1주차 스트레이트 위크</span>
         <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
         <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
@@ -389,8 +396,28 @@ function showCoachSchedule(rows, courses) {
   }));
 }
 
+function showRecentReview(rows, courses, now) {
+  const root = new URL('./',location.href);
+  for (const row of [...rows].reverse()) {
+    if (!courses.has(row.season_id) || !row.letter_path || !(Date.parse(row.check_in_closes_at) <= now)) continue;
+    let letter;
+    try { letter = new URL(row.letter_path,root); } catch { continue; }
+    if (letter.origin !== root.origin || !letter.pathname.startsWith(root.pathname)) continue;
+    const params = letter.searchParams;
+    if (params.get('page') === 'letter' && !params.has('letter') &&
+        [root.pathname,root.pathname + 'index.html'].includes(letter.pathname)) {
+      params.set('letter','straight-week-1');
+    }
+    get('member-review-context').textContent = courses.get(row.season_id).name + ' / ' + listingDate.format(new Date(row.starts_at));
+    get('member-review-link').href = letter.href;
+    get('member-review').hidden = false;
+    return;
+  }
+}
+
 async function showMemberTask(rows, courses, id) {
   const now = Date.now();
+  showRecentReview(rows,courses,now);
   const next = rows.find(row => courses.has(row.season_id) && Date.parse(row.check_in_closes_at) > now);
   const task = get('task-action');
   get('member-home').hidden = false;
@@ -632,7 +659,7 @@ try {
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
     const [classes, sessions, enrollments, seasons] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id,organization_name'),
-      db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at').order('starts_at'),
+      db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'),
       db.from('pilot_enrollments').select('season_id').eq('student_id',user.id),
       db.from('pilot_seasons').select('id,class_id,name,schedule_months,schedule_weekdays')
     ]);
