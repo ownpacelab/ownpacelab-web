@@ -2259,6 +2259,19 @@ async function showRecruitment(url, key) {
 // Letter list from the database. The server decides who can read a body;
 // here we only label each letter so nobody taps into a lock by surprise.
 const letterCourses = {basics:{section:'basics-letters',label:'기본기'},'juns-corner':{section:'intermediate-letters',label:'준코너'}};
+function showGuestSwitch(asGuest) {
+  let note = get('letter-guest-switch');
+  if (!note) {
+    note = document.createElement('p');
+    note.id = 'letter-guest-switch';
+    note.className = 'section-note letter-guest-switch';
+    get(Object.values(letterCourses)[0].section).before(note);
+  }
+  const link = textNode('a',asGuest ? '코치 화면으로 돌아가기' : '방문자에게 보이는 화면 보기');
+  link.href = asGuest ? './letters.html' : './letters.html?view=guest';
+  note.replaceChildren(asGuest ? '지금 방문자 화면이에요. 잠긴 레터는 자물쇠로 보여요. ' : '코치는 모든 레터가 열려 보여요. ',link);
+}
+
 async function renderLetterIndex() {
   const [list, viewer] = await Promise.all([
     db.from('letters').select('slug,course,issue_no,week_no,stage,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no')
@@ -2266,7 +2279,11 @@ async function renderLetterIndex() {
     db.rpc('letter_viewer')
   ]);
   if (list.error || !list.data.length) return;
-  const me = viewer.error ? {} : viewer.data[0] || {};
+  const real = viewer.error ? {} : viewer.data[0] || {};
+  // Coaches can see the list the way a signed-out visitor sees it (locks included).
+  const asGuest = real.is_coach && params.get('view') === 'guest';
+  const me = asGuest ? {} : real;
+  if (real.is_coach) showGuestSwitch(asGuest);
   const open = row => row.is_free_preview || me.is_coach || me.membership_until || (me.active_member && (me.courses || []).includes(row.course));
   for (const [course, {section, label}] of Object.entries(letterCourses)) {
     const rows = list.data.filter(row => row.course === course);
@@ -2286,7 +2303,7 @@ async function renderLetterIndex() {
       const link = document.createElement('a');
       link.className = 'letter-issue';
       link.dataset.access = free ? 'free' : 'locked';
-      link.href = './?page=letter&letter=' + encodeURIComponent(row.slug);
+      link.href = './?page=letter&letter=' + encodeURIComponent(row.slug) + (asGuest ? '&view=guest' : '');
       const meta = textNode('span',label + (row.stage ? ' · ' + row.stage + '단계' : '') + ' · ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' · 초안' : ''));
       meta.className = 'letter-issue-meta';
       link.append(meta,textNode('h3',row.title));

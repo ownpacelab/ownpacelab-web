@@ -460,15 +460,17 @@ if (page === 'letter' && dbLetter) {
   };
   const load = async db => {
     const [letter, content, viewer] = await Promise.all([
-      db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author').eq('slug', letterId).maybeSingle(),
+      db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview').eq('slug', letterId).maybeSingle(),
       db.from('letter_contents').select('body_md,drills,videos').eq('slug', letterId).maybeSingle(),
       db.rpc('letter_viewer')
     ]);
     if (letter.error || !letter.data) return unavailable();
     const info = courseInfo[letter.data.course] || courseInfo.basics;
     showLetter(letter.data, info);
-    if (content.data) showBody(letter.data, content.data);
-    else showLock(letter.data, info, (viewer.data && viewer.data[0]) || {}, db);
+    // A coach previewing as a visitor sees only what a signed-out visitor would.
+    const asGuest = query.get('view') === 'guest' && !letter.data.is_free_preview;
+    if (content.data && !asGuest) showBody(letter.data, content.data);
+    else showLock(letter.data, info, asGuest ? {} : (viewer.data && viewer.data[0]) || {}, db);
   };
   let started = false;
   const start = db => { if (!started) { started = true; load(db).catch(unavailable); } };

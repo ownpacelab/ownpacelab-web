@@ -2085,3 +2085,4 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 .letter-import input[type=file]{margin-top:.75rem;font:inherit}
 .paid-orders{margin-top:1.5rem}
 .paid-orders summary{cursor:pointer;color:var(--color-text-muted)}
+.letter-guest-switch{margin:0 0 1.25rem}
