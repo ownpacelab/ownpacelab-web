@@ -108,6 +108,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <p id="task-detail"></p>
       <a id="task-action" class="cta" href="./pilot.html">내 수업 열기</a>
     </section>
+    <section class="section" aria-labelledby="home-recruitment-heading">
+      <h2 id="home-recruitment-heading">모집 중인 클래스</h2>
+      <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p><ul class="recruitment-list" data-recruitment-list></ul>
+      <a id="more-recruitment" href="./classes.html" hidden>모집 일정 모두 보기</a>
+    </section>
     <section class="section letter-preview" aria-label="복습 레터">
       <p class="letter-series">복습 레터 / 1주차 스트레이트 위크</p>
       <h2>원투를 하고도 다시 움직일 수 있나요?</h2>
@@ -117,7 +122,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <div id="classes-page" class="page" hidden>
     <h1>신청 가능한 수업</h1>
-    <section class="section" aria-label="모집 일정"><p class="section-note">아직 홈페이지에 공개된 모집 일정이 없어요.</p></section>
+    <section class="section" aria-label="모집 일정"><p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p><ul class="recruitment-list" data-recruitment-list></ul></section>
   </div>
   <div id="letters-page" class="page" hidden>
     <h1>복습 레터</h1>
@@ -144,6 +149,20 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <p class="section-note">회차를 열면 수강생 명단과 사전 응답을 함께 확인할 수 있어요.</p>
     </section>
     <a id="create-class-link" class="cta" href="./create.html" hidden>새 클래스 개설</a>
+    <section class="section" id="recruitment-editor" hidden>
+      <h2>시즌 모집 설정</h2>
+      <form id="recruitment-form" class="recruitment-form">
+        <label>모집할 클래스와 시즌<select name="season" required></select></label>
+        <div class="schedule-fields">
+          <label>모집 시작일<input type="date" name="opens" required></label>
+          <label>모집 마감일<input type="date" name="closes" required></label>
+        </div>
+        <label>신청 페이지 주소<input type="url" name="url" required maxlength="1000" placeholder="https://"></label>
+        <p class="section-note">한국 시간 기준으로 시작일부터 마감일까지 공개돼요. 센터나 오운랩 신청 페이지 주소를 넣어주세요.</p>
+        <button class="cta" type="submit">모집 설정 저장</button>
+      </form>
+      <p class="section-note" id="recruitment-result" role="status"></p>
+    </section>
   </div>
   <div id="create-page" class="page" hidden>
     <a href="./manage.html">수업 운영으로</a>
@@ -199,6 +218,112 @@ if (new URLSearchParams(location.search).get('login') === 'failed') notice.textC
 if (route !== 'home') document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 let db;
 let canCreateClass = false;
+
+const koreaDate = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit'});
+const listingDate = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', weekday:'short'});
+const sessionDate = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', weekday:'short', hour:'numeric', minute:'2-digit'});
+
+function textNode(tag, value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+}
+
+async function showRecruitment() {
+  const page = get(route + '-page');
+  const status = page.querySelector('[data-recruitment-status]');
+  const list = page.querySelector('[data-recruitment-list]');
+  const today = koreaDate.format(new Date());
+  const {data, error} = await db.from('pilot_recruitment')
+    .select('season_id,title,venue,first_session,closes_on,application_url')
+    .lte('opens_on',today).gte('closes_on',today).order('closes_on').order('season_id')
+    .limit(route === 'home' ? 4 : 100);
+  if (error) throw error;
+  status.hidden = data.length > 0;
+  status.textContent = '지금 신청할 수 있는 클래스가 없어요.';
+  if (route === 'home') get('more-recruitment').hidden = data.length <= 3;
+  for (const row of route === 'home' ? data.slice(0,3) : data) {
+    const item = document.createElement('li');
+    const detail = document.createElement('div');
+    detail.append(textNode('h3', row.title), textNode('p', row.venue),
+      textNode('p','첫 수업 ' + sessionDate.format(new Date(row.first_session))),
+      textNode('p','신청 마감 ' + listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00'))));
+    const link = textNode('a', '신청 페이지');
+    link.href = row.application_url;
+    link.className = 'cta';
+    item.append(detail, link);
+    list.append(item);
+  }
+}
+
+async function setupRecruitmentEditor(classes) {
+  const editor = get('recruitment-editor');
+  const form = get('recruitment-form');
+  const status = get('recruitment-result');
+  const {season, opens, closes, url} = Object.fromEntries(Array.from(form.elements).filter(field => field.name).map(field => [field.name,field]));
+  editor.hidden = false;
+  form.hidden = true;
+  status.textContent = '시즌을 불러오는 중이에요.';
+  const [seasons, sessions, listings] = await Promise.all([
+    db.from('pilot_seasons').select('id,class_id,name').in('class_id',classes.map(row => row.id)).order('name'),
+    db.from('pilot_sessions').select('season_id,starts_at').order('starts_at'),
+    db.from('pilot_recruitment').select('*')
+  ]);
+  if (seasons.error || sessions.error || listings.error) {
+    status.textContent = '모집 설정을 불러오지 못했어요. 페이지를 다시 열어주세요.';
+    return;
+  }
+  const byClass = new Map(classes.map(row => [row.id,row]));
+  const choices = new Map();
+  const saved = new Map(listings.data.map(row => [row.season_id,row]));
+  const first = new Map();
+  for (const row of sessions.data) if (!first.has(row.season_id)) first.set(row.season_id,row.starts_at);
+  for (const row of seasons.data) {
+    if (!first.has(row.id)) continue;
+    const course = byClass.get(row.class_id);
+    const title = course.name + ' / ' + row.name;
+    choices.set(row.id, {season_id:row.id,title,venue:course.organization_name,first_session:first.get(row.id)});
+    season.add(new Option(course.organization_name + ' / ' + title,row.id));
+  }
+  if (!choices.size) {
+    status.textContent = '수업 일정이 있는 시즌을 개설하면 모집 기간을 설정할 수 있어요.';
+    return;
+  }
+  function fill() {
+    const listing = saved.get(season.value);
+    opens.value = listing?.opens_on || koreaDate.format(new Date());
+    closes.value = listing?.closes_on || '';
+    url.value = listing?.application_url || '';
+    status.textContent = '';
+  }
+  season.addEventListener('change',fill);
+  fill();
+  form.hidden = false;
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (opens.value > closes.value || !url.value.startsWith('https://')) {
+      status.textContent = '시작일 이후의 마감일과 https://로 시작하는 신청 주소를 입력해주세요.';
+      return;
+    }
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    const listing = {...choices.get(season.value), opens_on:opens.value, closes_on:closes.value, application_url:url.value};
+    button.disabled = true;
+    season.disabled = true;
+    try {
+      const {error} = await db.from('pilot_recruitment').upsert(listing);
+      if (error) throw error;
+      saved.set(listing.season_id,listing);
+      status.textContent = '저장했어요. 설정한 기간에 클래스 목록에 표시돼요.';
+    } catch {
+      status.textContent = '저장하지 못했어요. 강사 권한과 입력값을 확인해주세요.';
+    } finally {
+      button.disabled = false;
+      season.disabled = false;
+    }
+  });
+}
+
 login.addEventListener('click', async () => {
     login.disabled = true;
     const originalLabel = login.textContent;
@@ -221,6 +346,9 @@ login.addEventListener('click', async () => {
   });
 try {
   db = window.supabase.createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
+  if (['home','classes'].includes(route)) showRecruitment().catch(() => {
+    get(route + '-page').querySelector('[data-recruitment-status]').textContent = '모집 일정을 불러오지 못했어요. 잠시 후 다시 확인해주세요.';
+  });
   const {data:{session}} = await db.auth.getSession();
   const user = session ? (await db.auth.getUser()).data.user : null;
   login.hidden = Boolean(user);
@@ -233,7 +361,7 @@ try {
     get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
     const [classes, sessions] = await Promise.all([
-      db.from('pilot_classes').select('id,name,coach_id'),
+      db.from('pilot_classes').select('id,name,coach_id,organization_name'),
       db.from('pilot_sessions').select('id,starts_at,check_in_closes_at').order('starts_at')
     ]);
     if (classes.error || sessions.error) {
@@ -241,6 +369,7 @@ try {
     } else {
       const staff = classes.data.some(row => row.coach_id === user.id);
       canCreateClass = staff;
+      if (staff && route === 'manage') await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
       get('create-class-link').hidden = !staff;
       if (!staff) get('manage-status').textContent = '이 계정에는 수업 운영 권한이 없어요.';
       const registered = classes.data.length > 0;
