@@ -2,524 +2,495 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>수업 출석 | 오운랩</title>
-<style>
-@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap");
-:root {--paper:#faf9f6;--ink:#171717;--muted:#666666;--line:#E5E2DC;--green:#1B4332}
-* {box-sizing:border-box}
-body {margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 "Noto Sans KR",system-ui,sans-serif}
-main {margin:auto;padding:1.5rem 1rem 3rem}
-header {border-bottom:1px solid var(--line);padding-bottom:1rem}
-header strong {letter-spacing:.08em}
-h1 {font-size:2rem;margin:.7rem 0 .2rem;letter-spacing:-.05em}
-h2 {font-size:1.25rem;margin:0}
-p {margin:.3rem 0}
-.muted {color:var(--muted)}
-.fields {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.75rem;margin:1.25rem 0}
-.fields label,.letter label {display:grid;gap:.3rem;font-weight:700;min-width:0}
-select,input {font:inherit;color:var(--ink);width:100%;min-width:0;min-height:2.75rem;border:1px solid #E5E2DC;border-radius:.35rem;padding:.45rem;background:#FFFFFF}
-:focus-visible {outline:3px solid var(--green);outline-offset:3px}
-.heading {display:flex;justify-content:space-between;gap:.5rem;align-items:baseline;flex-wrap:wrap}
-#count {color:var(--green);font-weight:700}
-ul {list-style:none;padding:0;margin:.5rem 0 1.25rem;border-block:1px solid var(--line)}
-li {display:grid;grid-template-columns:1fr minmax(7rem,9rem);min-height:3.75rem;align-items:center;gap:1rem}
-li + li {border-top:1px solid var(--line)}
-li select[data-status="present"] {color:var(--green);border-color:var(--green);font-weight:700}
-.letter {border-top:1px solid var(--line);padding-top:1rem}
-a {color:var(--green);text-underline-offset:.2em}
-#save-status {min-height:1.55em;margin-top:1rem;color:var(--muted)}
-nav {display:flex;gap:1rem;margin-top:1rem}
-nav [aria-current] {font-weight:800}
-#cycle {margin-bottom:1rem}
-#student-panel {margin-bottom:1.25rem}
-button {font:inherit;font-weight:700;color:white;background:var(--green);border:0;border-radius:.35rem;min-height:2.75rem;padding:.5rem 1rem;cursor:pointer}
-button:disabled {opacity:.6;cursor:default}
-[hidden] {display:none !important}
-.preview-nav {display:inline-flex;gap:.25rem;padding:.25rem;background:transparent;border-radius:.55rem}
-.preview-nav a {padding:.35rem .75rem;text-decoration:none;border-radius:.35rem}
-.preview-nav a[aria-current] {background:#FFFFFF;color:var(--ink)}
-.session {margin:1.25rem 0;padding:1.1rem;background:#FFFFFF;border:1px solid var(--line);border-radius:.65rem}
-#session-line {font-weight:750}
-.session .fields {display:block;margin:1rem 0 0}
-.session details {margin-top:.65rem}
-.session summary {cursor:pointer;padding:.35rem 0;color:var(--green)}
-#student-panel {border-bottom:1px solid var(--line);padding-bottom:1.1rem}
-#student-status {margin:.45rem 0 .75rem}
-#check-in {width:100%;min-height:3rem}
-.link-button {padding:.35rem 0;background:transparent;color:var(--green);text-decoration:underline}
-#review-count {color:var(--green);font-weight:700}
-.review-flag {display:block;color:var(--green);font-size:.9rem}
-.rsvp {margin:0 0 1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
-.rsvp-actions {display:flex;gap:.6rem;margin:.6rem 0}
-.rsvp-actions button {background:transparent;color:var(--green);border:1px solid var(--green)}
-.rsvp-actions button[aria-pressed="true"] {background:var(--green);color:white}
-textarea {display:block;width:100%;font:inherit;margin-top:.35rem}
-.plan-flag {display:block;color:var(--muted);font-size:.9rem}
-.stamp {display:grid;place-content:center;text-align:center;width:6.5rem;aspect-ratio:1;margin:.85rem 0;border:3px double var(--green);border-radius:50%;transform:rotate(-8deg);color:var(--green);background:transparent}
-.stamp span {font-size:1.9rem;line-height:1.15}
-.stamp strong {font-size:.9rem}
-.reason-card {border-left:2px solid var(--line);margin:.75rem 0 1.2rem;padding:.25rem .75rem}
-.reason-card h3 {font-size:1rem;margin:0}
-.reason-card p {overflow-wrap:anywhere}
-.stamp[data-issued="false"] {color:var(--muted);border-color:var(--line);background:transparent;transform:none}
-.stamp[data-issued="false"] span {filter:grayscale(1);opacity:.65}
-#coach-fields label + label {margin-top:.75rem}
-#season-editor form {display:grid;gap:.65rem;margin:.4rem 0 1rem}
-#season-editor fieldset {border:1px solid var(--line);min-width:0}
-#season-date-list label {display:flex;gap:.6rem;align-items:center;font-weight:400}
-#season-date-list input {width:1.1rem;flex:none;min-height:1.1rem}
-#season-editor #save-season {justify-self:start}
-.session {background:transparent;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:0 0 1.1rem}
-.session .fields {display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-#coach-fields label + label {margin-top:0}
-.reason-card {border-left:0;background:transparent;padding:.65rem .85rem;border-radius:.4rem}
-.season-management {border-top:1px solid var(--line);padding-top:1rem}
-#season-editor summary {cursor:pointer;color:var(--green);padding:.6rem 0;font-weight:700}
-.copy-season {background:transparent;border-radius:.4rem;padding:.65rem .85rem}
-.copy-season strong {display:block}
-.copy-season .link-button {text-align:left}
-.stamp {width:9rem;gap:.1rem;position:relative;border:2px solid currentColor;outline:1px dashed currentColor;outline-offset:-7px;background:transparent;margin:1rem 0 1.15rem}
-.stamp .stamp-brand {font-size:.57rem;font-weight:800;letter-spacing:.16em}
-.stamp strong {font-size:.78rem}
-@media(max-width:25rem) {.session .fields {grid-template-columns:1fr}}
-.preview-footer {margin-top:2rem;padding-top:.9rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
-.preview-footer .preview-nav {margin-top:.35rem}
-.session {margin:1.4rem 0 1.15rem}
-.session-settings {margin-top:.75rem}
-.session-settings > summary,.reason-card summary {cursor:pointer;color:var(--green);font-weight:700}
-.session-settings .fields {margin:.5rem 0 0}
-.rsvp-actions button {flex:1}
-#student-panel[data-phase="before"] {display:flex;align-items:center;gap:.8rem}
-#student-panel[data-phase="before"] .stamp {width:4.7rem;margin:0}
-#student-panel[data-phase="before"] .stamp-label {font-size:.65rem}
-#student-panel[data-phase="before"] .stamp-brand,#student-panel[data-phase="before"] .stamp-mark {display:none}
-.stamp {width:min(100%,10rem);aspect-ratio:1;border:4px solid currentColor;outline:2px solid currentColor;outline-offset:-10px;
-  background:transparent;color:#1B4332;transform:rotate(-7deg);gap:.22rem;padding:.75rem}
-.stamp .stamp-brand {font-size:.58rem;font-weight:800;letter-spacing:.15em}
-.stamp .stamp-mark {font:clamp(.8rem,4vw,1rem)/1 "Archivo Black",Georgia,serif;letter-spacing:-.035em;border-block:2px solid;padding:.25rem 0}
-.stamp strong {font-size:.7rem}
-.stamp[data-issued="false"] {color:var(--muted);background:transparent;transform:none}
-</style>
+<title>출석 체크 | 오운랩</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 <link rel="stylesheet" href="./shell.css?v=ds-4">
+<style>
+/* Coach attendance check. One column at the 40rem focus width, built for one thumb on a phone. */
+body.att-page{margin:0;background:var(--color-bg);color:var(--color-text);font:1rem/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+body.att-page main{padding:1rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
+.att-page h1,.att-page h2,.att-page p{margin:0}
+.att-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3rem;border-bottom:1px solid var(--color-border);margin-bottom:1.5rem}
+.att-top a{display:inline-flex;align-items:center;min-height:44px;color:var(--color-accent);font-weight:700;text-decoration:none}
+.att-top span{color:var(--color-text-muted);font-size:.88rem}
+.att-page h1{font-size:clamp(1.6rem,6vw,2.1rem);line-height:1.3;letter-spacing:-.04em;overflow-wrap:anywhere}
+.att-when{margin-top:.35rem;font-size:1.1rem;font-weight:700}
+.att-muted{color:var(--color-text-muted);font-size:.92rem}
+.att-today{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.att-today a{display:inline-flex;align-items:center;min-height:40px;padding:.25rem .9rem;border:1px solid var(--color-border);border-radius:var(--radius-pill);color:var(--color-text);text-decoration:none;font-size:.9rem;background:#fff}
+.att-today a[aria-current=page]{border-color:var(--color-accent);color:var(--color-accent);font-weight:700}
+.att-other{margin-top:.75rem}
+.att-other summary{display:inline-flex;align-items:center;min-height:44px;color:var(--color-accent);font-weight:700;font-size:.92rem;cursor:pointer}
+.att-other label{display:grid;gap:.3rem;margin-top:.25rem;font-size:.9rem;font-weight:600}
+.att-other select{min-height:48px;padding:.4rem .6rem;font:inherit;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:#fff;color:var(--color-text)}
+.att-summary{margin-top:1.75rem;padding:1rem 0 1.1rem;border-block:1px solid var(--color-border)}
+.att-summary dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.att-summary dl div + div{padding-left:1rem;border-left:1px solid var(--color-border)}
+.att-summary dt{color:var(--color-text-muted);font-size:.88rem}
+.att-summary dd{margin:0;font-size:1.6rem;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.att-summary dd[data-kind=present]{color:var(--color-accent)}
+.att-progress{height:4px;margin:1rem 0;border-radius:var(--radius-pill);background:var(--color-border);overflow:hidden}
+.att-progress span{display:block;height:100%;width:0;background:var(--color-accent);transition:width .2s ease}
+.att-summary-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
+.att-summary-actions small{color:var(--color-text-muted);font-size:.85rem}
+.att-note{margin-top:1rem;color:var(--color-text-muted);font-size:.92rem}
+.att-note:empty{display:none}
+.att-list{list-style:none;margin:1rem 0 0;padding:0;border-bottom:1px solid var(--color-border)}
+.att-row{display:grid;grid-template-columns:2.5rem minmax(0,1fr) auto;align-items:center;gap:.75rem;min-height:4.25rem;padding:.6rem 0;border-top:1px solid var(--color-border)}
+.att-avatar{display:grid;place-items:center;width:2.5rem;aspect-ratio:1;border-radius:50%;background:var(--color-panel);color:var(--color-text);font-weight:700}
+.att-row[data-state=present] .att-avatar{background:var(--color-accent-tint);color:var(--color-accent)}
+.att-name{font-weight:700;overflow-wrap:anywhere}
+.att-sub{color:var(--color-text-muted);font-size:.82rem;overflow-wrap:anywhere}
+.att-sub[data-unsaved]{color:var(--color-accent)}
+.att-toggle{display:flex;gap:.35rem}
+.att-toggle button{min-width:3.6rem;min-height:44px;padding:.3rem .8rem;border:1px solid var(--color-border);border-radius:var(--radius-pill);background:#fff;color:var(--color-text-muted);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer}
+.att-toggle button[data-value=present][aria-pressed=true]{background:var(--color-accent);border-color:var(--color-accent);color:#fff}
+.att-toggle button[data-value=absent][aria-pressed=true]{background:var(--color-text);border-color:var(--color-text);color:#fff}
+.att-toggle button:disabled{opacity:.5;cursor:default}
+.att-empty{margin-top:1.25rem;padding:1.25rem 0;border-block:1px solid var(--color-border)}
+.att-empty p + p{margin-top:.35rem;color:var(--color-text-muted);font-size:.92rem}
+.att-empty .ui-button{margin-top:1rem}
+.att-fallback{width:100%;margin-top:.6rem;padding:.6rem;font:inherit;font-size:.88rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:#fff}
+.att-letter{display:inline-flex;align-items:center;min-height:44px;margin-top:1.25rem;color:var(--color-accent);font-weight:700;text-decoration:none}
+.att-gate{padding:1rem 0}
+.att-gate p{margin-top:.5rem;color:var(--color-text-muted)}
+.att-gate .ui-button{margin-top:1.25rem}
+.att-loading{color:var(--color-text-muted);padding:2rem 0}
+.att-bar{position:fixed;inset:auto 0 0;z-index:9;padding:.65rem var(--page-gutter) calc(.65rem + env(safe-area-inset-bottom));background:var(--color-bg);border-top:1px solid var(--color-border)}
+.att-bar-inner{display:flex;align-items:center;gap:1rem;width:min(100%,var(--layout-focus));margin-inline:auto}
+.att-bar-text{flex:1;min-width:0}
+.att-bar-text strong{display:block;font-size:1rem;font-variant-numeric:tabular-nums}
+.att-bar-text span{display:block;color:var(--color-text-muted);font-size:.8rem;overflow-wrap:anywhere}
+.att-bar .ui-button{flex:none;min-width:8.5rem;min-height:50px}
+.att-bar .ui-button:disabled{opacity:.45;cursor:default}
+#att-status{margin-top:1rem;color:var(--color-text-muted);font-size:.92rem}
+#att-status:empty{display:none}
+@media(max-width:23rem){
+  .att-row{grid-template-columns:2.25rem minmax(0,1fr)}
+  .att-toggle{grid-column:2}
+  .att-avatar{width:2.25rem}
+}
+</style>
 </head>
-<body class="standalone-attendance">
+<body class="standalone-attendance att-page">
 <main>
-  <header>
-    <strong>OWN PACE LAB</strong>
-    <h1 id="view-title">수업 출석</h1>
-  </header>
-  <section class="session" aria-labelledby="session-title">
-    <h2 id="session-title">오늘 수업</h2>
-    <p id="session-line"></p>
-    <p id="cycle" class="muted"></p>
-    <p id="check-in-window" class="muted"></p>
-    <details id="coach-fields" class="session-settings">
-      <summary>반과 회차 설정</summary>
-      <div class="fields">
-      <label for="season-choice">시즌<select id="season-choice"><option value="">기존 시즌</option></select></label>
-      <label for="demo-phase">출석 상태 테스트<select id="demo-phase"><option value="before">수업 전</option><option value="open">출석 가능</option><option value="closed">출석 마감</option></select></label>
-      <label for="class">담당 반<select id="class"><option value="center">문화센터 복싱반</option><option value="studio">오운랩 자체 수업</option></select></label>
-      <details id="history"><summary>다른 날짜 보기</summary><label for="date">수업 날짜<input id="date" type="date" required></label><button type="button" id="back-today" class="link-button">오늘로 돌아가기</button></details>
-      </div>
+  <div class="att-top">
+    <a id="att-back" href="./manage.html"><span aria-hidden="true">‹</span>&nbsp;수업 운영</a>
+    <span id="att-mode" hidden>샘플 화면</span>
+  </div>
+  <p id="att-loading" class="att-loading" role="status">출석부를 불러오는 중이에요.</p>
+
+  <section id="att-gate" class="att-gate" hidden>
+    <h1>출석 체크</h1>
+    <p id="att-gate-text"></p>
+    <button id="att-login" class="ui-button ui-primary" type="button" hidden>카카오로 로그인</button>
+    <a id="att-gate-link" class="ui-button ui-outline" href="./manage.html" hidden>수업 운영으로 가기</a>
+  </section>
+
+  <div id="att-app" hidden>
+    <h1 id="att-class"></h1>
+    <p id="att-when" class="att-when"></p>
+    <p id="att-place" class="att-muted"></p>
+    <nav id="att-today" class="att-today" aria-label="오늘 다른 수업" hidden></nav>
+    <details id="att-other" class="att-other" hidden>
+      <summary>다른 회차 열기</summary>
+      <label>회차<select id="att-session"></select></label>
     </details>
-  </section>
-  <section id="rsvp-panel" class="rsvp ui-panel" hidden aria-labelledby="rsvp-title">
-    <h2 id="rsvp-title">수업에 오시나요?</h2>
-    <p id="rsvp-status" role="status"></p>
-    <button type="button" id="edit-plan" class="link-button" hidden>응답 변경</button>
-    <div id="plan-editor">
-    <div class="rsvp-actions">
-      <button id="rsvp-yes" type="button" aria-pressed="false">갈 예정이에요</button>
-      <button id="rsvp-no" type="button" aria-pressed="false">이번엔 못 가요</button>
-    </div>
-    <label id="reason-field" hidden>사유 (선택)<textarea id="reason" maxlength="160" rows="2"></textarea></label>
-    <button type="button" id="done-plan" class="link-button" hidden>응답 저장</button>
-    </div>
-  </section>
-  <section id="student-panel" class="ui-panel" hidden aria-labelledby="student-title">
-    <h2 id="student-title">내 출석</h2>
-    <div id="stamp" class="stamp" data-issued="false">
-      <span class="stamp-brand" aria-hidden="true">OWN PACE LAB</span>
-      <span class="stamp-mark" aria-hidden="true">CHECKED IN</span>
-      <strong id="stamp-label">도장 미발급</strong>
-    </div>
-    <p id="student-status" aria-live="polite"></p>
-    <button type="button" id="check-in" class="ui-button ui-primary">출석하기</button>
-    <button type="button" id="request-review" class="link-button" hidden>출석 확인 요청</button>
-  </section>
-  <section id="coach-panel" aria-labelledby="roster-title">
-    <p id="coach-rsvp" class="muted"></p>
-    <details class="reason-card" id="reasons"><summary id="reason-summary">불참 사유</summary><p id="coach-reason"></p></details>
-    <div class="heading"><h2 id="roster-title">출석 체크</h2><p id="count" aria-live="polite"></p></div>
-    <p id="breakdown" class="muted"></p>
-    <p id="review-count" class="muted" hidden></p>
-    <ul id="roster"></ul>
-  </section>
-  <section class="letter" aria-label="복습 레터 연결">
-    <h2>이번 회차 복습</h2>
-    <p id="letter-summary"></p>
-    <label for="letter" id="override">이번 회차만 변경<select id="letter"><option value="">과정의 주차 설정 사용</option><option value="straight-week">1주차 스트레이트 위크</option><option value="none">레터 연결 안 함</option></select></label>
-    <p><a id="open-letter" href="./?page=letter" hidden>연결한 레터 보기</a></p>
-  </section>
-  <p id="save-status" role="status"></p>
-  <section id="season-management" class="season-management" aria-labelledby="season-title">
-    <h2 id="season-title">시즌 관리</h2>
-      <details id="season-editor">
-        <summary>새 시즌 열기</summary>
-        <form id="season-form">
-          <div class="copy-season">
-            <p>가져올 시즌 <strong id="season-copy-source"></strong></p>
-            <button type="button" id="copy-season" class="link-button">이 시즌 설정 가져오기</button>
-            <p id="copied-settings" class="muted" role="status"></p>
-          </div>
-          <p>첫 수업 날짜의 요일로 매주 회차를 만들어요.</p>
-          <label for="season-name">시즌 이름<input id="season-name" required maxlength="60" placeholder="예: 봄 복싱반"></label>
-          <label for="season-start">첫 수업 날짜<input id="season-start" type="date" required></label>
-          <label for="season-time">시작 시간<input id="season-time" type="time" value="19:00" required></label>
-          <label for="season-count">수업 횟수<input id="season-count" type="number" min="1" max="16" value="12" required></label>
-          <button type="button" id="preview-season">일정 확인</button>
-          <fieldset id="season-dates" hidden><legend>열릴 회차를 확인하세요</legend><div id="season-date-list"></div></fieldset>
-          <button type="submit" id="save-season" disabled>시즌 저장</button>
-          <p id="season-status" role="status"></p>
-        </form>
-      </details>
-  </section>
-  <footer class="preview-footer"><p>검수용 예시 데이터</p>
-  <nav class="preview-nav" aria-label="검수 화면 선택"><a href="?view=coach" id="coach-view">강사 화면</a> <a href="?view=student" id="student-view">수강생 화면</a></nav>
-  </footer>
+
+    <section class="att-summary" aria-label="출석 현황">
+      <dl>
+        <div><dt>출석</dt><dd id="n-present" data-kind="present">0</dd></div>
+        <div><dt>결석</dt><dd id="n-absent">0</dd></div>
+        <div><dt>미체크</dt><dd id="n-unset">0</dd></div>
+      </dl>
+      <div class="att-progress" id="att-progress" role="progressbar" aria-label="체크 진행률" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span id="att-progress-bar"></span></div>
+      <div class="att-summary-actions">
+        <button id="att-all" class="ui-button ui-outline" type="button">모두 출석으로 표시</button>
+        <small>결석으로 표시한 사람은 그대로 둬요.</small>
+      </div>
+    </section>
+    <p id="att-timing" class="att-note"></p>
+
+    <ul id="att-list" class="att-list" aria-label="수강생"></ul>
+    <section id="att-empty" class="att-empty" hidden>
+      <p><strong>이 그룹에 등록된 수강생이 없어요.</strong></p>
+      <p>자동 등록 링크를 단톡방에 보내면, 수강생이 카카오로 로그인하는 순간 이 명단에 들어와요.</p>
+      <button id="att-invite" class="ui-button ui-primary" type="button">자동 등록 링크 복사</button>
+      <textarea id="att-invite-fallback" class="att-fallback" aria-label="자동 등록 링크" rows="3" readonly hidden></textarea>
+    </section>
+    <a id="att-letter" class="att-letter" hidden>이 회차 복습 레터 <span aria-hidden="true">→</span></a>
+  </div>
+  <p id="att-status" role="status" aria-live="polite"></p>
 </main>
-<footer class="site-footer attendance-site-footer"><nav class="mobile-nav" aria-label="하단 메뉴">
-  <a href="./home.html">홈</a><a href="./classes.html">클래스</a><a href="./letters.html?level=basics">복습 레터</a><a href="./account.html">마이</a>
-</nav></footer>
-<script>
-const rosters = {
-  center: ['수강생 01', '수강생 02', '수강생 03', '수강생 04', '수강생 05'],
-  studio: ['수강생 06', '수강생 07', '수강생 08']
-};
-// Sample mappings for two cohorts. Production mappings belong to the course.
-const courses = {
-  center: {name:'문화센터 가을 과정', start:'2026-11-23', time:'19:00', plannedCount:12, weeks:{1:'straight-week'}},
-  studio: {name:'오운랩 겨울 과정', start:'2026-11-16', time:'19:00', plannedCount:12, weeks:{2:'straight-week'}}
-};
-const letters = {'straight-week':'1주차 스트레이트 위크'};
-const isStudent = new URLSearchParams(location.search).get('view') === 'student';
+
+<div id="att-bar" class="att-bar" hidden>
+  <div class="att-bar-inner">
+    <p class="att-bar-text"><strong id="att-bar-count">0/0 체크 완료</strong><span id="att-bar-hint"></span></p>
+    <button id="att-save" class="ui-button ui-primary" type="button" disabled>출석 저장</button>
+  </div>
+</div>
+
+<script src="../kakao/supabase.js"></script>
+<script type="module">
 const get = id => document.getElementById(id);
-const checkIn = get('check-in');
-const phaseInput = get('demo-phase');
-get(isStudent ? 'student-view' : 'coach-view').setAttribute('aria-current', 'page');
-get('view-title').textContent = isStudent ? '내 수업' : '수업 출석';
-get('student-panel').hidden = !isStudent;
-get('rsvp-panel').hidden = !isStudent;
-get('coach-panel').hidden = isStudent;
-get('override').hidden = isStudent;
-get('coach-fields').hidden = isStudent;
-get('season-management').hidden = isStudent;
-const statuses = { unmarked: '미확인', present: '출석', absent: '결석' };
-const classInput = document.getElementById('class');
-const date = document.getElementById('date');
-const roster = document.getElementById('roster');
-const count = document.getElementById('count');
-const letter = document.getElementById('letter');
-const openLetter = document.getElementById('open-letter');
-const saveStatus = document.getElementById('save-status');
-const today = '2026-11-24';
-const seasonChoice = get('season-choice');
-const seasonForm = get('season-form');
-const seasonDates = get('season-dates');
-const seasonStatus = get('season-status');
-let savedSeasons = [];
-try {
-  const read = JSON.parse(localStorage.getItem('ownpace-seasons-demo') || '[]');
-  if (Array.isArray(read)) savedSeasons = read;
-} catch {
-  seasonStatus.textContent = '저장된 시즌을 불러오지 못했어요.';
-}
-let pendingDates = [];
-function currentCourse() {
-  return savedSeasons.find(season => season.classId === classInput.value && season.id === seasonChoice.value) || courses[classInput.value];
+const page = new URL(location.href);
+const demo = page.searchParams.get('demo') === '1';
+const dateLabel = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});
+const timeLabel = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
+const dayKey = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'});
+
+let db, session, roster = [];
+// Saved state from the server, and the coach's unsaved marks. A mark is 'present', 'absent' or null (not checked).
+const saved = new Map();
+const draft = new Map();
+const records = new Map();
+let saving = false;
+let startTimer;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
 }
 
-function showSeasons(selected = '') {
-  seasonChoice.replaceChildren();
-  const original = document.createElement('option');
-  original.value = '';
-  original.textContent = courses[classInput.value].name;
-  seasonChoice.append(original);
-  for (const season of savedSeasons.filter(item => item.classId === classInput.value)) {
-    const option = document.createElement('option');
-    option.value = season.id;
-    option.textContent = season.name;
-    seasonChoice.append(option);
-  }
-  seasonChoice.value = selected;
+async function data(request) {
+  const result = await request;
+  if (result.error) throw result.error;
+  return result.data;
 }
 
-function resetSeasonPreview() {
-  pendingDates = [];
-  seasonDates.hidden = true;
-  get('save-season').disabled = true;
-  seasonStatus.textContent = '';
-  get('copied-settings').textContent = '';
+function say(text) { get('att-status').textContent = text; }
+
+function gate(text, {login = false, link = true} = {}) {
+  get('att-loading').hidden = true;
+  get('att-app').hidden = true;
+  get('att-bar').hidden = true;
+  get('att-gate').hidden = false;
+  get('att-gate-text').textContent = text;
+  get('att-login').hidden = !login;
+  get('att-gate-link').hidden = !link;
 }
 
-showSeasons();
-date.value = today;
-let attendance = {};
-let reviewRequested = false;
-let phase = 'before';
-let plan = '';
-let editingPlan = false;
-const reason = get('reason');
-
-function storageKey() {
-  return 'ownpace-attendance-demo:' + classInput.value + ':' + (seasonChoice.value ? seasonChoice.value + ':' : '') + date.value;
-}
-
-function updateSummary() {
-  const values = Object.values(attendance);
-  count.textContent = '출석 ' + values.filter(value => value === 'present').length + '명 / ' +
-    rosters[classInput.value].length + '명';
-  get('breakdown').textContent = '미확인 ' + values.filter(value => value === 'unmarked').length + '명, 결석 ' + values.filter(value => value === 'absent').length + '명';
-  const course = currentCourse();
-  get('season-copy-source').textContent = course.name;
-  get('session-title').textContent = date.value === today ? '오늘 수업' : date.value > today ? '예정 수업' : '지난 수업';
-  get('session-line').textContent = classInput.options[classInput.selectedIndex].text + ' (' + date.value.slice(5).replace('-', '/') + (course.time ? ' ' + course.time : '') + ')';
-  get('rsvp-yes').setAttribute('aria-pressed', String(plan === 'yes'));
-  get('rsvp-no').setAttribute('aria-pressed', String(plan === 'no'));
-  get('reason-field').hidden = plan !== 'no';
-  get('rsvp-status').textContent = plan === 'yes' ? '참석 예정으로 답했어요.' : plan === 'no' ? '불참 예정으로 답했어요.' : '';
-  get('edit-plan').hidden = !plan || editingPlan;
-  get('plan-editor').hidden = Boolean(plan) && !editingPlan;
-  get('done-plan').hidden = !plan || !editingPlan;
-  get('coach-reason').textContent = plan === 'no' ? rosters[classInput.value][0] + ' — ' + (reason.value.trim() || '사유를 남기지 않았어요.') : '현재 불참 사유가 없어요.';
-  get('coach-rsvp').textContent = '사전 응답: 참석 예정 ' + Number(plan === 'yes') + '명, 불참 예정 ' + Number(plan === 'no') + '명, 미응답 ' + (rosters[classInput.value].length - Number(Boolean(plan))) + '명';
-  get('review-count').hidden = !reviewRequested;
-  get('review-count').textContent = reviewRequested ? '출석 확인 요청 1건' : '';
-  const week = Math.floor((Date.parse(date.value) - Date.parse(course.start)) / 604800000) + 1;
-  const withinCourse = course.sessions ? course.sessions.includes(date.value) : week >= 1 && week <= 12;
-  get('check-in-window').textContent = {before:'수업 시작 시간에 출석이 열려요.', open:'지금 출석할 수 있어요.', closed:'이 회차의 출석이 마감됐어요.'}[phase];
-  get('cycle').textContent = withinCourse ? course.name + ' ' + week + '주차' : course.name + ' 기간 밖';
-  const activeLetter = letter.value || (withinCourse ? course.weeks[week] : '');
-  get('letter-summary').textContent = letters[activeLetter] || '연결된 레터가 없어요.';
-  openLetter.hidden = !letters[activeLetter];
-
-  const student = rosters[classInput.value][0];
-  const state = attendance[student];
-  const issued = state === 'present' && phase !== 'before';
-  get('student-status').textContent = issued ? '출석했어요.' : state === 'absent' ?
-    (reviewRequested ? '강사에게 확인을 요청했어요.' : '강사가 결석으로 기록했어요.') :
-    phase === 'open' ? '수업에 왔다면 출석을 눌러주세요.' :
-    phase === 'closed' ? '아직 확인된 출석 기록이 없어요.' : '참석 예정 응답은 출석 처리와 별도로 저장돼요.';
-  get('rsvp-panel').hidden = !isStudent || phase !== 'before';
-  get('student-panel').dataset.phase = phase;
-  get('student-status').hidden = phase === 'before';
-  get('reasons').hidden = plan !== 'no';
-  get('reason-summary').textContent = reason.value.trim() ? '불참 사유 1건' : '불참 사유';
-  get('stamp').dataset.issued = String(issued);
-  get('stamp-label').textContent = issued ? '출석 도장' : '도장 미발급';
-
-  checkIn.hidden = phase !== 'open' || state !== 'unmarked';
-  checkIn.disabled = checkIn.hidden || !withinCourse || date.value !== today;
-  get('request-review').hidden = state !== 'absent' || reviewRequested;
-}
-
-function save() {
-  updateSummary();
+const draftKey = () => 'ownpace-attendance-draft:' + session.id;
+function storeDraft() {
   try {
-    localStorage.setItem(storageKey(), JSON.stringify({attendance, letter:letter.value, reviewRequested, plan, phase, reason:reason.value.trim()}));
-    saveStatus.textContent = '이 브라우저에 저장했어요.';
-  } catch {
-    saveStatus.textContent = '브라우저에 저장할 수 없어요. 이 화면을 닫으면 변경이 사라져요.';
-  }
+    if (draft.size) localStorage.setItem(draftKey(),JSON.stringify(Object.fromEntries(draft)));
+    else localStorage.removeItem(draftKey());
+  } catch {}
 }
-
-function loadSession() {
-  if (!date.value) date.value = today;
+function restoreDraft() {
   let stored = {};
-  saveStatus.textContent = '';
-  try {
-    stored = JSON.parse(localStorage.getItem(storageKey()) || '{}') || {};
-  } catch {
-    saveStatus.textContent = '이 회차의 저장 기록을 읽을 수 없어요.';
+  try { stored = JSON.parse(localStorage.getItem(draftKey()) || '{}') || {}; } catch {}
+  const known = new Set(roster.map(member => member.student_id));
+  for (const [id,value] of Object.entries(stored)) {
+    if (known.has(id) && [null,'present','absent'].includes(value) && value !== (saved.get(id) ?? null)) draft.set(id,value);
   }
-  attendance = {};
-  reviewRequested = stored.reviewRequested === true;
-  phase = ['open', 'closed'].includes(stored.phase) ? stored.phase : 'before';
-  phaseInput.value = phase;
-  editingPlan = Boolean(isStudent && editingPlan);
-  plan = stored.plan === 'yes' || stored.plan === 'no' ? stored.plan : '';
-  reason.value = plan === 'no' && typeof stored.reason === 'string' ? stored.reason : '';
-  letter.value = stored.letter === 'straight-week' || stored.letter === 'none' ? stored.letter : '';
-  roster.replaceChildren();
-  for (const name of rosters[classInput.value]) {
-    const row = document.createElement('li');
-    const label = document.createElement('label');
-    label.htmlFor = name.replace(' ', '-');
-    label.textContent = name;
-    if (plan && name === rosters[classInput.value][0]) {
-      const note = document.createElement('span');
-      note.className = 'plan-flag';
-      note.textContent = plan === 'yes' ? '참석 예정' : '불참 예정' + '';
-      label.append(note);
-    }
-    if (reviewRequested && name === rosters[classInput.value][0]) {
-      const flag = document.createElement('span');
-      flag.className = 'review-flag';
-      flag.textContent = '출석 확인 요청';
-      label.append(flag);
-    }
-    const select = document.createElement('select');
-    select.id = label.htmlFor;
-    select.setAttribute('aria-label', name + ' 출석 상태');
-    for (const [value, text] of Object.entries(statuses)) {
-      const option = document.createElement('option');
-      option.value = value;
-      option.textContent = text;
-      select.append(option);
-    }
-    const previous = stored.attendance?.[name];
-    select.value = Object.hasOwn(statuses, previous) ? previous : 'unmarked';
-    attendance[name] = select.value;
-    select.dataset.status = select.value;
-    select.disabled = phase === 'before' || Boolean(currentCourse().sessions && !currentCourse().sessions.includes(date.value));
-    select.addEventListener('change', () => {
-      attendance[name] = select.value;
-      if (name === rosters[classInput.value][0]) reviewRequested = false;
-      save();
-      loadSession();
-    });
-    row.append(label, select);
-    roster.append(row);
-  }
-  updateSummary();
+  return draft.size;
 }
 
-phaseInput.addEventListener('change', () => {
-  phase = phaseInput.value;
-  save();
-  loadSession();
-});
-classInput.addEventListener('change', () => {
-  showSeasons();
-  resetSeasonPreview();
-  date.value = today;
-  loadSession();
-});
-seasonChoice.addEventListener('change', () => {
-  resetSeasonPreview();
-  date.value = currentCourse().sessions?.[0] || today;
-  loadSession();
-});
-for (const id of ['season-name', 'season-start', 'season-time', 'season-count']) {
-  get(id).addEventListener('input', () => {
-    const copyStatus = get('copied-settings').textContent;
-    resetSeasonPreview();
-    get('copied-settings').textContent = copyStatus;
-  });
+const stateOf = id => draft.has(id) ? draft.get(id) : saved.get(id) ?? null;
+const started = () => Date.now() >= Date.parse(session.starts_at);
+
+function mark(id, value) {
+  if (saving) return;
+  if (value === (saved.get(id) ?? null)) draft.delete(id);
+  else draft.set(id,value);
+  storeDraft();
+  say('');
+  render();
 }
-get('copy-season').addEventListener('click', () => {
-  const source = currentCourse();
-  get('season-time').value = source.time || '19:00';
-  get('season-count').value = source.plannedCount || source.sessions?.length || 12;
-  resetSeasonPreview();
-  get('copied-settings').textContent = '시간, 회차 수, 주차별 레터 설정을 가져왔어요. 새 이름과 첫 수업 날짜를 입력하세요.';
-  get('season-name').focus();
-});
-get('preview-season').addEventListener('click', () => {
-  if (!seasonForm.reportValidity()) return;
-  const first = Date.parse(get('season-start').value);
-  const count = Number(get('season-count').value);
-  const list = get('season-date-list');
-  list.replaceChildren();
-  pendingDates = Array.from({length:count}, (_, index) => {
-    const day = new Date(first + index * 604800000).toISOString().slice(0, 10);
-    const row = document.createElement('label');
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.checked = true;
-    row.append(input, day);
-    list.append(row);
-    return {day, input};
-  });
-  seasonDates.hidden = false;
-  get('save-season').disabled = false;
-  seasonStatus.textContent = '휴강일은 체크를 해제하세요.';
-});
-seasonForm.addEventListener('submit', event => {
-  event.preventDefault();
-  if (isStudent || !pendingDates.length || !seasonForm.reportValidity()) return;
-  const sessions = pendingDates.filter(item => item.input.checked).map(item => item.day);
-  const name = get('season-name').value.trim();
-  if (!name || !sessions.length) {
-    seasonStatus.textContent = '시즌 이름과 수업 날짜를 한 개 이상 확인해주세요.';
-    return;
+
+function subline(member) {
+  const record = records.get(member.student_id) || {};
+  const parts = [];
+  if (draft.has(member.student_id)) return {text:'저장 전', unsaved:true};
+  if (record.status === 'present' && record.checked_in_at && !record.corrected_at) parts.push('직접 출석');
+  if (record.rsvp === 'yes') parts.push('참석 예정');
+  if (record.rsvp === 'no') parts.push(record.reason ? '불참 예정: ' + record.reason : '불참 예정');
+  return {text:parts.join(', ')};
+}
+
+function renderRow(member) {
+  const id = member.student_id;
+  const state = stateOf(id);
+  const row = element('li',null,'att-row');
+  row.dataset.state = state || 'unset';
+  const avatar = element('span',Array.from(member.display_name.trim())[0] || '?','att-avatar');
+  avatar.setAttribute('aria-hidden','true');
+  const info = element('div');
+  info.append(element('p',member.display_name,'att-name'));
+  const detail = subline(member);
+  if (detail.text) {
+    const sub = element('p',detail.text,'att-sub');
+    if (detail.unsaved) sub.dataset.unsaved = '';
+    info.append(sub);
   }
-  const previous = currentCourse();
-  const season = {
-    id: crypto.randomUUID(), classId: classInput.value, name,
-    start: get('season-start').value, time: get('season-time').value,
-    weeks: previous.weeks, plannedCount: pendingDates.length, sessions
-  };
+  const toggle = element('div',null,'att-toggle');
+  toggle.setAttribute('role','group');
+  toggle.setAttribute('aria-label',member.display_name + ' 출석 상태');
+  for (const [value,label] of [['present','출석'],['absent','결석']]) {
+    const button = element('button',label);
+    button.type = 'button';
+    button.dataset.value = value;
+    button.disabled = saving;
+    button.setAttribute('aria-pressed',String(state === value));
+    button.setAttribute('aria-label',member.display_name + ' ' + label + (state === value ? ', 다시 누르면 미체크' : ''));
+    button.addEventListener('click',() => {
+      mark(id,state === value ? null : value);
+      get('att-list').querySelector('[data-student="' + id + '"] [data-value="' + value + '"]')?.focus();
+    });
+    toggle.append(button);
+  }
+  row.dataset.student = id;
+  row.append(avatar,info,toggle);
+  return row;
+}
+
+function render() {
+  const total = roster.length;
+  const counts = {present:0,absent:0,unset:0};
+  for (const member of roster) counts[stateOf(member.student_id) || 'unset']++;
+  const checked = counts.present + counts.absent;
+  get('n-present').textContent = counts.present;
+  get('n-absent').textContent = counts.absent;
+  get('n-unset').textContent = counts.unset;
+  const progress = get('att-progress');
+  progress.setAttribute('aria-valuemax',String(total));
+  progress.setAttribute('aria-valuenow',String(checked));
+  get('att-progress-bar').style.width = total ? (checked / total * 100) + '%' : '0';
+  get('att-all').disabled = saving || !counts.unset;
+  get('att-list').replaceChildren(...roster.map(renderRow));
+  get('att-list').hidden = !total;
+  get('att-empty').hidden = total > 0;
+
+  get('att-bar-count').textContent = checked + '/' + total + ' 체크 완료';
+  const save = get('att-save');
+  const open = started();
+  save.disabled = saving || !draft.size || !open;
+  save.textContent = saving ? '저장 중' : '출석 저장';
+  get('att-bar-hint').textContent = !open
+    ? timeLabel.format(new Date(session.starts_at)) + '부터 저장할 수 있어요'
+    : draft.size ? '저장하지 않은 변경 ' + draft.size + '건' : checked ? '모두 저장됐어요' : '';
+  get('att-bar').hidden = !total;
+}
+
+function showTiming() {
+  const note = get('att-timing');
+  clearTimeout(startTimer);
+  if (!started()) {
+    note.textContent = '수업 전이에요. 미리 체크해 두면 이 기기에 보관되고, 수업이 시작되면 저장할 수 있어요.';
+    startTimer = setTimeout(() => { showTiming(); render(); },Math.min(2147483647,Math.max(0,Date.parse(session.starts_at) - Date.now() + 500)));
+  } else if (Date.now() < Date.parse(session.check_in_closes_at)) {
+    note.textContent = '수강생이 직접 누른 출석도 함께 보여요.';
+  } else {
+    note.textContent = '수강생 직접 출석은 마감됐어요. 강사는 언제든 고칠 수 있어요.';
+  }
+}
+
+async function loadRecords() {
+  if (demo) return;
+  const rows = await data(db.from('pilot_attendance').select('student_id,rsvp,reason,status,checked_in_at,corrected_at').eq('session_id',session.id));
+  records.clear();
+  saved.clear();
+  for (const row of rows) {
+    records.set(row.student_id,row);
+    if (row.status) saved.set(row.student_id,row.status);
+  }
+  for (const [id,value] of [...draft]) if (value === (saved.get(id) ?? null)) draft.delete(id);
+  storeDraft();
+}
+
+async function save() {
+  if (saving || !draft.size || !started()) return;
+  saving = true;
+  say('');
+  render();
+  const changes = [...draft];
+  const failed = [];
+  for (let index = 0; index < changes.length; index += 5) {
+    await Promise.all(changes.slice(index,index + 5).map(async ([id,value]) => {
+      try {
+        if (!demo) await data(db.rpc('pilot_correct_attendance',{p_session:session.id,p_student:id,p_status:value || 'unknown'}));
+        if (value) saved.set(id,value); else saved.delete(id);
+        draft.delete(id);
+      } catch {
+        failed.push(id);
+      }
+    }));
+  }
+  storeDraft();
+  try { await loadRecords(); } catch {}
+  saving = false;
+  render();
+  if (failed.length) {
+    const names = roster.filter(member => failed.includes(member.student_id)).map(member => member.display_name);
+    say(names.join(', ') + ' 님의 출석을 저장하지 못했어요. 연결을 확인하고 다시 저장해주세요.');
+  } else {
+    say(demo ? '샘플 화면이라 실제로 기록되지는 않아요.' : '출석을 저장했어요.');
+  }
+}
+
+async function copyInvite() {
+  const button = get('att-invite');
+  const fallback = get('att-invite-fallback');
+  if (button.disabled || demo) return;
+  button.disabled = true;
+  fallback.hidden = true;
   try {
-    localStorage.setItem('ownpace-seasons-demo', JSON.stringify([...savedSeasons, season]));
+    const token = await data(db.rpc('pilot_season_invite',{p_season:session.season_id}));
+    const url = new URL('./pilot.html',page);
+    url.searchParams.set('season_id',session.season_id);
+    url.hash = new URLSearchParams({invite:token}).toString();
+    try {
+      await navigator.clipboard.writeText(url.href);
+      say('자동 등록 링크를 복사했어요. 7일 안에 사용할 수 있어요.');
+    } catch {
+      say('아래 링크를 길게 눌러 복사해주세요.');
+      fallback.value = url.href;
+      fallback.hidden = false;
+      fallback.select();
+    }
   } catch {
-    seasonStatus.textContent = '브라우저에 시즌을 저장할 수 없어요.';
+    say('링크를 만들지 못했어요. 다시 시도해주세요.');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function showLetter(path) {
+  const link = get('att-letter');
+  link.hidden = true;
+  if (!path) return;
+  const root = new URL('./',page);
+  let url;
+  try { url = new URL(path,root); } catch { return; }
+  if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return;
+  link.href = url.href;
+  link.hidden = false;
+}
+
+function showSession(course, season, siblings, todayRows) {
+  document.title = '출석 체크 | ' + course.name;
+  get('att-class').textContent = course.name;
+  get('att-when').textContent = dateLabel.format(new Date(session.starts_at));
+  get('att-place').textContent = [course.organization_name,season?.name].filter(Boolean).join(', ');
+  const today = get('att-today');
+  today.hidden = todayRows.length < 2;
+  today.replaceChildren(...todayRows.map(row => {
+    const link = element('a',row.course.name + ' ' + timeLabel.format(new Date(row.starts_at)));
+    const url = new URL(page);
+    url.searchParams.set('session_id',row.id);
+    link.href = url.href;
+    if (row.id === session.id) link.setAttribute('aria-current','page');
+    return link;
+  }));
+  const other = get('att-other');
+  const select = get('att-session');
+  other.hidden = siblings.length < 2;
+  select.replaceChildren(...siblings.map(row => new Option(dateLabel.format(new Date(row.starts_at)),row.id)));
+  select.value = session.id;
+  select.onchange = () => {
+    const url = new URL(page);
+    url.searchParams.set('session_id',select.value);
+    location.assign(url.href);
+  };
+  showLetter(session.letter_path);
+  showTiming();
+  const restored = restoreDraft();
+  if (restored) say('이 기기에 남아 있던 저장 전 체크 ' + restored + '건을 불러왔어요.');
+  get('att-loading').hidden = true;
+  get('att-app').hidden = false;
+  render();
+}
+
+get('att-all').addEventListener('click',() => {
+  if (saving) return;
+  for (const member of roster) if (!stateOf(member.student_id)) mark(member.student_id,'present');
+  say('미체크였던 수강생을 출석으로 표시했어요. 확인 후 저장해주세요.');
+});
+get('att-save').addEventListener('click',save);
+get('att-invite').addEventListener('click',copyInvite);
+window.addEventListener('beforeunload',event => {
+  if (!draft.size) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
+document.addEventListener('visibilitychange',async () => {
+  if (document.visibilityState !== 'visible' || !session || saving || demo) return;
+  try { await loadRecords(); render(); } catch {}
+});
+
+async function start() {
+  if (demo) {
+    get('att-mode').hidden = false;
+    const starts = new Date(Date.now() - 5 * 60000);
+    session = {id:'demo',season_id:'demo',starts_at:starts.toISOString(),check_in_closes_at:new Date(starts.getTime() + 3 * 3600000).toISOString()};
+    roster = ['김서연','이지민','박하은','최유진','정민지','강수아','윤다인','한소희'].map((name,index) => ({student_id:'demo-' + index,display_name:name}));
+    records.set('demo-1',{status:'present',checked_in_at:starts.toISOString()});
+    records.set('demo-4',{rsvp:'no',reason:'야근'});
+    records.set('demo-2',{rsvp:'yes'});
+    saved.set('demo-1','present');
+    showSession({name:'호신복싱 월 18시 그룹',organization_name:'양재'},{name:'12월 정규반'},[session],[]);
+    say('샘플 화면이에요. 눌러 보고 저장해도 실제로 기록되지 않아요.');
     return;
   }
-  savedSeasons.push(season);
-  showSeasons(season.id);
-  date.value = sessions[0];
-  resetSeasonPreview();
-  seasonForm.reset();
-  loadSession();
-  seasonStatus.textContent = season.name + '을 이 브라우저에 저장했어요. 수업 ' + sessions.length + '회';
-});
-date.addEventListener('change', loadSession);
-get('back-today').addEventListener('click', () => {
-  date.value = today;
-  get('history').open = false;
-  loadSession();
-});
-get('request-review').addEventListener('click', () => {
-  if (attendance[rosters[classInput.value][0]] !== 'absent' || reviewRequested) return;
-  reviewRequested = true;
-  save();
-});
-letter.addEventListener('change', save);
-checkIn.addEventListener('click', () => {
-  if (checkIn.disabled) return;
-  attendance[rosters[classInput.value][0]] = 'present';
-  save();
-});
-window.addEventListener('storage', event => {
-  if (event.key === storageKey()) loadSession();
-});
-get('rsvp-yes').addEventListener('click', () => {
-  plan = 'yes';
-  editingPlan = false;
-  reason.value = '';
-  save();
-});
-get('rsvp-no').addEventListener('click', () => {
-  plan = 'no';
-  editingPlan = true;
-  save();
-  reason.focus();
-});
-get('edit-plan').addEventListener('click', () => {
-  editingPlan = true;
-  updateSummary();
-  get(plan === 'no' ? 'reason' : 'rsvp-yes').focus();
-});
-get('done-plan').addEventListener('click', () => {
-  editingPlan = false;
-  save();
-  get('edit-plan').focus();
-});
-reason.addEventListener('input', save);
-loadSession();
+  if (!window.supabase) throw new Error('Supabase unavailable');
+  db = window.supabase.createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
+  const {data:{user}} = await db.auth.getUser();
+  if (!user) {
+    gate('담당 강사 계정으로 로그인하면 출석부를 열 수 있어요. 로그인 후 수업 운영에서 다시 열어주세요.',{login:true,link:false});
+    get('att-login').onclick = async () => {
+      get('att-login').disabled = true;
+      try {
+        sessionStorage.setItem('ownpace-login-return','manage');
+        await data(db.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:new URL('../kakao/?page=letter',page).href,queryParams:{scope:'profile_nickname'}}}));
+      } catch {
+        get('att-login').disabled = false;
+        say('카카오 로그인을 시작할 수 없어요.');
+      }
+    };
+    return;
+  }
+  const classes = await data(db.from('pilot_classes').select('id,name,organization_name,coach_id').eq('coach_id',user.id));
+  if (!classes.length) {
+    gate('이 계정에는 담당 수업이 없어요. 강사 계정인지 확인해주세요.');
+    return;
+  }
+  const seasons = await data(db.from('pilot_seasons').select('id,class_id,name').in('class_id',classes.map(row => row.id)));
+  const sessions = seasons.length ? await data(db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').in('season_id',seasons.map(row => row.id)).order('starts_at')) : [];
+  const classById = new Map(classes.map(row => [row.id,row]));
+  const seasonById = new Map(seasons.map(row => [row.id,row]));
+  const rows = sessions.map(row => ({...row,season:seasonById.get(row.season_id),course:classById.get(seasonById.get(row.season_id)?.class_id)})).filter(row => row.course);
+  if (!rows.length) {
+    gate('담당 수업에 등록된 회차가 없어요. 수업 운영에서 일정을 먼저 만들어주세요.');
+    return;
+  }
+  const requested = page.searchParams.get('session_id');
+  const today = dayKey.format(new Date());
+  const todayRows = rows.filter(row => dayKey.format(new Date(row.starts_at)) === today);
+  let chosen = requested ? rows.find(row => row.id === requested) : null;
+  if (requested && !chosen) {
+    gate('이 회차를 열 수 없어요. 담당 수업의 회차인지 확인해주세요.');
+    return;
+  }
+  const now = Date.now();
+  chosen ||= todayRows.find(row => Date.parse(row.check_in_closes_at) > now) || todayRows.at(-1) ||
+    rows.find(row => Date.parse(row.starts_at) > now) || rows.at(-1);
+  session = chosen;
+  const back = get('att-back');
+  if (page.searchParams.get('from') === 'workspace') {
+    back.href = './manage.html?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:chosen.course.id,season_id:chosen.season_id});
+    back.lastChild.textContent = ' ' + chosen.course.name;
+  }
+  roster = await data(db.from('pilot_enrollments').select('student_id,display_name').eq('season_id',chosen.season_id).order('display_name'));
+  await loadRecords();
+  showSession(chosen.course,chosen.season,rows.filter(row => row.season_id === chosen.season_id),todayRows);
+}
+
+start().catch(() => gate('출석부를 불러오지 못했어요. 연결을 확인하고 페이지를 다시 열어주세요.'));
 </script>
 </body>
 </html>
