@@ -1798,3 +1798,32 @@ body:has(#class-bar){padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
   body:has(#class-bar){padding-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){#classes-page .cls-card-cta span{transition:none}}
+
+/* Home v3 (2026-11-29): letter line fills the hero's right side; class cards carry four short lines */
+#home-page .home-hero{padding-top:clamp(1.5rem,4vw,3rem)}
+main #home-page .home-hero-letter{margin:0;padding:0;background:none;border:0;display:block}
+main #home-page .home-hero-letter .home-hook-label{margin:0 0 .9rem;font-size:.85rem;color:var(--color-text-muted)}
+main #home-page .home-hero-letter .home-hook-quote{margin:0;font-size:clamp(1.9rem,4vw,2.9rem);font-weight:700;line-height:1.25;letter-spacing:-.05em;color:var(--color-accent)}
+main #home-page .home-hero-letter .home-hook-context{margin:1rem 0 0;max-width:22rem;font-size:.95rem;line-height:1.7;color:var(--color-text-muted)}
+main #home-page .home-hero-letter .home-hook-link{display:inline-flex;margin-top:1rem;font-weight:700}
+@media (min-width:768px){
+  #home-page .home-hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(2rem,6vw,5rem);align-items:center}
+  main #home-page .home-hero-letter{padding-left:clamp(1.5rem,4vw,3rem);border-left:1px solid var(--color-border)}
+}
+@media (max-width:767px){
+  main #home-page .home-hero-letter{margin-top:2.25rem;padding-top:1.5rem;border-top:1px solid var(--color-border)}
+  main #home-page .home-hero-letter .home-hook-quote br{display:none}
+}
+/* Class cards without a photo: short, quiet, readable */
+main #home-page .home-carousel > li:not(.has-photo) .home-class-card,
+main #home-page .home-carousel > li:not(.has-photo) .home-class-card:hover{min-height:0;aspect-ratio:auto;background:var(--color-surface);border:1px solid var(--color-border)}
+main #home-page .home-carousel > li:not(.has-photo) .home-class-card .recruitment-card-info{min-height:11rem;padding:1.4rem 1.4rem 1.3rem;gap:.45rem}
+main #home-page .home-class-card .recruitment-card-info .recruitment-date-tag{margin:0 0 auto;padding:0;background:none!important;border:0;font-size:.82rem;font-weight:600;color:var(--color-text-muted)}
+main #home-page .home-class-card .recruitment-card-info .recruitment-date-tag.is-urgent{color:var(--color-accent);font-weight:800}
+main #home-page .home-class-card .recruitment-card-info h3{margin-top:1.1rem;font-size:clamp(1.25rem,2.4vw,1.45rem);font-weight:800;line-height:1.3}
+main #home-page .home-class-card .home-class-line{font-size:.92rem;color:var(--color-text-muted);opacity:1}
+main #home-page .home-class-card .home-class-facts{display:flex;align-items:baseline;gap:.6rem;margin-top:.35rem!important;font-size:.88rem;font-weight:500;color:var(--color-text-muted);opacity:1}
+main #home-page .home-class-card .home-class-facts strong{font-size:1.05rem;font-weight:800;color:var(--color-text)}
+main #home-page .home-carousel > li:not(.has-photo) .home-class-card:hover{border-color:var(--color-text)}
+main #home-page .home-carousel > li.has-photo .home-class-card .recruitment-card-info h3{margin-top:.2rem}
+main #home-page .home-carousel > li.has-photo .home-class-card .home-class-line{display:block}

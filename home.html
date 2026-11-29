@@ -132,6 +132,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </div>
         <p class="hero-timer-link">수업을 듣고 있다면, <a href="./?page=timer">라운드 타이머로 연습하기</a></p>
       </div>
+      <aside class="home-hero-letter home-letter-hook" aria-labelledby="home-letter-heading">
+        <p class="home-hook-label">1주차 복습 레터에서</p>
+        <h2 id="home-letter-heading" class="home-hook-quote">“처음에는 <br>잠깐 멈춰도 <br>좋아요.”</h2>
+        <p class="home-hook-context">원투, 백스텝, 다시 원투. 복싱을 처음 배운 주에 코치가 보낸 편지예요.</p>
+        <a class="ui-text-link home-hook-link" href="./?page=letter&amp;letter=straight-week-1">레터 읽어보기 <span aria-hidden="true">→</span></a>
+      </aside>
     </section>
     <section class="recruitment-section home-section" aria-labelledby="home-recruitment-heading">
       <div class="discovery-heading ui-section-heading">
@@ -148,14 +154,6 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <ul class="recruitment-list ui-grid home-carousel" data-recruitment-list></ul>
       <a id="more-recruitment" class="ui-text-link" href="./classes.html">클래스 전체 보기 <span aria-hidden="true">→</span></a>
     </section>
-    <section class="home-letter home-letter-hook" aria-labelledby="home-letter-heading">
-      <p class="home-hook-label">1주차 복습 레터에서</p>
-      <h2 id="home-letter-heading" class="home-hook-quote">처음에는 잠깐 멈춰도 좋아요.</h2>
-      <p class="home-hook-context">원투, 백스텝, 다시 원투. 복싱을 처음 배운 주에 코치가 보낸 복습 레터의 한 문장이에요.</p>
-      <div class="home-hook-actions">
-        <a class="ui-button ui-primary" href="./?page=letter&amp;letter=straight-week-1">레터 읽어보기 <span aria-hidden="true">→</span></a>
-      </div>
-          </section>
     <section class="reference-levels home-section" aria-labelledby="reference-levels-heading">
       <div class="ui-section-heading">
         <div>
@@ -1754,23 +1752,18 @@ async function showRecruitment(url, key) {
       deadline.classList.add('ui-badge');
       link.classList.add('home-class-card');
       item.classList.toggle('has-photo',Boolean(row.poster_url?.startsWith('https://')));
-      const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(first).map(part => [part.type,part.value]));
-      const validDate = !Number.isNaN(first.getTime());
-      const trackLabel = {basics:'기본기 · 호신복싱',intermediate:'실전 · 준코너'}[row.track] || '오운랩 클래스';
-      const facts = [
-        validDate ? parts.month + '.' + parts.day + ' (' + weekdayNames[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(parts.weekday)] + ') 첫 수업' : '',
-        Number.isFinite(row.capacity) && !row.poster_url?.startsWith('https://') ? '정원 ' + row.capacity + '명' : '',
-        Number.isFinite(row.fee_krw) ? (row.fee_krw === 0 ? '무료' : row.fee_krw.toLocaleString('ko-KR') + '원') : ''
-      ].filter(Boolean).join(' · ');
-      const kicker = textNode('span',trackLabel);
-      kicker.className = 'home-class-kicker';
-      const line = textNode('p',row.audience || row.venue || '');
+      deadline.classList.remove('ui-badge');
+      if (daysLeft > 0 && daysLeft <= 3) deadline.textContent = '마감 임박 · ' + listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00'));
+      const [name, group] = row.title.split(' / ');
+      heading.textContent = name;
+      const facts = groupFacts(row);
+      const line = textNode('p',[group ? facts.schedule || group : facts.schedule, row.venue].filter(Boolean).join(' · '));
       line.className = 'home-class-line';
-      const factLine = textNode('p',facts);
+      const factLine = document.createElement('p');
       factLine.className = 'home-class-facts';
-      const cta = textNode('span','자세히 보기 →');
-      cta.className = 'home-class-cta';
-      detail.append(deadline,kicker,heading,line,factLine,cta);
+      if (facts.fee) factLine.append(textNode('strong',facts.fee));
+      if (facts.start) factLine.append(textNode('span',facts.start + ' 시작'));
+      detail.append(deadline,heading,line,factLine);
     } else {
       action.append(deadline,textNode('span','상세 ›'));
       detail.append(heading,textNode('p',row.venue),textNode('p',schedule),action);
