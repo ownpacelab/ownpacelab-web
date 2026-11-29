@@ -39,12 +39,12 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 .connect-form button{justify-self:start}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=coach-roster-3">
+<link rel="stylesheet" href="./shell.css?v=quick-join-7">
 </head>
 <body>
 <!-- site-header -->
 <main>
-  <div class="detail-heading"><a id="back-to-operations" href="./manage.html" hidden>‹ 수업 운영</a><h1 id="title">내 수업</h1></div>
+  <div class="detail-heading"><a class="return-link" id="back-to-operations" href="./manage.html" hidden><span aria-hidden="true">‹</span> 수업 운영</a><h1 id="title">내 수업</h1></div>
   <section id="invite-login" class="season-access" hidden>
     <h2>센터에서 신청한 수업 확인</h2>
     <p>카카오로 로그인하면 강사에게 받은 시즌의 일정을 확인할 수 있어요.</p>
@@ -64,16 +64,15 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
     <div class="session-summary">
       <h2 id="session-course"></h2>
       <p id="session-info" class="muted" aria-live="polite"></p>
-      <button id="share-season" type="button" hidden>수강생용 시즌 링크 복사</button>
+      <button id="share-season" type="button" hidden>자동 등록 링크 복사</button>
     </div>
-    <details class="session-picker">
-      <summary>다른 회차 찾기</summary>
+    <div class="session-picker" aria-label="회차 변경">
       <div class="session-filters">
       <label id="course-filter" hidden>클래스<select id="course"></select></label>
       <label>수업 월<select id="session-month"></select></label>
     </div>
       <label>수업 회차<select id="session"></select></label>
-    </details>
+    </div>
   </section>
   <section id="student-panel" hidden>
     <h2 id="student-heading">수업에 오시나요?</h2>
@@ -88,10 +87,13 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
   <section id="coach-panel" hidden>
     <h2 id="roster-heading">수강생 출석</h2>
     <dl id="counts" class="roster-counts"></dl>
-    <ul id="roster" class="roster-list" aria-labelledby="roster-heading"></ul>
+    <table id="roster-table" class="attendance-table" aria-labelledby="roster-heading">
+      <thead><tr><th scope="col">수강생</th><th scope="col">상태</th><th scope="col" id="roster-actions-heading">변경</th></tr></thead>
+      <tbody id="roster"></tbody>
+    </table>
     <p id="roster-empty" class="muted" hidden>이 시즌에 등록된 수강생이 없어요.</p>
-    <details id="connect-panel">
-      <summary>수강생 계정 연결</summary>
+    <section id="connect-panel" aria-labelledby="manual-connect-title">
+      <h2 id="manual-connect-title">계정 ID로 직접 연결</h2>
       <form id="connect-student" class="connect-form">
         <p class="muted">센터 신청을 확인한 수강생이 보내준 계정 ID를 입력해주세요.</p>
         <label>계정 ID<input name="student_id" required autocomplete="off" spellcheck="false" maxlength="36"></label>
@@ -99,7 +101,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
         <button class="primary" type="submit">이 시즌에 연결</button>
       </form>
       <p id="connect-status" role="status"></p>
-    </details>
+    </section>
   </section>
   <section id="letter-panel" hidden><a id="letter">복습 레터 보기</a></section>
   <p id="notice" role="status"></p>
@@ -112,6 +114,8 @@ const get = id => document.getElementById(id);
 const page = new URL(location.href);
 const coachView = page.searchParams.get('view') === 'coach';
 const invitedSeason = coachView ? null : page.searchParams.get('season_id');
+let inviteToken = new URLSearchParams(page.hash.slice(1)).get('invite');
+const demoRoster = page.searchParams.get('demo') === 'roster';
 if (!coachView) document.querySelector('.mobile-nav [data-nav="pilot"]')?.setAttribute('aria-current','page');
 for (const menu of document.querySelectorAll('header details')) {
   menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
@@ -160,6 +164,17 @@ async function showAccount() {
   if (['create', 'manage', 'account'].includes(returnTo)) {
     location.replace('./' + returnTo + '.html');
     return;
+  }
+  if (invitedSeason && inviteToken) {
+    try {
+      await data(db.rpc('pilot_join_invited_season',{p_season:invitedSeason,p_token:inviteToken}));
+      const clean = new URL(location.href);
+      clean.hash = '';
+      inviteToken = null;
+      history.replaceState(history.state,'',clean);
+    } catch {
+      get('notice').textContent = '초대 링크가 만료됐거나 사용할 수 없어요. 강사에게 새 링크를 요청해주세요.';
+    }
   }
   get('session-actions').hidden = false;
   const [classes, seasons, available, enrollments] = await Promise.all([
@@ -275,7 +290,8 @@ function showCoachRoster(session,records,roster,request) {
   const stateOf = member => byStudent.get(member.student_id)?.[before ? 'rsvp' : 'status'] || 'unknown';
   get('roster-heading').textContent = before ? '참석 응답' : '수강생 출석';
   get('roster-empty').hidden = roster.length > 0;
-  get('counts').hidden = !roster.length;
+  get('counts').hidden = get('roster-table').hidden = !roster.length;
+  get('roster-actions-heading').hidden = before;
 
   function updateCounts() {
     const totals = {unknown:0};
@@ -291,49 +307,46 @@ function showCoachRoster(session,records,roster,request) {
   }
 
   get('roster').replaceChildren(...roster.map(member => {
-    const row = element('li','');
-    row.className = 'person roster-person';
-    const heading = element('div','');
-    heading.className = 'roster-person-heading';
+    const row = element('tr','');
+    const heading = element('th','');
+    heading.scope = 'row';
     const name = element('strong',member.display_name);
     const status = element('span',labels[stateOf(member)] || labels.unknown);
     status.className = 'roster-state';
     status.dataset.state = stateOf(member);
-    heading.append(name,status);
-    row.append(heading);
+    heading.append(name);
+    const current = element('td','');
+    current.append(status);
+    row.append(heading,current);
     const record = byStudent.get(member.student_id);
     if (record?.rsvp === 'no' && record.reason) {
       const reason = element('p','불참 사유: ' + record.reason);
       reason.className = 'roster-reason';
-      row.append(reason);
+      heading.append(reason);
     }
     if (before) return row;
 
-    const editor = element('details','');
-    editor.className = 'roster-edit';
-    const trigger = element('summary','상태 수정');
-    trigger.setAttribute('aria-label',member.display_name + ' 출석 상태 수정');
+    const editor = element('td','');
     const choices = element('div','');
-    choices.className = 'actions';
+    choices.className = 'attendance-choices';
     const feedback = element('p','');
     feedback.className = 'roster-feedback';
     feedback.setAttribute('role','status');
-    const buttons = Object.entries({present:'출석으로 기록',absent:'결석으로 기록'}).map(([value,label]) => {
+    const buttons = Object.entries({present:'출석',absent:'결석'}).map(([value,label]) => {
       const button = element('button',label);
       button.type = 'button';
+      button.setAttribute('aria-label',member.display_name + ' ' + label + '으로 기록');
       button.addEventListener('click',async () => {
         for (const choice of buttons) choice.disabled = true;
         feedback.textContent = '저장 중이에요.';
         try {
-          await data(db.rpc('pilot_correct_attendance',{p_session:session.id,p_student:member.student_id,p_status:value}));
+          if (!demoRoster) await data(db.rpc('pilot_correct_attendance',{p_session:session.id,p_student:member.student_id,p_status:value}));
           if (request !== revision) return;
           byStudent.set(member.student_id,{...byStudent.get(member.student_id),status:value});
           status.textContent = attendanceLabels[value];
           status.dataset.state = value;
           updateCounts();
           feedback.textContent = '저장했어요.';
-          if (choices.contains(document.activeElement)) trigger.focus();
-          editor.open = false;
         } catch {
           if (request === revision) feedback.textContent = '저장하지 못했어요. 다시 시도해주세요.';
         } finally {
@@ -343,8 +356,8 @@ function showCoachRoster(session,records,roster,request) {
       return button;
     });
     choices.append(...buttons);
-    editor.append(trigger,choices);
-    row.append(editor,feedback);
+    editor.append(choices,feedback);
+    row.append(editor);
     return row;
   }));
   updateCounts();
@@ -372,7 +385,6 @@ async function showSession() {
   if (request !== revision) return;
   if (active?.season_id !== session.season_id) {
     get('connect-student').reset();
-    get('connect-panel').open = false;
     get('connect-status').textContent = '';
   }
   active = session;
@@ -430,7 +442,15 @@ async function copyText(value, confirmation) {
   }
 }
 
-try {
+if (demoRoster) {
+  get('title').textContent = '출석부 샘플';
+  get('notice').textContent = '테스트 학생 3명으로 버튼을 눌러볼 수 있어요. 변경은 이 화면에서만 보여요.';
+  get('connect-panel').hidden = true;
+  get('coach-panel').hidden = false;
+  showCoachRoster({id:'demo',starts_at:new Date(Date.now()-60000).toISOString()},
+    [{student_id:'a',status:'present'},{student_id:'b',rsvp:'no',reason:'개인 일정'}],
+    [{student_id:'a',display_name:'테스트 학생 A'},{student_id:'b',display_name:'테스트 학생 B'},{student_id:'c',display_name:'테스트 학생 C'}],revision);
+} else try {
   const {createClient} = window.supabase;
   db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
   get('login').addEventListener('click',async () => {
@@ -442,6 +462,7 @@ try {
       for (const key of ['session_id','class_id','season_id']) {
         if (page.searchParams.has(key)) context.set(key,page.searchParams.get(key));
       }
+      if (invitedSeason && inviteToken) context.set('invite',inviteToken);
       sessionStorage.setItem('ownpace-pilot-return',context.toString());
       await data(db.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:new URL('../kakao/?page=letter',page).href,queryParams:{scope:'profile_nickname'}}}));
     } catch {
@@ -455,11 +476,22 @@ try {
     const context = invitedSeason ? '\n받은 시즌 링크: ' + new URL('./pilot.html?season_id=' + encodeURIComponent(invitedSeason),page).href : '';
     copyText('수강 연결 확인 요청\n오운랩 계정 ID: ' + user.id + context,'강사에게 전달할 정보를 복사했어요.');
   });
-  get('share-season').addEventListener('click',() => {
+  get('share-season').addEventListener('click',async () => {
     if (!coachView || active?.course.coach_id !== user.id) return;
-    const url = new URL('./pilot.html',page);
-    url.searchParams.set('season_id',active.season_id);
-    copyText(url.href,'수강생용 시즌 링크를 복사했어요.');
+    const button = get('share-season');
+    const season = active.season_id;
+    button.disabled = true;
+    try {
+      const token = await data(db.rpc('pilot_season_invite',{p_season:season}));
+      const url = new URL('./pilot.html',page);
+      url.searchParams.set('season_id',season);
+      url.hash = new URLSearchParams({invite:token}).toString();
+      await copyText(url.href,'7일 동안 쓸 수 있는 자동 등록 링크를 복사했어요.');
+    } catch {
+      get('notice').textContent = '초대 링크를 만들지 못했어요. 다시 시도해주세요.';
+    } finally {
+      button.disabled = false;
+    }
   });
   get('header-logout').addEventListener('click',async () => {
     try {await data(db.auth.signOut({scope:'local'})); location.reload();}
