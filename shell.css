@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap");
 
 /* Shared navigation and footer */
 :root{
@@ -1077,4 +1077,83 @@ main .dial{
   #classes-page:has(#class-program:not([hidden])) .program-mobile-apply{
     background:var(--surface-warm);color:var(--ink);border-color:var(--line)
   }
+}
+
+/* Layout details from the renewal reference */
+#home-page .reference-hero{
+  display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);
+  align-items:center;gap:clamp(1.4rem,5vw,4.5rem);margin-bottom:clamp(2.5rem,6vw,4.5rem);
+}
+body:not([data-home-role]) main #home-page #class-discovery-title{
+  font-size:clamp(2.8rem,6.2vw,5.35rem);line-height:1.08;letter-spacing:-.075em;
+}
+#home-page .reference-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+main #home-page .reference-round{
+  display:grid;justify-items:center;gap:1rem;padding:clamp(1.1rem,2.8vw,2rem);text-align:center;
+}
+.reference-round-ring{
+  width:min(100%,18rem);aspect-ratio:1;display:grid;align-content:center;justify-items:center;gap:.4rem;
+  border:1px solid var(--line);border-radius:50%;
+  background:radial-gradient(closest-side,var(--ui-panel) calc(100% - 6px),transparent calc(100% - 6px)),
+    conic-gradient(var(--brand-green-ink) 66%,var(--line) 0);
+}
+.reference-round-ring strong{
+  font:700 clamp(3.55rem,7.8vw,6.2rem)/.93 "Space Grotesk",var(--display-font);
+  color:var(--ink);letter-spacing:-.085em;font-variant-numeric:tabular-nums;
+}
+.reference-round-ring span{font-size:.75rem;font-weight:700;color:var(--muted)}
+.reference-round-ring span[lang=en]{letter-spacing:.13em}
+.reference-round-steps{display:grid;grid-template-columns:3fr 1fr 3fr 1fr 3fr;gap:.3rem;width:min(100%,13rem)}
+.reference-round-steps i{height:.3rem;border-radius:99rem;background:var(--ink)}
+.reference-round-steps i:first-child{background:var(--brand-green-ink)}
+.reference-round-steps i:nth-child(even){background:var(--line)}
+.reference-round-link{font-size:.86rem;font-weight:750}
+.reference-round:hover .reference-round-link{color:var(--brand-green-ink)}
+body[data-home-role] #home-page .reference-hero{display:block}
+body[data-home-role] #home-page .reference-round{display:none}
+#home-page .reference-levels{margin-top:clamp(2.6rem,6vw,4rem)}
+#home-page .reference-levels .class-choices{margin-top:.75rem}
+#home-page .reference-review{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;
+  gap:clamp(1.5rem,5vw,3.75rem);padding:clamp(1.3rem,4.8vw,3.5rem);
+  background:var(--ink);color:var(--paper);border-radius:var(--ui-panel-radius);
+}
+.reference-review-label{font-size:.82rem;font-weight:750;color:#d7d6cf}
+#home-page .reference-review h2{
+  margin:.38rem 0 1.25rem;font-size:clamp(1.75rem,4.6vw,3.3rem);line-height:1.13;letter-spacing:-.055em;
+}
+.reference-review-steps{list-style:none;counter-reset:review-step;padding:0;margin:0;display:grid;gap:.7rem}
+.reference-review-steps li{counter-increment:review-step;display:grid;grid-template-columns:auto 1fr;column-gap:.65rem}
+.reference-review-steps li::before{
+  content:counter(review-step,decimal-leading-zero);grid-row:span 2;color:#bccbbe;font:700 1.05rem/1.6 "Space Grotesk",sans-serif;
+}
+.reference-review-steps span{grid-column:2;font-size:.87rem;color:#d7d6cf}
+main #home-page .reference-review .home-letter-entry{
+  display:block;margin:0 0 .7rem;padding:clamp(1rem,3vw,1.6rem);border:0;
+  border-radius:var(--ui-panel-radius);background:var(--paper);color:var(--ink);
+}
+main #home-page .reference-review .home-letter-entry h3{margin:.45rem 0;line-height:1.27}
+main #home-page .reference-review .reference-read-more{display:block;margin-top:.75rem;color:var(--brand-green-ink)}
+#home-page .reference-waitlist{
+  margin-top:clamp(2.1rem,5vw,3.5rem);display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.reference-waitlist p{color:var(--muted);margin-top:.35rem}
+#classes-page .public-class-detail > h1{font-size:clamp(2rem,4.9vw,3.65rem);margin-bottom:.55rem}
+#public-class-detail .public-class-enrollment dl div{padding:.55rem 0;border-bottom:1px solid var(--line)}
+#manage-page #operations-sessions li:first-child{
+  background:var(--ink);color:var(--paper);border-radius:var(--ui-panel-radius);
+  padding:clamp(1rem,3vw,1.6rem);margin-bottom:.45rem;
+}
+#manage-page #operations-sessions li:first-child h3{display:block;font-size:clamp(1.3rem,3.2vw,2rem);margin-bottom:.35rem}
+#manage-page #operations-sessions li:first-child p{color:#dad8d0}
+#manage-page #operations-sessions li:first-child a{background:var(--paper);color:var(--ink);border-color:var(--line)}
+main #coach-panel .roster-counts{border:0;background:var(--ui-panel);border-radius:var(--ui-panel-radius);padding:.85rem 1rem}
+main #coach-panel .roster-counts dd{font:700 clamp(1.5rem,4vw,2.35rem)/1.15 "Space Grotesk",var(--display-font)}
+@media(max-width:47.999rem){
+  #home-page .reference-hero,#home-page .reference-review{grid-template-columns:minmax(0,1fr)}
+  main #home-page .reference-round{width:100%;gap:.6rem}
+  .reference-round-ring{width:min(100%,10.5rem)}
+  .reference-round-ring strong{font-size:3.45rem}
+  #manage-page #operations-sessions li:first-child{align-items:flex-start;flex-direction:column}
+  #manage-page #operations-sessions li:first-child a{width:100%}
 }

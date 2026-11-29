@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=components-1">
+<link rel="stylesheet" href="./shell.css?v=mockup-1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -119,11 +119,21 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       </div>
       <a id="member-review-link" class="ui-button ui-secondary">레터 열기</a>
     </section>
-    <section class="class-discovery" aria-labelledby="class-discovery-title">
-      <p class="home-masthead" lang="en">OWN PACE BOXING LAB</p>
-      <h1 id="class-discovery-title">자기 속도로 배우는 복싱</h1>
-      <p class="hero-description">복싱을 배우고, 즐기고, 오래 이어갑니다.</p>
-      <a class="ui-button ui-primary hero-action" href="./classes.html">수업 일정 보기 <span aria-hidden="true">→</span></a>
+    <section class="class-discovery reference-hero" aria-labelledby="class-discovery-title">
+      <div class="reference-hero-copy">
+        <p class="home-masthead" lang="en">OWN PACE BOXING LAB</p>
+        <h1 id="class-discovery-title">자기 속도로<br>배우는 복싱</h1>
+        <p class="hero-description">복싱을 배우고, 즐기고, 오래 이어갑니다. 수업에서 짚은 포인트는 복습 레터로 이어 받아요.</p>
+        <div class="reference-hero-actions">
+          <a class="ui-button ui-primary hero-action" href="./classes.html">수업 일정 보기 <span aria-hidden="true">→</span></a>
+          <a class="ui-button ui-secondary" href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a>
+        </div>
+      </div>
+      <a class="reference-round ui-panel" href="./?page=timer" aria-label="복습 라운드 타이머 열기">
+        <span class="reference-round-ring" aria-hidden="true"><span lang="en">ROUND 1 / 3</span><strong>3:00</strong><span>다음은 휴식 1:00</span></span>
+        <span class="reference-round-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="reference-round-link">복습 타이머 열기 <span aria-hidden="true">→</span></span>
+      </a>
     </section>
     <section class="recruitment-section" aria-labelledby="home-recruitment-heading">
       <div class="discovery-heading">
@@ -134,21 +144,39 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <div data-recruitment-skeleton class="loading-skeleton" aria-hidden="true"></div>
       <ul class="recruitment-list ui-grid" data-recruitment-list></ul>
     </section>
+    <section class="reference-levels" aria-labelledby="reference-levels-heading">
+      <h2 id="reference-levels-heading">나에게 맞는 단계</h2>
       <nav aria-label="과정별 수업" class="class-choices">
         <a href="./classes.html?level=basics"><span>기본기</span><strong>호신복싱</strong><small>자세, 풋워크, 펀치의 기초를 배워요.</small><svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
         <a href="./classes.html?level=intermediate"><span>실전</span><strong>준코너</strong><small>배운 기술을 거리와 타이밍에 맞춰 써봐요.</small><svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
       </nav>
-    <section class="home-letter" aria-labelledby="home-letter-heading">
-      <div class="discovery-heading">
-        <h2 id="home-letter-heading">복습 레터</h2>
-        <a class="ui-button ui-secondary" href="./letters.html?level=basics">전체 보기</a>
+    </section>
+    <section class="home-letter reference-review" aria-labelledby="home-letter-heading">
+      <div class="reference-review-copy">
+        <p class="reference-review-label">복습 레터</p>
+        <h2 id="home-letter-heading">수업이 끝나도,<br>연습은 이어져요</h2>
+        <ol class="reference-review-steps">
+          <li><strong>수업</strong><span>자세와 움직임을 코치와 함께 익혀요.</span></li>
+          <li><strong>복습 레터</strong><span>수업에서 짚은 기준을 글로 다시 읽어요.</span></li>
+          <li><strong>바로 연습</strong><span>라운드 타이머로 내 페이스에 맞춰 반복해요.</span></li>
+        </ol>
       </div>
-      <a class="letter-entry home-letter-entry" href="./?page=letter&amp;letter=straight-week-1">
-        <span>호신복싱 / 1주차 스트레이트 위크</span>
-        <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
-        <p>원투를 거둔 뒤 편하게 한 걸음 물러날 수 있나요? 코치가 수업에서 짚은 균형의 기준과 복습 방법을 담았어요.</p>
-        <svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
-      </a>
+      <div class="reference-review-feature">
+        <a class="letter-entry home-letter-entry" href="./?page=letter&amp;letter=straight-week-1">
+          <span>호신복싱 / 1주차 스트레이트 위크</span>
+          <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
+          <p>원투를 거둔 뒤 편하게 한 걸음 물러날 수 있나요? 코치가 수업에서 짚은 균형의 기준과 복습 방법을 담았어요.</p>
+          <span class="reference-read-more">레터 읽기 <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="ui-button ui-secondary" href="./letters.html?level=basics">레터 전체 보기</a>
+      </div>
+    </section>
+    <section class="reference-waitlist ui-panel" aria-labelledby="reference-waitlist-heading">
+      <div>
+        <h2 id="reference-waitlist-heading">원하는 시간이 없나요?</h2>
+        <p>희망 지역과 시간대를 남기면 새 그룹을 준비할 때 참고해요.</p>
+      </div>
+      <a class="ui-button ui-primary" href="./classes.html?class=self-defense">호신복싱 오픈 대기 <span aria-hidden="true">→</span></a>
     </section>
   </div>
   <div id="classes-page" class="page" hidden>
