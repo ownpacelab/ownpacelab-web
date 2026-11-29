@@ -7,11 +7,6 @@ on:
     branches: [feat/first-review-letter]
     types: [completed]
   workflow_dispatch:
-    inputs:
-      review_letter_preview:
-        description: Publish the draft letter at the public review URL
-        type: boolean
-        default: true
 permissions:
   contents: read
   actions: read
@@ -41,13 +36,12 @@ jobs:
           path: review-letter-source
       - run: |
           mkdir -p site/preview/kakao
-          cp index.html site/
+          cp legacy-letter.html site/
           cp review-letter-source/shell.css site/
           cp kakao-preview-source/index.html site/preview/kakao/
           curl --fail --silent --show-error --location --retry 2 --max-time 30 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js' -o site/preview/kakao/supabase.js
           echo '095640c157e0463ca9676055d983d32d1236ac1f3d33e20b654f741f7d363402  site/preview/kakao/supabase.js' | sha256sum --check
-      - if: github.event_name != 'workflow_dispatch' || inputs.review_letter_preview
-        run: |
+      - run: |
           mkdir -p site/preview/first-letter
           cp review-letter-source/attendance.html site/preview/first-letter/attendance.html
           cp review-letter-source/pilot.html site/preview/first-letter/pilot.html
@@ -63,6 +57,23 @@ jobs:
           import re
           root = Path('site/preview/first-letter')
           shell = (root / 'home.html').read_text()
+          # Publish the same application shell at the public entry point.
+          legacy_route = """<script>
+          {
+            const current = new URL(location.href);
+            if (['letter', 'timer'].includes(current.searchParams.get('page'))) {
+              const legacy = new URL('./legacy-letter.html', current);
+              legacy.search = current.search;
+              legacy.hash = current.hash;
+              location.replace(legacy.href);
+            }
+          }
+          </script>"""
+          public_home = shell.replace('<head>', '<head>\n' + legacy_route + '\n<base href="./preview/first-letter/">', 1)
+          public_home = public_home.replace('<meta name="robots" content="noindex">', '', 1)
+          public_home = public_home.replace('<body>', '<body data-root-home>', 1)
+          Path('site/index.html').write_text(public_home)
+
           pilot = root / 'pilot.html'
           content = pilot.read_text()
           for tag in ('header', 'footer'):
@@ -104,5 +115,4 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
-      - if: github.event_name != 'workflow_dispatch' || inputs.review_letter_preview
-        run: printf '%s\n' '[Open the first letter preview](https://ownpacelab.github.io/ownpacelab-web/preview/first-letter/?page=letter)' >> "$GITHUB_STEP_SUMMARY"
+      - run: printf '%s\n' '[Open the first letter preview](https://ownpacelab.github.io/ownpacelab-web/preview/first-letter/?page=letter)' >> "$GITHUB_STEP_SUMMARY"
