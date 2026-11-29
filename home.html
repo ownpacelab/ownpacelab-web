@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=waitlist-4">
+<link rel="stylesheet" href="./shell.css?v=emerald-1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -86,6 +86,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </nav>
   </details>
   <a class="brand" href="./home.html" aria-label="오운랩 홈" lang="en">Own <b>Pace</b> LAB</a>
+  <nav class="desktop-navigation" aria-label="주 메뉴">
+    <a data-desktop-nav="home" href="./home.html">홈</a>
+    <a data-desktop-nav="classes" href="./classes.html">클래스</a>
+    <a data-desktop-nav="letters" href="./letters.html?level=basics">복습 레터</a>
+  </nav>
   <button id="login" class="login" type="button">카카오 로그인</button>
   <details id="account" class="menu account-menu" hidden>
     <summary aria-label="내 계정"><span class="profile-initial" id="profile-initial" aria-hidden="true">O</span></summary>
@@ -123,6 +128,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <a id="more-recruitment" href="./classes.html">클래스 전체 보기 <span aria-hidden="true">›</span></a>
       </div>
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
+      <div data-recruitment-skeleton class="loading-skeleton" aria-hidden="true"></div>
       <ul class="recruitment-list" data-recruitment-list></ul>
     </section>
     <section class="home-letter" aria-labelledby="home-letter-heading">
@@ -146,6 +152,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <section id="class-recruitment" class="recruitment-section" aria-label="모집 일정">
       <div class="discovery-heading"><h2>모집 중인 그룹 <span class="recruitment-count" data-recruitment-count hidden></span></h2></div>
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
+      <div data-recruitment-skeleton class="loading-skeleton" aria-hidden="true"></div>
       <ul class="recruitment-list" data-recruitment-list></ul>
     </section>
     </div>
@@ -193,6 +200,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </section>
         <section id="waitlist-operations" aria-labelledby="operations-waitlist-link" hidden>
           <p id="waitlist-operations-status" class="section-note" role="status"></p>
+          <div id="waitlist-skeleton" class="loading-skeleton" aria-hidden="true" hidden></div>
           <div id="waitlist-table-scroll" class="waitlist-table-scroll" tabindex="0" role="region" aria-label="대기 신청 목록" hidden>
             <table class="waitlist-table" aria-label="오픈 대기 신청">
               <thead><tr><th scope="col">접수 일시 (한국 시간)</th><th scope="col">클래스</th><th scope="col">희망 지역</th><th scope="col">희망 요일·시간대</th><th scope="col">신청자</th><th scope="col">연락처</th></tr></thead>
@@ -385,6 +393,7 @@ const publicListing = route === 'classes' ? params.get('listing') : null;
 document.body.dataset.page = route;
 if (publicListing || ['create','account','manage'].includes(route)) document.querySelector('.mobile-nav').hidden = true;
 document.querySelector('.mobile-nav [data-nav="' + route + '"]')?.setAttribute('aria-current','page');
+document.querySelector('[data-desktop-nav="' + route + '"]')?.setAttribute('aria-current','page');
 get(route + '-page').hidden = false;
 if (route === 'manage') get('operations-classes').hidden = false;
 if (route === 'letters') {
@@ -967,6 +976,7 @@ async function showWaitlistOperations() {
   const status = get('waitlist-operations-status');
   const table = get('waitlist-table-scroll');
   const body = get('waitlist-operations-list');
+  const skeleton = get('waitlist-skeleton');
   const prev = get('waitlist-prev');
   const next = get('waitlist-next');
   const pageSize = 25;
@@ -979,11 +989,15 @@ async function showWaitlistOperations() {
     status.classList.remove('empty-state');
     status.textContent = '신청을 불러오는 중이에요.';
     prev.disabled = next.disabled = true;
+    skeleton.hidden = !table.hidden;
+    table.setAttribute('aria-busy','true');
     const start = index * pageSize;
     const {data,error} = await db.from('class_waitlist')
       .select('program,region,time_preference,display_name,created_at,contact_method,contact_value')
       .order('created_at',{ascending:false}).order('member_id').order('program').range(start,start + pageSize);
     prev.disabled = next.disabled = false;
+    skeleton.hidden = true;
+    table.removeAttribute('aria-busy');
     if (error) {
       status.textContent = '대기 신청을 불러오지 못했어요. 다시 시도해주세요.';
       return;
@@ -1058,6 +1072,8 @@ async function showRecruitment(url, key) {
   const page = get(route + '-page');
   const status = page.querySelector('[data-recruitment-status]');
   const list = page.querySelector('[data-recruitment-list]');
+  const skeleton = page.querySelector('[data-recruitment-skeleton]');
+  list.setAttribute('aria-busy','true');
   const today = koreaDate.format(new Date());
   const endpoint = new URL('/rest/v1/pilot_recruitment', url);
   const query = endpoint.searchParams;
@@ -1081,6 +1097,8 @@ async function showRecruitment(url, key) {
     data = await response.json();
   } finally {
     clearTimeout(timeout);
+    skeleton.hidden = true;
+    list.removeAttribute('aria-busy');
   }
   if (listingId) {
     showPublicClassDetail(data[0]);
@@ -1353,6 +1371,7 @@ login.addEventListener('click', async () => {
     login.disabled = true;
     const originalLabel = login.textContent;
     login.textContent = '카카오 연결 중';
+    login.setAttribute('aria-busy','true');
     notice.textContent = '카카오로 이동 중이에요.';
     try {
       if (!db) throw new Error('Supabase client unavailable');
@@ -1370,6 +1389,7 @@ login.addEventListener('click', async () => {
       } catch {}
       notice.textContent = '카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.';
       login.textContent = originalLabel;
+      login.removeAttribute('aria-busy');
       login.disabled = false;
     }
   });

@@ -1,5 +1,13 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap");
+
 /* Shared navigation and footer */
-:root{--paper:#fff;--line:#e5e8ef;--brand-green:#009f73;--brand-green-hover:#15b98a;--brand-green-ink:#00634b;--green:var(--brand-green-ink)}
+:root{
+  --paper:#f5f0df;--surface:#fffdf6;--surface-warm:#f0e8d3;--line:#d9d0b8;
+  --ink:#171717;--muted:#5d5649;--brand-green:#009f73;--brand-green-hover:#15b98a;
+  --brand-green-ink:#005842;--green:var(--brand-green-ink);
+  --display-font:"Montserrat","Noto Sans KR",system-ui,sans-serif;
+  --card-radius:1.25rem;--card-shadow:0 .4rem 1.25rem #3a30150c;
+}
 body{min-height:100svh;display:flex;flex-direction:column;background:var(--paper)}
 .site-header,.site-footer{width:min(100% - 2rem,68rem);margin-inline:auto}
 .site-header{min-height:4rem;display:flex;align-items:center;gap:.65rem;position:relative;border-bottom:1px solid var(--line);padding:.55rem 0}
@@ -19,9 +27,9 @@ body{min-height:100svh;display:flex;flex-direction:column;background:var(--paper
 .site-footer a{color:inherit;display:inline-flex;align-items:center;min-height:2.75rem}
 [hidden]{display:none!important}
 :root{
-  --control-border:#c9cfda;--control-radius:.6rem;--control-height:2.75rem;
-  --action:#1b2538;--action-hover:#303e57;--surface-muted:#f3f5f8;
-  --positive-ink:#00634b;--positive-surface:#eaf3ee;
+  --control-border:#b8ae95;--control-radius:.75rem;--control-height:2.875rem;
+  --action:#007653;--action-hover:#005c42;--surface-muted:#efe8d6;
+  --positive-ink:#005842;--positive-surface:#dceee1;
   --text-title:clamp(1.8rem,4.8vw,2.55rem);--text-section:clamp(1.25rem,3.4vw,1.65rem);
   --text-item:1.08rem;--text-body:1rem;--text-meta:.875rem;
   --section-gap:clamp(1.5rem,4vw,2.5rem)
@@ -86,7 +94,7 @@ main :is(.page h1,.detail-heading h1){font-size:clamp(1.9rem,5vw,2.6rem);line-he
 #class-form .weekdays input:checked + span{background:var(--brand-green);border-color:var(--brand-green);color:var(--ink)}
 
 
-body:is([data-page="home"],[data-page="classes"]){--ink:#172033;--muted:#505d70;--soft:#f3f5f9}
+body:is([data-page="home"],[data-page="classes"]){--soft:var(--surface-warm)}
 body:is([data-page="home"],[data-page="classes"]) main{width:min(100% - 2rem,68rem);padding-bottom:3.5rem}
 #home-page,#classes-page{max-width:none;padding-top:clamp(1.6rem,5vw,3.75rem)}
 .discovery-heading{display:flex;justify-content:space-between;align-items:center;gap:.65rem;margin-bottom:1rem}
@@ -537,3 +545,121 @@ main #season-detail #season-class{font-size:var(--text-title);line-height:1.2;le
 .waitlist-table tr:last-child td{border-bottom:0}
 .waitlist-pagination{display:flex;gap:.5rem;margin-top:.75rem}
 #waitlist-form select{background:#fff;border-radius:var(--control-radius)}
+
+/* Brand surfaces and interactive states shared by public and staff pages. */
+body{color:var(--ink);line-height:1.65}
+.site-header{min-height:4.5rem;gap:.6rem}
+.site-header .brand,.wordmark,.eyebrow,.class-english,.clock,.roster-counts dd,.recruitment-count,.stamp-brand{font-family:var(--display-font)}
+.site-header .brand{font-weight:800;letter-spacing:-.025em;font-size:clamp(.86rem,3.8vw,1.2rem)}
+.site-header .brand b{color:var(--brand-green-ink)}
+.site-header :is(.login,.profile-initial),.site-header .menu nav{background:var(--surface);border-color:var(--line)}
+.site-header .menu nav{border-radius:var(--control-radius);box-shadow:0 .55rem 1.5rem #3a301524}
+.site-header .menu nav :is(a,button):hover{background:var(--surface-warm);border-radius:.55rem}
+.site-footer{color:var(--muted)}
+main :is(.cta,.secondary-action,button),.site-header :is(a,button,summary),.mobile-nav a,
+main :is(.class-choices a,.recruitment-card,.managed-class-card,.letter-entry){
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
+:where(a,button,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--brand-green-ink);outline-offset:3px}
+main :is(.cta,button.primary):focus-visible{outline:3px solid var(--brand-green-ink);outline-offset:3px}
+main :is(.secondary-action,#going,#not-going,#share-season,#refresh),.site-header .login{background:var(--surface)}
+main :is(.secondary-action,#going,#not-going,#share-season,#refresh):hover,.site-header .login:hover{background:var(--surface-warm);border-color:var(--brand-green-ink)}
+main :is(input:not([type=checkbox]),select,textarea){accent-color:var(--action)}
+main :is(input[type=checkbox],input[type=radio]){accent-color:var(--action)}
+main :is(.recruitment-form,#session-panel) :is(input:not([type=checkbox]),select,textarea),
+main #class-form :is(input:not([type=checkbox]),select,textarea){background:var(--surface);border-color:var(--control-border)}
+main .recruitment-form textarea{width:100%;min-height:5.5rem;padding:.55rem .7rem;font:inherit}
+main button[type=submit]:disabled{cursor:progress}
+main button[type=submit]:disabled::after,button[aria-busy=true]::after{
+  content:"";display:inline-block;flex:none;width:.85em;height:.85em;border:2px solid currentColor;
+  border-inline-end-color:transparent;border-radius:50%;animation:opl-spin .7s linear infinite;
+}
+@keyframes opl-spin{to{transform:rotate(1turn)}}
+
+body[data-page=home] main{padding-top:clamp(1rem,3vw,2rem)}
+#home-page .class-discovery{
+  padding:clamp(1rem,4vw,2.5rem);margin-block:.3rem var(--section-gap);
+  border:1px solid var(--line);border-radius:calc(var(--card-radius) + .3rem);
+  background:radial-gradient(ellipse at 100% 0%,#d8e8d1 0,transparent 60%),linear-gradient(135deg,#fffaf0,#eee4c9);
+  box-shadow:var(--card-shadow);
+}
+main #home-page #class-discovery-title{font-size:clamp(2.25rem,6vw,4.75rem);letter-spacing:-.075em;margin-bottom:.85rem}
+#home-page .class-choices{gap:.65rem}
+main #home-page .class-choices a{
+  min-height:8rem;padding:clamp(.85rem,2.2vw,1.25rem);border:1px solid #bfb599;
+  border-radius:var(--card-radius);background:var(--surface);
+}
+main #home-page .class-choices a:nth-child(2){background:#154936;border-color:#154936;color:#fffdf6}
+main #home-page .class-choices a:nth-child(2) :is(small,span,strong){color:#fffdf6}
+main #home-page .class-choices strong{font-size:clamp(1.2rem,3vw,1.8rem)}
+main #home-page .class-choices small{font-size:clamp(.8rem,2vw,.95rem);line-height:1.5}
+main #home-page .class-choices a:hover{border-color:var(--brand-green);box-shadow:0 .35rem .9rem #1b5d3829}
+main :is(.class-catalog a,.program-group-list li,.season-overview .managed-class-card,.operations-sessions li,.letter-entry,.next-class,.member-review){
+  border-radius:var(--card-radius);border:1px solid var(--line);background:var(--surface);box-shadow:var(--card-shadow);
+}
+main :is(.class-catalog a,.season-overview .managed-class-card,.letter-entry){padding:clamp(.85rem,2vw,1.25rem)}
+main :is(.class-catalog a,.season-overview .managed-class-card,.letter-entry):hover{
+  background:var(--surface-warm);border-color:#91ac8b;
+}
+main .recruitment-card{border-radius:var(--card-radius);box-shadow:var(--card-shadow);overflow:hidden;background:#154936}
+main .recruitment-card:hover{box-shadow:0 .55rem 1.25rem #12382338}
+main .recruitment-card-info{background:linear-gradient(transparent,#102d23f2 45%,#102d23)}
+main .recruitment-count,.managed-season-chip,.roster-state:is([data-state=present],[data-state=yes]){
+  background:var(--positive-surface);color:var(--positive-ink);border-radius:99rem
+}
+.roster-state[data-state=absent],.roster-state[data-state=no],.roster-state[data-state=unknown]{
+  background:var(--surface-warm);color:var(--ink);border-radius:99rem
+}
+.roster-state[data-state]{display:inline-block;padding:.16rem .55rem}
+main .public-class-poster{border-radius:var(--card-radius);box-shadow:var(--card-shadow)}
+main :is(.public-class-guide,.public-class-enrollment,.empty-state,.waitlist-table-scroll){
+  border:1px solid var(--line);background:var(--surface);border-radius:var(--card-radius);
+  padding:clamp(.85rem,3vw,1.35rem);
+}
+main .empty-state{background:var(--surface-warm)}
+main .waitlist-table-scroll{padding:0}
+main .waitlist-table{background:var(--surface);font-variant-numeric:tabular-nums}
+main .waitlist-table :is(th,td){padding:.85rem .95rem}
+main .waitlist-table th{background:var(--surface-warm);font-weight:800}
+main .waitlist-table tbody tr{transition:background-color .18s ease}
+main .waitlist-table tbody tr:hover{background:var(--positive-surface)}
+main .letter-levels{gap:.4rem;padding:.25rem;border:1px solid var(--line);border-radius:var(--control-radius);background:var(--surface-warm);width:fit-content;max-width:100%;flex-wrap:wrap}
+main .letter-levels a{border:0;border-radius:.55rem;padding:.25rem .75rem}
+main .letter-levels a[aria-current=page]{background:var(--surface);color:var(--green);box-shadow:0 1px 4px #3a30151c}
+main .letter-levels a:hover{background:var(--positive-surface)}
+main #class-form > .form-group{background:var(--surface);border-radius:var(--card-radius)}
+main #manage-page{max-width:54rem}
+main #waitlist-operations{margin-top:1.2rem}
+body[data-embedded=attendance]{background:transparent}
+.letter-page .timer-panel{background:#143628;border-radius:var(--card-radius)}
+.letter-page .reading :is(h1,h2){text-wrap:balance}
+
+.loading-skeleton{
+  display:block;min-height:4.75rem;margin:.65rem 0 1rem;border-radius:var(--card-radius);
+  border:1px solid var(--line);background:linear-gradient(100deg,#e6dcc3 20%,#fbf6e8 45%,#e6dcc3 70%) 100% 0 / 240% 100%;
+  animation:opl-skeleton 1.5s ease-in-out infinite;
+}
+@keyframes opl-skeleton{to{background-position:0 0}}
+@media(max-width:43rem){
+  .site-footer .mobile-nav{background:var(--surface);border-color:var(--line)}
+  .site-footer .mobile-nav a[aria-current=page]{background:var(--positive-surface);color:var(--positive-ink)}
+}
+@media(max-width:23rem){
+  main #home-page .class-choices{grid-template-columns:minmax(0,1fr)}
+  main #home-page .class-choices a{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+.site-header .desktop-navigation{display:none}
+.standalone-attendance main{width:min(100%,36rem)}
+@media(min-width:48rem){
+  .site-header:has(.desktop-navigation) > #menu{display:none}
+  .site-header .desktop-navigation{display:flex;gap:.25rem;margin-inline:.75rem .4rem}
+  .site-header .desktop-navigation a{width:auto;padding:.55rem .8rem;border-radius:.6rem;font-size:var(--text-meta);font-weight:750}
+  .site-header .desktop-navigation a:hover{background:var(--surface-warm)}
+  .site-header .desktop-navigation a[aria-current=page],.letter-page .desktop-navigation [data-desktop-nav=letters]{
+    background:var(--positive-surface);color:var(--positive-ink);
+  }
+}

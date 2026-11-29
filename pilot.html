@@ -32,12 +32,13 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=waitlist-4">
+<link rel="stylesheet" href="./shell.css?v=emerald-1">
 </head>
 <body>
 <!-- site-header -->
 <main>
   <div class="detail-heading"><a class="return-link" id="back-to-operations" href="./manage.html" hidden><span aria-hidden="true">‹</span> 수업 운영</a><h1 id="title">내 수업</h1></div>
+  <div id="pilot-skeleton" class="loading-skeleton" aria-hidden="true"></div>
   <section id="invite-login" class="season-access" hidden>
     <h2>센터에서 신청한 수업 확인</h2>
     <p>카카오로 로그인하면 강사에게 받은 시즌의 일정을 확인할 수 있어요.</p>
@@ -446,7 +447,10 @@ async function showSession() {
 async function action(write, button) {
   if (!active || busy) return;
   busy = true;
-  if (button) button.disabled = true;
+  if (button) {
+    button.disabled = true;
+    button.setAttribute('aria-busy','true');
+  }
   try {
     await write();
     await showSession();
@@ -455,7 +459,10 @@ async function action(write, button) {
     get('notice').textContent = '변경을 저장하지 못했어요. 새로고침 후 다시 확인해주세요.';
   } finally {
     busy = false;
-    if (button) button.disabled = false;
+    if (button) {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    }
   }
 }
 
@@ -547,6 +554,7 @@ if (demoRoster) {
 } catch {
   get('notice').textContent = '출석 화면을 불러오지 못했어요. 페이지를 다시 열어주세요.';
 }
+get('pilot-skeleton').hidden = true;
 </script>
 </body>
 </html>
