@@ -27,19 +27,27 @@ a{color:var(--green)}
 #notice{min-height:1.55em;margin-top:.65rem}
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
 .person{padding:.75rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.stamp-card{margin:.25rem 0 1rem}
-.stamp-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 .75rem}
+.stamp-card{margin:.25rem 0 1.25rem;padding:1.25rem;border:1px solid #E5E2DC;border-radius:.75rem;background:#FFF}
+.stamp-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0}
 .stamp-card-head strong{font-size:1rem}
-.stamp-card-head span{color:#666;font-size:.875rem}
-.stamp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.25rem,1fr));gap:.75rem .5rem;margin:0;padding:0;list-style:none}
-.stamp-list li{display:grid;justify-items:center;gap:.3rem;font-size:.75rem;color:#666}
-.stamp-mark{inline-size:2.75rem;block-size:2.75rem;border:1px solid #E5E2DC;border-radius:50%;display:grid;place-content:center;background:#FFF;font-size:.75rem;font-weight:700;color:#666}
-.stamp-list .is-present .stamp-mark{background:#1B4332;border-color:#1B4332;color:#FFF}
-.stamp-list .is-absent .stamp-mark{color:#999}
-.stamp-list [aria-current] .stamp-mark{box-shadow:0 0 0 2px #FAF9F6,0 0 0 3px #1B4332}
-.stamp-list [aria-current]{color:#171717;font-weight:600}
-@media(prefers-reduced-motion:no-preference){.stamp-list .is-new .stamp-mark{animation:stamp-in .35s ease-out}}
-@keyframes stamp-in{from{transform:scale(1.25);opacity:0}to{transform:none;opacity:1}}
+.stamp-card-head span{color:#666;font-size:.875rem;font-variant-numeric:tabular-nums}
+.stamp-card-note{margin:.2rem 0 1rem;color:#666;font-size:.875rem}
+.stamp-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.9rem .5rem;margin:0;padding:0;list-style:none;justify-items:center}
+.stamp-list li{inline-size:100%;display:grid;justify-items:center}
+.stamp-slot{inline-size:3.5rem;block-size:3.5rem;max-inline-size:100%;box-sizing:border-box;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1.15;font-size:.75rem;color:#999;border:1px dashed #D6D2CA}
+.stamp-slot.is-stamped{border:2px solid #1B4332;color:#1B4332;box-shadow:inset 0 0 0 3px #E8F0EC,inset 0 0 0 4px #1B4332;transform:rotate(var(--tilt,0deg));background:#E8F0EC}
+.stamp-slot.is-stamped b{font-size:.75rem;font-weight:800}
+.stamp-slot.is-stamped small{display:block;font-size:.5625rem;font-weight:600;opacity:.8}
+.stamp-slot.is-goal{border-style:dashed;border-color:#1B4332;color:#1B4332}
+.stamp-slot svg{inline-size:1.25rem;block-size:1.25rem;margin:0 auto}
+.stamp-reward{display:flex;align-items:center;gap:.75rem;margin:1rem 0 0;padding-top:1rem;border-top:1px solid #E5E2DC;font-size:.875rem}
+.stamp-reward strong{color:#1B4332}
+.stamp-ticket{flex:none;inline-size:2.5rem;block-size:1.75rem;border-radius:.3rem;background:#1B4332;color:#FFF;display:grid;place-content:center;font-size:.75rem;font-weight:700;
+-webkit-mask:radial-gradient(circle at 0 50%,transparent .3rem,#000 .32rem) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent .3rem,#000 .32rem) right/51% 100% no-repeat;
+mask:radial-gradient(circle at 0 50%,transparent .3rem,#000 .32rem) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent .3rem,#000 .32rem) right/51% 100% no-repeat}
+@media(prefers-reduced-motion:no-preference){.stamp-slot.is-new{animation:stamp-in .45s cubic-bezier(.2,1.4,.4,1)}.stamp-reward.is-new{animation:reward-in .5s ease-out .3s both}}
+@keyframes stamp-in{from{transform:scale(1.6) rotate(0);opacity:0}to{transform:rotate(var(--tilt,0deg));opacity:1}}
+@keyframes reward-in{from{transform:translateY(.4rem);opacity:0}to{transform:none;opacity:1}}
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
@@ -93,7 +101,9 @@ a{color:var(--green)}
     </div>
     <div id="stamp" class="stamp-card" hidden>
       <p class="stamp-card-head"><strong>출석 도장</strong><span id="stamp-count"></span></p>
+      <p class="stamp-card-note" id="stamp-note"></p>
       <ol id="stamp-list" class="stamp-list"></ol>
+      <p class="stamp-reward" id="stamp-reward" hidden></p>
     </div>
     <p id="attendance-status"></p><button class="primary" id="check-in" hidden>출석하기</button>
   </section>
@@ -503,39 +513,75 @@ function showCoachRoster(session,records,roster,request) {
   }
 }
 
-// Stamp card: one circle per session of this season, filled where the member was marked present.
-const stampDate = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'});
-let stampedSessions = null; // filled after the first draw, so only a fresh check-in animates
+// Stamp card, coffee-card style: every attendance in any class is one stamp, ten stamps make a coupon.
+// Counted from attendance records, so past classes count too. Rewards themselves are not stored yet.
+const STAMPS_PER_COUPON = 10;
+// Coupon reward is waiting on the user's decision (see the rewards plan). Until then the card shows stamps and the total only.
+const STAMP_COUPONS = false;
+const textNode = (tag, text) => Object.assign(document.createElement(tag),{textContent:text});
+const stampDay = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'});
+let stampSeen = null; // stamps counted at the first draw, so only a fresh check-in animates
 async function showStampCard(session, record) {
   const card = get('stamp');
-  const season = sessions.filter(row => row.season_id === session.season_id).sort((a,b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   let rows = [];
   try {
-    rows = await data(db.from('pilot_attendance').select('session_id,status').eq('student_id',user.id).in('session_id',season.map(row => row.id)));
+    rows = await data(db.from('pilot_attendance').select('session_id').eq('student_id',user.id).eq('status','present'));
   } catch {
-    rows = record ? [{session_id:session.id,status:record.status}] : [];
+    rows = record?.status === 'present' ? [{session_id:session.id}] : [];
   }
   if (active !== session) return;
-  const status = new Map(rows.map(row => [row.session_id,row.status]));
-  const present = season.filter(row => status.get(row.id) === 'present').length;
-  get('stamp-count').textContent = present + ' / ' + season.length + '회';
-  get('stamp-list').replaceChildren(...season.map((row,index) => {
+  const starts = new Map(sessions.map(row => [row.id,row.starts_at]));
+  const stamps = rows.map(row => starts.get(row.session_id) || '').sort();
+  const total = stamps.length;
+  const coupons = Math.floor(total / STAMPS_PER_COUPON);
+  const filled = total % STAMPS_PER_COUPON;
+  const fresh = stampSeen !== null && total > stampSeen;
+  // A full card shows ten stamps right after the tenth; otherwise the stamps toward the next coupon.
+  const showFull = fresh && filled === 0 && total > 0;
+  const onCard = showFull ? STAMPS_PER_COUPON : filled;
+  const current = stamps.slice(total - onCard);
+  get('stamp-count').textContent = onCard + ' / ' + STAMPS_PER_COUPON;
+  get('stamp-note').textContent = total ? '지금까지 ' + total + '번 출석했어요.' : '출석하면 도장이 하나씩 찍혀요.';
+  get('stamp-list').replaceChildren(...Array.from({length:STAMPS_PER_COUPON},(_,index) => {
     const item = document.createElement('li');
-    const state = status.get(row.id);
-    const mark = document.createElement('span');
-    mark.className = 'stamp-mark';
-    mark.textContent = state === 'present' ? '출석' : state === 'absent' ? '결석' : String(index + 1);
-    if (state === 'present') item.classList.add('is-present');
-    if (state === 'absent') item.classList.add('is-absent');
-    if (state === 'present' && row.id === session.id && stampedSessions && !stampedSessions.has(row.id)) item.classList.add('is-new');
-    if (row.id === session.id) item.setAttribute('aria-current','true');
-    item.append(mark,document.createTextNode(stampDate.format(new Date(row.starts_at))));
-    item.setAttribute('aria-label',(index + 1) + '회차 ' + stampDate.format(new Date(row.starts_at)) + ' ' + (state === 'present' ? '출석' : state === 'absent' ? '결석' : '기록 없음'));
+    const slot = document.createElement('span');
+    slot.className = 'stamp-slot';
+    if (index < onCard) {
+      slot.classList.add('is-stamped');
+      slot.style.setProperty('--tilt',(((index * 7) % 13) - 6) + 'deg');
+      const day = current[index] ? stampDay.format(new Date(current[index])) : '';
+      slot.append(textNode('b','출석'));
+      if (day) slot.append(textNode('small',day));
+      if (fresh && index === onCard - 1) slot.classList.add('is-new');
+      item.setAttribute('aria-label',(index + 1) + '번째 도장' + (day ? ' ' + day : ''));
+    } else if (STAMP_COUPONS && index === STAMPS_PER_COUPON - 1) {
+      slot.classList.add('is-goal');
+      slot.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>';
+      item.setAttribute('aria-label','10번째 도장: 쿠폰');
+    } else {
+      slot.textContent = String(index + 1);
+      item.setAttribute('aria-label',(index + 1) + '번째 빈 칸');
+    }
+    item.append(slot);
     return item;
   }));
-  stampedSessions ||= new Set();
-  for (const row of season) if (status.get(row.id) === 'present') stampedSessions.add(row.id);
-  card.hidden = !season.length;
+  const reward = get('stamp-reward');
+  reward.classList.toggle('is-new',showFull);
+  if (coupons) {
+    const ticket = textNode('span','×' + coupons);
+    ticket.className = 'stamp-ticket';
+    ticket.setAttribute('aria-hidden','true');
+    const text = document.createElement('span');
+    text.append(showFull ? '도장 10개를 다 모았어요. ' : '', textNode('strong','스페셜 클래스 쿠폰 ' + coupons + '장'), showFull ? '이 생겼어요.' : '을 모았어요.');
+    reward.replaceChildren(ticket,text);
+  } else {
+    reward.replaceChildren(textNode('span','10개를 모으면 야외 클래스 같은 스페셜 클래스 쿠폰을 드려요.'));
+    reward.style.color = '#666';
+  }
+  if (coupons) reward.style.color = '';
+  reward.hidden = !STAMP_COUPONS;
+  stampSeen = total;
+  card.hidden = false;
 }
 
 async function showSession() {
