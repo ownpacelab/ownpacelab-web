@@ -238,3 +238,14 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .season-course a,.season-overview ul a{display:inline-flex;align-items:center;min-height:2.75rem;font-size:.9rem}
 .season-overview ul li{padding-left:.75rem}
 #schedule-summary:not(:empty){background:#f3f5f9;border-radius:.6rem;padding:.65rem .8rem}
+
+.class-choices small{color:var(--muted);font-size:.82rem;line-height:1.4;margin-top:.2rem}
+.discovery-filters{margin-bottom:1rem}
+.recruitment-list .weekly-schedule{font-weight:700;color:var(--ink)}
+.recruitment-destination{display:grid;gap:.23rem;justify-items:start;max-width:11rem}
+.recruitment-destination small{color:var(--muted);font-size:.77rem;overflow-wrap:anywhere}
+@media(max-width:39rem){
+  .recruitment-destination{grid-column:2;grid-row:1;align-self:start;max-width:6.75rem}
+  .class-choices a{padding-right:1.45rem}
+  .class-choices a span[aria-hidden]{right:.6rem}
+}
