@@ -32,7 +32,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=operations-9">
+<link rel="stylesheet" href="./shell.css?v=poster-cards-11">
 </head>
 <body>
 <!-- site-header -->
@@ -51,7 +51,12 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
     <p id="copy-status" role="status"></p>
     <textarea id="copy-fallback" aria-label="복사할 정보" rows="3" readonly hidden></textarea>
   </section>
+  <nav id="coach-tabs" class="letter-levels coach-tabs" aria-label="수업 운영" hidden>
+    <a href="./pilot.html?view=coach" aria-current="page">출석 관리</a>
+    <a href="./manage.html?tab=classes">클래스 관리</a>
+  </nav>
   <section id="session-panel" hidden>
+    <nav id="today-choices" class="today-choices" aria-label="오늘 담당 회차" hidden></nav>
     <div class="session-summary">
       <h2 id="session-course"></h2>
       <p id="session-info" class="muted" aria-live="polite"></p>
@@ -183,6 +188,8 @@ async function showAccount() {
     get('title').textContent = '수업 출석';
     const back = get('back-to-operations');
     back.hidden = false;
+    get('coach-tabs').hidden = Boolean(selectedSeason);
+    if (!selectedSeason) back.hidden = true;
     if (selectedSeason) {
       back.href = './manage.html?' + new URLSearchParams({tab:'classes',season_id:selectedSeason,view:'season'});
       back.lastChild.textContent = ' 시즌 정보';
@@ -215,8 +222,21 @@ async function showAccount() {
     get('notice').replaceChildren('이 회차를 열 수 없어요. ', Object.assign(element('a','수업 목록으로'),{href:coachView ? './manage.html' : './pilot.html'}));
     return;
   }
+  const dateInSeoul = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'});
+  const today = dateInSeoul.format(new Date());
+  const todayRows = coachView ? sessions.filter(row => dateInSeoul.format(new Date(row.starts_at)) === today) : [];
+  const fastList = get('today-choices');
+  fastList.hidden = todayRows.length < 2;
+  fastList.replaceChildren(...todayRows.map(row => {
+    const link = element('a',row.course.name + ' / ' + dateFormat.format(new Date(row.starts_at)));
+    const url = new URL(page);
+    url.searchParams.set('session_id',row.id);
+    link.href = url.href;
+    link.dataset.session = row.id;
+    return link;
+  }));
   const requested = sessions.filter(row => row.course.id === page.searchParams.get('class_id'));
-  const initial = sessions.find(row => row.id === active?.id) || exact || nearestSession(requested.length ? requested : sessions);
+  const initial = sessions.find(row => row.id === active?.id) || exact || nearestSession(requested.length ? requested : todayRows.length ? todayRows : sessions);
   get('course').value = initial.course.id;
   showMonths(initial);
   get('session-panel').hidden = false;
@@ -371,7 +391,11 @@ async function showSession() {
   if (request !== revision) return;
   active = session;
   get('title').textContent = coach ? '수업 출석' : '내 수업';
-  get('back-to-operations').hidden = !coach;
+  get('back-to-operations').hidden = !coach || !selectedSeason;
+  for (const link of get('today-choices').children) {
+    if (link.dataset.session === session.id) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
   get('session-info').textContent = dateFormat.format(new Date(session.starts_at));
   if (coach) {
     showCoachRoster(session,records,roster,request);
