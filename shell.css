@@ -1362,3 +1362,63 @@ main #home-page .level-card .level-card-link{color:var(--color-accent);font-size
 main #home-page .home-class-card .recruitment-date-tag{flex:none;width:auto}
 main #home-page .home-class-card .recruitment-date-tag.is-urgent{background:var(--color-accent);color:#fff}
 main #home-page [data-recruitment-status].empty-state{padding:1.5rem;border:1px dashed var(--color-border);border-radius:var(--radius-lg);background:var(--color-surface);text-align:center}
+
+/* ---------- Home motion: natural pace, solid shapes ---------- */
+body:not([data-home-role]) main #home-page #class-discovery-title{font-weight:800}
+.hero-accent{position:relative;color:var(--color-accent);white-space:nowrap}
+.hero-accent::after{
+  content:"";position:absolute;left:0;right:0;bottom:.02em;height:.14em;border-radius:99rem;
+  background:var(--color-accent);opacity:.18;transform-origin:left;
+}
+.motion-ready .hero-accent::after{transform:scaleX(0);animation:accent-draw 1.1s .35s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes accent-draw{to{transform:scaleX(1)}}
+
+/* Live round preview: the ring counts down at real speed */
+main #home-page .reference-round-ring{
+  background:radial-gradient(closest-side,var(--color-panel) calc(100% - 7px),transparent calc(100% - 7px)),
+    conic-gradient(var(--color-accent) var(--ring,100%),var(--color-border) 0);
+  transition:background .3s linear;
+}
+main #home-page .reference-round-ring.is-rest{
+  background:radial-gradient(closest-side,var(--color-panel) calc(100% - 7px),transparent calc(100% - 7px)),
+    conic-gradient(var(--color-text-muted) var(--ring,100%),var(--color-border) 0);
+}
+.motion-ready main #home-page .reference-round{animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 6px rgba(27,67,50,.06)}}
+main #home-page .reference-round-steps i{transition:background .3s ease,transform .3s ease}
+main #home-page .reference-round-steps i:nth-child(odd){background:var(--color-text)}
+main #home-page .reference-round-steps i:nth-child(even){background:var(--color-border)}
+main #home-page .reference-round-steps i.is-current{background:var(--color-accent);transform:scaleY(1.6)}
+
+/* Pace strip: a slow, steady band of movement words */
+#home-page .pace-strip{
+  overflow:hidden;margin:var(--section-space) calc(50% - 50vw) 0;padding:.85rem 0;
+  background:var(--color-accent);color:var(--color-inverse-text);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)
+}
+.pace-strip-track{display:flex;align-items:center;gap:1.4rem;width:max-content;font:800 clamp(1rem,2.4vw,1.4rem)/1 var(--display-font);letter-spacing:.04em;white-space:nowrap}
+.pace-strip-track span:nth-of-type(3n+2){color:transparent;-webkit-text-stroke:1px var(--color-inverse-text)}
+.pace-strip-track i{width:.45rem;height:.45rem;border-radius:50%;background:currentColor;opacity:.55;flex:none}
+.motion-ready .pace-strip-track{animation:pace-flow 38s linear infinite}
+#home-page .pace-strip:hover .pace-strip-track{animation-play-state:paused}
+@keyframes pace-flow{to{transform:translateX(-50%)}}
+
+/* Reveal on scroll: rise a little, like settling into stance */
+.motion-ready #home-page [data-reveal]{opacity:0;transform:translateY(18px);transition:opacity .7s ease var(--reveal-delay,0ms),transform .7s cubic-bezier(.2,.7,.2,1) var(--reveal-delay,0ms)}
+.motion-ready #home-page [data-reveal].is-visible{opacity:1;transform:none}
+
+/* Solid, tactile hover */
+main #home-page :is(.home-class-card,.level-card){transition:border-color .2s ease,transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease}
+main #home-page :is(.home-class-card,.level-card):hover{transform:translateY(-3px);box-shadow:0 10px 24px -16px rgba(23,23,23,.35)}
+.ui-button span[aria-hidden],.ui-text-link span[aria-hidden],.level-card-link span[aria-hidden],.reference-read-more span[aria-hidden]{display:inline-block;transition:transform .2s ease}
+:is(.ui-button,.ui-text-link,.level-card,.home-letter-entry,.reference-round):hover span[aria-hidden]{transform:translateX(3px)}
+main #home-page .home-class-card:hover .home-class-cta{background:var(--color-accent-hover)}
+main #home-page .home-class-date strong{transition:color .2s ease}
+main #home-page .home-class-card:hover .home-class-date strong{color:var(--color-accent)}
+.motion-ready main #home-page a.home-practice .home-practice-play{animation:practice-pulse 2.4s ease-in-out infinite}
+@keyframes practice-pulse{50%{box-shadow:0 0 0 7px rgba(27,67,50,.35)}}
+
+@media(prefers-reduced-motion:reduce){
+  main #home-page :is(.home-class-card,.level-card):hover{transform:none}
+  .hero-accent::after{transform:none}
+}
