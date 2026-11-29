@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=admin-1">
+<link rel="stylesheet" href="./shell.css?v=editorial-1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -116,10 +116,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a id="member-review-link">레터 열기 <span aria-hidden="true">›</span></a>
     </section>
     <section class="class-discovery" aria-labelledby="class-discovery-title">
+      <p class="home-masthead" lang="en">OWN PACE BOXING LAB</p>
       <h1 id="class-discovery-title">복싱 클래스</h1>
       <nav aria-label="과정별 수업" class="class-choices">
-        <a href="./classes.html?level=basics"><span>기본기</span><strong>호신복싱</strong><small>자세, 풋워크, 펀치의 기초를 배워요.</small><span aria-hidden="true">↗</span></a>
-        <a href="./classes.html?level=intermediate"><span>실전</span><strong>준코너</strong><small>배운 기술을 거리와 타이밍에 맞춰 써봐요.</small><span aria-hidden="true">↗</span></a>
+        <a href="./classes.html?level=basics"><span>기본기</span><strong>호신복싱</strong><small>자세, 풋워크, 펀치의 기초를 배워요.</small><svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+        <a href="./classes.html?level=intermediate"><span>실전</span><strong>준코너</strong><small>배운 기술을 거리와 타이밍에 맞춰 써봐요.</small><svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
       </nav>
     </section>
     <section class="recruitment-section" aria-labelledby="home-recruitment-heading">
@@ -140,6 +141,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <span>호신복싱 / 1주차 스트레이트 위크</span>
         <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
         <p>풋워크부터 백스텝까지, 펀치 뒤에도 균형을 지키는 연습.</p>
+        <svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
       </a>
     </section>
   </div>
@@ -1147,7 +1149,7 @@ async function showRecruitment(url, key) {
       photo.src = row.poster_url;
       photo.addEventListener('error',() => photo.remove(),{once:true});
       media.append(photo);
-    } else {
+    } else if (route !== 'home') {
       const label = {basics:'호신복싱',intermediate:'준코너'}[row.track];
       if (label) media.append(textNode('span',label));
     }
@@ -1164,8 +1166,16 @@ async function showRecruitment(url, key) {
     const deadline = row.closes_on ? textNode('time',listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00')) + ' 마감') : textNode('span','상시 모집');
     deadline.className = 'recruitment-date-tag';
     if (row.closes_on) deadline.dateTime = row.closes_on;
-    action.append(deadline,textNode('span','상세 ›'));
-    detail.append(heading,textNode('p',row.venue),textNode('p',schedule),action);
+    if (route === 'home') {
+      const daysLeft = row.closes_on ? (Date.parse(row.closes_on) - Date.parse(today)) / 86400000 : Infinity;
+      if (daysLeft === 0) deadline.textContent = '오늘 마감';
+      else if (daysLeft > 0 && daysLeft <= 3) deadline.textContent = '마감 임박 · ' + deadline.textContent;
+      deadline.classList.toggle('is-urgent',daysLeft >= 0 && daysLeft <= 3);
+      detail.append(deadline,heading,textNode('p',[row.venue,'첫 수업 ' + sessionDate.format(first)].filter(Boolean).join(' · ')));
+    } else {
+      action.append(deadline,textNode('span','상세 ›'));
+      detail.append(heading,textNode('p',row.venue),textNode('p',schedule),action);
+    }
     link.append(media,detail);
     item.append(link);
     list.append(item);
