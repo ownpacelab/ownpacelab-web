@@ -144,6 +144,20 @@ main #timer .letter-timer .controls #toggle{min-width:9rem}
 .letter-timer-detail{font-weight:var(--fw-medium);opacity:.8}
 main .letter-timer-actions .ui-secondary::after{content:none}
 @media(max-width:35rem){.letter-timer-actions .ui-button{width:100%}}
+.letter-lock{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--color-border,#E5E2DC)}
+.letter-lock h2{margin:0 0 .6rem}
+.letter-lock p{color:var(--color-text-muted,#666)}
+.letter-lock .letter-lock-note{font-size:.95rem}
+.letter-lock-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.letter-membership-form{display:grid;gap:.75rem;max-width:22rem;margin-top:1rem}
+.letter-membership-form label{display:grid;gap:.3rem;font-size:.95rem;font-weight:600}
+.letter-membership-form .letter-membership-agree{display:flex;gap:.5rem;align-items:flex-start;font-weight:400;color:var(--color-text-muted,#666)}
+.letter-membership-form input,.letter-membership-form select{font:inherit;padding:.65rem .75rem;border:1px solid var(--color-border,#E5E2DC);border-radius:.5rem;background:#fff}
+.letter-deposit-guide{display:grid;gap:.4rem;margin:0}
+.letter-deposit-guide div{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.75rem}
+.letter-deposit-guide dt{color:var(--color-text-muted,#666)}
+.letter-deposit-guide dd{margin:0;font-weight:600}
+@media(max-width:35rem){.letter-lock-actions .ui-button,.letter-membership-form .ui-button{width:100%}}
 </style>
 </head>
 <body>
@@ -284,7 +298,10 @@ main .letter-timer-actions .ui-secondary::after{content:none}
 const query = new URLSearchParams(location.search);
 const page = query.get('page');
 const letterId = query.get('letter') || 'straight-week-1';
-const letterMissing = page === 'letter' && letterId !== 'straight-week-1';
+const staticLetter = letterId === 'straight-week-1';
+// Other letters live in the database (public.letters); the server decides whether the body comes back.
+const dbLetter = !staticLetter && /^[a-z0-9-]{3,80}$/.test(letterId);
+const letterMissing = page === 'letter' && !staticLetter && !dbLetter;
 if (letterMissing) {
   document.getElementById('home').hidden = true;
   document.getElementById('letter-unavailable').hidden = false;
@@ -292,14 +309,15 @@ if (letterMissing) {
 }
 if (!page && location.pathname.includes('/preview/first-letter/')) location.replace('./home.html');
 window.ownpaceTrack?.('page_view', letterId, page || 'index');
-if (page === 'letter' && !letterMissing) window.ownpaceTrack?.('letter_view', letterId, 'letter');
+if (page === 'letter' && staticLetter) window.ownpaceTrack?.('letter_view', letterId, 'letter');
 if (!letterMissing && (page === 'letter' || page === 'timer')) {
   document.getElementById('home').hidden = true;
   document.getElementById(page).hidden = false;
   document.title = (page === 'letter' ? '복습 레터' : '라운드 타이머') + ' | 오운랩';
 }
-if (!letterMissing && page === 'letter') {
+function addPracticeLinks() {
   // One shared practice block at the end of every letter: opens the round timer with this letter's drills.
+  document.querySelectorAll('#letter .letter-timer-block').forEach(block => block.remove());
   document.querySelectorAll('#letter .letter-practice').forEach(practice => {
     const count = practice.querySelectorAll('.drills > li').length || 3;
     const link = (length, text, kind) => {
@@ -317,6 +335,185 @@ if (!letterMissing && page === 'letter') {
     practice.append(block);
   });
 }
+if (!letterMissing && page === 'letter' && staticLetter) addPracticeLinks();
+if (page === 'letter' && dbLetter) {
+  const article = document.getElementById('letter');
+  const heading = article.querySelector('h1');
+  const subtitle = article.querySelector('.letter-subtitle');
+  const meta = article.querySelector('.letter-meta');
+  const copy = article.querySelector('.reading-copy');
+  const practice = article.querySelector('.letter-practice');
+  const next = article.querySelector('.letter-next');
+  const el = (tag, text, className) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  // Small Markdown subset: paragraphs, "## " headings, "- " lists, **bold**. Text only, never HTML.
+  const inline = (node, text) => {
+    text.split(/(\*\*[^*]+\*\*)/).forEach(part => {
+      if (/^\*\*[^*]+\*\*$/.test(part)) node.append(el('strong', part.slice(2, -2)));
+      else if (part) node.append(part);
+    });
+    return node;
+  };
+  const renderBody = markdown => markdown.replace(/\r/g, '').split(/\n{2,}/).map(block => block.trim()).filter(Boolean).map(block => {
+    if (block.startsWith('## ')) return inline(el('h2'), block.slice(3).trim());
+    const lines = block.split('\n');
+    if (lines.every(line => /^- /.test(line))) {
+      const list = el('ul');
+      lines.forEach(line => list.append(inline(el('li'), line.slice(2).trim())));
+      return list;
+    }
+    return inline(el('p'), lines.join(' '));
+  });
+  const courseInfo = {
+    basics: { name: '기본기', unit: '주차', cta: ['기본기 수업 일정 보기', './classes.html?class=self-defense'],
+      lock: '기본기 수업(호신복싱, 복싱피트니스, 내 페이스 복싱)을 듣는 동안에는 모든 기본기 레터를 무료로 읽을 수 있어요.' },
+    'juns-corner': { name: '준코너', unit: '호', cta: ['준코너 수업 보기', './classes.html?class=juns-corner'],
+      lock: '준코너 레터는 준코너 수강생에게 열려 있어요.' }
+  };
+  document.getElementById('home').hidden = true;
+  article.hidden = false;
+  heading.textContent = '레터를 불러오는 중이에요';
+  for (const node of [subtitle, meta, copy, practice, next]) node.hidden = true;
+  const unavailable = () => {
+    article.hidden = true;
+    document.getElementById('letter-unavailable').hidden = false;
+    document.title = '복습 레터 | 오운랩';
+  };
+  const showLetter = (row, info) => {
+    document.title = row.title + ' | 오운랩 복습 레터';
+    heading.textContent = row.title;
+    subtitle.textContent = row.subtitle || '';
+    subtitle.hidden = !row.subtitle;
+    meta.querySelector('strong').textContent = row.author;
+    meta.querySelector('strong + span').textContent = info.name + ' ' + (row.week_no || row.issue_no) + info.unit + ' 복습 레터' + (row.read_minutes ? ' · ' + row.read_minutes + '분 분량' : '');
+    meta.hidden = false;
+    next.querySelector('.letter-next-cta').textContent = info.cta[0];
+    next.querySelector('.letter-next-cta').href = info.cta[1];
+  };
+  const showBody = (row, content) => {
+    copy.replaceChildren(...renderBody(content.body_md || ''));
+    copy.hidden = false;
+    const drills = Array.isArray(content.drills) ? content.drills.filter(item => item && item.name) : [];
+    const videos = Array.isArray(content.videos) ? content.videos.filter(item => item && /^https:\/\//.test(item.url || '')) : [];
+    practice.querySelector('.drills').replaceChildren(...drills.map(item => {
+      const li = el('li');
+      li.append(el('strong', item.name));
+      if (item.text) li.append(el('p', item.text));
+      return li;
+    }));
+    const demo = practice.querySelector('.demo');
+    demo.querySelector('ul').replaceChildren(...videos.map(item => {
+      const li = el('li'), link = el('a', item.label || '시범 영상');
+      link.href = item.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      li.append(link);
+      return li;
+    }));
+    demo.hidden = !videos.length;
+    practice.hidden = !drills.length;
+    next.hidden = false;
+    try { sessionStorage.setItem('ownpace-letter-drills:' + row.slug, JSON.stringify(drills.map(item => item.name))); } catch {}
+    if (drills.length) addPracticeLinks();
+    window.ownpaceTrack?.('letter_view', row.slug, 'letter');
+  };
+  const showLock = (row, info, viewer, db) => {
+    const lock = el('section', null, 'letter-lock');
+    lock.setAttribute('aria-labelledby', 'letter-lock-title');
+    lock.append(el('h2', '이 레터는 수강생과 멤버십 회원에게 열려 있어요'));
+    lock.querySelector('h2').id = 'letter-lock-title';
+    const took = (viewer.courses || []).includes(row.course);
+    if (took && !viewer.active_member) lock.append(el('p', '마지막 수업 후 30일이 지나 레터가 잠겼어요. 다음 시즌에 등록하면 다시 열려요.'));
+    else lock.append(el('p', info.lock));
+    lock.append(el('p', '수업을 듣지 않아도 레터 멤버십(월 4,900원)으로 기본기와 준코너의 모든 레터를 읽을 수 있어요.'));
+    const actions = el('div', null, 'letter-lock-actions');
+    const classLink = el('a', info.cta[0], 'ui-button ui-outline');
+    classLink.href = info.cta[1];
+    if (!viewer.signed_in) {
+      const login = el('button', '카카오로 로그인', 'ui-button ui-primary');
+      login.type = 'button';
+      login.addEventListener('click', () => document.getElementById('login')?.click());
+      actions.append(login, classLink);
+      lock.append(el('p', '이미 수강 중이라면 로그인하면 바로 열려요.', 'letter-lock-note'), actions);
+    } else if (viewer.pending_request) {
+      const mine = el('a', '마이페이지에서 입금 안내 보기', 'ui-text-link');
+      mine.href = './account.html';
+      lock.append(el('p', '멤버십 신청을 받았어요. 입금이 확인되면 바로 열려요.', 'letter-lock-note'), mine);
+    } else {
+      const form = el('form', null, 'letter-membership-form');
+      const months = el('label', '기간');
+      const select = el('select');
+      select.name = 'months';
+      [[1, '1개월 4,900원'], [3, '3개월 14,700원']].forEach(([value, text]) => {
+        const option = el('option', text);
+        option.value = value;
+        select.append(option);
+      });
+      months.append(select);
+      const name = el('label', '입금자명');
+      const input = el('input');
+      input.name = 'depositor';
+      input.required = true;
+      input.maxLength = 40;
+      input.autocomplete = 'name';
+      name.append(input);
+      const submit = el('button', '신청하고 입금 안내 받기', 'ui-button ui-primary');
+      submit.type = 'submit';
+      const status = el('p', '', 'letter-lock-note');
+      status.setAttribute('role', 'status');
+      const agree = el('label', null, 'letter-membership-agree');
+      const check = el('input');
+      check.type = 'checkbox';
+      check.required = true;
+      agree.append(check, ' 환불 기준을 확인했어요. 승인 후 7일 안에 잠긴 레터를 열지 않았다면 전액, 3개월권은 시작하지 않은 달만큼 돌려드려요.');
+      form.append(months, name, agree, submit, status);
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        submit.disabled = true;
+        const { data: order, error } = await db.rpc('create_membership_order', { p_months: Number(select.value), p_depositor: input.value.trim() });
+        if (error) {
+          submit.disabled = false;
+          status.textContent = '신청하지 못했어요. 다시 눌러주세요.';
+          return;
+        }
+        // Bank transfer for now: show where to send it. A coach confirms and the letters open.
+        const deadline = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(order.expires_at));
+        const guide = el('dl', null, 'letter-deposit-guide');
+        [['입금 계좌', '카카오뱅크 7942-36-82699 (김*서)'], ['금액', order.amount_krw.toLocaleString('ko-KR') + '원'], ['입금자명', order.depositor_name], ['입금 기한', deadline]].forEach(([term, value]) => {
+          const row = el('div');
+          row.append(el('dt', term), el('dd', value));
+          guide.append(row);
+        });
+        form.replaceChildren(el('p', '입금하면 신청이 끝나요. 확인되는 대로 모든 레터가 열려요.', 'letter-lock-note'), guide);
+      });
+      lock.append(form);
+      actions.append(classLink);
+      lock.append(actions);
+    }
+    copy.after(lock);
+  };
+  const load = async db => {
+    const [letter, content, viewer] = await Promise.all([
+      db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author').eq('slug', letterId).maybeSingle(),
+      db.from('letter_contents').select('body_md,drills,videos').eq('slug', letterId).maybeSingle(),
+      db.rpc('letter_viewer')
+    ]);
+    if (letter.error || !letter.data) return unavailable();
+    const info = courseInfo[letter.data.course] || courseInfo.basics;
+    showLetter(letter.data, info);
+    if (content.data) showBody(letter.data, content.data);
+    else showLock(letter.data, info, (viewer.data && viewer.data[0]) || {}, db);
+  };
+  let started = false;
+  const start = db => { if (!started) { started = true; load(db).catch(unavailable); } };
+  if (window.ownpaceDb) start(window.ownpaceDb);
+  document.addEventListener('ownpace:db', event => start(event.detail));
+  setTimeout(() => { if (!started) unavailable(); }, 8000);
+}
 if (page === 'timer') {
   // Round timer: 10 seconds to get ready, then rounds with rests in between.
   // Time is derived from Date.now(), so it stays correct when the tab sleeps.
@@ -327,8 +524,10 @@ if (page === 'timer') {
   const panel = $('timer-panel'), label = $('round-label'), title = $('timer-title'), clock = $('clock'), dial = $('dial');
   const nextUp = $('next-up'), toggle = $('toggle'), reset = $('reset'), sound = $('sound');
   const roundsSelect = $('rounds'), lengthSelect = $('length'), restore = $('audio-restore'), hint = $('timer-hint');
-  const fromLetter = query.has('letter') && !letterMissing && letterId === 'straight-week-1';
-  const drills = fromLetter ? [...document.querySelectorAll('#letter .drills > li > strong')].map(el => el.textContent.trim()) : [];
+  let savedDrills = [];
+  if (dbLetter) try { savedDrills = JSON.parse(sessionStorage.getItem('ownpace-letter-drills:' + letterId) || '[]'); } catch {}
+  const fromLetter = query.has('letter') && !letterMissing && (staticLetter || savedDrills.length > 0);
+  const drills = !fromLetter ? [] : staticLetter ? [...document.querySelectorAll('#letter .drills > li > strong')].map(el => el.textContent.trim()) : savedDrills.map(String);
   const back = $('timer-return').querySelector('a');
   if (fromLetter) {
     back.href = '?page=letter&letter=' + encodeURIComponent(letterId) + '#practice';

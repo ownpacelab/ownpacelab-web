@@ -1994,3 +1994,33 @@ main #letters-page .letter-issue[data-access=locked] .letter-access-locked{displ
 main #letters-page .letter-issue[data-access=locked] h3{color:var(--color-text-muted)}
 .letters-next{margin-top:clamp(2rem,5vw,3rem);font-size:var(--fs-body);font-weight:var(--fw-medium)}
 main #letters-page .letters-class-cta{margin-top:.75rem}
+
+/* Policy pages (환불 규정). Reading width. */
+.policy-page{max-width:var(--layout-focus)}
+.policy-page h2{margin:2rem 0 .6rem;font-size:var(--fs-section,1.25rem)}
+.policy-page ol{margin:0;padding-left:1.2rem;display:grid;gap:.4rem}
+.policy-page p{color:var(--color-text-muted)}
+
+/* Payments: deposit guide, order dialog, my orders, coach deposit list. */
+.order-dialog{width:min(calc(100% - 40px),28rem);padding:1.35rem;border:1px solid var(--color-border);border-radius:.8rem;background:var(--color-bg);color:var(--color-text)}
+.order-dialog::backdrop{background:#17171755}
+.order-form{display:grid;gap:.9rem}
+.order-summary,.deposit-guide dl{display:grid;gap:.45rem;margin:0}
+.order-summary div,.deposit-guide dl div{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.75rem}
+.order-summary dt,.deposit-guide dt{color:var(--color-text-muted)}
+.order-summary dd,.deposit-guide dd{margin:0;font-weight:var(--fw-medium,600)}
+.order-terms summary{cursor:pointer;color:var(--color-text-muted)}
+.order-terms ul{margin:.5rem 0 0;padding-left:1.1rem;color:var(--color-text-muted);font-size:var(--fs-meta,.9rem)}
+.order-form .order-agree{display:flex;flex-direction:row;gap:.5rem;align-items:center;font-weight:400}
+.order-form .order-agree input{inline-size:1.1rem;block-size:1.1rem;min-height:0;margin:0;padding:0;accent-color:var(--color-accent)}
+.deposit-guide{display:grid;gap:.75rem;padding:1rem 0;border-top:1px solid var(--color-border);border-bottom:1px solid var(--color-border)}
+.deposit-guide p{margin:0;color:var(--color-text-muted);font-size:var(--fs-meta,.9rem)}
+.deposit-copy{padding:.1rem .5rem;font-size:var(--fs-caption,.8rem)}
+.my-orders{margin-top:2.5rem}
+.my-order-list,.deposit-order-list{list-style:none;margin:1rem 0 0;padding:0}
+.my-order-list li{display:grid;gap:.75rem;padding:1rem 0;border-top:1px solid var(--color-border)}
+.my-order-list li p,.deposit-order-list li p{margin:0}
+.deposit-orders{margin:0 0 2.5rem;padding-bottom:2rem;border-bottom:1px solid var(--color-border)}
+.deposit-order-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;padding:.9rem 0;border-top:1px solid var(--color-border)}
+.deposit-order-list li.is-expired{color:var(--color-text-muted)}
+.deposit-order-actions{display:flex;gap:.5rem}
