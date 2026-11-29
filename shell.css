@@ -505,3 +505,14 @@ main #season-detail #season-class{font-size:var(--text-title);line-height:1.2;le
 @media(max-width:360px){
   .operations-sessions li{align-items:flex-start;flex-direction:column}
 }
+
+.class-catalog,.program-group-list{display:grid;gap:.75rem;list-style:none;margin:1rem 0;padding:0}
+.class-catalog{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));margin-bottom:var(--section-gap)}
+.class-catalog a,.program-group-list li{display:block;padding:1rem;border:1px solid var(--line);border-radius:.75rem;background:#fff;color:var(--ink)}
+.class-catalog a{text-decoration:none;height:100%}
+.class-catalog a:hover{background:var(--surface-muted)}
+.class-catalog h2,.program-group-list h3{margin:0;font-size:var(--text-item);line-height:1.35}
+.class-catalog p,.program-group-list p,.class-english{margin:.25rem 0;color:var(--muted);font-size:var(--text-meta)}
+.class-english{font-weight:650}
+#class-program .recruitment-section{margin-top:var(--section-gap)}
+.program-group-list a,#class-program .public-class-guide a{margin-top:.6rem}
