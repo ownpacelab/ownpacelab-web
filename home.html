@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-6">
+<link rel="stylesheet" href="./shell.css?v=ds-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -133,12 +133,23 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <p class="hero-timer-link">수업을 듣고 있다면, <a href="./?page=timer">라운드 타이머로 연습하기</a></p>
       </div>
       <aside class="home-hero-letter home-letter-hook" aria-labelledby="home-letter-heading">
-        <a class="home-letter-sheet" href="./?page=letter&amp;letter=straight-week-1">
-          <span class="home-letter-to">처음 복싱을 시작한 당신에게</span>
-          <strong id="home-letter-heading" class="home-hook-quote">처음에는 잠깐<br> 멈춰도 좋아요.</strong>
-          <span class="home-letter-from">오운랩 코치, 1주차 복습 레터</span>
-          <span class="home-letter-open">편지 열어보기 <span aria-hidden="true">→</span></span>
-        </a>
+        <div class="letter-fold" data-letter-fold>
+          <div class="letter-fold-flap">
+            <div class="letter-fold-face letter-fold-inside" id="home-letter-inside">
+              <span class="home-letter-to">처음 복싱을 시작한 당신에게</span>
+              <strong id="home-letter-heading" class="home-hook-quote">처음에는 잠깐<br> 멈춰도 좋아요.</strong>
+            </div>
+            <button type="button" class="letter-fold-face letter-fold-cover" aria-expanded="false" aria-controls="home-letter-inside">
+              <span class="letter-fold-label">코치가 보낸 편지 한 통</span>
+              <span class="letter-fold-to">처음 복싱을 시작한 당신에게</span>
+              <span class="letter-fold-hint">눌러서 펼쳐보기</span>
+            </button>
+          </div>
+          <div class="letter-fold-bottom">
+            <span class="home-letter-from">오운랩 코치, 1주차 복습 레터</span>
+            <a class="home-letter-open" href="./?page=letter&amp;letter=straight-week-1">편지 전체 읽기 <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
       </aside>
     </section>
     <section class="recruitment-section home-section" aria-labelledby="home-recruitment-heading">
@@ -154,6 +165,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
       <div data-recruitment-skeleton class="loading-skeleton ui-skeleton-grid" aria-hidden="true"><span class="ui-skeleton"></span><span class="ui-skeleton"></span></div>
       <ul class="recruitment-list ui-grid home-carousel" data-recruitment-list></ul>
+      <div class="home-center" data-center-block hidden>
+        <h3 class="home-center-title">문화센터 수업</h3>
+        <p class="home-center-note">동네 문화센터에서도 오운랩 코치가 복싱 기본기를 함께 나눠요. 신청은 각 센터에서 받아요.</p>
+        <ul class="home-center-list" data-center-list></ul>
+      </div>
       <a id="more-recruitment" class="ui-text-link" href="./classes.html">클래스 전체 보기 <span aria-hidden="true">→</span></a>
     </section>
     <section class="reference-levels home-section" aria-labelledby="reference-levels-heading">
@@ -879,8 +895,26 @@ function showRecentReview(rows, courses, now) {
         [root.pathname,root.pathname + 'index.html'].includes(letter.pathname)) {
       params.set('letter','straight-week-1');
     }
-    get('member-review-context').textContent = courses.get(row.season_id).name + ' / ' + listingDate.format(new Date(row.starts_at));
+    const context = courses.get(row.season_id).name + ' / ' + listingDate.format(new Date(row.starts_at));
+    get('member-review-context').textContent = context;
     get('member-review-link').href = letter.href;
+    const fold = document.querySelector('[data-letter-fold]');
+    if (fold) {
+      // Signed-in member: the hero letter becomes their own latest review letter.
+      // Written like a letter: who it is for up front, the date only in the signature.
+      const course = courses.get(row.season_id).name;
+      const weekday = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',weekday:'long'}).format(new Date(row.starts_at));
+      const to = weekday + ' ' + course + ', 땀 흘린 당신에게';
+      fold.querySelector('.letter-fold-label').textContent = '코치가 보낸 편지 한 통';
+      fold.querySelector('.letter-fold-to').textContent = to;
+      fold.querySelector('.home-letter-to').textContent = to;
+      if (params.get('letter') !== 'straight-week-1') {
+        fold.querySelector('.home-hook-quote').textContent = '오늘 배운 동작, 한 번 더 천천히 해봐요.';
+      }
+      fold.querySelector('.home-letter-from').textContent = '오운랩 코치, ' + listingDate.format(new Date(row.starts_at)) + ' 수업을 마치고';
+      fold.querySelector('.home-letter-open').href = letter.href;
+      return;
+    }
     get('member-review').hidden = false;
     return;
   }
@@ -1648,6 +1682,30 @@ async function showWaitlistOperations() {
 
 renderClassCatalog();
 
+function renderHomeCenters(rows) {
+  const block = document.querySelector('[data-center-block]');
+  if (!block) return;
+  const list = block.querySelector('[data-center-list]');
+  list.replaceChildren();
+  for (const row of rows) {
+    const facts = groupFacts(row);
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'home-center-entry';
+    link.href = listingPage(row);
+    const name = document.createElement('strong');
+    name.textContent = (programForListing(row)?.name || row.title.split(' / ')[0]) + ' ';
+    name.append(Object.assign(textNode('span',row.venue || ''),{className:'home-center-venue'}));
+    const meta = textNode('span',[facts.schedule,facts.fee,facts.start && facts.start + ' 시작'].filter(Boolean).join(' · '));
+    meta.className = 'home-center-meta';
+    link.append(name,meta,Object.assign(textNode('span','→'),{className:'home-center-arrow'}));
+    link.querySelector('.home-center-arrow').setAttribute('aria-hidden','true');
+    item.append(link);
+    list.append(item);
+  }
+  block.hidden = !rows.length;
+}
+
 async function showRecruitment(url, key) {
   const page = get(route + '-page');
   const status = page.querySelector('[data-recruitment-status]');
@@ -1696,9 +1754,15 @@ async function showRecruitment(url, key) {
     renderClassList(data);
     return;
   }
+  if (route === 'home') {
+    // Own classes lead the carousel; culture-center classes get a quieter list below it.
+    const centers = data.filter(row => programForListing(row)?.kind === 'center');
+    data = data.filter(row => !centers.includes(row));
+    renderHomeCenters(centers);
+  }
   status.hidden = data.length > 0;
   status.classList.toggle('empty-state',!data.length);
-  status.textContent = '지금 모집 중인 그룹이 없어요.';
+  status.textContent = route === 'home' ? '지금 모집 중인 오운랩 수업이 없어요.' : '지금 모집 중인 그룹이 없어요.';
   if (!data.length && route === 'classes') {
     const reading = textNode('a','복습 레터 보기');
     reading.href = './letters.html?level=' + (level === 'intermediate' ? level : 'basics');
@@ -2358,6 +2422,20 @@ window.ownpaceTrack?.('page_view', new URLSearchParams(location.search).get('lis
   list.addEventListener('scroll',update,{passive:true});
   addEventListener('resize',update);
   new MutationObserver(update).observe(list,{childList:true});
+})();
+</script>
+<script>
+// Home hero letter: folded until tapped, then it opens once.
+(() => {
+  const fold = document.querySelector('[data-letter-fold]');
+  if (!fold) return;
+  const cover = fold.querySelector('.letter-fold-cover');
+  cover.addEventListener('click', () => {
+    fold.classList.add('is-open');
+    cover.setAttribute('aria-expanded','true');
+    cover.tabIndex = -1;
+    setTimeout(() => fold.querySelector('.home-letter-open').focus({preventScroll:true}), 700);
+  });
 })();
 </script>
 </body>

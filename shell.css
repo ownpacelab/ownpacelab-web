@@ -1844,3 +1844,49 @@ main #home-page .home-hero-letter .home-hook-quote{display:block;font-size:clamp
   main #home-page a.home-letter-sheet{animation:letter-arrive .9s cubic-bezier(.2,.7,.2,1) .4s both}
   @keyframes letter-arrive{from{opacity:0;translate:0 28px;rotate:-4deg}to{opacity:1;translate:0 0;rotate:0deg}}
 }
+/* Hero letter v2: a sheet folded in half. Tapping the cover unfolds the top half upward. */
+body[data-home-role] #home-page .home-hero.reference-hero{display:grid}
+@media (min-width:768px){body[data-home-role] #home-page .home-hero.reference-hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+main #home-page .home-hero-letter{width:100%;max-width:22rem}
+@media (max-width:767px){main #home-page .home-hero-letter{max-width:none}}
+.letter-fold{display:grid;grid-template-rows:1fr 1fr;perspective:1400px}
+.letter-fold-flap,.letter-fold-bottom{min-height:10.5rem}
+.letter-fold-flap{position:relative;transform-style:preserve-3d;transform-origin:50% 100%;transform:rotateX(-180deg);transition:transform .8s cubic-bezier(.3,.7,.2,1);z-index:1}
+.letter-fold.is-open .letter-fold-flap{transform:rotateX(0)}
+.letter-fold-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:.7rem;padding:1.6rem 1.7rem 1.2rem;background:#fff;border:1px solid var(--color-border);border-bottom:0;border-radius:4px 4px 0 0}
+.letter-fold-cover{transform:rotateX(180deg);justify-content:center;align-items:flex-start;text-align:left;font:inherit;color:var(--color-text);cursor:pointer;border-bottom:1px solid var(--color-border);border-radius:0 0 4px 4px;background:linear-gradient(180deg,#fff 0%,#FBFAF7 100%);box-shadow:0 18px 30px -22px rgba(23,23,23,.35)}
+.letter-fold-cover:hover{background:#fff}
+.letter-fold-cover:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px}
+.letter-fold-label{font-size:.8rem;color:var(--color-text-muted)}
+.letter-fold-to{font-size:clamp(1.15rem,2.2vw,1.3rem);font-weight:800;letter-spacing:-.03em;line-height:1.4}
+.letter-fold-hint{margin-top:.4rem;font-size:.88rem;font-weight:700;color:var(--color-accent)}
+.letter-fold-hint::after{content:" ↓"}
+.letter-fold.is-open .letter-fold-cover{pointer-events:none}
+.letter-fold-bottom{display:flex;flex-direction:column;justify-content:space-between;gap:1rem;padding:1.1rem 1.7rem 1.4rem;background:#fff;border:1px solid var(--color-border);border-top:1px dashed var(--color-border);border-radius:0 0 4px 4px;box-shadow:0 22px 40px -26px rgba(23,23,23,.3)}
+main #home-page .letter-fold .home-letter-open{margin:0;padding:0;border:0;font-size:.92rem;font-weight:700;color:var(--color-accent);text-decoration:none}
+main #home-page .letter-fold .home-letter-open:hover{text-decoration:underline;text-underline-offset:.25em}
+main #home-page .letter-fold .home-hook-quote{display:block;margin:0;font-size:clamp(1.55rem,3vw,2rem);font-weight:700;line-height:1.35;letter-spacing:-.04em;color:var(--color-text)}
+/* Closed: the lower half's own text stays hidden under the cover */
+.letter-fold:not(.is-open) .letter-fold-bottom > *{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.letter-fold-flap{transition:none}}
+@media (prefers-reduced-motion:no-preference){
+  .letter-fold:not(.is-open) .letter-fold-hint{animation:fold-hint 2.4s ease-in-out 1.2s 2}
+  @keyframes fold-hint{0%,100%{opacity:1}50%{opacity:.45}}
+}
+@media (max-width:767px){
+  .letter-fold{transition:margin-top .8s cubic-bezier(.3,.7,.2,1)}
+  .letter-fold:not(.is-open){margin-top:-10.5rem}
+}
+@media (max-width:767px) and (prefers-reduced-motion:reduce){.letter-fold{transition:none}}
+/* Home: culture-center classes, a quiet list under the own-class carousel */
+main #home-page .home-center{margin-top:clamp(2rem,5vw,3rem)}
+main #home-page .home-center-title{margin:0;font-size:1.15rem;font-weight:800;letter-spacing:-.03em}
+main #home-page .home-center-note{margin:.35rem 0 .75rem;font-size:.9rem;color:var(--color-text-muted)}
+main #home-page .home-center-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--color-border)}
+main #home-page a.home-center-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2rem 1rem;align-items:center;padding:1rem 0;border-bottom:1px solid var(--color-border);color:var(--color-text);text-decoration:none}
+main #home-page .home-center-entry strong{grid-column:1;font-size:1rem;font-weight:800}
+main #home-page .home-center-venue{font-weight:500;color:var(--color-text-muted)}
+main #home-page .home-center-meta{grid-column:1;font-size:.88rem;color:var(--color-text-muted)}
+main #home-page .home-center-arrow{grid-area:1/2/3/3;color:var(--color-text-muted);transition:transform .2s ease}
+main #home-page a.home-center-entry:hover strong{text-decoration:underline;text-underline-offset:.25em}
+main #home-page a.home-center-entry:hover .home-center-arrow{transform:translateX(3px);color:var(--color-text)}
