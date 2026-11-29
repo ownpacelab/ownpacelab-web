@@ -236,25 +236,36 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
   </div>
   <div id="letters-page" class="page" hidden>
-    <h1>복습 레터</h1>
+    <div class="letters-masthead">
+      <p class="ui-eyebrow" lang="en">THE OWN PACE LETTER</p>
+      <h1>복습 레터</h1>
+      <p class="letters-dek">수업이 끝나면 잊히기 쉬운 감각이 있어요. 코치가 그날 짚은 기준을 글로 다시 보내드려요. 읽고, 3분 타이머로 바로 연습하면 다음 수업에서 몸이 먼저 기억해요.</p>
+    </div>
     <nav class="letter-levels" aria-label="복습 레터 단계">
-      <a id="basics-level" href="./letters.html?level=basics">기본기</a>
-      <a id="intermediate-level" href="./letters.html?level=intermediate">실전</a>
+      <a id="basics-level" href="./letters.html?level=basics">기본기 · 호신복싱</a>
+      <a id="intermediate-level" href="./letters.html?level=intermediate">실전 · 준코너</a>
     </nav>
     <section id="basics-letters" class="letter-level" aria-labelledby="basics-level">
-      <div class="ui-grid">
-      <a class="letter-entry ui-editorial" href="./?page=letter&amp;letter=straight-week-1">
-        <div class="ui-cover letter-cover" aria-hidden="true"><strong>STRAIGHT<br>WEEK</strong><span>호신복싱 · 1주차</span></div>
-        <span>1주차 스트레이트 위크</span>
-        <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
-        <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
-      </a>
-      </div>
-      <a class="related-class-link ui-button ui-secondary" href="./classes.html?class=self-defense">호신복싱 수업 보기</a>
+      <ol class="letter-index">
+        <li>
+          <a class="letter-entry letter-issue" href="./?page=letter&amp;letter=straight-week-1">
+            <span class="letter-issue-no" lang="en" aria-hidden="true">01</span>
+            <span class="letter-issue-body">
+              <span class="letter-issue-meta">호신복싱 · 1주차 스트레이트 위크</span>
+              <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
+              <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
+              <span class="letter-issue-quote">“펀치 뒤에 다시 움직일 수 있었는지, 한 가지만 기억해보세요.”</span>
+              <span class="letter-issue-read">읽고 3분 연습하기 <span aria-hidden="true">→</span></span>
+            </span>
+          </a>
+        </li>
+      </ol>
+      <p class="letters-next">레터로 감을 잡았다면, 다음은 코치 앞에서 직접 해볼 차례예요.</p>
+      <a class="ui-button ui-primary letters-class-cta" href="./classes.html?class=self-defense">호신복싱 수업 보기</a>
     </section>
     <section id="intermediate-letters" class="letter-level" aria-labelledby="intermediate-level" hidden>
-      <p class="empty-state">아직 공개된 실전 레터가 없어요.</p>
-      <a class="related-class-link ui-button ui-secondary" href="./classes.html?class=juns-corner">준코너 수업 보기</a>
+      <p class="empty-state">아직 공개된 실전 레터가 없어요. 준코너 수업에서 다룬 내용이 이곳에 실려요.</p>
+      <a class="ui-button ui-primary letters-class-cta" href="./classes.html?class=juns-corner">준코너 수업 보기</a>
     </section>
   </div>
   <div id="account-page" class="page" hidden>

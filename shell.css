@@ -1425,3 +1425,108 @@ main #home-page .reference-round-steps i.is-current{background:var(--color-accen
 @keyframes practice-pulse{50%{box-shadow:0 0 0 7px rgba(27,67,50,.45)}}
 @media(prefers-reduced-motion:reduce){.hero-accent::after{transform:none}}
 body:has(#home-page:not([hidden])){overflow-x:clip}
+
+/* ---------- Letters index: editorial table of contents ---------- */
+#letters-page .letters-masthead{padding-bottom:1.5rem;border-bottom:2px solid var(--color-text)}
+#letters-page .letters-masthead .ui-eyebrow{color:var(--color-accent)}
+main #letters-page .letters-masthead h1{margin:0;font-size:clamp(2.6rem,7vw,4.6rem);font-weight:800;letter-spacing:-.065em;line-height:1.05}
+.letters-dek{max-width:36rem;margin-top:1.1rem;font-size:clamp(1.02rem,2vw,1.15rem);line-height:1.85;color:var(--color-text-muted)}
+main #letters-page .letter-levels{display:flex;gap:.25rem 1.5rem;flex-wrap:wrap;margin:0;padding:0;border-bottom:1px solid var(--color-border)}
+main #letters-page .letter-levels a{display:inline-flex;align-items:center;min-height:3rem;padding:0;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--color-text-muted);font-weight:700}
+main #letters-page .letter-levels a[aria-current=page]{color:var(--color-text);border-bottom-color:var(--color-accent)}
+main #letters-page .letter-level{border-top:0;padding-top:0}
+.letter-index{list-style:none;margin:0;padding:0}
+main #letters-page .letter-entry.letter-issue,main #letters-page .letter-entry.letter-issue:hover{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(1rem,4vw,2.5rem);
+  padding:clamp(1.5rem,4vw,2.5rem) 0;background:none;border:0;border-bottom:1px solid var(--color-border);border-radius:0;color:var(--color-text);text-decoration:none
+}
+.letter-issue-no{font:700 clamp(3rem,9vw,5.5rem)/.85 var(--number-font);letter-spacing:-.06em;color:var(--color-border);transition:color .25s ease}
+main #letters-page .letter-issue:hover .letter-issue-no{color:var(--color-accent)}
+.letter-issue-body{display:grid;gap:.55rem;min-width:0}
+.letter-issue-meta{font-size:.8rem;font-weight:750;color:var(--color-accent)}
+main #letters-page .letter-issue h3{margin:0;font-size:clamp(1.45rem,3.4vw,2.1rem);line-height:1.3;letter-spacing:-.045em;text-wrap:balance}
+main #letters-page .letter-issue p{margin:0;color:var(--color-text-muted);line-height:1.75}
+.letter-issue-quote{margin-top:.35rem;padding-left:1rem;border-left:3px solid var(--color-accent);font-weight:700;line-height:1.6}
+.letter-issue-read{margin-top:.4rem;font-size:.92rem;font-weight:750;color:var(--color-accent)}
+.letter-issue-read span{display:inline-block;transition:transform .2s ease}
+.letter-issue:hover .letter-issue-read span{transform:translateX(3px)}
+.letters-next{margin-top:clamp(2rem,5vw,3rem);font-size:clamp(1.1rem,2.4vw,1.35rem);font-weight:700;letter-spacing:-.03em}
+main #letters-page .related-class-link{margin-top:1rem}
+main #letters-page .related-class-link::after{content:"→" / ""}
+main #letters-page .empty-state{margin:1.5rem 0 0;padding:1.5rem 0;border:0;border-bottom:1px solid var(--color-border);background:none;border-radius:0;text-align:left}
+
+/* ---------- Letter reading (index.html): editorial article ---------- */
+body:has(#letter:not([hidden])){overflow-x:clip}
+main #letter{padding-top:clamp(1.5rem,5vw,3rem)}
+main #letter > .back{display:inline-flex;min-height:2.75rem;align-items:center;color:var(--color-text-muted);font-size:.88rem}
+main #letter > .eyebrow{margin:clamp(1.5rem,5vw,3rem) auto .9rem;color:var(--color-accent);font-size:.82rem;letter-spacing:.08em}
+main #letter > h1{max-width:none;font-size:clamp(2.2rem,7vw,3.6rem);font-weight:800;line-height:1.18;letter-spacing:-.06em;text-wrap:balance}
+.letter-byline{margin:1.1rem auto 0!important;display:flex;justify-content:center;flex-wrap:wrap;gap:.25rem .75rem;font-size:.82rem;color:var(--color-text-muted)}
+.letter-byline span{font:800 .7rem/1.6 var(--display-font);letter-spacing:.16em;color:var(--color-text)}
+main #letter > .lead{margin-top:clamp(1.5rem,4vw,2.25rem);padding-top:clamp(1.5rem,4vw,2.25rem);border-top:1px solid var(--color-border);font-size:clamp(1.12rem,2.6vw,1.3rem);line-height:1.8;color:var(--color-text)}
+main #letter > a.letter-jump{display:flex;width:fit-content;margin:1.25rem auto 0;min-height:2.75rem;align-items:center;gap:.4rem;color:var(--color-accent);font-weight:750;border-bottom:1px solid currentColor;text-decoration:none}
+main #letter > a.letter-jump span{display:inline-block;transition:transform .2s ease}
+main #letter > a.letter-jump:hover span{transform:translateY(3px)}
+main #letter .reading-copy{margin-top:clamp(2.5rem,6vw,3.5rem);padding-top:clamp(1.5rem,4vw,2rem);border-top:2px solid var(--color-text);font-size:1.06rem;line-height:1.95}
+main #letter .reading-copy > p:first-child::first-letter{float:left;margin:.08em .14em 0 0;font:800 3.4em/.82 var(--display-font);color:var(--color-accent)}
+main #letter .reading-copy h2{font-size:clamp(1.4rem,3.2vw,1.8rem);letter-spacing:-.045em}
+main #letter .reading-copy p:last-child{border-inline-start:3px solid var(--color-accent);padding:.15rem 0 .15rem 1.1rem}
+main #letter .reading-copy p:last-child strong{color:var(--color-accent)}
+.letter-pullquote{margin:2rem 0;padding:.2rem 0 .2rem 1.2rem;border-left:3px solid var(--color-accent);font-size:clamp(1.3rem,3.4vw,1.65rem);font-weight:700;line-height:1.55;letter-spacing:-.035em;color:var(--color-text)}
+
+/* 오늘의 복습: ruled section with large numerals instead of a boxed panel */
+main #letter .practice.letter-practice{margin-top:clamp(3rem,7vw,4.5rem);padding:1.1rem 0 0;background:none;border:0;border-top:2px solid var(--color-text);border-radius:0}
+.letter-practice-kicker{margin:0 0 .4rem!important;font:800 .72rem/1.4 var(--display-font);letter-spacing:.16em;color:var(--color-accent)}
+main #letter .letter-practice h2{font-size:clamp(1.7rem,4.2vw,2.3rem);letter-spacing:-.05em}
+main #letter .letter-practice .drills{list-style:none;counter-reset:drill;margin:1.25rem 0 0;padding:0}
+main #letter .letter-practice .drills li{counter-increment:drill;display:grid;grid-template-columns:3.25rem minmax(0,1fr);column-gap:.75rem;margin:0;padding:1rem 0;border-top:1px solid var(--color-border)}
+main #letter .letter-practice .drills li::before{content:counter(drill,decimal-leading-zero);grid-row:span 2;font:700 2rem/1 var(--number-font);letter-spacing:-.05em;color:var(--color-accent)}
+main #letter .letter-practice .drills li > *{grid-column:2}
+main #letter .letter-practice .drills p{color:var(--color-text-muted);line-height:1.75}
+main #letter .letter-practice .duration{margin:0;padding:1rem 0;border-block:1px solid var(--color-border);color:var(--color-text);font-weight:600}
+main #letter .letter-practice .demo{margin:0;padding:0;border:0;border-bottom:1px solid var(--color-border)}
+main #letter .letter-practice .demo summary{display:flex;align-items:center;gap:.6rem;min-height:3.25rem;list-style:none;color:var(--color-text)}
+main #letter .letter-practice .demo summary::-webkit-details-marker{display:none}
+main #letter .letter-practice .demo summary span{display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--color-accent);color:#fff;font-size:.65rem}
+main #letter .letter-practice .demo ul{margin:0 0 1rem;padding-left:2.5rem}
+
+/* Timer: a full-bleed dark band inside the reading column */
+main #letter #inline-timer{margin:clamp(2rem,5vw,3rem) calc(50% - 50vw) 0}
+main #letter #inline-timer .timer{max-width:none;margin:0}
+main #letter #inline-timer .timer-panel.letter-timer,
+main #timer .timer-panel.letter-timer{
+  margin:0;padding:clamp(2.5rem,7vw,4rem) var(--page-gutter);border-radius:0;border:0;box-shadow:none;
+  background:var(--color-inverse-bg);color:var(--color-inverse-text);text-align:center
+}
+main .letter-timer .eyebrow{color:#9FC4AE!important;font:800 .78rem/1.4 var(--display-font);letter-spacing:.16em}
+main .letter-timer #timer-title{color:var(--color-inverse-text)}
+main .letter-timer .dial{
+  width:min(100%,16rem);
+  background:radial-gradient(closest-side,var(--color-inverse-bg) calc(100% - 6px),transparent calc(100% - 6px)),
+    conic-gradient(#9FC4AE var(--remaining),#ffffff26 0)
+}
+main .letter-timer .clock{color:var(--color-inverse-text)!important;font-family:var(--number-font)}
+main .letter-timer .next-up{max-width:16rem;margin-inline:auto;border-top-color:#ffffff26;color:var(--color-inverse-muted)}
+main .letter-timer .sound{color:var(--color-inverse-muted)!important;justify-content:center}
+main .letter-timer .controls #toggle{min-width:9rem}
+main #timer:not(#inline-timer *) .letter-timer{border-radius:var(--radius-lg)}
+
+/* Next step: persuade toward the class */
+main #letter .letter-next{margin-top:clamp(3rem,7vw,4.5rem);padding-top:1.1rem;border-top:2px solid var(--color-text)}
+.letter-next-copy{font-size:clamp(1.15rem,2.8vw,1.4rem);font-weight:700;line-height:1.55;letter-spacing:-.03em}
+main #letter .letter-next .review-jump{margin-top:1.1rem}
+main #letter .letter-next .review-jump::after{display:none}
+main #letters-page .letter-levels{width:100%;background:none;border:0;border-bottom:1px solid var(--color-border);border-radius:0}
+main #letters-page .letter-levels a:is([aria-current=page],:hover){background:none;box-shadow:none}
+main #letters-page .letter-levels a:hover{color:var(--color-accent)}
+main #letters-page .letter-issue h3{color:var(--color-text)}
+main #letters-page .letter-issue:hover h3{color:var(--color-accent)}
+main #letters-page .letter-issue .letter-issue-quote{color:var(--color-text)}
+main #letter > a.letter-jump{background:none;padding:0;border-radius:0}
+main #letter .letter-next .letter-next-cta{margin-top:1.1rem}
+main #letter .account{margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--color-border)}
+main #letters-page .letter-issue .letter-issue-no{display:block;font:700 clamp(3rem,9vw,5.5rem)/.85 var(--number-font);letter-spacing:-.06em;color:var(--color-border)}
+main #letters-page .letter-issue:hover .letter-issue-no{color:var(--color-accent)}
+main #letters-page .letter-issue .letter-issue-meta{color:var(--color-accent);font-size:.8rem;font-weight:750;margin:0}
+main #letters-page .letter-issue .letter-issue-read{color:var(--color-accent);font-size:.92rem;font-weight:750}
+main #letters-page .letters-class-cta{margin-top:1rem}
