@@ -38,7 +38,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 <body>
 <!-- site-header -->
 <main>
-  <div class="detail-heading"><h1 id="title">내 수업</h1></div>
+  <div class="detail-heading"><a id="back-to-operations" href="./manage.html" hidden>‹ 수업 운영</a><h1 id="title">내 수업</h1></div>
   <section id="no-class" hidden>
     <h2>연결된 수업이 없어요</h2><p>파일럿에 참여하려면 아래 계정 ID를 운영자에게 알려주세요.</p><code id="account-id"></code>
   </section>
@@ -205,6 +205,7 @@ async function showSession() {
   if (request !== revision) return;
   active = session;
   get('title').textContent = coach ? '수업 출석' : '내 수업';
+  get('back-to-operations').hidden = !coach;
   get('session-info').textContent = dateFormat.format(new Date(session.starts_at));
   if (coach) {
     const byStudent = new Map(records.map(row => [row.student_id,row]));
