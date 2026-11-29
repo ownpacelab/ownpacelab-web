@@ -1995,6 +1995,51 @@ main #letters-page .letter-issue[data-access=locked] h3{color:var(--color-text-m
 .letters-next{margin-top:clamp(2rem,5vw,3rem);font-size:var(--fs-body);font-weight:var(--fw-medium)}
 main #letters-page .letters-class-cta{margin-top:.75rem}
 
+/* Account profile: photo and nickname */
+#account-page .profile-form{display:grid;gap:.5rem;max-width:var(--layout-focus);margin:var(--space-5) 0 var(--space-4);padding-top:var(--space-5);border-top:1px solid var(--line)}
+#account-page .profile-photo-row{display:flex;align-items:center;gap:1rem;margin-bottom:var(--space-4)}
+#account-page .profile-avatar{display:grid;place-items:center;flex:none;width:5rem;height:5rem;border-radius:50%;background:var(--color-accent-tint);color:var(--color-accent);font-weight:800;font-size:1.8rem;overflow:hidden}
+#account-page .profile-photo-actions{display:flex;flex-wrap:wrap;gap:.25rem 1rem}
+#account-page .profile-link-button{display:inline-flex;align-items:center;min-height:2.75rem;padding:0;border:0;background:none;color:var(--color-accent);font:inherit;font-weight:750;cursor:pointer}
+#account-page .profile-link-button.is-quiet{color:var(--muted);font-weight:600}
+#account-page .profile-photo-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+#account-page .profile-photo-input:focus-visible + .profile-link-button,#account-page label.profile-link-button:has(+ .profile-photo-input:focus-visible){outline:3px solid var(--green);outline-offset:3px}
+#account-page .profile-field{font-weight:750}
+#account-page :is(#profile-nickname,#profile-intro){min-height:var(--control-height);width:100%;max-width:22rem;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--surface);padding:.45rem .7rem;border:1px solid var(--line);border-radius:var(--radius-sm)}
+#account-page .profile-note{margin:0;color:var(--muted);font-size:var(--text-meta)}
+#account-page .profile-form .ui-button{justify-self:start;margin-top:var(--space-2)}
+#account-page .profile-form #profile-status:empty{display:none}
+.profile-avatar img,.site-header .profile-initial img,#classes-page .cls-coach-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.site-header .profile-initial{overflow:hidden}
+main #home-page .home-class-card.is-waiting{background:transparent!important;border-style:dashed!important}
+main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(--color-accent);font-weight:700}
+
+/* Class reference details (마이페이지 and the dialog before a first application) */
+#account-page .member-details{max-width:var(--layout-focus);margin:var(--space-5) 0 var(--space-4);padding-top:var(--space-5);border-top:1px solid var(--line)}
+#account-page .member-details h2{font-size:var(--text-section);margin:0 0 .35rem}
+.member-details-form{display:grid;gap:.9rem;margin-top:var(--space-4)}
+.member-details-form label{display:grid;gap:.3rem;font-weight:700;min-width:0}
+.member-details-form small{color:var(--muted);font-weight:500}
+.member-details-form :is(input[type=tel],input[type=email],input[type=number],select,textarea){min-height:var(--control-height);width:100%;box-sizing:border-box;font:inherit;font-weight:400;color:var(--ink);background:var(--surface);padding:.45rem .7rem;border:1px solid var(--line);border-radius:var(--radius-sm)}
+.member-details-form textarea{resize:vertical;min-height:5rem}
+.member-details-pair{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.member-details-choice{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
+.member-details-choice legend{font-weight:700;margin-bottom:.35rem;padding:0}
+.member-details-choice label,.member-details-form .member-details-consent{display:flex;align-items:flex-start;gap:.5rem;font-weight:500;min-height:2.25rem}
+.member-details-form .member-details-consent{color:var(--muted);font-size:var(--text-meta);line-height:1.5}
+.member-details-form input[type=checkbox],.member-details-form input[type=radio]{margin-top:.2rem;accent-color:var(--action)}
+.member-details-actions{display:flex;align-items:center;gap:1rem}
+.member-details-form .profile-link-button{display:inline-flex;align-items:center;min-height:2.75rem;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+.member-details-form #member-details-status{margin:0;color:var(--muted);font-size:var(--text-meta)}
+.member-details-form #member-details-status:empty{display:none}
+#details-dialog{width:min(32rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;border:1px solid var(--line);border-radius:.8rem;background:var(--paper);color:var(--ink);padding:1.25rem}
+#details-dialog::backdrop{background:#17171755}
+#details-dialog .details-dialog-note{margin:.25rem 0 0;color:var(--muted);font-size:var(--text-meta)}
+#manage-page .ws-roster ul:has(small){columns:1}
+#manage-page .ws-roster li small{display:block;color:var(--muted);font-size:.82rem;margin-top:.1rem}
+#account-page #profile-intro{max-width:100%;resize:vertical;line-height:1.6}
+#account-page #profile-intro-label{margin-top:var(--space-3)}
+:is(main,#details-dialog) .member-details-form :is(input[type=checkbox],input[type=radio]){display:inline-block;inline-size:1.05rem;block-size:1.05rem;min-height:0;flex:none;margin:.2rem 0 0;padding:0}
 /* Policy pages (환불 규정). Reading width. */
 .policy-page{max-width:var(--layout-focus)}
 .policy-page h2{margin:2rem 0 .6rem;font-size:var(--fs-section,1.25rem)}
