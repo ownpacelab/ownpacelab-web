@@ -108,7 +108,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <p id="task-detail"></p>
       <a id="task-action" class="cta" href="./pilot.html">내 수업 열기</a>
     </section>
-    <section class="section" aria-labelledby="home-recruitment-heading">
+    <section class="section recruitment-section" aria-labelledby="home-recruitment-heading">
       <h2 id="home-recruitment-heading">모집 중인 클래스</h2>
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p><ul class="recruitment-list" data-recruitment-list></ul>
       <a id="more-recruitment" href="./classes.html" hidden>모집 일정 모두 보기</a>
@@ -122,7 +122,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <div id="classes-page" class="page" hidden>
     <h1>신청 가능한 수업</h1>
-    <section class="section" aria-label="모집 일정"><p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p><ul class="recruitment-list" data-recruitment-list></ul></section>
+    <section class="section recruitment-section" aria-label="모집 일정"><p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p><ul class="recruitment-list" data-recruitment-list></ul></section>
   </div>
   <div id="letters-page" class="page" hidden>
     <h1>복습 레터</h1>
@@ -246,13 +246,32 @@ async function showRecruitment() {
   for (const row of route === 'home' ? data.slice(0,3) : data) {
     const item = document.createElement('li');
     const detail = document.createElement('div');
-    detail.append(textNode('h3', row.title), textNode('p', row.venue),
-      textNode('p','첫 수업 ' + sessionDate.format(new Date(row.first_session))),
-      textNode('p','신청 마감 ' + listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00'))));
-    const link = textNode('a', '신청 페이지');
+    const heading = textNode('h3', row.title.replace(' / ', ' '));
+    detail.append(textNode('p', row.venue), heading);
+
+    const dates = document.createElement('dl');
+    dates.className = 'recruitment-dates';
+    for (const [label, value, formatted] of [
+      ['첫 수업', row.first_session, sessionDate.format(new Date(row.first_session))],
+      ['신청 마감', row.closes_on, listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00'))]
+    ]) {
+      const group = document.createElement('div');
+      const description = document.createElement('dd');
+      const date = textNode('time', formatted);
+      date.dateTime = value;
+      description.append(date);
+      group.append(textNode('dt', label), description);
+      dates.append(group);
+    }
+
+    const link = textNode('a', '신청하기');
+    const arrow = textNode('span', '↗');
+    arrow.setAttribute('aria-hidden', 'true');
+    link.append(arrow);
     link.href = row.application_url;
-    link.className = 'cta';
-    item.append(detail, link);
+    link.className = 'recruitment-apply';
+    link.setAttribute('aria-label', heading.textContent + ' 신청하기');
+    item.append(detail, dates, link);
     list.append(item);
   }
 }
