@@ -129,18 +129,14 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <h2 id="home-letter-heading">복습 레터</h2>
         <a href="./letters.html">전체 보기 <span aria-hidden="true">›</span></a>
       </div>
-      <a class="featured-letter" href="./?page=letter">
-        <div>
-          <p class="letter-series">1주차 스트레이트 위크</p>
-          <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
-          <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
-        </div>
-        <span aria-hidden="true">→</span>
-      </a>
+      <div class="letter-tracks">
+        <a class="letter-track" href="./letters.html?level=basics"><div><strong>기본기</strong><span>호신복싱</span></div><span aria-hidden="true">›</span></a>
+        <a class="letter-track" href="./letters.html?level=intermediate"><div><strong>중급</strong><span>준코너</span></div><span aria-hidden="true">›</span></a>
+      </div>
     </section>
   </div>
   <div id="classes-page" class="page" hidden>
-    <div class="discovery-heading"><h1>신청 가능한 수업</h1></div>
+    <div class="discovery-heading"><h1>신청 가능한 수업</h1><a id="all-classes-link" href="./classes.html" hidden>전체 클래스 ›</a></div>
     <section class="recruitment-section" aria-label="모집 일정">
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
       <ul class="recruitment-list" data-recruitment-list></ul>
@@ -148,10 +144,21 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <div id="letters-page" class="page" hidden>
     <h1>복습 레터</h1>
-    <section class="section">
-      <p class="section-note">1주차 스트레이트 위크</p>
-      <h2><a href="./?page=letter">원투를 하고도 다시 움직일 수 있나요?</a></h2>
-      <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
+    <nav class="letter-levels" aria-label="복습 레터 단계">
+      <a id="basics-level" href="./letters.html?level=basics">기본기</a>
+      <a id="intermediate-level" href="./letters.html?level=intermediate">중급</a>
+    </nav>
+    <section id="basics-letters" class="letter-level">
+      <header class="letter-level-heading"><h2>호신복싱</h2><a href="./classes.html?level=basics">수업 일정 보기 <span aria-hidden="true">›</span></a></header>
+      <a class="letter-entry" href="./?page=letter">
+        <span>1주차 스트레이트 위크</span>
+        <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
+        <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
+      </a>
+    </section>
+    <section id="intermediate-letters" class="letter-level" hidden>
+      <header class="letter-level-heading"><h2>준코너</h2><a href="./classes.html?level=intermediate">수업 일정 보기 <span aria-hidden="true">›</span></a></header>
+      <p class="letter-empty">아직 공개된 중급 레터가 없어요.</p>
     </section>
   </div>
   <div id="account-page" class="page" hidden>
@@ -236,8 +243,19 @@ const menu = get('menu');
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
 const file = location.pathname.split('/').at(-1);
 const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
+const level = new URLSearchParams(location.search).get('level');
 document.body.dataset.page = route;
 get(route + '-page').hidden = false;
+if (route === 'letters') {
+  const selected = level === 'intermediate' ? 'intermediate' : 'basics';
+  get('basics-letters').hidden = selected !== 'basics';
+  get('intermediate-letters').hidden = selected !== 'intermediate';
+  get(selected + '-level').setAttribute('aria-current','page');
+}
+if (route === 'classes' && ['basics','intermediate'].includes(level)) {
+  get('all-classes-link').hidden = false;
+  get('classes-page').querySelector('h1').textContent = level === 'basics' ? '호신복싱 수업' : '준코너 수업';
+}
 if (route === 'home') {
   const todayInSeoul = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date());
   get('winter-globe').hidden = todayInSeoul < '2026-11-29' || todayInSeoul > '2026-12-31';
@@ -262,10 +280,12 @@ async function showRecruitment() {
   const status = page.querySelector('[data-recruitment-status]');
   const list = page.querySelector('[data-recruitment-list]');
   const today = koreaDate.format(new Date());
-  const {data, error} = await db.from('pilot_recruitment')
+  let query = db.from('pilot_recruitment')
     .select('season_id,title,venue,first_session,closes_on,application_url')
-    .lte('opens_on',today).gte('closes_on',today).order('closes_on').order('season_id')
-    .limit(route === 'home' ? 4 : 100);
+    .lte('opens_on',today).gte('closes_on',today).order('closes_on').order('season_id');
+  if (route === 'classes' && level === 'basics') query = query.or('title.ilike.%호신복싱%,title.ilike.%호신 복싱%');
+  if (route === 'classes' && level === 'intermediate') query = query.or('title.ilike.%준코너%,title.ilike.%준 코너%');
+  const {data,error} = await query.limit(route === 'home' ? 4 : 100);
   if (error) throw error;
   status.hidden = data.length > 0;
   status.textContent = '지금 신청할 수 있는 클래스가 없어요.';
