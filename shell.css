@@ -1281,7 +1281,9 @@ main .empty-state a,.ui-empty a{color:var(--color-accent);font-weight:750}
 #home-page .ui-section-heading h2,#home-page .reference-waitlist h2{font-size:clamp(1.6rem,3.6vw,2.4rem);letter-spacing:-.05em;line-height:1.25}
 
 /* Hero */
-#home-page .home-hero{padding-top:clamp(1.75rem,5vw,3.5rem);margin-bottom:0;align-items:end}
+#home-page .home-hero{padding-top:clamp(1.75rem,5vw,3.5rem);margin-bottom:0;align-items:end;grid-template-columns:minmax(0,1fr)}
+#home-page .hero-timer-link{margin-top:1.25rem;font-size:.9rem;color:var(--color-text-muted)}
+main #home-page .hero-timer-link a{color:var(--color-accent);font-weight:700}
 .home-dateline{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;padding-bottom:.7rem;margin-bottom:clamp(1.5rem,4vw,2.5rem);border-bottom:1px solid var(--color-border)}
 #home-page .home-dateline .home-masthead{margin:0;color:var(--color-accent)}
 #home-page .home-status-badge{margin:0}

@@ -130,14 +130,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <a class="ui-button ui-primary hero-action" href="./classes.html">수업 일정 보기 <span aria-hidden="true">→</span></a>
           <a class="ui-button ui-outline" href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a>
         </div>
+        <p class="hero-timer-link">수업을 듣고 있다면, <a href="./?page=timer">라운드 타이머로 연습하기</a></p>
       </div>
-      <figure class="home-hero-figure">
-        <a class="reference-round" href="./?page=timer" aria-label="3분 라운드 타이머 열기">
-          <span class="reference-round-ring" aria-hidden="true" data-round-preview><span lang="en" data-round-label>ROUND 1 / 3</span><strong data-round-clock>3:00</strong><span data-round-next>다음은 휴식 1:00</span></span>
-          <span class="reference-round-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        </a>
-        <figcaption>3분 3라운드. 수업이 끝난 뒤에도 같은 리듬으로. <a href="./?page=timer">라운드 타이머 열기 <span aria-hidden="true">→</span></a></figcaption>
-      </figure>
     </section>
     <section class="recruitment-section home-section" aria-labelledby="home-recruitment-heading">
       <div class="discovery-heading ui-section-heading">
@@ -2267,42 +2261,6 @@ window.ownpaceTrack?.('page_view', new URLSearchParams(location.search).get('lis
   list.addEventListener('scroll',update,{passive:true});
   addEventListener('resize',update);
   new MutationObserver(update).observe(list,{childList:true});
-})();
-</script>
-<script>
-// Home motion: a live round preview of the 3-minute timer.
-// Purely decorative; skipped entirely when the visitor prefers reduced motion.
-(() => {
-  const home = document.getElementById('home-page');
-  if (!home || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const ring = home.querySelector('[data-round-preview]');
-  if (!ring) return;
-  const clock = ring.querySelector('[data-round-clock]');
-  const label = ring.querySelector('[data-round-label]');
-  const next = ring.querySelector('[data-round-next]');
-  const steps = home.querySelectorAll('.reference-round-steps i');
-  const plan = [['ROUND 1 / 3',180],['REST',60],['ROUND 2 / 3',180],['REST',60],['ROUND 3 / 3',180]];
-  let phase = 0, left = plan[0][1], visible = true;
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(ring);
-  const paint = () => {
-    const [name,total] = plan[phase];
-    clock.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2,'0');
-    label.textContent = name === 'REST' ? '휴식' : name;
-    next.textContent = phase + 1 < plan.length ? (plan[phase + 1][0] === 'REST' ? '다음은 휴식 1:00' : '다음은 ' + plan[phase + 1][0].replace(' / 3',' 라운드').replace('ROUND ','')) : '마지막 라운드';
-    ring.style.setProperty('--ring',(left / total * 100).toFixed(2) + '%');
-    ring.classList.toggle('is-rest',name === 'REST');
-    steps.forEach((step,index) => step.classList.toggle('is-current',index === phase));
-  };
-  paint();
-  setInterval(() => {
-    if (!visible || document.hidden) return;
-    left -= 1;
-    if (left < 0) {
-      phase = (phase + 1) % plan.length;
-      left = plan[phase][1];
-    }
-    paint();
-  },1000);
 })();
 </script>
 </body>
