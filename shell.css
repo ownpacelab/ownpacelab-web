@@ -1844,3 +1844,11 @@ main #home-page .home-hero-letter .home-hook-quote{display:block;font-size:clamp
   main #home-page a.home-letter-sheet{animation:letter-arrive .9s cubic-bezier(.2,.7,.2,1) .4s both}
   @keyframes letter-arrive{from{opacity:0;translate:0 28px;rotate:-4deg}to{opacity:1;translate:0 0;rotate:0deg}}
 }
+/* Classes: choose a time inside the apply card */
+#classes-page .cls-times{display:flex;flex-wrap:wrap;gap:.5rem}
+#classes-page .cls-times button{min-height:44px;padding:.45rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-pill);background:var(--color-surface);color:var(--color-text);font:inherit;font-size:.92rem;font-weight:700;cursor:pointer}
+#classes-page .cls-times button:hover{border-color:var(--color-text)}
+#classes-page .cls-times button[aria-pressed=true]{border-color:var(--color-accent);background:var(--color-accent-tint);color:var(--color-accent)}
+#classes-page .cls-bar-change{flex:none;min-height:44px;padding:0 .25rem;border:0;background:none;color:var(--color-text-muted);font:inherit;font-size:.88rem;font-weight:650;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+#classes-page .cls-faq-link{color:var(--color-accent);font-weight:700;text-decoration:none;white-space:nowrap}
+#classes-page .cls-faq-link:hover{text-decoration:underline}
