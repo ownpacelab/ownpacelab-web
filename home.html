@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-3">
+<link rel="stylesheet" href="./shell.css?v=ds-4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -1377,7 +1377,7 @@ async function showRecruitment(url, key) {
       const trackLabel = {basics:'기본기 · 호신복싱',intermediate:'실전 · 준코너'}[row.track] || '오운랩 클래스';
       const facts = [
         validDate ? parts.month + '.' + parts.day + ' (' + weekdayNames[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(parts.weekday)] + ') 첫 수업' : '',
-        Number.isFinite(row.capacity) ? '정원 ' + row.capacity + '명' : '',
+        Number.isFinite(row.capacity) && !row.poster_url?.startsWith('https://') ? '정원 ' + row.capacity + '명' : '',
         Number.isFinite(row.fee_krw) ? (row.fee_krw === 0 ? '무료' : row.fee_krw.toLocaleString('ko-KR') + '원') : ''
       ].filter(Boolean).join(' · ');
       const kicker = textNode('span',trackLabel);
