@@ -66,18 +66,28 @@ main :is(.page h1,.detail-heading h1){font-size:clamp(1.9rem,5vw,2.6rem);line-he
 .letter-page .site-header{justify-content:flex-start}
 .letter-page .site-header .login{display:inline-flex;align-items:center;min-height:2.75rem;text-decoration:none;font-weight:700}
 
-.recruitment-list{list-style:none;padding:0;margin:.75rem 0 0}
-.recruitment-list li{padding:1rem 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:.65rem 1rem}
-.recruitment-list p{color:var(--muted);font-size:.9rem}
-.recruitment-list .cta{flex:none}
 #more-recruitment{display:inline-block;margin-top:.85rem}
 #recruitment-editor{margin-top:1.5rem}
 .recruitment-form{display:grid;gap:1rem;margin-top:1rem}
 .recruitment-form label{display:grid;gap:.3rem;min-width:0;font-weight:700}
 .recruitment-form :is(input,select){font:inherit;min-width:0;width:100%;min-height:2.75rem;padding:.4rem .65rem;border:1px solid var(--control-border);color:var(--ink)}
 .recruitment-form button{justify-self:start;border:0}
-@media(max-width:28rem){.recruitment-list li{align-items:flex-start;flex-direction:column}.recruitment-form .schedule-fields{grid-template-columns:1fr}}
+@media(max-width:28rem){.recruitment-form .schedule-fields{grid-template-columns:1fr}}
 
 .letter-page .timer-panel{color:#fff}
 
 #class-form .weekdays input:checked + span{background:var(--brand-green);border-color:var(--brand-green);color:var(--ink)}
+
+.recruitment-section .recruitment-list{list-style:none;padding:0;margin:1rem 0 0}
+.recruitment-list li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;align-items:center;gap:1rem 1.5rem;padding:1.4rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.recruitment-list h3{margin-top:.25rem;font-size:clamp(1.15rem,2.2vw,1.45rem);line-height:1.35;letter-spacing:-.035em}
+.recruitment-list p,.recruitment-dates dt{font-size:.875rem;color:var(--muted)}
+.recruitment-dates{display:grid;gap:.3rem;margin:0}
+.recruitment-dates > div{display:grid;grid-template-columns:4.25rem minmax(0,1fr);align-items:baseline}
+.recruitment-dates dd{margin:0;font-size:.94rem;font-variant-numeric:tabular-nums}
+.recruitment-apply{display:inline-flex;align-items:center;justify-content:space-between;gap:.65rem;min-height:2.75rem;padding:.4rem .75rem;border:1px solid var(--line);border-radius:var(--control-radius);color:var(--green);font-size:.92rem;font-weight:700;text-decoration:none;white-space:nowrap}
+.recruitment-apply:hover{border-color:currentColor;background:#fff}
+@media(max-width:44rem){
+  .recruitment-list li{grid-template-columns:minmax(0,1fr);gap:.7rem;padding:1.2rem 0}
+  .recruitment-apply{justify-self:start}
+}
