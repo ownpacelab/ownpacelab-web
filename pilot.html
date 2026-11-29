@@ -33,7 +33,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css">
+<link rel="stylesheet" href="./shell.css?v=operations-2">
 </head>
 <body>
 <!-- site-header -->
@@ -43,12 +43,18 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
     <h2>연결된 수업이 없어요</h2><p>파일럿에 참여하려면 아래 계정 ID를 운영자에게 알려주세요.</p><code id="account-id"></code>
   </section>
   <section id="session-panel" hidden>
-    <div class="session-filters">
+    <div class="session-summary">
+      <h2 id="session-course"></h2>
+      <p id="session-info" class="muted" aria-live="polite"></p>
+    </div>
+    <details class="session-picker">
+      <summary>다른 회차 찾기</summary>
+      <div class="session-filters">
       <label id="course-filter" hidden>클래스<select id="course"></select></label>
       <label>수업 월<select id="session-month"></select></label>
     </div>
-    <label>수업 회차<select id="session"></select></label>
-    <p id="session-info" class="muted"></p>
+      <label>수업 회차<select id="session"></select></label>
+    </details>
   </section>
   <section id="student-panel" hidden>
     <h2 id="student-heading">수업에 오시나요?</h2>
@@ -128,7 +134,7 @@ async function showAccount() {
   sessions = available.map(row => {
     const season = seasonById.get(row.season_id);
     return {...row, seasonName: season?.name, course: classById.get(season?.class_id)};
-  }).filter(row => row.course);
+  }).filter(row => row.course && (page.searchParams.get('view') !== 'coach' || row.course.coach_id === user.id));
   if (!sessions.length) {
     get('no-class').hidden = false;
     get('account-id').textContent = user.id;
@@ -190,6 +196,7 @@ async function showSession() {
   const session = sessions.find(row => row.id === get('session').value);
   if (!session) return;
   const coach = session.course.coach_id === user.id;
+  get('session-course').textContent = session.course.name;
   get('student-panel').hidden = true;
   get('coach-panel').hidden = true;
   const calls = [data(db.from('pilot_attendance').select('student_id,rsvp,reason,status').eq('session_id',session.id))];
