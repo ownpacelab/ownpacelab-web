@@ -113,8 +113,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <section class="class-discovery" aria-labelledby="class-discovery-title">
       <h1 id="class-discovery-title">복싱 클래스</h1>
       <nav aria-label="과정별 수업" class="class-choices">
-        <a href="./classes.html?level=basics"><span>기본기</span><strong>호신복싱</strong><small>처음 배우거나 기본기를 다지고 싶은 분</small><span aria-hidden="true">↗</span></a>
-        <a href="./classes.html?level=intermediate"><span>중급</span><strong>준코너</strong><small>복싱 경험이 있고 다음 단계로 가고 싶은 분</small><span aria-hidden="true">↗</span></a>
+        <a href="./classes.html?level=basics"><span>기본기</span><strong>호신복싱</strong><small>자세, 풋워크, 펀치의 기초를 배워요.</small><span aria-hidden="true">↗</span></a>
+        <a href="./classes.html?level=intermediate"><span>실전</span><strong>준코너</strong><small>배운 기술을 거리와 타이밍에 맞춰 써봐요.</small><span aria-hidden="true">↗</span></a>
       </nav>
     </section>
     <section class="recruitment-section" aria-labelledby="home-recruitment-heading">
@@ -142,7 +142,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <nav class="letter-levels discovery-filters" aria-label="수업 과정">
       <a data-course-filter="all" href="./classes.html">전체</a>
       <a data-course-filter="basics" href="./classes.html?level=basics">기본기</a>
-      <a data-course-filter="intermediate" href="./classes.html?level=intermediate">중급</a>
+      <a data-course-filter="intermediate" href="./classes.html?level=intermediate">실전</a>
     </nav>
     <section class="recruitment-section" aria-label="모집 일정">
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
@@ -153,7 +153,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <h1>복습 레터</h1>
     <nav class="letter-levels" aria-label="복습 레터 단계">
       <a id="basics-level" href="./letters.html?level=basics">기본기</a>
-      <a id="intermediate-level" href="./letters.html?level=intermediate">중급</a>
+      <a id="intermediate-level" href="./letters.html?level=intermediate">실전</a>
     </nav>
     <section id="basics-letters" class="letter-level">
       <header class="letter-level-heading"><h2>호신복싱</h2><a href="./classes.html?level=basics">수업 일정 보기 <span aria-hidden="true">›</span></a></header>
@@ -165,7 +165,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
     <section id="intermediate-letters" class="letter-level" hidden>
       <header class="letter-level-heading"><h2>준코너</h2><a href="./classes.html?level=intermediate">수업 일정 보기 <span aria-hidden="true">›</span></a></header>
-      <p class="letter-empty">아직 공개된 중급 레터가 없어요.</p>
+      <p class="letter-empty">아직 공개된 실전 레터가 없어요.</p>
     </section>
   </div>
   <div id="account-page" class="page" hidden>
@@ -207,7 +207,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label>모집 시작일<input type="date" name="opens" required></label>
           <label>모집 마감일<input type="date" name="closes" required></label>
         </div>
-        <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">중급 / 준코너</option></select></label>
+        <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">실전 / 준코너</option></select></label>
         <label>수강 대상 <input name="audience" maxlength="100" placeholder="예: 복싱을 처음 배우는 분"></label>
         <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
         <label>신청 페이지 주소<input type="url" name="url" required maxlength="1000" placeholder="https://"></label>
@@ -256,7 +256,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
               <label>모집 시작일<input type="date" name="opens" disabled></label>
               <label>모집 마감일<input type="date" name="closes" disabled></label>
             </div>
-            <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">중급 / 준코너</option></select></label>
+            <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">실전 / 준코너</option></select></label>
         <label>수강 대상 <input name="audience" maxlength="100" placeholder="예: 복싱을 처음 배우는 분"></label>
         <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
             <label>신청 페이지 주소<input type="url" name="url" maxlength="1000" placeholder="https://" disabled></label>
@@ -482,7 +482,7 @@ async function showRecruitment() {
     const detail = document.createElement('div');
     const heading = textNode('h3', row.title.replace(' / ', ' '));
     detail.append(heading, textNode('p', row.venue));
-    const audience = row.audience || {basics:'처음 배우거나 기본기를 다지고 싶은 분',intermediate:'복싱 경험이 있고 다음 단계로 가고 싶은 분'}[row.track];
+    const audience = row.audience || {basics:'처음 배우거나 기본기를 다지고 싶은 분',intermediate:'배운 기술을 거리와 타이밍에 맞춰 연습하고 싶은 분'}[row.track];
     if (audience) detail.append(textNode('p',audience));
     if (row.weekly_days?.length) {
       const time = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(new Date(row.first_session));
