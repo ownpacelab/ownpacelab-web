@@ -1844,6 +1844,29 @@ main #home-page .home-hero-letter .home-hook-quote{display:block;font-size:clamp
   main #home-page a.home-letter-sheet{animation:letter-arrive .9s cubic-bezier(.2,.7,.2,1) .4s both}
   @keyframes letter-arrive{from{opacity:0;translate:0 28px;rotate:-4deg}to{opacity:1;translate:0 0;rotate:0deg}}
 }
+
+/* Class page (manage workspace): sessions first, then students, then rarely used settings. */
+#manage-page .ws-block{margin-top:var(--section-gap)}
+#manage-page .ws-block h3{font-size:var(--text-item);margin-bottom:.5rem}
+#manage-page .ws-sessions{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--color-border)}
+#manage-page .ws-session a{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.25rem;padding:.6rem 0;border-top:1px solid var(--color-border);color:var(--color-text);text-decoration:none}
+#manage-page .ws-session a:hover .ws-session-state{text-decoration:underline;text-underline-offset:.2em}
+#manage-page .ws-session-state{flex:none;color:var(--color-accent);font-weight:700;font-size:.92rem}
+#manage-page .ws-session.is-today{padding:.75rem 0;border-top:1px solid var(--color-border)}
+#manage-page .ws-session.is-today a.ws-today{display:flex;width:100%;min-height:52px;border-top:0;padding:.5rem 1.15rem;justify-content:space-between;color:#fff;background:var(--color-accent);border:1px solid var(--color-accent);border-radius:var(--radius-pill)}
+#manage-page .ws-session.is-today a.ws-today .ws-session-state{color:#fff}
+#manage-page .ws-session.is-today + .ws-session a{border-top:1px solid var(--color-border)}
+#manage-page .ws-more{margin-top:.25rem;background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:700;color:var(--color-accent)}
+#manage-page #ws-share{margin-top:.75rem}
+#manage-page #ws-share-status:empty{display:none}
+#manage-page .ws-roster{margin-top:.75rem}
+#manage-page .ws-roster summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--color-accent);font-weight:700;font-size:.92rem}
+#manage-page .ws-roster ul{list-style:none;margin:0;padding:0;columns:2;column-gap:1rem}
+#manage-page .ws-roster li{padding:.35rem 0;border-bottom:1px solid var(--color-border);break-inside:avoid}
+#manage-page .ws-settings ul{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--color-border)}
+#manage-page .ws-settings a{display:flex;align-items:center;justify-content:space-between;min-height:3rem;border-top:1px solid var(--color-border);color:var(--color-text);text-decoration:none}
+#manage-page .ws-settings a::after{content:"›";color:var(--color-text-muted)}
+#manage-page .ws-settings h3{color:var(--color-text-muted);font-size:.95rem;font-weight:600}
 /* Hero letter v2: a sheet folded in half. Tapping the cover unfolds the top half upward. */
 body[data-home-role] #home-page .home-hero.reference-hero{display:grid}
 @media (min-width:768px){body[data-home-role] #home-page .home-hero.reference-hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
