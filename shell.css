@@ -2024,3 +2024,8 @@ main #letters-page .letters-class-cta{margin-top:.75rem}
 .deposit-order-list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;padding:.9rem 0;border-top:1px solid var(--color-border)}
 .deposit-order-list li.is-expired{color:var(--color-text-muted)}
 .deposit-order-actions{display:flex;gap:.5rem}
+
+/* Email login inside the login dialog (secondary to Kakao). */
+.email-login{margin-top:1rem}
+.email-login summary{cursor:pointer;color:var(--color-text-muted);font-size:var(--fs-meta,.9rem);text-align:center}
+.email-login form{display:grid;gap:.75rem;margin-top:.75rem}
