@@ -198,3 +198,12 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 }
 
 .letter-entry :is(span,p),.letter-empty{font-size:.9rem;color:var(--muted)}
+
+#task-status:empty,#coach-schedule-status:empty{display:none}
+#task-status{margin-top:.3rem;font-weight:700}
+#coach-schedule{list-style:none;padding:0;margin:.75rem 0}
+#coach-schedule li{border-top:1px solid var(--line)}
+#coach-schedule a{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.85rem 0;color:var(--ink);text-decoration:none}
+#coach-schedule a:hover strong{text-decoration:underline}
+#coach-schedule a span{display:block;color:var(--muted);font-size:.88rem}
+#coach-schedule a > span{flex:none;font-weight:700}
