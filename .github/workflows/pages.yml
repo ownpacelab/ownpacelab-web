@@ -71,8 +71,6 @@ jobs:
           letter = root / 'index.html'
           content = letter.read_text()
           header = re.search(r'<header class="site-header">.*?</header>', shell, re.S).group()
-          header = re.sub(r'  <details id="account".*?</details>\n', '', header, flags=re.S)
-          header = header.replace('</header>', '<a id="letter-profile" class="login" href="./account.html" hidden>마이페이지</a></header>')
           content = re.sub(r'<header>.*?</header>', lambda _: header, content, count=1, flags=re.S)
           config = re.search(r"createClient\('([^']+)','([^']+)'", shell)
           auth = '<p id="letter-auth-status" role="status"></p><script src="../kakao/supabase.js"></script>'
