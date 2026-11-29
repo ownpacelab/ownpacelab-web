@@ -255,7 +255,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <div id="manage-page" class="page" hidden>
     <div class="admin-page-header">
       <h1 id="manage-heading" hidden>운영</h1>
-      <a class="cta" id="admin-create-class" href="./create.html" hidden>+ 클래스 개설</a>
+      <a class="ui-button ui-outline" id="admin-create-class" href="./create.html" hidden>+ 클래스 개설</a>
     </div>
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
@@ -269,7 +269,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <p id="operations-queue-note" class="section-note" hidden></p>
           <ul id="operations-sessions" class="ops-sessions"></ul>
           <p id="operations-share-status" class="section-note" role="status"></p>
-          <textarea id="operations-share-fallback" class="ops-share-fallback" aria-label="자동 등록 링크" rows="3" readonly hidden></textarea>
+          <textarea id="operations-share-fallback" class="ops-share-fallback" aria-label="수강생 초대 링크" rows="3" readonly hidden></textarea>
           <section id="operations-deadlines" hidden>
             <h3>3일 이내 모집 마감</h3>
             <ul id="operations-deadline-list" class="operations-sessions"></ul>
@@ -332,6 +332,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <p id="workspace-venue" class="section-note"></p>
           <div class="workspace-season-controls">
             <label id="workspace-season-label" hidden>그룹<select id="workspace-season"></select></label>
+            <nav id="ws-groups" class="ws-groups" aria-label="그룹" hidden></nav>
             <a class="secondary-action" id="workspace-new-season">그룹 추가</a>
           </div>
           <nav id="workspace-panels" class="letter-levels" aria-label="그룹 작업" hidden>
@@ -355,9 +356,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
               </section>
               <section class="ws-block" aria-labelledby="ws-students-title">
                 <h3 id="ws-students-title">수강생</h3>
-                <button type="button" id="ws-share" class="ui-button ui-outline">자동 등록 링크 복사</button>
+                <button type="button" id="ws-share" class="ui-button ui-outline">수강생 초대 링크 복사</button>
                 <p class="section-note" id="ws-share-status" role="status"></p>
-                <textarea id="ws-share-fallback" class="ops-share-fallback" aria-label="자동 등록 링크" rows="3" readonly hidden></textarea>
+                <textarea id="ws-share-fallback" class="ops-share-fallback" aria-label="수강생 초대 링크" rows="3" readonly hidden></textarea>
                 <details id="ws-roster" class="ws-roster" hidden><summary>명단 보기</summary><ul id="ws-roster-list"></ul></details>
               </section>
               <section class="ws-block ws-settings" aria-labelledby="ws-settings-title">
@@ -375,9 +376,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <h3 id="workspace-settings-heading">그룹 일정과 모집</h3>
             <dl id="season-facts"></dl>
             <a id="season-recruitment" class="secondary-action" hidden>모집 수정</a>
-            <button type="button" id="season-share" class="secondary-action">자동 등록 링크 복사</button>
+            <button type="button" id="season-share" class="secondary-action">수강생 초대 링크 복사</button>
             <p class="section-note" id="season-action-status" role="status"></p>
-            <textarea id="season-share-fallback" aria-label="자동 등록 링크" rows="3" readonly hidden></textarea>
+            <textarea id="season-share-fallback" aria-label="수강생 초대 링크" rows="3" readonly hidden></textarea>
           <section id="season-schedule-editor" class="season-schedule-editor" hidden>
             <h3>회차 일정 수정</h3>
             <form id="reschedule-form" class="recruitment-form">
@@ -671,7 +672,7 @@ async function copyInviteLink(seasonId, button, status, fallback) {
     url.hash = new URLSearchParams({invite:token}).toString();
     try {
       await navigator.clipboard.writeText(url.href);
-      status.textContent = '자동 등록 링크를 복사했어요. 7일 안에 사용할 수 있어요.';
+      status.textContent = '초대 링크를 복사했어요. 단톡방에 붙여 넣어 주세요.';
     } catch {
       status.textContent = '아래 링크를 길게 눌러 복사해주세요.';
       fallback.hidden = false;
@@ -867,7 +868,7 @@ function showSeasonDetail(course, season, rows, listing) {
       url.hash = new URLSearchParams({invite:token}).toString();
       try {
         await navigator.clipboard.writeText(url.href);
-        feedback.textContent = '자동 등록 링크를 복사했어요. 7일 안에 사용할 수 있어요.';
+        feedback.textContent = '초대 링크를 복사했어요. 단톡방에 붙여 넣어 주세요.';
       } catch {
         feedback.textContent = '아래 링크를 길게 눌러 복사해주세요.';
         fallback.hidden = false;
@@ -2150,7 +2151,16 @@ async function setupRecruitmentEditor(classes) {
     const choose = get('workspace-season');
     choose.replaceChildren(...related.map(row => new Option(row.name,row.id)));
     choose.value = selected.id;
-    get('workspace-season-label').hidden = related.length < 2;
+    // Groups as tappable chips (e.g. 월 18시 / 월 20시) instead of a dropdown that is easy to miss.
+    get('workspace-season-label').hidden = true;
+    const groups = get('ws-groups');
+    groups.hidden = related.length < 2;
+    groups.replaceChildren(...related.map(row => {
+      const link = textNode('a',row.name);
+      link.href = workspacePage(course.id,row.id,scheduleWorkspace ? 'schedule' : undefined);
+      if (row.id === selected.id) link.setAttribute('aria-current','page');
+      return link;
+    }));
     choose.addEventListener('change',() => location.assign(workspacePage(course.id,choose.value,scheduleWorkspace ? 'schedule' : undefined)));
     showSeasonDetail(course,selected,sessions.data.filter(row => row.season_id === selected.id),saved.get(selected.id));
     return;
