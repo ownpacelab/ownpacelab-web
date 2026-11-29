@@ -267,6 +267,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <a id="operations-waitlist-link" href="./manage.html?tab=waitlist" hidden>오픈 대기</a>
       </nav>
       <div id="operations-classes" hidden>
+        <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
+          <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
+          <ol id="site-stats-funnel" class="site-stats-funnel"></ol>
+          <p id="site-stats-sources" class="section-note"></p>
+        </section>
         <section id="operations-queue" aria-labelledby="operations-queue-title" hidden>
           <h2 id="operations-queue-title">오늘 수업</h2>
           <p id="operations-queue-note" class="section-note" hidden></p>
@@ -471,6 +476,47 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <a id="mobile-my-classes" href="./pilot.html" data-nav="pilot" hidden><span class="shortcut-icon shortcut-check" aria-hidden="true"></span><span>내 수업</span></a>
   </nav>
 </footer>
+<script>
+// Anonymous funnel events for the operations dashboard. No personal data, no cookies.
+// Writes to site_events in Supabase; any failure is ignored so pages never depend on it.
+(() => {
+  if (['localhost','127.0.0.1'].includes(location.hostname)) { window.ownpaceTrack = () => {}; return; }
+  const endpoint = 'https://eaizxggeubggjzqidmcj.supabase.co/rest/v1/site_events';
+  const key = 'sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm';
+  const keep = (name, make) => {
+    try {
+      let value = sessionStorage.getItem(name);
+      if (value === null) { value = make(); sessionStorage.setItem(name, value); }
+      return value;
+    } catch { return make(); }
+  };
+  const query = new URLSearchParams(location.search);
+  const session = keep('ownpace-session', () => (crypto.randomUUID ? crypto.randomUUID() : ''));
+  const origin = JSON.parse(keep('ownpace-origin', () => {
+    let referrer = '';
+    try { const from = document.referrer && new URL(document.referrer); if (from && from.host !== location.host) referrer = from.host; } catch {}
+    return JSON.stringify({utm_source:query.get('utm_source') || '',utm_medium:query.get('utm_medium') || '',utm_campaign:query.get('utm_campaign') || '',referrer_host:referrer});
+  }));
+  const cut = (value, size) => value ? String(value).slice(0, size) : null;
+  window.ownpaceTrack = (event, target, page) => {
+    const row = {
+      event, page:cut(page || document.body.dataset.page || location.pathname.split('/').pop() || 'index', 40), target:cut(target, 120),
+      session_id:session || null, utm_source:cut(origin.utm_source, 60), utm_medium:cut(origin.utm_medium, 60),
+      utm_campaign:cut(origin.utm_campaign, 80), referrer_host:cut(origin.referrer_host, 120)
+    };
+    try {
+      fetch(endpoint, {method:'POST', keepalive:true, headers:{apikey:key, 'Content-Type':'application/json', Prefer:'return=minimal'}, body:JSON.stringify(row)}).catch(() => {});
+    } catch {}
+  };
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a,button');
+    if (!link) return;
+    if (link.matches('a.recruitment-card')) window.ownpaceTrack('class_card_click', link.search || link.getAttribute('href'));
+    else if (link.closest('.public-class-actions') && link.classList.contains('cta')) window.ownpaceTrack('apply_click', new URLSearchParams(location.search).get('listing'));
+    else if (link.matches('a[href*="pf.kakao.com"]')) window.ownpaceTrack('kakao_click');
+  }, {capture:true});
+})();
+</script>
 <script src="../kakao/supabase.js"></script>
 <script>
 (async () => {
@@ -1133,6 +1179,7 @@ async function setupWaitlist(user) {
         {onConflict:'member_id,program'});
       if (saveError) throw saveError;
       status.textContent = '대기 신청을 저장했어요.';
+      window.ownpaceTrack?.('waitlist_submit', program?.id);
     } catch {
       status.textContent = '저장하지 못했어요. 다시 시도해주세요.';
     } finally {
@@ -1370,6 +1417,23 @@ async function showRecruitment(url, key) {
   }
 }
 
+async function showSiteStats() {
+  const [summary, sources] = await Promise.all([db.rpc('site_event_summary',{p_days:7}), db.rpc('site_event_sources',{p_days:7})]);
+  if (summary.error) return;
+  const byEvent = Object.fromEntries(summary.data.map(row => [row.event,row]));
+  const steps = [['방문','page_view'],['클래스 카드 클릭','class_card_click'],['신청 버튼 클릭','apply_click'],['오픈 대기 신청','waitlist_submit'],['레터 열람','letter_view'],['타이머 시작','timer_start'],['카톡 문의','kakao_click']];
+  get('site-stats-funnel').replaceChildren(...steps.map(([label,key]) => {
+    const item = document.createElement('li');
+    item.append(textNode('strong',String(byEvent[key]?.sessions ?? 0)),textNode('span',label));
+    return item;
+  }));
+  const sourceRows = sources.error ? [] : sources.data;
+  get('site-stats-sources').textContent = sourceRows.length
+    ? '유입: ' + sourceRows.map(row => row.source + ' ' + row.sessions + '명' + (row.applies ? ' (신청 클릭 ' + row.applies + ')' : '')).join(' · ')
+    : '아직 기록된 방문이 없어요.';
+  get('site-stats').hidden = false;
+}
+
 async function uploadPoster(file) {
   if (!file?.size) return null;
   const formats = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
@@ -1492,6 +1556,7 @@ async function setupRecruitmentEditor(classes) {
     editor.hidden = true;
     showSeasonOverview(classes,seasons.data,saved,sessions.data);
     if (get('legacy-classes').hidden) showOperationsQueue(classes,seasons.data,sessions.data,saved);
+    showSiteStats().catch(() => {});
     return;
   }
   const selected = seasons.data.find(row => row.id === selectedSeasonId);
@@ -1891,6 +1956,9 @@ try {
   notice.textContent = '계정 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
 }
 })().catch(error => console.error('Unable to initialize the Own Pace LAB page', error));
+</script>
+<script>
+window.ownpaceTrack?.('page_view', new URLSearchParams(location.search).get('listing') || new URLSearchParams(location.search).get('class') || new URLSearchParams(location.search).get('level'));
 </script>
 <script>
 // Home class carousel: hand-scrolled, no autoplay. Buttons show only when the row overflows.

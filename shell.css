@@ -1537,3 +1537,13 @@ main #letters-page .letter-issue .letter-issue-read{color:var(--color-accent);fo
 main #letters-page .letters-class-cta{margin-top:1rem}
 main #home-page .level-card .level-card-number{display:block;font:700 clamp(3rem,8vw,4.6rem)/.9 var(--number-font);letter-spacing:-.06em;color:var(--color-border)}
 main #home-page .level-card:hover .level-card-number{color:var(--color-accent)}
+
+/* Operations: last 7 days visitor flow */
+#manage-page .site-stats{margin:1rem 0 1.75rem;padding-top:1rem;border-top:2px solid var(--color-text)}
+.site-stats-heading{display:flex;justify-content:space-between;align-items:baseline;gap:.25rem 1rem;flex-wrap:wrap}
+.site-stats-heading h2{font-size:var(--text-section,1.4rem)}
+.site-stats-funnel{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:0;margin:1rem 0 .75rem;padding:0;border-top:1px solid var(--color-border)}
+.site-stats-funnel li{display:grid;gap:.15rem;padding:.8rem .75rem .8rem 0;border-bottom:1px solid var(--color-border)}
+.site-stats-funnel strong{font:700 clamp(1.6rem,4vw,2.2rem)/1 var(--number-font);letter-spacing:-.04em;color:var(--color-text)}
+.site-stats-funnel li:nth-child(3) strong{color:var(--color-accent)}
+.site-stats-funnel span{font-size:.8rem;color:var(--color-text-muted);font-weight:650}
