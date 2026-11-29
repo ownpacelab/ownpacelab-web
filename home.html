@@ -85,7 +85,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a id="staff-link" href="./manage.html" hidden>수업 운영</a>
     </nav>
   </details>
-  <a class="brand" href="./home.html" aria-label="오운랩 홈" lang="en">Own <b>Pace</b></a>
+  <a class="brand" href="./home.html" aria-label="오운랩 홈" lang="en">Own <b>Pace</b> LAB</a>
   <button id="login" class="login" type="button">카카오 로그인</button>
   <details id="account" class="menu account-menu" hidden>
     <summary aria-label="내 계정"><span class="profile-initial" id="profile-initial" aria-hidden="true">O</span></summary>
@@ -105,7 +105,15 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
     <section class="recruitment-section" aria-labelledby="home-recruitment-heading">
       <div class="discovery-heading">
-        <h1 id="home-recruitment-heading">모집 중인 클래스</h1>
+        <div class="winter-heading">
+          <h1 id="home-recruitment-heading">모집 중인 클래스</h1>
+          <span id="winter-globe" class="winter-globe" aria-hidden="true" hidden>
+            <span class="winter-glass">
+              <span class="winter-bag"></span>
+              <span class="winter-snow"></span>
+            </span>
+          </span>
+        </div>
         <a id="more-recruitment" href="./classes.html" hidden>전체 보기 <span aria-hidden="true">›</span></a>
       </div>
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
@@ -225,6 +233,10 @@ const file = location.pathname.split('/').at(-1);
 const route = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
 document.body.dataset.page = route;
 get(route + '-page').hidden = false;
+if (route === 'home') {
+  const todayInSeoul = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Seoul'}).format(new Date());
+  get('winter-globe').hidden = todayInSeoul < '2026-11-29' || todayInSeoul > '2026-12-31';
+}
 if (new URLSearchParams(location.search).get('login') === 'failed') notice.textContent = '로그인이 완료되지 않았어요. 카카오 로그인을 다시 눌러주세요.';
 if (route !== 'home') document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 let db;
