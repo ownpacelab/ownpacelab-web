@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=session-1">
+<link rel="stylesheet" href="./shell.css?v=next-season-4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -185,7 +185,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <a class="cta" href="./create.html">클래스 개설</a>
         </section>
         <section class="operations-editor" id="recruitment-editor" hidden>
-          <h2>기존 시즌 모집 수정</h2>
+          <h2>담당 클래스와 시즌</h2>
+          <ul id="season-overview" class="season-overview"></ul>
+          <h3>모집 설정 수정</h3>
       <p class="section-note" id="recruitment-state"></p>
       <form id="recruitment-form" class="recruitment-form">
         <label>모집할 클래스와 시즌<select name="season" required></select></label>
@@ -207,16 +209,17 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <h1 id="create-heading" hidden>새 클래스 개설</h1>
     <p id="creation-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <section id="creation" class="section" hidden>
-      <p class="section-note">클래스 정보와 첫 시즌의 반복 일정을 입력해주세요.</p>
+      <p id="creation-intro" class="section-note">클래스 정보와 첫 시즌의 반복 일정을 입력해주세요.</p>
       <form id="class-form">
         <fieldset class="form-group">
         <legend>클래스 정보</legend>
-        <label>기관 또는 운영 장소<input name="organization" required maxlength="80" placeholder="예: 오운랩 자체 수업"></label>
-        <label>클래스 이름<input name="name" required maxlength="80" placeholder="예: 저녁 복싱 기초반"></label>
-        <label>첫 시즌 이름<input name="season" required maxlength="60" placeholder="예: 봄 시즌"></label>
+        <label id="class-venue-field">기관 또는 운영 장소<input name="organization" required maxlength="80" placeholder="예: 오운랩 자체 수업"></label>
+        <label id="class-name-field">클래스 이름<input name="name" required maxlength="80" placeholder="예: 저녁 복싱 기초반"></label>
+        <label><span id="season-name-label">첫 시즌 이름</span><input name="season" required maxlength="60" placeholder="예: 봄 시즌"></label>
         </fieldset>
         <fieldset class="form-group">
         <legend>반복 일정</legend>
+        <p id="copied-schedule" class="section-note" hidden></p>
         <div class="schedule-fields">
           <label>첫 수업 날짜<input type="date" name="date" required></label>
           <label>시작 시간<input type="time" name="time" required></label>
@@ -295,6 +298,55 @@ const protectedPage = route === 'create' || route === 'manage';
 if (route !== 'home') document.title = protectedPage ? '오운랩' : get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 let db;
 let canCreateClass = false;
+let continuingClass;
+const weekdayNames = ['일','월','화','수','목','금','토'];
+
+function previousSeasonSchedule(course, seasons, sessions) {
+  const candidates = seasons.filter(season => season.class_id === course.id);
+  const first = new Map();
+  for (const row of sessions) if (!first.has(row.season_id)) first.set(row.season_id,row);
+  const previous = candidates.filter(row => first.has(row.id)).sort((a,b) => Date.parse(first.get(b.id).starts_at) - Date.parse(first.get(a.id).starts_at))[0];
+  if (!previous) return;
+  const prior = sessions.filter(row => row.season_id === previous.id);
+  const weekday = date => new Date(koreaDate.format(new Date(date)) + 'T12:00Z').getUTCDay() || 7;
+  const days = previous.schedule_weekdays || [...new Set(prior.map(row => weekday(row.starts_at)))];
+  const time = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(prior[0].starts_at));
+  const form = get('class-form');
+  for (const input of form.querySelectorAll('[name=weekday]')) input.checked = days.includes(Number(input.value));
+  form.elements.namedItem('time').value = time;
+  if (previous.schedule_months) form.elements.namedItem('months').value = previous.schedule_months;
+  const copy = get('copied-schedule');
+  copy.hidden = false;
+  copy.textContent = previous.name + ' 시즌의 ' + (previous.schedule_months ? '요일, 시간, 기간' : '요일과 시간') + '을 가져왔어요. 새 시작일을 선택하고 일정을 확인해주세요.';
+}
+
+function showSeasonOverview(classes, seasons, saved) {
+  const today = koreaDate.format(new Date());
+  get('season-overview').replaceChildren(...classes.map(course => {
+    const li = document.createElement('li');
+    const heading = document.createElement('div');
+    heading.className = 'season-course';
+    const detail = document.createElement('div');
+    detail.append(textNode('h3',course.name),textNode('p',course.organization_name));
+    const link = textNode('a','새 시즌 열기');
+    link.href = './create.html?class_id=' + encodeURIComponent(course.id);
+    heading.append(detail,link);
+    li.append(heading);
+    const list = document.createElement('ul');
+    for (const season of seasons.filter(row => row.class_id === course.id)) {
+      const recruitment = saved.get(season.id);
+      const status = !recruitment ? '미설정' : today < recruitment.opens_on ? '공개 예정' : today > recruitment.closes_on ? '마감' : '모집 중';
+      const item = document.createElement('li');
+      const edit = textNode('a',season.name);
+      edit.href = './manage.html?tab=classes&season_id=' + encodeURIComponent(season.id) + '#recruitment-form';
+      item.append(edit,textNode('span',status));
+      list.append(item);
+    }
+    li.append(list);
+    return li;
+  }));
+}
+
 
 function sessionLink(session, coach = false) {
   const query = new URLSearchParams();
@@ -435,6 +487,7 @@ async function setupRecruitmentEditor(classes) {
   const byClass = new Map(classes.map(row => [row.id,row]));
   const choices = new Map();
   const saved = new Map(listings.data.map(row => [row.season_id,row]));
+  showSeasonOverview(classes,seasons.data,saved);
   const first = new Map();
   for (const row of sessions.data) if (!first.has(row.season_id)) first.set(row.season_id,row.starts_at);
   for (const row of seasons.data) {
@@ -467,7 +520,9 @@ async function setupRecruitmentEditor(classes) {
     const visibility = today < listing.opens_on ? '공개 예정' : today > listing.closes_on ? '모집 마감' : '모집 중';
     state.textContent = visibility + ' | ' + listing.opens_on + ' ~ ' + listing.closes_on;
   }
-  if (season.dataset.preselected) season.value = season.dataset.preselected;
+  const requestedSeason = params.get('season_id');
+  if (choices.has(requestedSeason)) season.value = requestedSeason;
+  else if (season.dataset.preselected) season.value = season.dataset.preselected;
   season.addEventListener('change',fill);
   fill();
   form.hidden = false;
@@ -489,6 +544,7 @@ async function setupRecruitmentEditor(classes) {
       const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url').single();
       if (error) throw error;
       saved.set(data.season_id,data);
+      showSeasonOverview(classes,seasons.data,saved);
       showSavedState(data);
       status.replaceChildren('모집 설정을 저장했어요. ');
       const link = textNode('a','신청 가능한 클래스 보기');
@@ -543,7 +599,7 @@ try {
       db.from('pilot_classes').select('id,name,coach_id,organization_name'),
       db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at').order('starts_at'),
       db.from('pilot_enrollments').select('season_id').eq('student_id',user.id),
-      db.from('pilot_seasons').select('id,class_id')
+      db.from('pilot_seasons').select('id,class_id,name,schedule_months,schedule_weekdays')
     ]);
     if (classes.error || sessions.error || enrollments.error || seasons.error) {
       notice.textContent = '연결된 수업 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
@@ -563,6 +619,26 @@ try {
       get('creation').hidden = !staff;
       get('creation-status').hidden = staff;
       if (!staff) get('creation-status').textContent = '이 계정에는 클래스 개설 권한이 없어요. 담당 강사 계정인지 확인해주세요.';
+      if (staff && route === 'create' && params.has('class_id')) {
+        continuingClass = classes.data.find(row => row.id === params.get('class_id') && row.coach_id === user.id);
+        if (!continuingClass) {
+          canCreateClass = false;
+          get('creation').hidden = true;
+          get('creation-status').hidden = false;
+          get('creation-status').textContent = '이 클래스에서 새 시즌을 열 수 없어요.';
+        } else {
+          get('create-heading').textContent = '새 시즌 열기';
+          document.title = '새 시즌 열기 | 오운랩';
+          get('creation-intro').textContent = continuingClass.organization_name + ' / ' + continuingClass.name;
+          get('season-name-label').textContent = '새 시즌 이름';
+          get('save-class').textContent = '시즌 개설';
+          for (const id of ['class-venue-field','class-name-field']) {
+            get(id).hidden = true;
+            get(id).querySelector('input').disabled = true;
+          }
+          previousSeasonSchedule(continuingClass,seasons.data,sessions.data);
+        }
+      }
       const byClass = new Map(classes.data.map(row => [row.id,row]));
       const seasonCourses = seasons.data.flatMap(row => byClass.has(row.class_id) ? [[row.id, byClass.get(row.class_id)]] : []);
       if (staff && route === 'manage' && !managingClasses) {
@@ -593,11 +669,15 @@ try {
   }
   publish.addEventListener('change',toggleRecruitment);
   toggleRecruitment();
-  form.addEventListener('input', () => {
+  function updateScheduleSummary() {
     const fields = new FormData(form);
-    const count = fields.getAll('weekday').length;
-    get('schedule-summary').textContent = count ? '주 ' + count + '회, ' + fields.get('months') + '개월 과정' : '';
-  });
+    const days = fields.getAll('weekday').map(day => weekdayNames[Number(day) % 7]);
+    const starts = new Date(fields.get('date') + 'T' + fields.get('time') + ':00+09:00');
+    const first = Number.isFinite(starts.getTime()) ? '첫 수업 ' + sessionDate.format(starts) + ' / ' : '';
+    get('schedule-summary').textContent = days.length ? first + '매주 ' + days.join(', ') + ' / ' + fields.get('months') + '개월' : '';
+  }
+  form.addEventListener('input',updateScheduleSummary);
+  updateScheduleSummary();
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!canCreateClass) return;
@@ -626,29 +706,35 @@ try {
     button.disabled = true;
     try {
       requestId ??= crypto.randomUUID();
-      const {data, error} = await db.rpc('pilot_open_class_schedule', {
-        p_request:requestId, p_organization:fields.get('organization'), p_name:fields.get('name'),
-        p_season:fields.get('season'), p_starts_at:starts.toISOString(),
+      const schedule = {
+        p_request:requestId, p_season:fields.get('season'), p_starts_at:starts.toISOString(),
         p_weekdays:weekdays, p_months:Number(fields.get('months'))
-      });
+      };
+      const {data, error} = continuingClass
+        ? await db.rpc('pilot_open_next_season',{...schedule,p_class:continuingClass.id})
+        : await db.rpc('pilot_open_class_schedule',{...schedule,p_organization:fields.get('organization'),p_name:fields.get('name')});
       if (error) throw error;
       const link = get('new-class-link');
-      link.href = './manage.html?tab=classes&class_id=' + encodeURIComponent(data);
+      link.href = './manage.html?tab=classes&' + (continuingClass ? 'season_id=' : 'class_id=') + encodeURIComponent(data);
       link.hidden = false;
-      result.textContent = '클래스와 주간 수업 일정을 만들었어요.';
+      result.textContent = continuingClass ? '새 시즌과 주간 수업 일정을 만들었어요.' : '클래스와 주간 수업 일정을 만들었어요.';
       if (fields.has('publish')) {
         try {
-          const season = await db.from('pilot_seasons').select('id').eq('class_id',data).single();
-          if (season.error) throw season.error;
+          let seasonId = data;
+          if (!continuingClass) {
+            const season = await db.from('pilot_seasons').select('id').eq('class_id',data).single();
+            if (season.error) throw season.error;
+            seasonId = season.data.id;
+          }
           const listing = await db.from('pilot_recruitment').upsert({
-            season_id:season.data.id, title:fields.get('name').trim() + ' / ' + fields.get('season').trim(),
-            venue:fields.get('organization').trim(), first_session:starts.toISOString(),
+            season_id:seasonId, title:(continuingClass?.name || fields.get('name').trim()) + ' / ' + fields.get('season').trim(),
+            venue:continuingClass?.organization_name || fields.get('organization').trim(), first_session:starts.toISOString(),
             opens_on:opensOn, closes_on:closesOn, application_url:applicationUrl
           },{onConflict:'season_id'});
           if (listing.error) throw listing.error;
-          result.textContent = '클래스와 모집 설정을 저장했어요.';
+          result.textContent = continuingClass ? '새 시즌과 모집 설정을 저장했어요.' : '클래스와 모집 설정을 저장했어요.';
         } catch {
-          result.textContent = '클래스는 개설됐어요. 모집 설정은 저장되지 않았으니 아래 시즌 관리에서 다시 설정해주세요.';
+          result.textContent = '일정은 저장됐어요. 아래 시즌 관리에서 모집 설정을 다시 저장해주세요.';
         }
       }
       form.reset();
