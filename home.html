@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=offwhite-1">
+<link rel="stylesheet" href="./shell.css?v=journeys-1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -105,8 +105,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 <main>
   <div id="home-page" hidden>
     <section class="next-class" id="member-home" aria-label="내 수업" hidden>
-      <div><strong id="task-title">내 수업</strong><p id="task-detail"></p><p id="task-status"></p></div>
-      <a id="task-action" class="cta" href="./pilot.html">내 수업 열기</a>
+      <div><p id="task-context" hidden></p><strong id="task-title">내 수업</strong><p id="task-detail"></p><p id="task-status" role="status"></p></div>
+      <div class="task-actions">
+        <a id="task-action" class="cta" href="./pilot.html">내 수업 열기</a>
+        <button id="task-check-in" class="cta" type="button" hidden>출석하기</button>
+      </div>
     </section>
     <section class="member-review" id="member-review" aria-labelledby="member-review-title" hidden>
       <div>
@@ -117,11 +120,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
     <section class="class-discovery" aria-labelledby="class-discovery-title">
       <p class="home-masthead" lang="en">OWN PACE BOXING LAB</p>
-      <h1 id="class-discovery-title">복싱 클래스</h1>
-      <nav aria-label="과정별 수업" class="class-choices">
-        <a href="./classes.html?level=basics"><span>기본기</span><strong>호신복싱</strong><small>자세, 풋워크, 펀치의 기초를 배워요.</small><svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-        <a href="./classes.html?level=intermediate"><span>실전</span><strong>준코너</strong><small>배운 기술을 거리와 타이밍에 맞춰 써봐요.</small><svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-      </nav>
+      <h1 id="class-discovery-title">자기 속도로 배우는 복싱</h1>
     </section>
     <section class="recruitment-section" aria-labelledby="home-recruitment-heading">
       <div class="discovery-heading">
@@ -132,6 +131,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <div data-recruitment-skeleton class="loading-skeleton" aria-hidden="true"></div>
       <ul class="recruitment-list" data-recruitment-list></ul>
     </section>
+      <nav aria-label="과정별 수업" class="class-choices">
+        <a href="./classes.html?level=basics"><span>기본기</span><strong>호신복싱</strong><small>자세, 풋워크, 펀치의 기초를 배워요.</small><svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+        <a href="./classes.html?level=intermediate"><span>실전</span><strong>준코너</strong><small>배운 기술을 거리와 타이밍에 맞춰 써봐요.</small><svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+      </nav>
     <section class="home-letter" aria-labelledby="home-letter-heading">
       <div class="discovery-heading">
         <h2 id="home-letter-heading">복습 레터</h2>
@@ -140,7 +143,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a class="letter-entry home-letter-entry" href="./?page=letter&amp;letter=straight-week-1">
         <span>호신복싱 / 1주차 스트레이트 위크</span>
         <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
-        <p>풋워크부터 백스텝까지, 펀치 뒤에도 균형을 지키는 연습.</p>
+        <p>원투를 거둔 뒤 편하게 한 걸음 물러날 수 있나요? 코치가 수업에서 짚은 균형의 기준과 복습 방법을 담았어요.</p>
         <svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
       </a>
     </section>
@@ -202,6 +205,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <h2 id="operations-queue-title">오늘 수업</h2>
           <p id="operations-queue-note" class="section-note" hidden></p>
           <ul id="operations-sessions" class="operations-sessions"></ul>
+          <section id="operations-deadlines" hidden>
+            <h3>3일 이내 모집 마감</h3>
+            <ul id="operations-deadline-list" class="operations-sessions"></ul>
+          </section>
         </section>
         <section id="waitlist-operations" aria-labelledby="operations-waitlist-link" hidden>
           <p id="waitlist-operations-status" class="section-note" role="status"></p>
@@ -444,7 +451,7 @@ function recruitmentState(row,today) {
   return today > row.closes_on ? '모집 마감' : '모집 중';
 }
 
-function showOperationsQueue(classes, seasons, sessions) {
+function showOperationsQueue(classes, seasons, sessions, listings) {
   const courses = new Map(classes.map(course => [course.id,course]));
   const bySeason = new Map(seasons.map(season => [season.id,season]));
   const now = Date.now();
@@ -471,9 +478,35 @@ function showOperationsQueue(classes, seasons, sessions) {
     action.href = sessionLink(row,true);
     action.setAttribute('aria-label',className + ' ' + sessionDate.format(new Date(row.starts_at)) + ' ' + action.textContent);
     info.append(textNode('h3',className),textNode('p',sessionDate.format(new Date(row.starts_at))),textNode('p',course.organization_name + ' · ' + season.name));
+    if (todayRows.length) {
+      const count = textNode('p','출석 집계 중');
+      count.className = 'operation-attendance';
+      info.append(count);
+      Promise.resolve(db.from('pilot_attendance').select('student_id',{count:'exact',head:true})
+        .eq('session_id',row.id).eq('status','present'))
+        .then(result => { count.textContent = result.error || result.count == null ? '출석 집계 확인 불가' : '출석 ' + result.count + '명'; })
+        .catch(() => { count.textContent = '출석 집계 확인 불가'; });
+    }
     item.append(info,action);
     return item;
   }));
+  const deadlines = [...listings.values()].filter(listing => {
+    const season = bySeason.get(listing.season_id);
+    const course = courses.get(season?.class_id);
+    const days = (Date.parse(listing.closes_on) - Date.parse(today)) / 86400000;
+    return course && !isTestClass(course) && listing.opens_on <= today && days >= 0 && days <= 3;
+  }).sort((a,b) => a.closes_on.localeCompare(b.closes_on));
+  get('operations-deadline-list').replaceChildren(...deadlines.map(listing => {
+    const item = document.createElement('li');
+    const season = bySeason.get(listing.season_id);
+    const course = courses.get(season.class_id);
+    const info = document.createElement('div');
+    info.append(textNode('h3',(programForListing(course)?.name || course.name) + ' · ' + season.name),
+      textNode('p',listing.closes_on === today ? '오늘 마감' : listingDate.format(new Date(listing.closes_on + 'T00:00:00+09:00')) + ' 마감'));
+    item.append(info,programLink('모집 설정',seasonPage(season.id,true),'secondary-action'));
+    return item;
+  }));
+  get('operations-deadlines').hidden = !deadlines.length;
   get('operations-queue').hidden = false;
 }
 
@@ -654,11 +687,18 @@ async function showMemberTask(rows, courses, id) {
   const revision = ++memberTaskRevision;
   get('task-status').textContent = '';
   get('member-home').classList.remove('is-check-in');
+  const checkIn = get('task-check-in');
+  checkIn.hidden = true;
+  checkIn.disabled = false;
+  get('task-action').hidden = false;
   const now = Date.now();
   showRecentReview(rows,courses,now);
   const next = rows.find(row => courses.has(row.season_id) && Date.parse(row.check_in_closes_at) > now);
   const task = get('task-action');
   get('member-home').hidden = false;
+  const context = get('task-context');
+  context.hidden = false;
+  context.textContent = next && koreaDate.format(new Date(next.starts_at)) === koreaDate.format(new Date(now)) ? '오늘의 내 수업' : next ? '다음 내 수업' : '내 수업';
   get('task-title').textContent = next ? courses.get(next.season_id).name : '내 수업';
   get('task-detail').textContent = next ? courses.get(next.season_id).organization_name + ' / ' + sessionDate.format(new Date(next.starts_at)) : '예정된 회차가 없어요.';
   task.href = sessionLink(next);
@@ -671,10 +711,36 @@ async function showMemberTask(rows, courses, id) {
   memberTaskTimer = setTimeout(() => showMemberTask(rows,courses,id),Math.min(2147483647,Math.max(0,boundary - Date.now())));
   get('member-home').classList.toggle('is-check-in',!before);
   if (!before) get('task-status').textContent = '지금 출석할 수 있어요.';
-  task.textContent = before ? '참석 여부 답하기' : '출석하러 가기';
+  task.textContent = before ? '참석 여부 답하기' : '출석 화면 열기';
+  if (!before) {
+    checkIn.hidden = false;
+    task.hidden = true;
+    checkIn.onclick = async () => {
+      if (checkIn.disabled || revision !== memberTaskRevision) return;
+      checkIn.disabled = true;
+      get('task-status').textContent = '출석을 기록하는 중이에요.';
+      try {
+        const {error} = await db.rpc('pilot_check_in',{p_session:next.id});
+        if (error) throw error;
+        if (revision !== memberTaskRevision) return;
+        checkIn.hidden = true;
+        task.hidden = false;
+        task.textContent = '출석 기록 보기';
+        task.focus();
+        get('task-status').textContent = '출석 완료';
+        get('member-home').classList.remove('is-check-in');
+      } catch {
+        if (revision !== memberTaskRevision) return;
+        get('task-status').textContent = '출석을 기록하지 못했어요. 다시 시도해주세요.';
+        task.hidden = false;
+      } finally {
+        if (revision === memberTaskRevision) checkIn.disabled = false;
+      }
+    };
+  }
   try {
     const {data:record,error} = await db.from('pilot_attendance').select('rsvp,status').eq('session_id',next.id).eq('student_id',id).maybeSingle();
-    if (revision !== memberTaskRevision || error || !record) return;
+    if (revision !== memberTaskRevision || checkIn.disabled || (!before && checkIn.hidden) || error || !record) return;
     let status = before ? '' : '지금 출석할 수 있어요.';
     if (before && ['yes','no'].includes(record.rsvp)) {
       status = record.rsvp === 'yes' ? '참석 예정' : '불참 예정';
@@ -682,6 +748,8 @@ async function showMemberTask(rows, courses, id) {
     } else if (record.status === 'present' || record.status === 'absent') {
       status = record.status === 'present' ? '출석 완료' : '결석으로 기록됨';
       task.textContent = '출석 기록 보기';
+      task.hidden = false;
+      checkIn.hidden = true;
       get('member-home').classList.remove('is-check-in');
     }
     get('task-status').textContent = status;
@@ -1141,17 +1209,18 @@ async function showRecruitment(url, key) {
     media.className = 'recruitment-media';
     media.setAttribute('aria-hidden','true');
     media.dataset.track = row.track || 'other';
+    media.hidden = !row.poster_url?.startsWith('https://');
     if (row.poster_url?.startsWith('https://')) {
       const photo = document.createElement('img');
       photo.alt = '';
       photo.loading = 'lazy';
       photo.referrerPolicy = 'no-referrer';
       photo.src = row.poster_url;
-      photo.addEventListener('error',() => photo.remove(),{once:true});
+      photo.addEventListener('error',() => {
+        photo.remove();
+        media.hidden = true;
+      },{once:true});
       media.append(photo);
-    } else if (route !== 'home') {
-      const label = {basics:'호신복싱',intermediate:'준코너'}[row.track];
-      if (label) media.append(textNode('span',label));
     }
     const detail = document.createElement('div');
     detail.className = 'recruitment-card-info';
@@ -1303,7 +1372,7 @@ async function setupRecruitmentEditor(classes) {
   if (!selectedSeasonId) {
     editor.hidden = true;
     showSeasonOverview(classes,seasons.data,saved,sessions.data);
-    if (get('legacy-classes').hidden) showOperationsQueue(classes,seasons.data,sessions.data);
+    if (get('legacy-classes').hidden) showOperationsQueue(classes,seasons.data,sessions.data,saved);
     return;
   }
   const selected = seasons.data.find(row => row.id === selectedSeasonId);
@@ -1503,17 +1572,28 @@ try {
       const seasonCourses = seasons.data.flatMap(row => byClass.has(row.class_id) ? [[row.id, byClass.get(row.class_id)]] : []);
       const coachedCourses = new Map(seasonCourses.filter(([,course]) => course.coach_id === user.id));
       if (route === 'home' && registered) {
+        document.body.dataset.homeRole = 'member';
         const studentCourses = new Map(seasonCourses.filter(([id]) => enrolledSeasons.has(id)));
         await showMemberTask(sessions.data,studentCourses,user.id);
       } else if (route === 'home' && staff) {
+        document.body.dataset.homeRole = 'coach';
         get('member-home').hidden = false;
         const today = koreaDate.format(new Date());
-        const todayRows = sessions.data.filter(row => coachedCourses.has(row.season_id) && koreaDate.format(new Date(row.starts_at)) === today);
+        const todayRows = sessions.data.filter(row => coachedCourses.has(row.season_id) && !isTestClass(coachedCourses.get(row.season_id)) && koreaDate.format(new Date(row.starts_at)) === today);
         const single = todayRows.length === 1 ? todayRows[0] : null;
         get('task-title').textContent = single ? coachedCourses.get(single.season_id).name : '수업 운영';
         get('task-detail').textContent = single ? sessionDate.format(new Date(single.starts_at)) : todayRows.length ? '오늘 담당 수업 ' + todayRows.length + '회' : '다음 담당 수업과 출석을 확인하세요.';
         get('task-action').href = single ? sessionLink(single,true) : './manage.html';
         get('task-action').textContent = single ? '오늘 출석부 열기' : '출석 관리';
+        if (todayRows.length) {
+          Promise.all(todayRows.map(row => db.from('pilot_attendance').select('student_id',{count:'exact',head:true})
+            .eq('session_id',row.id).eq('status','present')))
+            .then(results => {
+              if (results.every(result => !result.error && result.count != null)) {
+                get('task-status').textContent = '오늘 출석 ' + results.reduce((total,result) => total + result.count,0) + '건';
+              }
+            }).catch(() => {});
+        }
       }
     }
   }

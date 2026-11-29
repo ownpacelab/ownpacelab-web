@@ -2,7 +2,7 @@
 
 /* Shared navigation and footer */
 :root{
-  --paper:#faf9f6;--surface:#fff;--surface-warm:#f0eee9;--line:#dedbd4;
+  --paper:#faf9f6;--surface:#fff;--surface-warm:#f0eee9;--line:#e5e2dc;
   --ink:#171717;--muted:#5b5a55;--brand-green:#009f73;--brand-green-hover:#15b98a;
   --brand-green-ink:#005842;--green:var(--brand-green-ink);
   --display-font:"Montserrat","Noto Sans KR",system-ui,sans-serif;
@@ -716,68 +716,53 @@ main .admin-switch input[role=switch]:checked::before{transform:translateX(1.12r
 @keyframes admin-slide{from{transform:translateX(100%)}}
 @media(max-width:34rem){.admin-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-toolbar label:first-child{grid-column:1/-1}}
 
-/* Home */
-body[data-page=home] :is(main,.site-header,.site-footer){width:min(100% - 2.5rem,72rem)}
+/* Public home and account shortcuts */
+body[data-page=home] :is(main,.site-header,.site-footer){width:min(100% - 2.5rem,69rem)}
 body[data-page=home] main{padding-top:0}
-#home-page{--home-rule:#17171726;--home-spacing:clamp(3.25rem,8vw,6rem)}
-#home-page .class-discovery{margin:0 0 var(--home-spacing);padding-top:clamp(1.7rem,6vw,5rem)}
-#home-page .home-masthead{font:800 clamp(.7rem,1.4vw,.87rem)/1.2 var(--display-font);letter-spacing:.17em;color:var(--muted)}
-main #home-page #class-discovery-title{
-  margin:.5rem 0 clamp(1.5rem,4.2vw,3.1rem);font-size:clamp(2.7rem,8vw,6.65rem);line-height:1.03;letter-spacing:-.085em;
-}
-#home-page .class-choices{gap:0 clamp(1.5rem,5vw,4.5rem)}
+#home-page{--home-rule:#e5e2dc;--home-spacing:clamp(2rem,5vw,4rem)}
+#home-page .class-discovery{margin:0 0 clamp(1.5rem,4vw,2.5rem);padding-top:clamp(1.75rem,5vw,3.25rem)}
+#home-page .home-masthead{font:800 .76rem/1.2 var(--display-font);letter-spacing:.15em;color:var(--muted)}
+main #home-page #class-discovery-title{margin:.45rem 0 0;font-size:clamp(2rem,6vw,5rem);line-height:1.12;letter-spacing:-.075em;text-wrap:balance}
+body[data-home-role] #home-page .home-masthead{display:none}
+body[data-home-role] main #home-page #class-discovery-title{font-size:clamp(1.4rem,4vw,2.2rem)}
+#home-page .class-choices{margin-top:var(--home-spacing);gap:0 clamp(1.5rem,5vw,4.5rem)}
 #home-page .class-choices a{
   display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem 1rem;min-height:0;
-  padding:clamp(.9rem,2.4vw,1.5rem) 0;border-top:1px solid var(--home-rule);border-radius:0;background:transparent;
+  padding:clamp(.85rem,2vw,1.3rem) 0;border-top:1px solid var(--home-rule);border-radius:0;background:transparent;
 }
 #home-page .class-choices a:hover{box-shadow:none;color:var(--brand-green-ink);border-color:var(--brand-green)}
 #home-page .class-choices a > :is(span,strong,small){grid-column:1}
 #home-page .class-choices a > span{color:var(--muted);font-weight:750}
-main #home-page .class-choices strong{font-size:clamp(1.35rem,3vw,2rem)}
-#home-page .class-choices small{line-height:1.55}
+main #home-page .class-choices strong{font-size:clamp(1.25rem,3vw,1.7rem)}
 #home-page .home-arrow{transition:transform .22s ease,color .22s ease;color:var(--muted)}
-#home-page .class-choices .home-arrow{grid-area:1/2/span 3/3;align-self:center}
+#home-page :is(.class-choices,.home-letter-entry) .home-arrow{grid-area:1/2/span 3/3;align-self:center}
 #home-page a:is(:hover,:focus-visible) .home-arrow{transform:translate(.18rem,-.18rem);color:var(--brand-green)}
 #home-page :is(#member-home,#member-review){
-  flex-direction:row;align-items:center;gap:.45rem 1rem;margin:0;padding:.45rem 0;
+  flex-direction:row;align-items:center;gap:.5rem 1rem;margin:0;padding:.7rem 0;
   border:0;border-bottom:1px solid var(--home-rule);border-radius:0;background:none;box-shadow:none
 }
-#home-page #member-home > div{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .65rem;min-width:0}
-#home-page :is(#task-title,#member-review-title){font-size:.92rem}
-#home-page :is(#task-detail,#task-status,#member-review-context){font-size:.8rem;overflow-wrap:anywhere}
+#home-page #member-home > div:first-child{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .65rem;min-width:0}
+#home-page #task-context{flex-basis:100%;font-size:.78rem;font-weight:750}
+#home-page .task-actions{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end}
+#home-page :is(#task-title,#member-review-title){font-size:1rem}
+#home-page :is(#task-detail,#task-status,#member-review-context){font-size:.85rem;overflow-wrap:anywhere}
 main #home-page #task-action{padding:0;min-height:2.75rem;background:none;color:var(--brand-green-ink);text-decoration:underline;text-underline-offset:.22em;white-space:normal}
-#home-page .recruitment-section .recruitment-list{
-  grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:auto;
-  gap:clamp(1rem,3.5vw,2.6rem);overflow:visible;scroll-snap-type:none;padding:0;
+:is(#home-page,#public-class-list) .recruitment-section .recruitment-list{
+  display:block;overflow:visible;scroll-snap-type:none;padding:0;border-top:1px solid var(--home-rule);
 }
-#home-page .recruitment-card,#home-page .recruitment-card:hover{
-  height:100%;aspect-ratio:auto;background:none;box-shadow:none;border:0;border-radius:0;overflow:visible
+:is(#home-page,#public-class-list) .recruitment-card,:is(#home-page,#public-class-list) .recruitment-card:hover{
+  display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:1rem;
+  min-height:4.8rem;height:auto;aspect-ratio:auto;padding:.75rem 0;background:none;box-shadow:none;
+  border:0;border-bottom:1px solid var(--home-rule);border-radius:0;overflow:visible
 }
-#home-page .recruitment-card:focus-visible{outline-offset:4px}
-#home-page .recruitment-media{
-  position:relative;inset:auto;aspect-ratio:4/3;background:#f0eee9;
-}
-#home-page .recruitment-media[data-track]{background:#f0eee9}
-#home-page .recruitment-media::before{
-  content:"";position:absolute;width:78%;aspect-ratio:1;top:12%;left:35%;
-  background:repeating-linear-gradient(135deg,transparent 0 13px,#17171724 13px 14px,transparent 14px 24px)
-}
-#home-page .recruitment-media[data-track=basics]::before{left:18%;top:22%}
-#home-page .recruitment-media[data-track=intermediate]::before{left:40%;top:-42%;width:92%}
-#home-page .recruitment-media img{transition:transform .28s ease;object-fit:cover}
-#home-page .recruitment-card:hover img{transform:scale(1.035)}
-#home-page .recruitment-card-info{
-  position:static;display:grid;grid-template-rows:none;gap:.35rem;padding:.95rem 0 .65rem;background:none;color:var(--ink);
-  border-bottom:1px solid var(--home-rule);
-}
-#home-page .recruitment-card-info :is(h3,p){white-space:normal;overflow:visible;color:var(--ink)}
-#home-page .recruitment-card-info p{margin:0;color:var(--muted)}
-#home-page .recruitment-date-tag{
-  justify-self:start;border:1px solid var(--home-rule);padding:.12rem .46rem;
-  font-size:.73rem;letter-spacing:.01em;color:var(--muted);font-weight:750;
-}
-#home-page .recruitment-date-tag.is-urgent{border-color:var(--brand-green);background:#e5f4ee;color:var(--brand-green-ink)}
-#home-page .recruitment-card:hover h3{color:var(--brand-green-ink);text-decoration:underline;text-underline-offset:.22em}
+:is(#home-page,#public-class-list) .recruitment-card:focus-visible{outline-offset:4px}
+:is(#home-page,#public-class-list) .recruitment-media{position:relative;inset:auto;width:clamp(4rem,15vw,8rem);flex:none;aspect-ratio:4/3;background:var(--surface-muted)}
+:is(#home-page,#public-class-list) .recruitment-card-info{position:static;display:grid;grid-template-rows:none;gap:.25rem;padding:0;background:none;color:var(--ink);margin-right:auto}
+:is(#home-page,#public-class-list) .recruitment-card-info :is(h3,p){white-space:normal;overflow:visible;color:var(--ink)}
+:is(#home-page,#public-class-list) .recruitment-card-info p{margin:0;color:var(--muted)}
+:is(#home-page,#public-class-list) .recruitment-date-tag{justify-self:start;font-size:.75rem;color:var(--muted);font-weight:750}
+:is(#home-page,#public-class-list) .recruitment-date-tag.is-urgent{color:var(--brand-green-ink)}
+:is(#home-page,#public-class-list) .recruitment-card:hover h3{color:var(--brand-green-ink);text-decoration:underline;text-underline-offset:.22em}
 #home-page .home-letter{margin-top:var(--home-spacing)}
 main #home-page .home-letter-entry,main #home-page .home-letter-entry:hover{
   display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem 1rem;padding:clamp(1rem,3vw,1.8rem) 0;
@@ -785,16 +770,42 @@ main #home-page .home-letter-entry,main #home-page .home-letter-entry:hover{
 }
 #home-page .home-letter-entry > :is(span,h3,p){grid-column:1}
 #home-page .home-letter-entry > span{color:var(--muted);font-weight:750}
-main #home-page .home-letter-entry h3{font-size:clamp(1.16rem,3vw,1.85rem);text-wrap:balance}
-#home-page .home-letter-entry .home-arrow{grid-area:1/2/span 3/3;align-self:center}
+main #home-page .home-letter-entry h3{font-size:clamp(1.16rem,3vw,1.85rem)}
 main #home-page .empty-state{padding:.8rem 0;border:0;border-block:1px solid var(--home-rule);background:none;border-radius:0}
-@media(max-width:40rem){
-  body[data-page=home] :is(main,.site-header,.site-footer){width:calc(100% - 2rem)}
-  #home-page .class-choices,#home-page .recruitment-section .recruitment-list{grid-template-columns:minmax(0,1fr)}
-  #home-page .class-choices{border-bottom:1px solid var(--home-rule)}
-  #home-page #task-action{max-width:40%;text-align:right}
-}
-
 body[data-page=home] .site-header .brand b{color:inherit}
 body[data-page=home] .site-header .desktop-navigation a[aria-current=page],
 body[data-page=home] .mobile-nav a[aria-current=page]{background:var(--surface-warm);color:var(--ink)}
+@media(max-width:40rem){
+  body[data-page=home] :is(main,.site-header,.site-footer){width:calc(100% - 2rem)}
+  #home-page .class-choices{grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--home-rule)}
+  #home-page .task-actions{max-width:42%}
+  #home-page #task-action{text-align:right}
+}
+
+/* Operations list density */
+#manage-page{padding-top:clamp(1rem,3vw,1.8rem)}
+#manage-page #operations-queue{margin-block:.9rem 1.6rem}
+#manage-page .operations-sessions{gap:0}
+#manage-page .operations-sessions li,#manage-page .season-overview .managed-class-card{
+  padding:.65rem 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none
+}
+#manage-page .operations-sessions li > div{min-width:0}
+#manage-page .operations-sessions li :is(h3,p){display:inline;overflow-wrap:anywhere;margin-right:.6rem}
+#manage-page .operations-sessions .operation-attendance{font-weight:750;color:var(--brand-green-ink)}
+#manage-page #operations-deadlines{margin-top:1.25rem}
+#manage-page #operations-deadlines h3{font-size:.95rem}
+#manage-page #season-overview{grid-template-columns:1fr;gap:0}
+#manage-page .season-overview .managed-class-card:hover{color:var(--green);border-color:var(--brand-green)}
+#manage-page .managed-season-chip{background:none;padding:0;margin:0}
+#manage-page .waitlist-table-scroll{border-radius:0}
+main #coach-panel .roster-counts{border-block:1px solid var(--line);border-radius:0;background:none}
+main #class-form > .form-group{border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+
+main :is(.class-catalog a,.program-group-list li,#letters-page .letter-entry){
+  padding:.85rem 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none;
+}
+main :is(.class-catalog a,#letters-page .letter-entry):hover{background:none;color:var(--green);border-color:var(--brand-green)}
+main :is(.class-catalog,.program-group-list){border-bottom:1px solid var(--line)}
+main :is(.public-class-guide,.public-class-enrollment){padding:1rem 0 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
+#public-class-list .recruitment-card-action .recruitment-date-tag{background:none;color:var(--muted);padding:0}
+#public-class-list .recruitment-card-action span{color:var(--green);padding-left:.6rem}
