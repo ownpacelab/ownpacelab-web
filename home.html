@@ -830,7 +830,6 @@ try {
       const coachedCourses = new Map(seasonCourses.filter(([,course]) => course.coach_id === user.id));
       if (staff && route === 'manage' && !managingClasses) {
         location.replace('./pilot.html?view=coach');
-        return;
       }
       if (route === 'home' && registered) {
         const studentCourses = new Map(seasonCourses.filter(([id]) => enrolledSeasons.has(id)));
