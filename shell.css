@@ -1977,3 +1977,5 @@ main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
 #account-page .profile-form #profile-status:empty{display:none}
 .profile-avatar img,.site-header .profile-initial img,#classes-page .cls-coach-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .site-header .profile-initial{overflow:hidden}
+main #home-page .home-class-card.is-waiting{background:transparent!important;border-style:dashed!important}
+main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(--color-accent);font-weight:700}

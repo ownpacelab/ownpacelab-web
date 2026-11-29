@@ -1975,6 +1975,9 @@ async function showRecruitment(url, key) {
     reading.href = './letters.html?level=' + (level === 'intermediate' ? level : 'basics');
     status.append(' ',reading);
   }
+  // Home: groups of the same class at the same place (only the time differs) share one card.
+  const homeGroups = new Map(route === 'home' ? classCards(data).map(card => [card.rows[0],card.rows]) : []);
+  if (route === 'home') data = [...homeGroups.keys()];
   const badge = page.querySelector('[data-recruitment-count]');
   const total = data.length;
   badge.textContent = total;
@@ -2030,7 +2033,12 @@ async function showRecruitment(url, key) {
       const [name, group] = row.title.split(' / ');
       heading.textContent = name;
       const facts = groupFacts(row);
-      const line = textNode('p',[group ? facts.schedule || group : facts.schedule, row.venue].filter(Boolean).join(' · '));
+      const siblings = homeGroups.get(row) || [row];
+      const when = siblings.length > 1
+        ? siblings.map(shortTime).join(', ') + ' 중 선택'
+        : (group ? facts.schedule || group : facts.schedule);
+      if (siblings.length > 1) link.setAttribute('aria-label',name + ' 수업 상세 보기, 시간 ' + siblings.length + '개 중 선택');
+      const line = textNode('p',[when, row.venue].filter(Boolean).join(' · '));
       line.className = 'home-class-line';
       const factLine = document.createElement('p');
       factLine.className = 'home-class-facts';
@@ -2044,6 +2052,28 @@ async function showRecruitment(url, key) {
     link.append(media,detail);
     item.append(link);
     list.append(item);
+  }
+  if (route === 'home') {
+    // Own classes with no open group still show, quietly, so visitors can ask to be told when one opens.
+    const open = new Set(data.map(programForListing));
+    for (const parent of programs.filter(item => item.kind === 'own' && !open.has(item))) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.className = 'recruitment-card home-class-card is-waiting';
+      link.href = classPage(parent) + (parent.waitlist ? '#waitlist' : '');
+      const detail = document.createElement('div');
+      detail.className = 'recruitment-card-info';
+      const tag = textNode('span','다음 그룹 준비 중');
+      tag.className = 'recruitment-date-tag';
+      const line = textNode('p',parent.short || '');
+      line.className = 'home-class-line';
+      const cta = textNode('p',parent.waitlist ? '오픈 알림 받기 →' : '자세히 보기 →');
+      cta.className = 'home-class-facts home-class-waitlist';
+      detail.append(tag,textNode('h3',parent.name),line,cta);
+      link.append(detail);
+      item.append(link);
+      list.append(item);
+    }
   }
 }
 
