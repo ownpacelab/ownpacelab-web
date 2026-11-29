@@ -7,7 +7,7 @@
 <title>오운랩 | OWN PACE LAB</title>
 <meta name="description" content="오운랩 복싱 클래스와 수업에서 배운 움직임을 다시 연습하는 복습 레터를 만나보세요.">
 <style>
-:root{--paper:#faf9f6;--ink:#171717;--green:#006248;--line:#E5E2DC;--muted:#666666}
+:root{--paper:#faf9f6;--ink:#171717;--green:#1B4332;--line:#E5E2DC;--muted:#666666}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all}
 header,main,footer{margin-inline:auto}
@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=mockup-1">
+<link rel="stylesheet" href="./shell.css?v=ds-2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -119,64 +119,68 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       </div>
       <a id="member-review-link" class="ui-button ui-secondary">레터 열기</a>
     </section>
-    <section class="class-discovery reference-hero" aria-labelledby="class-discovery-title">
+    <section class="class-discovery reference-hero home-hero" aria-labelledby="class-discovery-title">
       <div class="reference-hero-copy">
-        <p class="home-masthead" lang="en">OWN PACE BOXING LAB</p>
-        <h1 id="class-discovery-title">자기 속도로<br>배우는 복싱</h1>
-        <p class="hero-description">복싱을 배우고, 즐기고, 오래 이어갑니다. 수업에서 짚은 포인트는 복습 레터로 이어 받아요.</p>
+        <div class="home-dateline">
+          <p class="home-masthead ui-eyebrow" lang="en">BOXING AT YOUR OWN PACE</p>
+        </div>
+        <h1 id="class-discovery-title">내 페이스대로 쌓아가는,<br>나를 지키는 <span class="hero-accent">자신감</span></h1>
+        <p class="hero-description">처음이어도 괜찮아요. 내 속도로 배우고, 수업이 끝나도 혼자 또 함께 이어갈 수 있게.</p>
         <div class="reference-hero-actions">
           <a class="ui-button ui-primary hero-action" href="./classes.html">수업 일정 보기 <span aria-hidden="true">→</span></a>
-          <a class="ui-button ui-secondary" href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a>
+          <a class="ui-button ui-outline" href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a>
         </div>
       </div>
-      <a class="reference-round ui-panel" href="./?page=timer" aria-label="복습 라운드 타이머 열기">
-        <span class="reference-round-ring" aria-hidden="true"><span lang="en">ROUND 1 / 3</span><strong>3:00</strong><span>다음은 휴식 1:00</span></span>
-        <span class="reference-round-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        <span class="reference-round-link">복습 타이머 열기 <span aria-hidden="true">→</span></span>
-      </a>
+      <figure class="home-hero-figure">
+        <a class="reference-round" href="./?page=timer" aria-label="3분 라운드 타이머 열기">
+          <span class="reference-round-ring" aria-hidden="true" data-round-preview><span lang="en" data-round-label>ROUND 1 / 3</span><strong data-round-clock>3:00</strong><span data-round-next>다음은 휴식 1:00</span></span>
+          <span class="reference-round-steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </a>
+        <figcaption>3분 3라운드. 수업이 끝난 뒤에도 같은 리듬으로. <a href="./?page=timer">라운드 타이머 열기 <span aria-hidden="true">→</span></a></figcaption>
+      </figure>
     </section>
-    <section class="recruitment-section" aria-labelledby="home-recruitment-heading">
-      <div class="discovery-heading">
-        <h2 id="home-recruitment-heading">모집 중인 수업 <span class="recruitment-count" data-recruitment-count hidden></span></h2>
-        <a id="more-recruitment" class="ui-button ui-secondary" href="./classes.html">클래스 전체 보기</a>
+    <section class="recruitment-section home-section" aria-labelledby="home-recruitment-heading">
+      <div class="discovery-heading ui-section-heading">
+        <div>
+          <h2 id="home-recruitment-heading">지금 모집 중인 수업 <span class="recruitment-count" data-recruitment-count hidden></span></h2>
+        </div>
+        <div class="home-carousel-controls" data-carousel-controls hidden>
+          <button type="button" class="home-carousel-button" data-carousel-prev aria-label="이전 수업">←</button>
+          <button type="button" class="home-carousel-button" data-carousel-next aria-label="다음 수업">→</button>
+        </div>
       </div>
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
-      <div data-recruitment-skeleton class="loading-skeleton" aria-hidden="true"></div>
-      <ul class="recruitment-list ui-grid" data-recruitment-list></ul>
+      <div data-recruitment-skeleton class="loading-skeleton ui-skeleton-grid" aria-hidden="true"><span class="ui-skeleton"></span><span class="ui-skeleton"></span></div>
+      <ul class="recruitment-list ui-grid home-carousel" data-recruitment-list></ul>
+      <a id="more-recruitment" class="ui-text-link" href="./classes.html">클래스 전체 보기 <span aria-hidden="true">→</span></a>
     </section>
-    <section class="reference-levels" aria-labelledby="reference-levels-heading">
-      <h2 id="reference-levels-heading">나에게 맞는 단계</h2>
-      <nav aria-label="과정별 수업" class="class-choices">
-        <a href="./classes.html?level=basics"><span>기본기</span><strong>호신복싱</strong><small>자세, 풋워크, 펀치의 기초를 배워요.</small><svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
-        <a href="./classes.html?level=intermediate"><span>실전</span><strong>준코너</strong><small>배운 기술을 거리와 타이밍에 맞춰 써봐요.</small><svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+    <section class="home-letter home-letter-hook" aria-labelledby="home-letter-heading">
+      <p class="home-hook-label">1주차 복습 레터에서</p>
+      <h2 id="home-letter-heading" class="home-hook-quote">처음에는 잠깐 멈춰도 좋아요.</h2>
+      <p class="home-hook-context">원투, 백스텝, 다시 원투. 복싱을 처음 배운 주에 코치가 보낸 복습 레터의 한 문장이에요.</p>
+      <div class="home-hook-actions">
+        <a class="ui-button ui-primary" href="./?page=letter&amp;letter=straight-week-1">레터 읽어보기 <span aria-hidden="true">→</span></a>
+      </div>
+          </section>
+    <section class="reference-levels home-section" aria-labelledby="reference-levels-heading">
+      <div class="ui-section-heading">
+        <div>
+          <h2 id="reference-levels-heading">나에게 맞는 단계</h2>
+        </div>
+      </div>
+      <nav aria-label="과정별 수업" class="class-choices level-cards">
+        <a class="level-card" href="./classes.html?level=basics"><strong>기본기 <em>호신복싱</em></strong><small>복싱이 처음이라면 여기서 시작해요.</small><span class="level-card-link">수업 보기 <span aria-hidden="true">→</span></span></a>
+        <a class="level-card" href="./classes.html?level=intermediate"><strong>실전 <em>준코너</em></strong><small>기본기를 거리와 타이밍에 맞춰 써봐요.</small><span class="level-card-link">수업 보기 <span aria-hidden="true">→</span></span></a>
       </nav>
     </section>
-    <section class="home-letter reference-review" aria-labelledby="home-letter-heading">
-      <div class="reference-review-copy">
-        <p class="reference-review-label">복습 레터</p>
-        <h2 id="home-letter-heading">수업이 끝나도,<br>연습은 이어져요</h2>
-        <ol class="reference-review-steps">
-          <li><strong>수업</strong><span>자세와 움직임을 코치와 함께 익혀요.</span></li>
-          <li><strong>복습 레터</strong><span>수업에서 짚은 기준을 글로 다시 읽어요.</span></li>
-          <li><strong>바로 연습</strong><span>라운드 타이머로 내 페이스에 맞춰 반복해요.</span></li>
-        </ol>
+    <section class="reference-waitlist home-section" aria-labelledby="reference-waitlist-heading">
+      <div class="reference-waitlist-body">
+        <div>
+          <h2 id="reference-waitlist-heading">원하는 시간이 없나요?</h2>
+          <p>희망 시간을 남기면 새 그룹을 열 때 먼저 알려드려요.</p>
+        </div>
+        <a class="ui-button ui-primary" href="./classes.html?class=self-defense">오픈 대기 신청 <span aria-hidden="true">→</span></a>
       </div>
-      <div class="reference-review-feature">
-        <a class="letter-entry home-letter-entry" href="./?page=letter&amp;letter=straight-week-1">
-          <span>호신복싱 / 1주차 스트레이트 위크</span>
-          <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
-          <p>원투를 거둔 뒤 편하게 한 걸음 물러날 수 있나요? 코치가 수업에서 짚은 균형의 기준과 복습 방법을 담았어요.</p>
-          <span class="reference-read-more">레터 읽기 <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="ui-button ui-secondary" href="./letters.html?level=basics">레터 전체 보기</a>
-      </div>
-    </section>
-    <section class="reference-waitlist ui-panel" aria-labelledby="reference-waitlist-heading">
-      <div>
-        <h2 id="reference-waitlist-heading">원하는 시간이 없나요?</h2>
-        <p>희망 지역과 시간대를 남기면 새 그룹을 준비할 때 참고해요.</p>
-      </div>
-      <a class="ui-button ui-primary" href="./classes.html?class=self-defense">호신복싱 오픈 대기 <span aria-hidden="true">→</span></a>
     </section>
   </div>
   <div id="classes-page" class="page" hidden>
@@ -202,25 +206,33 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
   </div>
   <div id="letters-page" class="page" hidden>
-    <h1>복습 레터</h1>
+    <div class="letters-masthead">
+      <h1>복습 레터</h1>
+      <p class="letters-dek">수업이 끝나면 잊히기 쉬운 감각이 있어요. 코치가 그날 짚은 기준을 글로 다시 보내드려요. 읽고, 3분 타이머로 바로 연습하면 다음 수업에서 몸이 먼저 기억해요.</p>
+    </div>
     <nav class="letter-levels" aria-label="복습 레터 단계">
       <a id="basics-level" href="./letters.html?level=basics">기본기</a>
       <a id="intermediate-level" href="./letters.html?level=intermediate">실전</a>
     </nav>
     <section id="basics-letters" class="letter-level" aria-labelledby="basics-level">
-      <div class="ui-grid">
-      <a class="letter-entry ui-editorial" href="./?page=letter&amp;letter=straight-week-1">
-        <div class="ui-cover letter-cover" aria-hidden="true"><strong>STRAIGHT<br>WEEK</strong><span>호신복싱 · 1주차</span></div>
-        <span>1주차 스트레이트 위크</span>
-        <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
-        <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
-      </a>
-      </div>
-      <a class="related-class-link ui-button ui-secondary" href="./classes.html?class=self-defense">호신복싱 수업 보기</a>
+      <ol class="letter-index">
+        <li>
+          <a class="letter-entry letter-issue" href="./?page=letter&amp;letter=straight-week-1">
+            <span class="letter-issue-body">
+              <span class="letter-issue-meta">호신복싱 1주차</span>
+              <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
+              <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
+              <span class="letter-issue-read">오운랩 코치 · 3분 분량</span>
+            </span>
+          </a>
+        </li>
+      </ol>
+      <p class="letters-next">레터로 감을 잡았다면, 다음은 코치 앞에서 직접 해볼 차례예요.</p>
+      <a class="ui-button ui-primary letters-class-cta" href="./classes.html?class=self-defense">호신복싱 수업 보기</a>
     </section>
     <section id="intermediate-letters" class="letter-level" aria-labelledby="intermediate-level" hidden>
-      <p class="empty-state">아직 공개된 실전 레터가 없어요.</p>
-      <a class="related-class-link ui-button ui-secondary" href="./classes.html?class=juns-corner">준코너 수업 보기</a>
+      <p class="empty-state">아직 공개된 실전 레터가 없어요. 준코너 수업에서 다룬 내용이 이곳에 실려요.</p>
+      <a class="ui-button ui-primary letters-class-cta" href="./classes.html?class=juns-corner">준코너 수업 보기</a>
     </section>
   </div>
   <div id="account-page" class="page" hidden>
@@ -243,6 +255,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <a id="operations-waitlist-link" href="./manage.html?tab=waitlist" hidden>오픈 대기</a>
       </nav>
       <div id="operations-classes" hidden>
+        <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
+          <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
+          <ol id="site-stats-funnel" class="site-stats-funnel"></ol>
+          <p id="site-stats-sources" class="section-note"></p>
+        </section>
         <section id="operations-queue" aria-labelledby="operations-queue-title" hidden>
           <h2 id="operations-queue-title">오늘 수업</h2>
           <p id="operations-queue-note" class="section-note" hidden></p>
@@ -346,7 +363,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label class="evergreen-option admin-switch"><input type="checkbox" role="switch" name="evergreen"> 상시 모집</label>
         <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">실전 / 준코너</option></select></label>
         <label>수강 대상 <input name="audience" maxlength="100" placeholder="예: 복싱을 처음 배우는 분"></label>
+        <div class="schedule-fields">
+          <label>수강료 (원)<input type="number" name="fee_krw" min="0" max="10000000" step="1" inputmode="numeric" placeholder="예: 160000"></label>
+          <label>정원 (명)<input type="number" name="capacity" min="1" max="1000" step="1" inputmode="numeric" placeholder="예: 8"></label>
+        </div>
         <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
+        <label>홈 카드 사진<input type="file" name="recruitment_poster_file" accept="image/jpeg,image/png,image/webp"><small>홈의 클래스 카드에 크게 보여요. JPG, PNG, WebP · 최대 5MB. 비워두면 클래스 대표 이미지를 써요.</small></label>
         <label>포스터·사진 주소 <input type="url" name="poster_url" maxlength="1000" placeholder="https://로 시작하는 이미지 링크"></label>
         <label>신청 페이지 주소<input type="url" name="url" required maxlength="1000" placeholder="https://"></label>
         <p class="section-note">한국 시간 기준으로 시작일부터 마감일까지 공개돼요. 센터나 오운랩 신청 페이지 주소를 넣어주세요.</p>
@@ -404,6 +426,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label class="evergreen-option admin-switch"><input type="checkbox" role="switch" name="evergreen"> 상시 모집</label>
             <label>과정<select name="track"><option value="other">기타</option><option value="basics">기본기 / 호신복싱</option><option value="intermediate">실전 / 준코너</option></select></label>
         <label>수강 대상 <input name="audience" maxlength="100" placeholder="예: 복싱을 처음 배우는 분"></label>
+        <div class="schedule-fields">
+          <label>수강료 (원)<input type="number" name="fee_krw" min="0" max="10000000" step="1" inputmode="numeric" placeholder="예: 160000"></label>
+          <label>정원 (명)<input type="number" name="capacity" min="1" max="1000" step="1" inputmode="numeric" placeholder="예: 8"></label>
+        </div>
         <label>신청처 이름 <input name="application_label" maxlength="60" placeholder="예: 언남문화체육센터"></label>
             <label>포스터·사진 주소 <input type="url" name="poster_url" maxlength="1000" placeholder="https://로 시작하는 이미지 링크"></label>
         <label>신청 페이지 주소<input type="url" name="url" maxlength="1000" placeholder="https://" disabled></label>
@@ -438,6 +464,47 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <a id="mobile-my-classes" href="./pilot.html" data-nav="pilot" hidden><span class="shortcut-icon shortcut-check" aria-hidden="true"></span><span>내 수업</span></a>
   </nav>
 </footer>
+<script>
+// Anonymous funnel events for the operations dashboard. No personal data, no cookies.
+// Writes to site_events in Supabase; any failure is ignored so pages never depend on it.
+(() => {
+  if (['localhost','127.0.0.1'].includes(location.hostname)) { window.ownpaceTrack = () => {}; return; }
+  const endpoint = 'https://eaizxggeubggjzqidmcj.supabase.co/rest/v1/site_events';
+  const key = 'sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm';
+  const keep = (name, make) => {
+    try {
+      let value = sessionStorage.getItem(name);
+      if (value === null) { value = make(); sessionStorage.setItem(name, value); }
+      return value;
+    } catch { return make(); }
+  };
+  const query = new URLSearchParams(location.search);
+  const session = keep('ownpace-session', () => (crypto.randomUUID ? crypto.randomUUID() : ''));
+  const origin = JSON.parse(keep('ownpace-origin', () => {
+    let referrer = '';
+    try { const from = document.referrer && new URL(document.referrer); if (from && from.host !== location.host) referrer = from.host; } catch {}
+    return JSON.stringify({utm_source:query.get('utm_source') || '',utm_medium:query.get('utm_medium') || '',utm_campaign:query.get('utm_campaign') || '',referrer_host:referrer});
+  }));
+  const cut = (value, size) => value ? String(value).slice(0, size) : null;
+  window.ownpaceTrack = (event, target, page) => {
+    const row = {
+      event, page:cut(page || document.body.dataset.page || location.pathname.split('/').pop() || 'index', 40), target:cut(target, 120),
+      session_id:session || null, utm_source:cut(origin.utm_source, 60), utm_medium:cut(origin.utm_medium, 60),
+      utm_campaign:cut(origin.utm_campaign, 80), referrer_host:cut(origin.referrer_host, 120)
+    };
+    try {
+      fetch(endpoint, {method:'POST', keepalive:true, headers:{apikey:key, 'Content-Type':'application/json', Prefer:'return=minimal'}, body:JSON.stringify(row)}).catch(() => {});
+    } catch {}
+  };
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a,button');
+    if (!link) return;
+    if (link.matches('a.recruitment-card')) window.ownpaceTrack('class_card_click', link.search || link.getAttribute('href'));
+    else if (link.closest('.public-class-actions') && link.classList.contains('cta')) window.ownpaceTrack('apply_click', new URLSearchParams(location.search).get('listing'));
+    else if (link.matches('a[href*="pf.kakao.com"]')) window.ownpaceTrack('kakao_click');
+  }, {capture:true});
+})();
+</script>
 <script src="../kakao/supabase.js"></script>
 <script>
 (async () => {
@@ -1100,6 +1167,7 @@ async function setupWaitlist(user) {
         {onConflict:'member_id,program'});
       if (saveError) throw saveError;
       status.textContent = '대기 신청을 저장했어요.';
+      window.ownpaceTrack?.('waitlist_submit', program?.id);
     } catch {
       status.textContent = '저장하지 못했어요. 다시 시도해주세요.';
     } finally {
@@ -1214,7 +1282,7 @@ async function showRecruitment(url, key) {
   const today = koreaDate.format(new Date());
   const endpoint = new URL('/rest/v1/pilot_recruitment', url);
   const query = endpoint.searchParams;
-  query.set('select','season_id,title,venue,first_session,closes_on,application_url,track,audience,application_label,weekly_days,poster_url,class_description');
+  query.set('select','season_id,title,venue,first_session,closes_on,application_url,track,audience,application_label,weekly_days,poster_url,class_description,fee_krw,capacity');
   query.set('opens_on','lte.' + today);
   query.set('or','(closes_on.is.null,closes_on.gte.' + today + ')');
   query.set('order','closes_on.asc,season_id.asc');
@@ -1259,7 +1327,7 @@ async function showRecruitment(url, key) {
   badge.textContent = total;
   badge.setAttribute('aria-label','모집 ' + total + '건');
   badge.hidden = !total;
-  for (const row of route === 'home' ? data.slice(0,3) : data) {
+  for (const row of route === 'home' ? data.slice(0,8) : data) {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.className = 'recruitment-card';
@@ -1301,7 +1369,26 @@ async function showRecruitment(url, key) {
       if (daysLeft === 0) deadline.textContent = '오늘 마감';
       else if (daysLeft > 0 && daysLeft <= 3) deadline.textContent = '마감 임박 · ' + deadline.textContent;
       deadline.classList.toggle('is-urgent',daysLeft >= 0 && daysLeft <= 3);
-      detail.append(deadline,heading,textNode('p',[row.venue,'첫 수업 ' + sessionDate.format(first)].filter(Boolean).join(' · ')));
+      deadline.classList.add('ui-badge');
+      link.classList.add('home-class-card');
+      item.classList.toggle('has-photo',Boolean(row.poster_url?.startsWith('https://')));
+      const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',weekday:'short'}).formatToParts(first).map(part => [part.type,part.value]));
+      const validDate = !Number.isNaN(first.getTime());
+      const trackLabel = {basics:'기본기 · 호신복싱',intermediate:'실전 · 준코너'}[row.track] || '오운랩 클래스';
+      const facts = [
+        validDate ? parts.month + '.' + parts.day + ' (' + weekdayNames[['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(parts.weekday)] + ') 첫 수업' : '',
+        Number.isFinite(row.capacity) ? '정원 ' + row.capacity + '명' : '',
+        Number.isFinite(row.fee_krw) ? (row.fee_krw === 0 ? '무료' : row.fee_krw.toLocaleString('ko-KR') + '원') : ''
+      ].filter(Boolean).join(' · ');
+      const kicker = textNode('span',trackLabel);
+      kicker.className = 'home-class-kicker';
+      const line = textNode('p',row.audience || row.venue || '');
+      line.className = 'home-class-line';
+      const factLine = textNode('p',facts);
+      factLine.className = 'home-class-facts';
+      const cta = textNode('span','자세히 보기 →');
+      cta.className = 'home-class-cta';
+      detail.append(deadline,kicker,heading,line,factLine,cta);
     } else {
       action.append(deadline,textNode('span','상세 ›'));
       detail.append(heading,textNode('p',row.venue),textNode('p',schedule),action);
@@ -1310,6 +1397,23 @@ async function showRecruitment(url, key) {
     item.append(link);
     list.append(item);
   }
+}
+
+async function showSiteStats() {
+  const [summary, sources] = await Promise.all([db.rpc('site_event_summary',{p_days:7}), db.rpc('site_event_sources',{p_days:7})]);
+  if (summary.error) return;
+  const byEvent = Object.fromEntries(summary.data.map(row => [row.event,row]));
+  const steps = [['방문','page_view'],['클래스 카드 클릭','class_card_click'],['신청 버튼 클릭','apply_click'],['오픈 대기 신청','waitlist_submit'],['레터 열람','letter_view'],['타이머 시작','timer_start'],['카톡 문의','kakao_click']];
+  get('site-stats-funnel').replaceChildren(...steps.map(([label,key]) => {
+    const item = document.createElement('li');
+    item.append(textNode('strong',String(byEvent[key]?.sessions ?? 0)),textNode('span',label));
+    return item;
+  }));
+  const sourceRows = sources.error ? [] : sources.data;
+  get('site-stats-sources').textContent = sourceRows.length
+    ? '유입: ' + sourceRows.map(row => row.source + ' ' + row.sessions + '명' + (row.applies ? ' (신청 클릭 ' + row.applies + ')' : '')).join(' · ')
+    : '아직 기록된 방문이 없어요.';
+  get('site-stats').hidden = false;
 }
 
 async function uploadPoster(file) {
@@ -1385,7 +1489,7 @@ async function setupRecruitmentEditor(classes) {
   const editor = get('recruitment-editor');
   const form = get('recruitment-form');
   const status = get('recruitment-result');
-  const {opens, closes, evergreen, url, track, audience, application_label, poster_url} = Object.fromEntries(Array.from(form.elements).filter(field => field.name).map(field => [field.name,field]));
+  const {opens, closes, evergreen, url, track, audience, application_label, poster_url, fee_krw, capacity} = Object.fromEntries(Array.from(form.elements).filter(field => field.name).map(field => [field.name,field]));
   editor.hidden = false;
   form.hidden = true;
   status.textContent = '그룹 정보를 불러오는 중이에요.';
@@ -1434,6 +1538,7 @@ async function setupRecruitmentEditor(classes) {
     editor.hidden = true;
     showSeasonOverview(classes,seasons.data,saved,sessions.data);
     if (get('legacy-classes').hidden) showOperationsQueue(classes,seasons.data,sessions.data,saved);
+    showSiteStats().catch(() => {});
     return;
   }
   const selected = seasons.data.find(row => row.id === selectedSeasonId);
@@ -1463,8 +1568,10 @@ async function setupRecruitmentEditor(classes) {
     url.value = listing?.application_url || '';
     track.value = listing?.track || 'other';
     audience.value = listing?.audience || '';
+    fee_krw.value = listing?.fee_krw ?? '';
+    capacity.value = listing?.capacity ?? '';
     application_label.value = listing?.application_label || '';
-    poster_url.value = listing?.poster_url || '';
+    poster_url.value = listing?.poster_url || course.default_poster_url || '';
     status.textContent = '';
     showSavedState(listing);
   }
@@ -1495,10 +1602,17 @@ async function setupRecruitmentEditor(classes) {
     }
     const button = form.querySelector('button');
     if (button.disabled) return;
-    const listing = {...selectedListing, opens_on:opens.value, closes_on:evergreen.checked ? null : closes.value, application_url:url.value,track:track.value,audience:audience.value.trim() || null,application_label:application_label.value.trim() || null,poster_url:poster_url.value.trim() || null};
+    const photo = form.elements.namedItem('recruitment_poster_file');
+    const listing = {...selectedListing, opens_on:opens.value, closes_on:evergreen.checked ? null : closes.value, application_url:url.value,track:track.value,audience:audience.value.trim() || null,application_label:application_label.value.trim() || null,poster_url:poster_url.value.trim() || null,fee_krw:fee_krw.value === '' ? null : Number(fee_krw.value),capacity:capacity.value === '' ? null : Number(capacity.value)};
     button.disabled = true;
     try {
-      const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url,track,audience,application_label,poster_url').single();
+      if (photo?.files?.[0]) {
+        status.textContent = '사진을 올리는 중이에요.';
+        listing.poster_url = await uploadPoster(photo.files[0]);
+        poster_url.value = listing.poster_url;
+        photo.value = '';
+      }
+      const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url,track,audience,application_label,poster_url,fee_krw,capacity').single();
       if (error) throw error;
       saved.set(data.season_id,data);
       showSavedState(data);
@@ -1506,8 +1620,8 @@ async function setupRecruitmentEditor(classes) {
       const link = textNode('a','신청 가능한 클래스 보기');
       link.href = './classes.html';
       status.append(link);
-    } catch {
-      status.textContent = '저장하지 못했어요. 강사 권한과 입력값을 확인해주세요.';
+    } catch (error) {
+      status.textContent = error instanceof Error && error.message.includes('이미지') ? error.message : '저장하지 못했어요. 강사 권한과 입력값을 확인해주세요.';
     } finally {
       button.disabled = false;
     }
@@ -1794,7 +1908,8 @@ try {
             season_id:data, title:continuingClass.name + ' / ' + fields.get('season').trim(),
             venue:continuingClass.organization_name, first_session:starts.toISOString(),
             opens_on:opensOn, closes_on:closesOn || null, application_url:applicationUrl,
-            track:fields.get('track'), audience:fields.get('audience')?.trim() || null, application_label:fields.get('application_label')?.trim() || null, poster_url:fields.get('poster_url')?.trim() || null
+            track:fields.get('track'), audience:fields.get('audience')?.trim() || null, application_label:fields.get('application_label')?.trim() || null, poster_url:fields.get('poster_url')?.trim() || continuingClass.default_poster_url || null,
+            fee_krw:fields.get('fee_krw') ? Number(fields.get('fee_krw')) : null, capacity:fields.get('capacity') ? Number(fields.get('capacity')) : null
           },{onConflict:'season_id'});
           if (listing.error) throw listing.error;
           result.textContent = '새 그룹과 모집 설정을 저장했어요.';
@@ -1823,6 +1938,71 @@ try {
   notice.textContent = '계정 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
 }
 })().catch(error => console.error('Unable to initialize the Own Pace LAB page', error));
+</script>
+<script>
+window.ownpaceTrack?.('page_view', new URLSearchParams(location.search).get('listing') || new URLSearchParams(location.search).get('class') || new URLSearchParams(location.search).get('level'));
+</script>
+<script>
+// Home class carousel: hand-scrolled, no autoplay. Buttons show only when the row overflows.
+(() => {
+  const list = document.querySelector('#home-page .home-carousel');
+  const controls = document.querySelector('#home-page [data-carousel-controls]');
+  if (!list || !controls) return;
+  const prev = controls.querySelector('[data-carousel-prev]');
+  const next = controls.querySelector('[data-carousel-next]');
+  const update = () => {
+    const overflow = list.scrollWidth - list.clientWidth > 4;
+    controls.hidden = !overflow;
+    prev.disabled = list.scrollLeft <= 4;
+    next.disabled = list.scrollLeft >= list.scrollWidth - list.clientWidth - 4;
+  };
+  const step = direction => {
+    const card = list.querySelector('li');
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    list.scrollBy({left:direction * (card ? card.getBoundingClientRect().width + 20 : list.clientWidth),behavior:smooth ? 'smooth' : 'auto'});
+  };
+  prev.addEventListener('click',() => step(-1));
+  next.addEventListener('click',() => step(1));
+  list.addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',update);
+  new MutationObserver(update).observe(list,{childList:true});
+})();
+</script>
+<script>
+// Home motion: a live round preview of the 3-minute timer.
+// Purely decorative; skipped entirely when the visitor prefers reduced motion.
+(() => {
+  const home = document.getElementById('home-page');
+  if (!home || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const ring = home.querySelector('[data-round-preview]');
+  if (!ring) return;
+  const clock = ring.querySelector('[data-round-clock]');
+  const label = ring.querySelector('[data-round-label]');
+  const next = ring.querySelector('[data-round-next]');
+  const steps = home.querySelectorAll('.reference-round-steps i');
+  const plan = [['ROUND 1 / 3',180],['REST',60],['ROUND 2 / 3',180],['REST',60],['ROUND 3 / 3',180]];
+  let phase = 0, left = plan[0][1], visible = true;
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(ring);
+  const paint = () => {
+    const [name,total] = plan[phase];
+    clock.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2,'0');
+    label.textContent = name === 'REST' ? '휴식' : name;
+    next.textContent = phase + 1 < plan.length ? (plan[phase + 1][0] === 'REST' ? '다음은 휴식 1:00' : '다음은 ' + plan[phase + 1][0].replace(' / 3',' 라운드').replace('ROUND ','')) : '마지막 라운드';
+    ring.style.setProperty('--ring',(left / total * 100).toFixed(2) + '%');
+    ring.classList.toggle('is-rest',name === 'REST');
+    steps.forEach((step,index) => step.classList.toggle('is-current',index === phase));
+  };
+  paint();
+  setInterval(() => {
+    if (!visible || document.hidden) return;
+    left -= 1;
+    if (left < 0) {
+      phase = (phase + 1) % plan.length;
+      left = plan[phase][1];
+    }
+    paint();
+  },1000);
+})();
 </script>
 </body>
 </html>

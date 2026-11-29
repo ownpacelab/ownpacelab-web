@@ -8,7 +8,7 @@
 <title>오운랩 | OWN PACE LAB</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-:root { --paper:#faf9f6; --ink:#171717; --green:#1B4332; --dark-green:#00634b; --line:#E5E2DC; --muted:#666666 }
+:root { --paper:#faf9f6; --ink:#171717; --green:#1B4332; --dark-green:#1B4332; --line:#E5E2DC; --muted:#666666 }
 * { box-sizing:border-box }
 body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.75 "Noto Sans KR",sans-serif; word-break:keep-all }
 a { color:inherit }
@@ -103,7 +103,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
 .drills li + li {margin-top:.85rem}
 .drills p {margin:.2rem 0 0}
 </style>
-<link rel="stylesheet" href="./shell.css?v=mockup-1">
+<link rel="stylesheet" href="./shell.css?v=ds-2">
 </head>
 <body>
 <header>
@@ -126,10 +126,12 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
   <section class="reading" id="letter-unavailable" hidden><h1>레터를 찾을 수 없어요</h1><a href="./letters.html?level=basics">복습 레터 목록</a></section>
   <article id="letter" class="reading" hidden>
     <a class="back" href="./">홈으로</a>
-    <p class="eyebrow">호신복싱 / 1주차 스트레이트 위크</p>
     <h1>원투를 하고도 다시 움직일 수 있나요?</h1>
-    <p class="lead">한 걸음 옮긴 뒤에도 편하게 설 수 있으면, 원투를 하고도 다시 움직일 수 있어요. 이번 수업은 그 자세를 찾는 풋워크부터 시작했어요.</p>
-    <a class="review-jump ui-button ui-secondary" href="#practice">바로 연습하기</a>
+    <p class="lead letter-subtitle">한 걸음 옮긴 뒤에도 편하게 설 수 있으면, 원투를 하고도 다시 움직일 수 있어요. 이번 수업은 그 자세를 찾는 풋워크부터 시작했어요.</p>
+    <div class="letter-meta">
+      <span class="letter-avatar" aria-hidden="true">O</span>
+      <span><strong>오운랩 코치</strong><span>호신복싱 1주차 복습 레터 · 3분 분량</span></span>
+    </div>
     <div class="reading-copy">
       <p>워밍업이 끝나고 풋워크부터 시작했어요. 먼저 편하게 선 뒤 한 발을 뒤로 뺐어요. 두 발은 일자로 모으지 않고, 무릎은 살짝 풀었어요. 이렇게 움직이기 전에 잡는 기본 자세가 스탠스예요.</p>
       <p>그 자세에서 앞으로 한 걸음, 다시 뒤로 한 걸음 갔어요. 앞으로는 앞발부터, 뒤로는 뒷발부터. 따라오는 발은 처음 간격까지만 가져와요. 한 걸음 간 뒤에도 처음처럼 편하게 설 수 있는지 보면, 내 보폭이 너무 컸는지 알 수 있어요.</p>
@@ -141,7 +143,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
       <p>이번 수업에서는 원투를 하고 백스텝으로 한 걸음 물러나 자세를 되찾은 뒤, 다시 원투를 해봤어요. 상대가 움직이면 거리도 달라져요. 주먹을 뻗은 뒤 가드를 되찾고 한 걸음으로 거리를 바꿔보면, 왜 펀치가 끝난 자리에서도 균형이 필요한지 느껴져요.</p>
       <p>처음에는 원투, 백스텝, 다시 원투 사이에 잠깐 멈춰도 좋아요. 오늘은 몇 번 했는지보다 <strong>펀치 뒤에 다시 움직일 수 있었는지</strong> 한 가지만 기억해보세요.</p>
     </div>
-    <section class="practice ui-panel" id="practice" aria-labelledby="practice-heading">
+    <section class="practice letter-practice" id="practice" aria-labelledby="practice-heading">
       <h2 id="practice-heading">오늘의 복습</h2>
       <ol class="drills">
         <li><strong>앞뒤 풋워크와 펜듈럼</strong><p>앞뒤로 한 걸음씩 움직이며 발 간격을 확인해요. 익숙해지면 앞뒤로 세 걸음씩 옮기고, 멈춘 자리마다 펜듈럼을 세 번 해요.</p></li>
@@ -158,7 +160,10 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
       </details>
       <div id="inline-timer"></div>
     </section>
-    <a class="review-jump ui-button ui-secondary" href="./classes.html?class=self-defense">호신복싱 수업 일정 보기</a>
+    <aside class="letter-next">
+      <p class="letter-next-copy">혼자 연습하다 막히는 곳이 있다면, 수업에서 코치와 함께 바로잡아요.</p>
+      <a class="letter-next-cta" href="./classes.html?class=self-defense">호신복싱 수업 일정 보기</a>
+    </aside>
     <section class="account" aria-label="오운랩 계정">
       <p>오운랩 계정으로 로그인하거나 처음 가입할 수 있어요.</p>
       <button type="button" class="button kakao" id="kakao-login">카카오로 시작하기</button>
@@ -168,7 +173,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
   </article>
   <section id="timer" class="timer" hidden aria-labelledby="timer-title">
     <a class="back" id="timer-return" href="?page=letter&amp;letter=straight-week-1#practice">복습 레터로</a>
-    <div class="timer-panel ui-panel">
+    <div class="timer-panel letter-timer">
       <p class="eyebrow" id="round-label">1/3R</p>
       <h1 id="timer-title" aria-live="polite">복습 라운드</h1>
       <div id="dial" class="dial"><div id="clock" class="clock" role="timer" aria-label="현재 구간 남은 시간">3:00</div></div>
@@ -183,6 +188,47 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
 <footer>오운랩 <a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a> <a href="mailto:ownpacelab@gmail.com">이메일</a></footer>
 <noscript><p style="margin:1rem">레터와 타이머를 이용하려면 브라우저에서 JavaScript를 켜주세요.</p></noscript>
 <script>
+// Anonymous funnel events for the operations dashboard. No personal data, no cookies.
+// Writes to site_events in Supabase; any failure is ignored so pages never depend on it.
+(() => {
+  if (['localhost','127.0.0.1'].includes(location.hostname)) { window.ownpaceTrack = () => {}; return; }
+  const endpoint = 'https://eaizxggeubggjzqidmcj.supabase.co/rest/v1/site_events';
+  const key = 'sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm';
+  const keep = (name, make) => {
+    try {
+      let value = sessionStorage.getItem(name);
+      if (value === null) { value = make(); sessionStorage.setItem(name, value); }
+      return value;
+    } catch { return make(); }
+  };
+  const query = new URLSearchParams(location.search);
+  const session = keep('ownpace-session', () => (crypto.randomUUID ? crypto.randomUUID() : ''));
+  const origin = JSON.parse(keep('ownpace-origin', () => {
+    let referrer = '';
+    try { const from = document.referrer && new URL(document.referrer); if (from && from.host !== location.host) referrer = from.host; } catch {}
+    return JSON.stringify({utm_source:query.get('utm_source') || '',utm_medium:query.get('utm_medium') || '',utm_campaign:query.get('utm_campaign') || '',referrer_host:referrer});
+  }));
+  const cut = (value, size) => value ? String(value).slice(0, size) : null;
+  window.ownpaceTrack = (event, target, page) => {
+    const row = {
+      event, page:cut(page || document.body.dataset.page || location.pathname.split('/').pop() || 'index', 40), target:cut(target, 120),
+      session_id:session || null, utm_source:cut(origin.utm_source, 60), utm_medium:cut(origin.utm_medium, 60),
+      utm_campaign:cut(origin.utm_campaign, 80), referrer_host:cut(origin.referrer_host, 120)
+    };
+    try {
+      fetch(endpoint, {method:'POST', keepalive:true, headers:{apikey:key, 'Content-Type':'application/json', Prefer:'return=minimal'}, body:JSON.stringify(row)}).catch(() => {});
+    } catch {}
+  };
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a,button');
+    if (!link) return;
+    if (link.matches('a.recruitment-card')) window.ownpaceTrack('class_card_click', link.search || link.getAttribute('href'));
+    else if (link.closest('.public-class-actions') && link.classList.contains('cta')) window.ownpaceTrack('apply_click', new URLSearchParams(location.search).get('listing'));
+    else if (link.matches('a[href*="pf.kakao.com"]')) window.ownpaceTrack('kakao_click');
+  }, {capture:true});
+})();
+</script>
+<script>
 const query = new URLSearchParams(location.search);
 const page = query.get('page');
 const letterId = query.get('letter') || 'straight-week-1';
@@ -193,6 +239,8 @@ if (letterMissing) {
   document.title = '복습 레터 | 오운랩';
 }
 if (!page && location.pathname.includes('/preview/first-letter/')) location.replace('./home.html');
+window.ownpaceTrack?.('page_view', letterId, page || 'index');
+if (page === 'letter' && !letterMissing) window.ownpaceTrack?.('letter_view', letterId, 'letter');
 if (!letterMissing && (page === 'letter' || page === 'timer')) {
   document.getElementById('home').hidden = true;
   document.getElementById(page).hidden = false;
@@ -302,6 +350,7 @@ if (!letterMissing && (page === 'letter' || page === 'timer')) {
       }
     }
     if (!remaining) remaining = total;
+    if (!started) window.ownpaceTrack?.('timer_start', page);
     started = true;
     deadline = Date.now() + remaining;
     interval = setInterval(tick, 125);
