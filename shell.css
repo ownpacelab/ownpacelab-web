@@ -1969,3 +1969,5 @@ main #public-class-list #class-catalog.cls-catalog .cls-catalog-link{flex:1}
 #manage-page .ws-groups{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
 #manage-page .ws-groups a{display:inline-flex;align-items:center;min-height:44px;padding:.3rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-pill);background:#fff;color:var(--color-text);text-decoration:none;font-weight:600}
 #manage-page .ws-groups a[aria-current=page]{border-color:var(--color-text);background:var(--color-text);color:#fff}
+main #home-page .home-class-card.is-waiting{background:transparent!important;border-style:dashed!important}
+main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(--color-accent);font-weight:700}
