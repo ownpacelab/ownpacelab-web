@@ -516,3 +516,14 @@ main #season-detail #season-class{font-size:var(--text-title);line-height:1.2;le
 .class-english{font-weight:650}
 #class-program .recruitment-section{margin-top:var(--section-gap)}
 .program-group-list a,#class-program .public-class-guide a{margin-top:.6rem}
+
+.workspace-heading{justify-content:flex-start}
+.workspace-heading .class-edit-icon{width:2.75rem;padding:.2rem;font-size:1.25rem}
+.workspace-season-controls{margin:1rem 0}
+#workspace-panels{margin:.7rem 0 1rem}
+#class-form > .form-group{padding:1rem;border:1px solid var(--line);border-radius:.75rem}
+#class-form > .form-group > legend{padding:0 .3rem}
+#class-form :is(input:not([type=checkbox]),select,textarea),#class-edit-form textarea{
+  min-width:0;max-width:100%;border:1px solid var(--control-border);border-radius:var(--control-radius);background:#fff;font:inherit;padding:.55rem .65rem;
+}
+#class-form textarea,#class-edit-form textarea{width:100%;resize:vertical}
