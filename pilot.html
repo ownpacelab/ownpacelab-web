@@ -9,7 +9,7 @@
 :root{--paper:#f5f0df;--ink:#171717;--green:#006248;--line:#d9d0b8;--muted:#5b574d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
-main{max-width:36rem;margin:auto;padding:1.5rem 1rem 3rem}
+main{width:min(100% - 2rem,38rem);margin:0 auto;padding:clamp(2rem,6vw,4rem) 0 3rem}
 header,section{padding:1.1rem 0;border-bottom:1px solid var(--line)}
 h1,h2,p{margin:0 0 .55rem}
 h1{font-size:2rem;letter-spacing:-.055em}
@@ -38,7 +38,7 @@ font-size:.8rem;font-weight:800;letter-spacing:.05em;color:var(--green);transfor
 <body>
 <!-- site-header -->
 <main>
-  <h1 id="title">내 수업</h1>
+  <div class="detail-heading"><h1 id="title">내 수업</h1></div>
   <section id="no-class" hidden>
     <h2>연결된 수업이 없어요</h2><p>파일럿에 참여하려면 아래 계정 ID를 운영자에게 알려주세요.</p><code id="account-id"></code>
   </section>
