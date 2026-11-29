@@ -143,7 +143,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a class="cta" href="./pilot.html">회차와 출석 열기</a>
       <p class="section-note">회차를 열면 수강생 명단과 사전 응답을 함께 확인할 수 있어요.</p>
     </section>
-    <a class="cta" href="./create.html">새 클래스 개설</a>
+    <a id="create-class-link" class="cta" href="./create.html" hidden>새 클래스 개설</a>
   </div>
   <div id="create-page" class="page" hidden>
     <a href="./manage.html">수업 운영으로</a>
@@ -198,6 +198,7 @@ get(route + '-page').hidden = false;
 if (new URLSearchParams(location.search).get('login') === 'failed') notice.textContent = '로그인이 완료되지 않았어요. 카카오 로그인을 다시 눌러주세요.';
 if (route !== 'home') document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 let db;
+let canCreateClass = false;
 login.addEventListener('click', async () => {
     login.disabled = true;
     const originalLabel = login.textContent;
@@ -239,6 +240,9 @@ try {
       notice.textContent = '연결된 수업 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
     } else {
       const staff = classes.data.some(row => row.coach_id === user.id);
+      canCreateClass = staff;
+      get('create-class-link').hidden = !staff;
+      if (!staff) get('manage-status').textContent = '이 계정에는 수업 운영 권한이 없어요.';
       const registered = classes.data.length > 0;
       get('profile-manage').hidden = get('staff-link').hidden = get('manage').hidden = !staff;
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = !registered;
@@ -269,6 +273,7 @@ try {
   });
   form.addEventListener('submit', async event => {
     event.preventDefault();
+    if (!canCreateClass) return;
     const fields = new FormData(form);
     const starts = new Date(fields.get('date') + 'T' + fields.get('time') + ':00+09:00');
     const result = get('create-status');
