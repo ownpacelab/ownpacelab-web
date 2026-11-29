@@ -64,7 +64,7 @@ main :is(.page h1,.detail-heading h1){font-size:clamp(1.9rem,5vw,2.6rem);line-he
 #create-page > a:first-child{display:inline-flex;align-items:center;min-height:2.75rem;margin-bottom:.45rem}
 #create-page #creation{margin-top:1.25rem}
 .letter-page .site-header{justify-content:flex-start}
-.letter-page .site-header .login{display:inline-flex;align-items:center;min-height:2.75rem;text-decoration:none;font-weight:700}
+.site-header .login{display:inline-flex;align-items:center;min-height:2.75rem;background:#fff;font:inherit;font-size:.875rem;font-weight:700}
 
 
 #recruitment-editor{margin-top:1.5rem}
@@ -278,7 +278,7 @@ main form :is(input[type="date"],input[type="time"])::-webkit-date-and-time-valu
 .attendance-choices{display:flex;flex-wrap:wrap;gap:.2rem}
 .attendance-choices button{min-height:2.75rem;padding:.25rem .35rem;font-size:.82rem}
 #connect-student input[type="text"],#connect-student input,.recruitment-form input[type="url"]{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
-@media(max-width:44rem){body:has(.mobile-nav:not([hidden])) .site-header #menu{display:none}}
+@media(max-width:44rem){.site-header #menu{display:none}}
 
 .operations-list-heading{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
 .operations-list-heading h2,.operations-editor h2{font-size:1.2rem}
@@ -407,7 +407,7 @@ body[data-embedded="attendance"] #notice:empty{display:none}
 .related-class-link:hover{text-decoration:underline}
 #classes-page .public-class-detail > h1{margin:.3rem 0 .28rem;overflow-wrap:anywhere}
 .public-class-venue{color:var(--muted)}
-.public-class-poster{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center;border-radius:.8rem;margin:1.15rem 0}
+.public-class-poster{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center;border-radius:.8rem;margin:1.15rem 0;max-width:26rem}
 .public-class-guide,.public-class-enrollment{margin-top:1.6rem}
 .public-class-guide p{margin-top:.45rem;white-space:pre-line;overflow-wrap:anywhere}
 .public-class-enrollment{border-top:1px solid var(--line);padding-top:1rem}
@@ -418,3 +418,14 @@ body[data-embedded="attendance"] #notice:empty{display:none}
 
 #letter-auth-status{width:min(100% - 2rem,39rem);margin:.5rem auto;color:var(--muted)}
 #letter-auth-status:empty{display:none}
+
+.workspace-heading,.workspace-season-controls{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.workspace-heading > div,.workspace-season-controls label{min-width:0}
+.workspace-heading .secondary-action,.workspace-season-controls .secondary-action{flex:none;font-size:.82rem}
+.workspace-heading h2{overflow-wrap:anywhere}
+.workspace-season-controls{margin:.9rem 0 .5rem;align-items:end}
+#workspace-season-label{margin:0;flex:1}
+#workspace-panels{margin:1rem 0}
+.workspace-attendance h3,#workspace-settings h3{font-size:1.2rem;margin:.85rem 0 .55rem}
+#workspace-roster{margin:.55rem 0 1rem}
+.related-class-link{padding:.45rem .65rem;border-radius:.45rem;background:#f3f5f9}
