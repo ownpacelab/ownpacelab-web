@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>출석 체크 | 오운랩</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ds-9">
+<link rel="stylesheet" href="./shell.css?v=ds-10">
 <style>
 /* Coach attendance check. One column at the 40rem focus width, built for one thumb on a phone. */
 body.att-page{margin:0;background:var(--color-bg);color:var(--color-text);font:1rem/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
@@ -25,7 +25,7 @@ body.att-page main{padding:1rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
 .att-other summary{display:inline-flex;align-items:center;min-height:44px;color:var(--color-accent);font-weight:700;font-size:.92rem;cursor:pointer}
 .att-other label{display:grid;gap:.3rem;margin-top:.25rem;font-size:.9rem;font-weight:600}
 .att-other select{min-height:48px;padding:.4rem .6rem;font:inherit;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:#fff;color:var(--color-text)}
-.att-summary{margin-top:1.75rem;padding:1rem 0 1.1rem;border-block:1px solid var(--color-border)}
+.att-summary{margin-top:1.5rem;padding:1rem 0 .25rem;border-top:1px solid var(--color-border)}
 .att-summary dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
 .att-summary dl div + div{padding-left:1rem;border-left:1px solid var(--color-border)}
 .att-summary dt{color:var(--color-text-muted);font-size:.88rem}
@@ -95,11 +95,11 @@ body.att-page main{padding:1rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
     <p id="att-place" class="att-muted"></p>
     <nav id="att-today" class="att-today" aria-label="오늘 다른 수업" hidden></nav>
     <details id="att-other" class="att-other" hidden>
-      <summary>다른 회차 열기</summary>
+      <summary>다른 회차</summary>
       <label>회차<select id="att-session"></select></label>
     </details>
 
-    <section class="att-summary" aria-label="출석 현황">
+    <section class="att-summary" id="att-summary" aria-label="출석 현황">
       <dl>
         <div><dt>출석</dt><dd id="n-present" data-kind="present">0</dd></div>
         <div><dt>결석</dt><dd id="n-absent">0</dd></div>
@@ -107,18 +107,17 @@ body.att-page main{padding:1rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
       </dl>
       <div class="att-progress" id="att-progress" role="progressbar" aria-label="체크 진행률" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span id="att-progress-bar"></span></div>
       <div class="att-summary-actions">
-        <button id="att-all" class="ui-button ui-outline" type="button">모두 출석으로 표시</button>
-        <small>결석으로 표시한 사람은 그대로 둬요.</small>
+        <button id="att-all" class="ui-button ui-outline" type="button">남은 사람 모두 출석</button>
       </div>
     </section>
     <p id="att-timing" class="att-note"></p>
 
     <ul id="att-list" class="att-list" aria-label="수강생"></ul>
     <section id="att-empty" class="att-empty" hidden>
-      <p><strong>이 그룹에 등록된 수강생이 없어요.</strong></p>
-      <p>자동 등록 링크를 단톡방에 보내면, 수강생이 카카오로 로그인하는 순간 이 명단에 들어와요.</p>
-      <button id="att-invite" class="ui-button ui-primary" type="button">자동 등록 링크 복사</button>
-      <textarea id="att-invite-fallback" class="att-fallback" aria-label="자동 등록 링크" rows="3" readonly hidden></textarea>
+      <p><strong>아직 수강생이 없어요.</strong></p>
+      <p>링크를 보내면 로그인한 수강생이 여기에 들어와요.</p>
+      <button id="att-invite" class="ui-button ui-primary" type="button">수강생 초대 링크 복사</button>
+      <textarea id="att-invite-fallback" class="att-fallback" aria-label="수강생 초대 링크" rows="3" readonly hidden></textarea>
     </section>
     <a id="att-letter" class="att-letter" hidden>이 회차 복습 레터 <span aria-hidden="true">→</span></a>
   </div>
@@ -128,7 +127,7 @@ body.att-page main{padding:1rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
 <div id="att-bar" class="att-bar" hidden>
   <div class="att-bar-inner">
     <p class="att-bar-text"><strong id="att-bar-count">0/0 체크 완료</strong><span id="att-bar-hint"></span></p>
-    <button id="att-save" class="ui-button ui-primary" type="button" disabled>출석 저장</button>
+    <button id="att-save" class="ui-button ui-primary" type="button" hidden>다시 저장</button>
   </div>
 </div>
 
@@ -197,19 +196,23 @@ const SAVE_LEAD_MS = 30 * 60000;
 const saveOpensAt = () => Date.parse(session.starts_at) - SAVE_LEAD_MS;
 const started = () => Date.now() >= saveOpensAt();
 
+// Every tap saves by itself shortly after, so there is no save button to forget.
+let flushTimer;
+let failedIds = [];
 function mark(id, value) {
-  if (saving) return;
   if (value === (saved.get(id) ?? null)) draft.delete(id);
   else draft.set(id,value);
   storeDraft();
   say('');
   render();
+  clearTimeout(flushTimer);
+  if (started()) flushTimer = setTimeout(save,500);
 }
 
 function subline(member) {
   const record = records.get(member.student_id) || {};
   const parts = [];
-  if (draft.has(member.student_id)) return {text:'저장 전', unsaved:true};
+  if (draft.has(member.student_id)) return {text:failedIds.includes(member.student_id) ? '저장 안 됨' : started() ? '저장 중' : '수업 30분 전에 저장돼요', unsaved:true};
   if (record.status === 'present' && record.checked_in_at && !record.corrected_at) parts.push('직접 출석');
   if (record.rsvp === 'yes') parts.push('참석 예정');
   if (record.rsvp === 'no') parts.push(record.reason ? '불참 예정: ' + record.reason : '불참 예정');
@@ -238,7 +241,6 @@ function renderRow(member) {
     const button = element('button',label);
     button.type = 'button';
     button.dataset.value = value;
-    button.disabled = saving;
     button.setAttribute('aria-pressed',String(state === value));
     button.setAttribute('aria-label',member.display_name + ' ' + label + (state === value ? ', 다시 누르면 미체크' : ''));
     button.addEventListener('click',() => {
@@ -264,19 +266,19 @@ function render() {
   progress.setAttribute('aria-valuemax',String(total));
   progress.setAttribute('aria-valuenow',String(checked));
   get('att-progress-bar').style.width = total ? (checked / total * 100) + '%' : '0';
-  get('att-all').disabled = saving || !counts.unset;
+  get('att-all').disabled = !counts.unset;
   get('att-list').replaceChildren(...roster.map(renderRow));
   get('att-list').hidden = !total;
   get('att-empty').hidden = total > 0;
+  get('att-summary').hidden = !total;
 
-  get('att-bar-count').textContent = checked + '/' + total + ' 체크 완료';
-  const save = get('att-save');
+  get('att-bar-count').textContent = checked + ' / ' + total + '명 체크';
   const open = started();
-  save.disabled = saving || !draft.size || !open;
-  save.textContent = saving ? '저장 중' : '출석 저장';
-  get('att-bar-hint').textContent = !open
-    ? timeLabel.format(new Date(saveOpensAt())) + '부터 저장할 수 있어요'
-    : draft.size ? '저장하지 않은 변경 ' + draft.size + '건' : checked ? '모두 저장됐어요' : '';
+  const retry = get('att-save');
+  retry.hidden = !failedIds.length || saving;
+  get('att-bar-hint').textContent = !open && draft.size
+    ? timeLabel.format(new Date(saveOpensAt())) + '에 자동 저장돼요'
+    : saving || draft.size && !failedIds.length ? '저장 중' : failedIds.length ? '저장하지 못했어요' : checked ? '저장됨' : '';
   get('att-bar').hidden = !total;
 }
 
@@ -284,12 +286,12 @@ function showTiming() {
   const note = get('att-timing');
   clearTimeout(startTimer);
   if (!started()) {
-    note.textContent = '미리 체크해 두면 이 기기에 보관되고, 수업 30분 전부터 저장할 수 있어요.';
-    startTimer = setTimeout(() => { showTiming(); render(); },Math.min(2147483647,Math.max(0,saveOpensAt() - Date.now() + 500)));
+    note.textContent = '';
+    startTimer = setTimeout(() => { showTiming(); render(); save(); },Math.min(2147483647,Math.max(0,saveOpensAt() - Date.now() + 500)));
   } else if (Date.now() < Date.parse(session.check_in_closes_at)) {
-    note.textContent = '수강생이 직접 누른 출석도 함께 보여요.';
+    note.textContent = '';
   } else {
-    note.textContent = '수강생 직접 출석은 마감됐어요. 강사는 언제든 고칠 수 있어요.';
+    note.textContent = '';
   }
 }
 
@@ -307,9 +309,10 @@ async function loadRecords() {
 }
 
 async function save() {
-  if (saving || !draft.size || !started()) return;
+  if (!draft.size || !started()) return;
+  if (saving) { clearTimeout(flushTimer); flushTimer = setTimeout(save,500); return; }
   saving = true;
-  say('');
+  failedIds = [];
   render();
   const changes = [...draft];
   const failed = [];
@@ -318,22 +321,18 @@ async function save() {
       try {
         if (!demo) await data(db.rpc('pilot_correct_attendance',{p_session:session.id,p_student:id,p_status:value || 'unknown'}));
         if (value) saved.set(id,value); else saved.delete(id);
-        draft.delete(id);
+        if (draft.get(id) === value) draft.delete(id);
       } catch {
         failed.push(id);
       }
     }));
   }
   storeDraft();
-  try { await loadRecords(); } catch {}
+  failedIds = failed;
   saving = false;
   render();
-  if (failed.length) {
-    const names = roster.filter(member => failed.includes(member.student_id)).map(member => member.display_name);
-    say(names.join(', ') + ' 님의 출석을 저장하지 못했어요. 연결을 확인하고 다시 저장해주세요.');
-  } else {
-    say(demo ? '샘플 화면이라 실제로 기록되지는 않아요.' : '출석을 저장했어요.');
-  }
+  if (failed.length) say('인터넷 연결을 확인하고 다시 저장을 눌러주세요.');
+  else if (draft.size) flushTimer = setTimeout(save,300);
 }
 
 async function copyInvite() {
@@ -349,7 +348,7 @@ async function copyInvite() {
     url.hash = new URLSearchParams({invite:token}).toString();
     try {
       await navigator.clipboard.writeText(url.href);
-      say('자동 등록 링크를 복사했어요. 7일 안에 사용할 수 있어요.');
+      say('초대 링크를 복사했어요. 단톡방에 붙여 넣어 주세요.');
     } catch {
       say('아래 링크를 길게 눌러 복사해주세요.');
       fallback.value = url.href;
@@ -381,7 +380,7 @@ function showSession(course, season, siblings, todayRows) {
   get('att-when').textContent = dateLabel.format(new Date(session.starts_at));
   get('att-place').textContent = [course.organization_name,season?.name].filter(Boolean).join(', ');
   const today = get('att-today');
-  today.hidden = todayRows.length < 2;
+  today.hidden = true; // one session per screen; coaches pick sessions on the class page
   today.replaceChildren(...todayRows.map(row => {
     const link = element('a',row.course.name + ' ' + timeLabel.format(new Date(row.starts_at)));
     const url = new URL(page);
@@ -392,7 +391,7 @@ function showSession(course, season, siblings, todayRows) {
   }));
   const other = get('att-other');
   const select = get('att-session');
-  other.hidden = siblings.length < 2;
+  other.hidden = true;
   select.replaceChildren(...siblings.map(row => new Option(dateLabel.format(new Date(row.starts_at)),row.id)));
   select.value = session.id;
   select.onchange = () => {
@@ -403,16 +402,15 @@ function showSession(course, season, siblings, todayRows) {
   showLetter(session.letter_path);
   showTiming();
   const restored = restoreDraft();
-  if (restored) say('이 기기에 남아 있던 저장 전 체크 ' + restored + '건을 불러왔어요.');
+  if (restored && started()) save();
   get('att-loading').hidden = true;
   get('att-app').hidden = false;
   render();
 }
 
 get('att-all').addEventListener('click',() => {
-  if (saving) return;
   for (const member of roster) if (!stateOf(member.student_id)) mark(member.student_id,'present');
-  say('미체크였던 수강생을 출석으로 표시했어요. 확인 후 저장해주세요.');
+  say('');
 });
 get('att-save').addEventListener('click',save);
 get('att-invite').addEventListener('click',copyInvite);
