@@ -70,7 +70,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #a59c87;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=operations-12">
+<link rel="stylesheet" href="./shell.css?v=class-detail-13">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -138,6 +138,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
   </div>
   <div id="classes-page" class="page" hidden>
+    <article id="public-class-detail" class="public-class-detail" hidden></article>
+    <div id="public-class-list">
     <div class="discovery-heading"><h1>신청 가능한 수업 <span class="recruitment-count" data-recruitment-count hidden></span></h1><a id="all-classes-link" href="./classes.html" hidden>전체 클래스 ›</a></div>
     <nav class="letter-levels discovery-filters" aria-label="수업 과정">
       <a data-course-filter="all" href="./classes.html">전체</a>
@@ -148,6 +150,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
       <ul class="recruitment-list" data-recruitment-list></ul>
     </section>
+    </div>
   </div>
   <div id="letters-page" class="page" hidden>
     <h1>복습 레터</h1>
@@ -190,17 +193,21 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <ul id="season-overview" class="season-overview"></ul>
         </section>
         <section class="operations-editor" id="class-edit" hidden>
-          <a class="return-link" href="./manage.html?tab=classes">‹ 담당 클래스</a>
+          <a class="return-link" id="class-edit-return" href="./manage.html?tab=classes">‹ 담당 클래스</a>
           <h2>클래스 정보 수정</h2>
           <form id="class-edit-form" class="recruitment-form" hidden>
             <label>클래스 이름<input name="name" maxlength="70" required></label>
             <label>장소<input name="venue" maxlength="80" required></label>
+            <label>수업 안내<textarea name="description" rows="6" maxlength="4000" placeholder="수업 대상, 진행 방식, 준비물을 적어주세요."></textarea></label>
+            <label>대표 이미지<input type="file" name="poster_file" accept="image/jpeg,image/png,image/webp"></label>
+            <p id="class-current-poster" class="section-note"></p>
             <button class="cta" type="submit">클래스 정보 저장</button>
           </form>
           <p class="section-note" id="class-edit-status" role="status"></p>
         </section>
         <section class="operations-editor" id="season-detail" hidden>
           <a class="return-link" href="./manage.html?tab=classes"><span aria-hidden="true">‹</span> 담당 클래스</a>
+          <label id="workspace-season-label" hidden>시즌<select id="workspace-season"></select></label>
           <p id="season-class" class="section-note"></p>
           <h2 id="season-detail-title">시즌 정보</h2>
           <dl id="season-facts"></dl>
@@ -208,6 +215,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <a class="cta" id="season-attendance" hidden>출석부 열기</a>
             <button type="button" id="season-share" class="secondary-action">자동 등록 링크 복사</button>
             <a id="season-recruitment" class="secondary-action" hidden>모집 수정</a>
+            <a class="secondary-action" id="workspace-class-edit">클래스 정보 수정</a>
+            <a class="secondary-action" id="workspace-new-season">새 시즌 열기</a>
           </div>
           <p class="section-note" id="season-action-status" role="status"></p>
           <textarea id="season-share-fallback" aria-label="자동 등록 링크" rows="3" readonly hidden></textarea>
@@ -257,6 +266,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <form id="class-form">
         <fieldset class="form-group">
         <legend>클래스 정보</legend>
+        <label id="class-description-field">수업 안내<textarea name="description" rows="5" maxlength="4000" placeholder="수업 대상, 진행 방식, 준비물"></textarea></label>
+        <label id="class-poster-field">대표 이미지<input type="file" name="poster_file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG, WebP · 최대 5MB</small></label>
         <label id="class-venue-field">기관 또는 운영 장소<input name="organization" required maxlength="80" placeholder="예: 오운랩 자체 수업"></label>
         <label id="class-name-field">클래스 이름<input name="name" required maxlength="80" placeholder="예: 저녁 복싱 기초반"></label>
         <label><span id="season-name-label">첫 시즌 이름</span><input name="season" required maxlength="60" placeholder="예: 봄 시즌"></label>
@@ -327,13 +338,15 @@ const level = params.get('level');
 const managingClasses = params.get('tab') === 'classes';
 const selectedSeasonId = managingClasses ? params.get('season_id') : null;
 const editingClass = managingClasses && params.get('view') === 'edit-class';
+const classWorkspace = managingClasses && params.get('view') === 'workspace';
 const viewingSeason = Boolean(selectedSeasonId && params.get('view') === 'season');
+const publicListing = route === 'classes' ? params.get('listing') : null;
 document.body.dataset.page = route;
-if (['create','account','manage'].includes(route)) document.querySelector('.mobile-nav').hidden = true;
+if (publicListing || ['create','account','manage'].includes(route)) document.querySelector('.mobile-nav').hidden = true;
 document.querySelector('.mobile-nav [data-nav="' + route + '"]')?.setAttribute('aria-current','page');
 get(route + '-page').hidden = false;
 if (route === 'manage') {
-  if (selectedSeasonId || editingClass) document.querySelector('.operations-tabs').hidden = true;
+  if (selectedSeasonId || editingClass || classWorkspace) document.querySelector('.operations-tabs').hidden = true;
   get('operations-classes').hidden = !managingClasses;
   get(managingClasses ? 'classes-tab' : 'attendance-tab').setAttribute('aria-current','page');
 }
@@ -385,57 +398,40 @@ function recruitmentState(row,today) {
 function showSeasonOverview(classes, seasons, saved, sessions) {
   const today = koreaDate.format(new Date());
   get('season-overview').replaceChildren(...classes.map(course => {
-    const li = document.createElement('li');
-    const heading = document.createElement('div');
-    heading.className = 'season-course';
-    const detail = document.createElement('div');
-    detail.append(textNode('h3',course.name),textNode('p',course.organization_name));
-    const link = textNode('a','새 시즌 열기');
-    link.href = './create.html?class_id=' + encodeURIComponent(course.id);
-    const actions = document.createElement('div');
-    actions.className = 'class-row-actions';
-    const edit = textNode('a','정보 수정');
-    edit.href = './manage.html?' + new URLSearchParams({tab:'classes',view:'edit-class',class_id:course.id});
-    actions.append(edit,link);
-    heading.append(detail,actions);
-    li.append(heading);
-    const list = document.createElement('ul');
-    const history = document.createElement('ul');
-    const courseSeasons = seasons.filter(row => row.class_id === course.id).map(season => ({
-      season,planned:sessions.filter(row => row.season_id === season.id)
-    }));
-    courseSeasons.sort((a,b) => {
-      const dateOf = item => Date.parse(item.planned[0]?.starts_at) || 0;
-      const current = item => Date.parse(item.planned.at(-1)?.starts_at) >= Date.now();
-      return Number(current(b)) - Number(current(a)) || (current(a) ? dateOf(a)-dateOf(b) : dateOf(b)-dateOf(a));
-    });
-    for (const {season,planned} of courseSeasons) {
-      const recruitment = saved.get(season.id);
-      const status = recruitmentState(recruitment,today);
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      link.className = 'season-row';
-      link.href = seasonPage(season.id);
-      const info = document.createElement('div');
-      info.append(textNode('strong',season.name),textNode('p',seasonDateRange(planned)));
-      const label = textNode('span',status + ' ›');
-      label.className = 'season-row-status';
-      link.append(info,label);
-      item.append(link);
-      const isPast = planned.length && Date.parse(planned.at(-1).check_in_closes_at || planned.at(-1).starts_at) < Date.now();
-      (isPast ? history : list).append(item);
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'managed-class-card';
+    link.href = workspacePage(course.id);
+    const related = seasons.filter(season => season.class_id === course.id);
+    const current = chooseSeason(related,sessions);
+    link.append(textNode('h3',course.name),textNode('p',course.organization_name));
+    if (current) {
+      const label = textNode('span',current.name + ' / ' + recruitmentState(saved.get(current.id),today));
+      label.className = 'managed-season-chip';
+      link.append(label);
     }
-    li.append(list);
-    if (history.childElementCount) {
-      const archive = document.createElement('details');
-      archive.className = 'season-archive';
-      archive.append(textNode('summary','지난 시즌 ' + history.childElementCount + '개'),history);
-      li.append(archive);
-    }
-    return li;
+    link.append(textNode('small',related.length + '개 시즌  ›'));
+    item.append(link);
+    return item;
   }));
 }
 
+
+function workspacePage(id,season) {
+  const query = new URLSearchParams({tab:'classes',view:'workspace',class_id:id});
+  if (season) query.set('season_id',season);
+  return './manage.html?' + query;
+}
+
+function chooseSeason(seasons,sessions) {
+  const now = Date.now();
+  const schedules = seasons.map(season => {
+    const rows = sessions.filter(row => row.season_id === season.id);
+    return {season,first:Date.parse(rows[0]?.starts_at),last:Date.parse(rows.at(-1)?.check_in_closes_at || rows.at(-1)?.starts_at)};
+  }).filter(row => Number.isFinite(row.first)).sort((a,b) => a.first - b.first);
+  return (schedules.filter(row => row.first <= now && row.last >= now).at(-1) ||
+    schedules.find(row => row.first > now) || schedules.at(-1))?.season || seasons[0];
+}
 
 function seasonPage(id, edit = false) {
   return './manage.html?' + new URLSearchParams({tab:'classes',season_id:id,...(edit ? {} : {view:'season'})});
@@ -469,6 +465,8 @@ function showSeasonDetail(course, season, rows, listing) {
   if (next) query.set('session_id',next.id);
   attendance.href = './pilot.html?' + query;
   recruitment.href = seasonPage(season.id,true);
+  get('workspace-class-edit').href = './manage.html?' + new URLSearchParams({tab:'classes',view:'edit-class',class_id:course.id,from_season:season.id});
+  get('workspace-new-season').href = './create.html?class_id=' + encodeURIComponent(course.id);
   setupReschedule(rows);
   const share = get('season-share');
   const feedback = get('season-action-status');
@@ -624,10 +622,10 @@ function setupReschedule(rows) {
   if (params.get('schedule_saved') === '1') status.textContent = '회차 일정을 저장했어요.';
 }
 
-async function shareRecruitment(row,button) {
+async function shareRecruitment(row,button,copyOnly = false) {
   const url = new URL('./classes.html',location.href);
   url.searchParams.set('listing',row.season_id);
-  if (navigator.share) {
+  if (!copyOnly && navigator.share) {
     try { await navigator.share({title:row.title,url:url.href}); return; }
     catch (error) { if (error.name === 'AbortError') return; }
   }
@@ -637,19 +635,86 @@ async function shareRecruitment(row,button) {
   button.focus();
 }
 
+function showPublicClassDetail(row) {
+  const article = get('public-class-detail');
+  get('public-class-list').hidden = true;
+  article.hidden = false;
+  const back = textNode('a','‹ 클래스 목록');
+  back.href = './classes.html';
+  back.className = 'return-link';
+  article.append(back);
+  if (!row) {
+    article.append(textNode('h1','현재 신청할 수 없는 수업이에요.'),textNode('p','모집이 마감됐거나 아직 공개되지 않았어요.'));
+    return;
+  }
+  document.title = row.title + ' | 오운랩';
+  const intro = document.createElement('div');
+  intro.className = 'public-class-intro';
+  if (row.poster_url?.startsWith('https://')) {
+    const image = document.createElement('img');
+    image.src = row.poster_url;
+    image.alt = '';
+    image.referrerPolicy = 'no-referrer';
+    image.addEventListener('error',() => image.remove(),{once:true});
+    intro.append(image);
+  }
+  const info = document.createElement('div');
+  info.append(textNode('h1',row.title),textNode('p',row.venue));
+  const first = new Date(row.first_session);
+  const time = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(first);
+  const facts = document.createElement('dl');
+  const values = [['첫 수업',sessionDate.format(first)],['모집',row.closes_on ? listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00')) + ' 마감' : '상시 모집']];
+  if (row.weekly_days?.length) values.splice(1,0,['반복 일정','매주 ' + row.weekly_days.map(day => weekdayNames[day % 7]).join(', ') + ' ' + time]);
+  if (row.audience) values.push(['수강 대상',row.audience]);
+  if (row.application_label) values.push(['신청처',row.application_label]);
+  for (const [label,value] of values) {
+    const entry = document.createElement('div');
+    entry.append(textNode('dt',label),textNode('dd',value));
+    facts.append(entry);
+  }
+  info.append(facts);
+  const actions = document.createElement('div');
+  actions.className = 'public-class-actions';
+  const apply = textNode('a','수업 신청하기 ↗');
+  apply.href = row.application_url;
+  apply.className = 'cta';
+  const share = textNode('button','공유하기');
+  share.className = 'secondary-action';
+  share.type = 'button';
+  share.addEventListener('click',() => shareRecruitment(row,share));
+  const copy = textNode('button','링크 복사');
+  copy.className = 'secondary-action';
+  copy.type = 'button';
+  copy.addEventListener('click',() => shareRecruitment(row,copy,true));
+  actions.append(apply,share,copy);
+  info.append(actions);
+  intro.append(info);
+  article.append(intro);
+  if (row.class_description) {
+    const details = document.createElement('section');
+    details.className = 'public-class-description';
+    details.append(textNode('h2','수업 안내'),textNode('p',row.class_description));
+    article.append(details);
+  }
+}
+
 async function showRecruitment() {
   const page = get(route + '-page');
   const status = page.querySelector('[data-recruitment-status]');
   const list = page.querySelector('[data-recruitment-list]');
   const today = koreaDate.format(new Date());
   let query = db.from('pilot_recruitment')
-    .select('season_id,title,venue,first_session,closes_on,application_url,track,application_label,weekly_days,poster_url',{count:'exact'})
+    .select('season_id,title,venue,first_session,closes_on,application_url,track,audience,application_label,weekly_days,poster_url,class_description',{count:'exact'})
     .lte('opens_on',today).or('closes_on.is.null,closes_on.gte.' + today).order('closes_on').order('season_id');
   if (route === 'classes' && ['basics','intermediate'].includes(level)) query = query.eq('track',level);
   const listingId = route === 'classes' ? params.get('listing') : null;
   if (listingId) query = query.eq('season_id',listingId);
   const {data,error,count} = await query.limit(route === 'home' ? 4 : 100);
   if (error) throw error;
+  if (listingId) {
+    showPublicClassDetail(data[0]);
+    return;
+  }
   status.hidden = data.length > 0;
   status.textContent = listingId ? '이 수업의 모집이 끝났거나 공개되지 않았어요.' : '지금 신청할 수 있는 클래스가 없어요.';
   if (!data.length && route === 'classes') {
@@ -667,8 +732,8 @@ async function showRecruitment() {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.className = 'recruitment-card';
-    link.href = row.application_url;
-    link.setAttribute('aria-label',row.title + (row.application_label ? ' / ' + row.application_label : '') + '에서 신청');
+    link.href = './classes.html?' + new URLSearchParams({listing:row.season_id});
+    link.setAttribute('aria-label',row.title + ' 수업 상세 보기');
     const media = document.createElement('div');
     media.className = 'recruitment-media';
     media.setAttribute('aria-hidden','true');
@@ -698,17 +763,25 @@ async function showRecruitment() {
     const deadline = row.closes_on ? textNode('time',listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00')) + ' 마감') : textNode('span','상시 모집');
     deadline.className = 'recruitment-date-tag';
     if (row.closes_on) deadline.dateTime = row.closes_on;
-    action.append(deadline,textNode('span','신청 ↗'));
+    action.append(deadline,textNode('span','상세 ›'));
     detail.append(heading,textNode('p',row.venue),textNode('p',schedule),action);
     link.append(media,detail);
-    const share = textNode('button','공유');
-    share.type = 'button';
-    share.className = 'recruitment-share';
-    share.setAttribute('aria-label',row.title + ' 공유');
-    share.addEventListener('click',() => shareRecruitment(row,share));
-    item.append(link,share);
+    item.append(link);
     list.append(item);
   }
+}
+
+async function uploadPoster(file) {
+  if (!file?.size) return null;
+  const formats = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+  if (!formats[file.type] || file.size > 5 * 1024 * 1024) throw new Error('이미지는 JPG, PNG, WebP 형식으로 5MB까지 올릴 수 있어요.');
+  const {data:{user}} = await db.auth.getUser();
+  if (!user) throw new Error('이미지를 올리려면 다시 로그인해주세요.');
+  const bucket = db.storage.from('class-posters');
+  const key = user.id + '/' + crypto.randomUUID() + '.' + formats[file.type];
+  const {error} = await bucket.upload(key,file,{contentType:file.type});
+  if (error) throw new Error('이미지를 올리지 못했어요. 파일과 연결 상태를 확인해주세요.');
+  return bucket.getPublicUrl(key).data.publicUrl;
 }
 
 function setupClassEditor(course) {
@@ -719,9 +792,12 @@ function setupClassEditor(course) {
     status.textContent = '정보를 수정할 수 있는 담당 클래스를 찾지 못했어요.';
     return;
   }
+  get('class-edit-return').href = workspacePage(course.id,params.get('from_season'));
   const form = get('class-edit-form');
   form.elements.namedItem('name').value = course.name;
   form.elements.namedItem('venue').value = course.organization_name;
+  form.elements.namedItem('description').value = course.description || '';
+  if (course.default_poster_url) get('class-current-poster').textContent = '대표 이미지가 등록되어 있어요. 새 파일을 선택하면 바뀌어요.';
   form.hidden = false;
   form.addEventListener('submit',async event => {
     event.preventDefault();
@@ -731,9 +807,13 @@ function setupClassEditor(course) {
     button.disabled = true;
     status.textContent = '저장 중이에요.';
     try {
-      const {error} = await db.rpc('pilot_update_class_info',{p_class:course.id,p_name:fields.get('name'),p_venue:fields.get('venue')});
+      const poster = await uploadPoster(fields.get('poster_file')) || course.default_poster_url;
+      const {error} = await db.rpc('pilot_save_class_content',{p_class:course.id,p_name:fields.get('name'),p_venue:fields.get('venue'),p_description:fields.get('description'),p_poster_url:poster});
       if (error) throw error;
-      status.textContent = '클래스 이름과 장소를 저장했어요.';
+      course.default_poster_url = poster;
+      form.elements.namedItem('poster_file').value = '';
+      if (poster) get('class-current-poster').textContent = '대표 이미지가 등록되어 있어요. 새 파일을 선택하면 바뀌어요.';
+      status.textContent = '클래스 정보를 저장했어요.';
     } catch {
       status.textContent = '저장하지 못했어요. 클래스 이름과 장소를 확인해주세요.';
     } finally {
@@ -764,6 +844,23 @@ async function setupRecruitmentEditor(classes) {
     return;
   }
   const saved = new Map(listings.data.map(row => [row.season_id,row]));
+  if (classWorkspace) {
+    const course = classes.find(row => row.id === params.get('class_id'));
+    const related = seasons.data.filter(row => row.class_id === course?.id);
+    const selected = related.find(row => row.id === selectedSeasonId) || chooseSeason(related,sessions.data);
+    if (!course || !selected) {
+      status.textContent = '열 수 있는 담당 클래스나 시즌이 없어요.';
+      return;
+    }
+    editor.hidden = true;
+    const choose = get('workspace-season');
+    choose.replaceChildren(...related.map(row => new Option(row.name,row.id)));
+    choose.value = selected.id;
+    get('workspace-season-label').hidden = false;
+    choose.addEventListener('change',() => location.assign(workspacePage(course.id,choose.value)));
+    showSeasonDetail(course,selected,sessions.data.filter(row => row.season_id === selected.id),saved.get(selected.id));
+    return;
+  }
   if (!selectedSeasonId) {
     editor.hidden = true;
     get('class-overview').hidden = false;
@@ -785,7 +882,7 @@ async function setupRecruitmentEditor(classes) {
   }
   const firstSession = planned[0];
   get('manage-heading').hidden = true;
-  get('back-to-season').href = seasonPage(selected.id);
+  get('back-to-season').href = workspacePage(course.id,selected.id);
   const selectedListing = {season_id:selected.id,title:course.name + ' / ' + selected.name,venue:course.organization_name,first_session:firstSession.starts_at};
   get('recruitment-title').textContent = selectedListing.title + ' / ' + selectedListing.venue;
   function fill() {
@@ -885,7 +982,7 @@ try {
     get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
     const [classes, sessions, enrollments, seasons] = await Promise.all([
-      db.from('pilot_classes').select('id,name,coach_id,organization_name'),
+      db.from('pilot_classes').select('id,name,coach_id,organization_name,description,default_poster_url'),
       db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'),
       db.from('pilot_enrollments').select('season_id').eq('student_id',user.id),
       db.from('pilot_seasons').select('id,class_id,name,schedule_months,schedule_weekdays')
@@ -921,9 +1018,9 @@ try {
           get('creation-intro').textContent = continuingClass.organization_name + ' / ' + continuingClass.name;
           get('season-name-label').textContent = '새 시즌 이름';
           get('save-class').textContent = '시즌 개설';
-          for (const id of ['class-venue-field','class-name-field']) {
+          for (const id of ['class-venue-field','class-name-field','class-description-field','class-poster-field']) {
             get(id).hidden = true;
-            get(id).querySelector('input').disabled = true;
+            get(id).querySelector('input,textarea').disabled = true;
           }
           previousSeasonSchedule(continuingClass,seasons.data,sessions.data);
         }
@@ -1001,6 +1098,7 @@ try {
     if (button.disabled) return;
     button.disabled = true;
     try {
+      const poster = await uploadPoster(fields.get('poster_file'));
       requestId ??= crypto.randomUUID();
       const schedule = {
         p_request:requestId, p_season:fields.get('season'), p_starts_at:starts.toISOString(),
@@ -1011,9 +1109,14 @@ try {
         : await db.rpc('pilot_open_class_schedule',{...schedule,p_organization:fields.get('organization'),p_name:fields.get('name')});
       if (error) throw error;
       const link = get('new-class-link');
-      link.href = continuingClass ? seasonPage(data) : './manage.html?tab=classes&class_id=' + encodeURIComponent(data);
+      link.href = continuingClass ? workspacePage(continuingClass.id,data) : workspacePage(data);
       link.hidden = false;
       result.textContent = continuingClass ? '새 시즌과 주간 수업 일정을 만들었어요.' : '클래스와 주간 수업 일정을 만들었어요.';
+      let contentError = false;
+      if (!continuingClass && (poster || fields.get('description')?.trim())) {
+        const details = await db.rpc('pilot_save_class_content',{p_class:data,p_name:fields.get('name'),p_venue:fields.get('organization'),p_description:fields.get('description'),p_poster_url:poster});
+        contentError = Boolean(details.error);
+      }
       if (fields.has('publish')) {
         try {
           let seasonId = data;
@@ -1026,7 +1129,7 @@ try {
             season_id:seasonId, title:(continuingClass?.name || fields.get('name').trim()) + ' / ' + fields.get('season').trim(),
             venue:continuingClass?.organization_name || fields.get('organization').trim(), first_session:starts.toISOString(),
             opens_on:opensOn, closes_on:closesOn || null, application_url:applicationUrl,
-            track:fields.get('track'), audience:fields.get('audience')?.trim() || null, application_label:fields.get('application_label')?.trim() || null, poster_url:fields.get('poster_url')?.trim() || null
+            track:fields.get('track'), audience:fields.get('audience')?.trim() || null, application_label:fields.get('application_label')?.trim() || null, poster_url:fields.get('poster_url')?.trim() || poster || null
           },{onConflict:'season_id'});
           if (listing.error) throw listing.error;
           result.textContent = continuingClass ? '새 시즌과 모집 설정을 저장했어요.' : '클래스와 모집 설정을 저장했어요.';
@@ -1034,6 +1137,7 @@ try {
           result.textContent = '일정은 저장됐어요. 아래 시즌 관리에서 모집 설정을 다시 저장해주세요.';
         }
       }
+      if (contentError) result.textContent += ' 수업 안내 또는 대표 이미지 저장에 실패했어요. 클래스 관리에서 다시 저장해주세요.';
       form.reset();
       toggleRecruitment();
       get('schedule-summary').textContent = '';
