@@ -15,7 +15,9 @@
 //   {"test_to":"01012345678"}  send one sample message to that number only, to check the template
 import { createClient } from "npm:@supabase/supabase-js@2.89.0";
 
-const SITE = "https://ownpacelab.github.io/ownpacelab-web/preview/first-letter/";
+// The template's button is https://ownpacelab.com/#{링크}; only the path is sent, so the site
+// can move pages later without a new template review.
+const LETTER_PATH = (slug: string) => `preview/first-letter/?page=letter&letter=${encodeURIComponent(slug)}`;
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -53,7 +55,7 @@ function message(to: string, d: Pick<Due, "name" | "course" | "title" | "slug">)
         "#{이름}": d.name.slice(0, 20),
         "#{과정}": d.course,
         "#{제목}": d.title.slice(0, 60),
-        "#{레터}": d.slug,
+        "#{링크}": LETTER_PATH(d.slug),
       },
     },
   };
