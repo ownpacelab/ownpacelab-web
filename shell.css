@@ -1178,8 +1178,6 @@ main #coach-panel .roster-counts dd{font:700 clamp(1.5rem,4vw,2.35rem)/1.15 "Spa
   main #home-page .reference-round{width:100%;gap:.6rem}
   .reference-round-ring{width:min(100%,10.5rem)}
   .reference-round-ring strong{font-size:3.45rem}
-  #manage-page #operations-sessions li:first-child{align-items:flex-start;flex-direction:column}
-  #manage-page #operations-sessions li:first-child a{width:100%}
 }
 
 /* ==========================================================================
@@ -2549,3 +2547,52 @@ body:has(:is(#manage-page,#create-page):not([hidden])) main{padding-bottom:3rem}
 #manage-page .return-link{font-size:var(--fs-meta);color:#666}
 #manage-page :is(.ws-settings li,#ws-sessions li){border-bottom:0!important;padding:0}
 #manage-page :is(.ws-settings li a,#ws-sessions li a:not(.ws-today)){border:0!important;padding-inline:0}
+
+/* Next class rows: date block, class and count, action. Fresh class names so older list rules do not apply. */
+#manage-page #operations-sessions > li.next-row{display:grid;grid-template-columns:4.75rem minmax(0,1fr) auto;align-items:center;gap:1rem;padding:.9rem 1.15rem;background:#fff;color:#171717;border-radius:0;margin:0}
+#manage-page #operations-sessions > li.next-row a.next-title{background:none;border:0;padding:0;min-height:0;width:auto}
+#manage-page .next-when{display:grid;gap:.1rem;padding-right:1rem;border-right:1px solid var(--ops-line)}
+#manage-page .next-when strong{font-size:var(--fs-small);font-weight:var(--fw-bold);color:#171717;white-space:nowrap}
+#manage-page .next-when span{font-size:var(--fs-caption);color:#666;white-space:nowrap}
+#manage-page .next-row.is-today .next-when strong{color:#1B4332}
+#manage-page .next-main{display:grid;gap:.15rem;min-width:0}
+#manage-page .next-title{display:block;margin:0;font-size:var(--fs-body);font-weight:var(--fw-bold);color:#171717;text-decoration:none;line-height:1.35;overflow-wrap:anywhere}
+#manage-page a.next-title:hover{color:#1B4332}
+#manage-page #operations-sessions .next-meta{margin:0;font-size:var(--fs-meta);color:#666!important;line-height:1.4}
+#manage-page .next-action{min-height:2.5rem;padding:0 1rem;border-radius:8px;font-size:var(--fs-small);white-space:nowrap}
+@media (max-width:30rem){
+  #manage-page #operations-sessions > li.next-row{grid-template-columns:5.5rem minmax(0,1fr);gap:.85rem}
+  #manage-page .next-when{padding-right:.75rem}
+  #manage-page .next-action{grid-column:1 / -1;justify-self:stretch}
+}
+
+/* Toolbar: segmented switch on the left, a quiet link on the right. */
+#manage-page .ops-toolbar{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:0 0 1rem}
+#manage-page .ops-segment{display:inline-flex;gap:.25rem;padding:.25rem;background:var(--ops-soft);border-radius:10px}
+#manage-page .ops-segment button{min-height:2.25rem;padding:0 1rem;border:0;border-radius:8px;background:none;color:#666;font:inherit;font-size:var(--fs-small);font-weight:var(--fw-medium);cursor:pointer}
+#manage-page .ops-segment button[aria-pressed=true]{background:#fff;color:#171717;font-weight:var(--fw-bold);box-shadow:0 1px 2px rgba(23,23,23,.08)}
+#manage-page .ops-text-action{color:#1B4332;font-size:var(--fs-small);font-weight:var(--fw-bold);text-decoration:none}
+#manage-page #letter-kpis{margin-bottom:1rem}
+#manage-page #letter-kpis > div{cursor:default}
+#manage-page .ops-table-letters .ops-row{grid-template-columns:3rem minmax(0,1fr) 6rem 5rem}
+#manage-page .ops-table-letters .ops-row > :first-child{color:#999;font-variant-numeric:tabular-nums;font-weight:var(--fw-bold)}
+#manage-page .ops-table-letters .ops-row > :nth-child(2){display:grid;gap:.1rem}
+#manage-page .ops-table-letters .ops-row > :nth-child(2) strong{font-size:var(--fs-small)}
+#manage-page .ops-table-letters .ops-row > :nth-child(2) small:empty{display:none}
+#manage-page .ops-table-letters .ops-row > :nth-child(3){color:#666;font-size:var(--fs-meta)}
+#manage-page .letter-publish-all{margin:.75rem 0 0}
+#manage-page .ops-more{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--ops-line)}
+#manage-page .ops-more summary{cursor:pointer;color:#666;font-size:var(--fs-meta);font-weight:var(--fw-bold)}
+#manage-page .ops-more[open] summary{margin-bottom:.5rem}
+@media (max-width:47.99rem){
+  #manage-page .ops-table-letters .ops-row:not(.ops-row-head){display:grid!important;grid-template-columns:2rem minmax(0,1fr) auto;gap:.1rem .75rem}
+  #manage-page .ops-table-letters .ops-row > :nth-child(3){grid-column:2;grid-row:2;margin:0}
+  #manage-page .ops-table-letters .ops-row > .ops-state{grid-column:3;grid-row:1}
+}
+
+/* Operator memo on a member */
+#manage-page .member-note-form{display:flex;gap:.5rem;align-items:flex-end;margin:0 0 .5rem}
+#manage-page .member-note-form textarea{flex:1;min-width:0;min-height:2.75rem;padding:.6rem .75rem;border:1px solid #E5E2DC;border-radius:8px;background:#fff;font:inherit;font-size:var(--fs-small);resize:vertical}
+#manage-page .member-note-form button{min-height:2.75rem;padding:0 1rem;border-radius:8px;white-space:nowrap}
+#manage-page .member-notes li > span{flex-basis:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+#manage-page .member-notes small .order-text-action{margin-left:.5rem;font-size:inherit}
