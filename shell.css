@@ -2144,3 +2144,13 @@ body > main{padding-bottom:clamp(3rem,8vw,5rem)}
 #manage-page .deposit-alert{display:flex;justify-content:space-between;align-items:center;margin:1.25rem 0 0;padding:.9rem 0;border-bottom:1px solid var(--color-border);color:var(--color-accent);font-weight:var(--fw-bold);text-decoration:none}
 #manage-page .deposit-alert::after{content:"›";font-size:1.4rem;line-height:1;color:var(--color-text-muted)}
 #manage-page .deposit-alert[hidden]{display:none}
+/* 결제 tab: one compact row per order, scan names and amounts, act on the right */
+#manage-page .deposit-order-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem 1rem;padding:.75rem 0;flex-wrap:nowrap}
+#manage-page .deposit-order-list li p{display:grid;gap:.1rem;min-width:0}
+#manage-page .deposit-order-list li p strong{font-weight:var(--fw-bold)}
+#manage-page .deposit-order-list li p span{font-size:var(--fs-meta);color:var(--color-text-muted);overflow-wrap:anywhere}
+#manage-page .deposit-order-actions{align-items:center;gap:.25rem}
+#manage-page .deposit-order-actions .ui-button{min-height:2.5rem;padding:.4rem 1rem;font-size:var(--fs-meta)}
+#manage-page .order-text-action{background:none;border:0;padding:.5rem;font:inherit;font-size:var(--fs-meta);color:var(--color-text-muted);text-decoration:underline;text-underline-offset:.2em;cursor:pointer;white-space:nowrap}
+#manage-page .order-text-action[data-armed="1"]{color:#9B2C2C;text-decoration:none;font-weight:var(--fw-bold)}
+#manage-page .deposit-orders{border-bottom:0;padding-bottom:0}

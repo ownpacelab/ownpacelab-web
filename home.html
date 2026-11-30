@@ -2694,10 +2694,10 @@ async function showPaidOrders() {
   get('paid-order-list').replaceChildren(...data.map(row => {
     const item = document.createElement('li');
     const text = textNode('p','');
-    text.append(textNode('strong',(row.depositor_name || '카드 결제') + ' ' + won(row.amount_krw)),' ' + row.item_name + ', ' + deadlineFormat.format(new Date(row.paid_at)) + ' 결제');
-    const refund = textNode('button','환불 처리');
+    text.append(textNode('strong',(row.depositor_name || '카드 결제') + ' ' + won(row.amount_krw)),textNode('span',row.item_name + ', ' + deadlineFormat.format(new Date(row.paid_at))));
+    const refund = textNode('button','환불');
     refund.type = 'button';
-    refund.className = 'secondary-action';
+    refund.className = 'order-text-action';
     refund.addEventListener('click',async () => {
       if (refund.dataset.armed !== '1') {
         refund.dataset.armed = '1';
@@ -2989,9 +2989,9 @@ async function showDepositOrders() {
     if (row.expired) item.className = 'is-expired';
     const text = textNode('p','');
     text.append(textNode('strong',row.depositor_name + ' ' + won(row.amount_krw)),
-      ' ' + row.item_name + (row.member_name && row.member_name !== row.depositor_name ? ', 회원 ' + row.member_name : '') +
+      textNode('span',row.item_name + (row.member_name && row.member_name !== row.depositor_name ? ', 회원 ' + row.member_name : '') +
       (row.cash_receipt ? ', 현금영수증 ' + (/^01/.test(row.cash_receipt) ? '소득공제 ' : '지출증빙 ') + row.cash_receipt : ', 현금영수증 자진발급') +
-      ', ' + (row.expired ? '기한 지남' : '기한 ' + deadlineFormat.format(new Date(row.expires_at))));
+      ', ' + (row.expired ? '기한 지남' : '기한 ' + deadlineFormat.format(new Date(row.expires_at)))));
     const actions = document.createElement('div');
     actions.className = 'deposit-order-actions';
     const confirm = textNode('button','입금 확인');
@@ -2999,7 +2999,7 @@ async function showDepositOrders() {
     confirm.className = 'ui-button ui-primary';
     const drop = textNode('button','취소');
     drop.type = 'button';
-    drop.className = 'secondary-action';
+    drop.className = 'order-text-action';
     const decide = async (call, done) => {
       confirm.disabled = drop.disabled = true;
       const {error} = await call();
