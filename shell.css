@@ -44,7 +44,9 @@ body{min-height:100svh;display:flex;flex-direction:column;background:var(--paper
 .menu-icon{width:1.2rem;height:.85rem;display:block;border-block:1px solid currentColor;position:relative}
 .menu-icon::after{content:"";position:absolute;top:50%;inset-inline:0;border-top:1px solid currentColor}
 .site-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1rem;border-top:1px solid var(--line);margin-top:auto;padding:1rem 0;color:#666666;font-size:var(--fs-small)}
-.site-footer nav{display:flex;gap:1rem}
+.site-footer nav{display:flex;flex-wrap:wrap;gap:.25rem 1rem}
+.site-footer:has(address){display:grid;justify-content:stretch;gap:.6rem}
+.site-footer address{display:flex;flex-wrap:wrap;gap:.25rem 1rem;font-style:normal;font-size:var(--fs-meta)}
 .site-footer a{color:inherit;display:inline-flex;align-items:center;min-height:2.75rem}
 [hidden]{display:none!important}
 :root{
@@ -1574,6 +1576,46 @@ main #letter .letter-next-copy{font-size:var(--fs-item);font-weight:var(--fw-reg
 main #letter a.letter-next-cta{display:inline-flex;margin-top:.5rem;min-height:2.75rem;align-items:center;color:var(--color-accent);font-weight:var(--fw-bold);text-decoration:underline;text-underline-offset:.25em}
 main #letter .account{margin-top:2rem}
 main #letter.reading > h1,main #letter.reading > .lead{text-align:left;margin-inline:0}
+/* Letter ending (2026-11-30): sign-off, practice as rounds, then where to go next. No boxes. */
+main #letter .letter-sign{display:flex;align-items:center;gap:.75rem;margin-top:2.75rem}
+main #letter .letter-sign p{margin:0;font-size:var(--fs-small);line-height:1.6;color:var(--color-text-muted)}
+main #letter .letter-sign strong{color:var(--color-text)}
+main #letter .practice.letter-practice{margin-top:clamp(3.5rem,8vw,5rem);padding-top:2rem;border-top:1px solid var(--color-border)}
+main #letter .letter-practice-kicker{margin:0 0 .35rem;font-size:var(--fs-meta);font-weight:var(--fw-bold);line-height:1.4;letter-spacing:.04em;color:var(--color-accent)}
+main #letter .letter-practice h2{margin:0}
+main #letter .letter-practice-intro{margin:.5rem 0 0;font-size:var(--fs-body);color:var(--color-text-muted)}
+main #letter .letter-practice .demo{margin:1.5rem 0 0;padding:0;border:0}
+main #letter .letter-practice .demo ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:1rem;margin:0;padding:0;list-style:none}
+main #letter .letter-practice .demo li{margin:0}
+main #letter .letter-practice .demo li:has(iframe.is-wide){grid-column:1/-1}
+main #letter .letter-practice .demo iframe.is-wide{max-width:none}
+main #letter .letter-practice .demo .demo-label{margin:0 0 .5rem;font-size:var(--fs-meta);font-weight:var(--fw-medium);color:var(--color-text-muted)}
+main #letter .letter-practice .demo iframe{display:block;width:100%;max-width:16rem;margin:0;border:0;border-radius:.5rem;background:#F3F1EC}
+main #letter .letter-practice .demo a{display:inline-flex;min-height:2.75rem;align-items:center;color:var(--color-accent);font-weight:var(--fw-bold)}
+main #letter .letter-practice .drills{list-style:none;counter-reset:drill;margin:1.75rem 0 0;padding:0}
+main #letter .letter-practice .drills li{counter-increment:drill;display:block;margin:0;padding:1.1rem 0;border:0;border-top:1px solid var(--color-border)}
+main #letter .letter-practice .drills li + li{margin-top:0}
+main #letter .letter-practice .drills li::before{content:counter(drill) "라운드";display:block;margin-bottom:.2rem;font-size:var(--fs-meta);font-weight:var(--fw-bold);color:var(--color-accent)}
+main #letter .letter-practice .drills strong{font-size:var(--fs-item)}
+main #letter .letter-practice .drills p{margin:.3rem 0 0;font-size:var(--fs-body);line-height:1.8;color:var(--color-text-muted)}
+main #letter .letter-practice .duration{display:none}
+main #letter .letter-timer-block{display:grid;justify-items:center;gap:.25rem;padding:1.5rem 0 0;border-top:1px solid var(--color-border)}
+main #letter a.letter-timer-start{width:100%;min-height:3.5rem;flex-direction:column;gap:.1rem;font-size:var(--fs-item)}
+main #letter a.letter-timer-start .letter-timer-detail{font-size:var(--fs-meta);opacity:.85}
+main #letter a.letter-timer-short{display:inline-flex;align-items:center;min-height:2.75rem;font-size:var(--fs-small);color:var(--color-text-muted);text-decoration:underline;text-underline-offset:.25em}
+main #letter .letter-next{margin-top:clamp(3.5rem,8vw,5rem);padding-top:0;border-top:0}
+main #letter .letter-pager{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--color-border)}
+main #letter .letter-pager > *{display:grid;align-content:start;gap:.3rem;margin:0;padding:1.25rem 0;color:var(--color-text);text-decoration:none}
+main #letter .letter-pager-next{grid-column:2;padding-left:1rem!important;text-align:right;border-left:1px solid var(--color-border)}
+main #letter .letter-pager-prev{padding-right:1rem!important}
+main #letter .letter-pager small{font-size:var(--fs-meta);color:var(--color-text-muted)}
+main #letter .letter-pager span{font-size:var(--fs-body);font-weight:var(--fw-bold);line-height:1.5}
+main #letter .letter-pager p span{font-weight:var(--fw-regular);color:var(--color-text-muted)}
+main #letter a[class^="letter-pager"]:hover span{color:var(--color-accent)}
+main #letter .letter-class{margin-top:2.5rem}
+main #letter .letter-class .letter-next-copy{margin:0}
+main #letter a.letter-list-link{display:inline-flex;align-items:center;min-height:2.75rem;margin-top:1.5rem;font-size:var(--fs-small);color:var(--color-text-muted);text-decoration:underline;text-underline-offset:.25em}
+@media(max-width:35rem){main #letter .letter-pager{grid-template-columns:1fr}main #letter .letter-pager-next{grid-column:1;padding-left:0!important;text-align:left;border-left:0;border-top:1px solid var(--color-border)}}
 
 /* ---------- Classic pass: home in the same quiet tone as the letters ---------- */
 #home-page .home-section,main #home-page .reference-waitlist{border-top:1px solid var(--color-border);padding-top:1.5rem}

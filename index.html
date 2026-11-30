@@ -120,7 +120,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
 .drills li + li {margin-top:.85rem}
 .drills p {margin:.2rem 0 0}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-22">
+<link rel="stylesheet" href="./shell.css?v=ds-23">
 <style>
 /* Round timer. Loaded after shell.css so these rules win without touching the shared sheet. */
 main .letter-timer .eyebrow{font-variant-numeric:tabular-nums}
@@ -244,24 +244,28 @@ body.letter-page > main,body > main{padding-bottom:clamp(4rem,10vw,6rem)}
       <p>처음에는 원투, 백스텝, 다시 원투 사이에 잠깐 멈춰도 좋아요. 오늘은 몇 번 했는지보다 <strong>펀치 뒤에 다시 움직일 수 있었는지</strong> 한 가지만 기억해보세요.</p>
     </div>
     <section class="practice letter-practice" id="practice" aria-labelledby="practice-heading">
-      <h2 id="practice-heading">오늘의 복습</h2>
+      <p class="letter-practice-kicker">오늘의 복습</p>
+      <h2 id="practice-heading">타이머 켜고 따라 해요</h2>
+      <p class="letter-practice-intro">영상으로 동작을 먼저 보고, 라운드마다 하나씩 해봐요.</p>
+      <div class="demo">
+        <ul>
+          <li><a href="https://www.youtube.com/shorts/MK4tJfENXU8" target="_blank" rel="noopener noreferrer">기본 풋워크 시범</a></li>
+          <li><a href="https://www.youtube.com/shorts/HagHCZVGAtU" target="_blank" rel="noopener noreferrer">원투 시범</a></li>
+        </ul>
+      </div>
       <ol class="drills">
         <li><strong>앞뒤 풋워크와 펜듈럼</strong><p>앞뒤로 한 걸음씩 움직이며 발 간격을 확인해요. 익숙해지면 앞뒤로 세 걸음씩 옮기고, 멈춘 자리마다 펜듈럼을 세 번 해요.</p></li>
         <li><strong>제자리 원투</strong><p>잽을 가드로 거두면서 뒷발과 몸통을 돌려 투를 이어요. 두 손은 가드로 돌아와요.</p></li>
         <li><strong>원투, 백스텝, 다시 원투</strong><p>한 걸음 물러나 균형을 되찾고 다시 원투를 해요. 처음엔 동작 사이에 잠깐 멈춰도 좋아요.</p></li>
       </ol>
-      <p class="duration">드릴 하나에 한 라운드씩, 타이머가 순서대로 알려드려요.</p>
-      <details class="demo">
-        <summary>시범 영상 보기</summary>
-        <ul>
-          <li><a href="https://www.youtube.com/shorts/MK4tJfENXU8" target="_blank" rel="noopener noreferrer">기본 풋워크 시범</a></li>
-          <li><a href="https://www.youtube.com/shorts/HagHCZVGAtU" target="_blank" rel="noopener noreferrer">원투 시범</a></li>
-        </ul>
-      </details>
     </section>
-    <aside class="letter-next">
-      <p class="letter-next-copy">혼자 연습하다 막히는 곳이 있다면, 수업에서 코치와 함께 바로잡아요.</p>
-      <a class="letter-next-cta" href="./classes.html?class=self-defense">호신복싱 수업 일정 보기</a>
+    <aside class="letter-next" aria-label="다음으로">
+      <nav class="letter-pager" aria-label="이전 다음 레터" hidden></nav>
+      <div class="letter-class">
+        <p class="letter-next-copy">혼자 하다 막히는 동작은, 수업에서 코치와 함께 바로잡아요.</p>
+        <a class="letter-next-cta" href="./classes.html?class=self-defense">기본기 수업 일정 보기</a>
+      </div>
+      <a class="letter-list-link" href="./letters.html?level=basics">복습 레터 목록</a>
     </aside>
     <section class="account" aria-label="오운랩 계정">
       <p>오운랩 계정으로 로그인하거나 처음 가입할 수 있어요.</p>
@@ -365,22 +369,79 @@ function addPracticeLinks() {
   document.querySelectorAll('#letter .letter-timer-block').forEach(block => block.remove());
   document.querySelectorAll('#letter .letter-practice').forEach(practice => {
     const count = practice.querySelectorAll('.drills > li').length || 3;
-    const link = (length, text, kind) => {
+    const total = length => { const m = count * length + (count - 1) * (length === 3 ? 1 : .5); return m % 1 ? Math.floor(m) + '분 30초' : m + '분'; };
+    const href = length => {
       const url = new URL(location.href);
       url.search = new URLSearchParams({ page: 'timer', letter: letterId, length, rounds: count }).toString();
       url.hash = '';
-      const rest = length === 3 ? 1 : .5;
-      const minutes = count * length + (count - 1) * rest;
-      return '<a class="ui-button ' + kind + '" href="' + url.pathname + url.search + '">' + text +
-        ' <span class="letter-timer-detail">' + length + '분씩 ' + count + '라운드, ' + (minutes % 1 ? Math.floor(minutes) + '분 30초' : minutes + '분') + '</span></a>';
+      return url.pathname + url.search;
     };
+    const heading = practice.querySelector('#practice-heading');
+    if (heading) heading.textContent = count + '라운드, 타이머 켜고 따라 해요';
     const block = document.createElement('div');
     block.className = 'letter-timer-block';
-    block.innerHTML = '<div class="letter-timer-actions">' + link(1, '짧게 연습하기', 'ui-primary') + link(3, '수업처럼 연습하기', 'ui-secondary') + '</div>';
+    block.innerHTML = '<a class="ui-button ui-primary letter-timer-start" href="' + href(3) + '">타이머 켜고 시작하기' +
+      ' <span class="letter-timer-detail">3분씩 ' + count + '라운드, ' + total(3) + '</span></a>' +
+      '<a class="letter-timer-short" href="' + href(1) + '">시간이 없다면 1분씩 짧게 (' + total(1) + ')</a>';
     practice.append(block);
   });
 }
-if (!letterMissing && page === 'letter' && staticLetter) addPracticeLinks();
+// The end of a letter: the coach's sign-off, then where to go next.
+function finishLetter({ author, course, no, took, db }) {
+  const article = document.getElementById('letter');
+  article.querySelector('.letter-sign')?.remove();
+  const sign = document.createElement('div');
+  sign.className = 'letter-sign';
+  const name = String(author || '오운랩 코치').trim();
+  const avatar = document.createElement('span');
+  avatar.className = 'letter-avatar';
+  avatar.setAttribute('aria-hidden', 'true');
+  avatar.textContent = name.slice(0, 1);
+  const words = document.createElement('p');
+  const who = document.createElement('strong');
+  who.textContent = /코치$/.test(name) ? name : name + ' 코치';
+  words.append(who, document.createElement('br'), '다음 수업에서 봐요.');
+  sign.append(avatar, words);
+  // Letters that already end with their own sign-off (e.g. "– JUN") keep it instead.
+  const last = article.querySelector('.reading-copy > p:last-of-type');
+  if (!(last && /[–—-]\s*\S{1,12}$/.test(last.textContent.trim()))) article.querySelector('.reading-copy').after(sign);
+  const next = article.querySelector('.letter-next');
+  const level = course === 'juns-corner' ? 'juns-corner' : 'basics';
+  next.querySelector('.letter-list-link').href = './letters.html?level=' + level;
+  // Class takers already have a class; the invitation is for everyone else.
+  next.querySelector('.letter-class').hidden = !!took;
+  const pager = next.querySelector('.letter-pager');
+  if (!db || !no) return;
+  const unit = course === 'basics' ? '주차' : '호';
+  db.from('letters').select('slug,title,issue_no,week_no').eq('course', course).in('issue_no', [no - 1, no + 1]).then(({ data }) => {
+    const rows = Array.isArray(data) ? data : [];
+    const prev = rows.find(r => r.issue_no === no - 1);
+    const after = rows.find(r => r.issue_no === no + 1);
+    const item = (row, side, n) => {
+      const box = document.createElement(row ? 'a' : 'p');
+      box.className = 'letter-pager-' + side;
+      const small = document.createElement('small');
+      small.textContent = (side === 'prev' ? '이전 레터' : '다음 레터') + ' ' + n + unit;
+      const title = document.createElement('span');
+      if (row) {
+        box.href = '?page=letter&letter=' + encodeURIComponent(row.slug);
+        title.textContent = row.title;
+      } else title.textContent = '다음 수업을 마치면 열려요';
+      box.append(small, title);
+      return box;
+    };
+    const parts = [];
+    if (prev) parts.push(item(prev, 'prev', no - 1));
+    if (after || took) parts.push(item(after, 'next', no + 1));
+    pager.replaceChildren(...parts);
+    pager.hidden = !parts.length;
+  }, () => {});
+}
+if (!letterMissing && page === 'letter' && staticLetter) {
+  addPracticeLinks();
+  const begin = db => finishLetter({ author: '오운랩 코치', course: 'basics', no: 1, took: false, db });
+  if (window.ownpaceDb) begin(window.ownpaceDb); else { finishLetter({ author: '오운랩 코치', course: 'basics', no: 1, took: false }); document.addEventListener('ownpace:db', event => begin(event.detail), { once: true }); }
+}
 if (page === 'letter' && dbLetter) {
   const article = document.getElementById('letter');
   const heading = article.querySelector('h1');
@@ -472,7 +533,7 @@ if (page === 'letter' && dbLetter) {
     next.querySelector('.letter-next-cta').textContent = info.cta[0];
     next.querySelector('.letter-next-cta').href = info.cta[1];
   };
-  const showBody = (row, content) => {
+  const showBody = (row, content, me = {}, db) => {
     copy.replaceChildren(...renderBody(content.body_md || ''));
     copy.hidden = false;
     const drills = Array.isArray(content.drills) ? content.drills.filter(item => item && item.name) : [];
@@ -511,12 +572,14 @@ if (page === 'letter' && dbLetter) {
       }
       return li;
     }));
-    demo.open = true;
     demo.hidden = !videos.length;
+    const intro = practice.querySelector('.letter-practice-intro');
+    if (intro) intro.textContent = videos.length ? '영상으로 동작을 먼저 보고, 라운드마다 하나씩 해봐요.' : '라운드마다 하나씩 해봐요. 타이머가 순서대로 알려드려요.';
     practice.hidden = !drills.length;
     next.hidden = false;
     try { sessionStorage.setItem('ownpace-letter-drills:' + row.slug, JSON.stringify(drills.map(item => item.name))); } catch {}
     if (drills.length) addPracticeLinks();
+    finishLetter({ author: row.author, course: row.course, no: row.issue_no, took: (me.courses || []).includes(row.course) || me.is_coach, db });
     window.ownpaceTrack?.('letter_view', row.slug, 'letter');
   };
   const lockIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
@@ -828,7 +891,7 @@ if (page === 'letter' && dbLetter) {
     const asGuest = query.get('view') === 'guest' && !letter.data.is_free_preview;
     const me = (viewer.data && viewer.data[0]) || {};
     if (me.is_coach && !asGuest) showCoachTools(letter.data, content.data || { body_md: '', drills: [], videos: [] }, db);
-    if (content.data && !asGuest) showBody(letter.data, content.data);
+    if (content.data && !asGuest) showBody(letter.data, content.data, me, db);
     else {
       const teaser = await db.rpc('letter_teaser', { p_slug: letterId }).then(result => result.error ? null : result.data, () => null);
       showLock(letter.data, info, asGuest ? {} : (viewer.data && viewer.data[0]) || {}, teaser);
