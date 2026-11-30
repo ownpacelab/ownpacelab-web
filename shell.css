@@ -2093,3 +2093,34 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 .paid-orders{margin-top:1.5rem}
 .paid-orders summary{cursor:pointer;color:var(--color-text-muted)}
 .letter-guest-switch{margin:0 0 1.25rem}
+
+/* 회원 (manage › 회원): one search across every class, then one member on a page. */
+#manage-page .member-search{margin:1.25rem 0 .5rem}
+#manage-page .member-search input{width:100%;box-sizing:border-box;min-height:var(--control-height,2.75rem);font:inherit;color:var(--ink);background:var(--surface);padding:.55rem .8rem;border:1px solid var(--line);border-radius:var(--radius-sm,.5rem)}
+#manage-page .member-search input:focus{outline:2px solid var(--color-accent);outline-offset:1px}
+#manage-page #member-search-status:empty,#manage-page #member-profile-status:empty{display:none}
+#manage-page .member-results{list-style:none;margin:.5rem 0 0;padding:0}
+#manage-page .member-results a{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+#manage-page .member-results a:hover strong{text-decoration:underline;text-underline-offset:3px}
+#manage-page .member-results div{min-width:0}
+#manage-page .member-results p{margin:.15rem 0 0;color:var(--muted);font-size:var(--fs-meta);overflow-wrap:anywhere}
+#manage-page .member-results a > span{flex:none;color:var(--color-accent);font-size:var(--fs-meta);font-weight:var(--fw-bold,700)}
+#manage-page .member-profile-head{display:flex;align-items:center;gap:.9rem;margin:1rem 0 1.5rem}
+#manage-page .member-profile-head img{width:3.5rem;height:3.5rem;border-radius:50%;object-fit:cover;flex:none}
+#manage-page .member-profile-head h2{margin:0;font-size:var(--fs-section);letter-spacing:-.035em}
+#manage-page .member-profile-head p{margin:.2rem 0 0}
+#manage-page .member-facts{margin:0}
+#manage-page .member-facts div{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:1rem;padding:.7rem 0;border-top:1px solid var(--line)}
+#manage-page .member-facts dt{color:var(--muted);font-size:var(--fs-meta)}
+#manage-page .member-facts dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+#manage-page .member-section-title{margin:2.25rem 0 .5rem;font-size:var(--fs-body);font-weight:var(--fw-bold,700)}
+#manage-page .member-total{margin:0 0 .5rem;font-size:1.25rem;font-weight:var(--fw-bold,700);letter-spacing:-.02em}
+#manage-page .member-lines{list-style:none;margin:0;padding:0}
+#manage-page .member-lines li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.15rem 1rem;padding:.7rem 0;border-top:1px solid var(--line)}
+#manage-page .member-lines li > span:first-child{min-width:0;white-space:pre-wrap}
+#manage-page .member-lines li > span + span{flex:none;font-size:var(--fs-meta)}
+#manage-page .member-lines small{flex-basis:100%;color:var(--muted);font-size:var(--fs-meta)}
+#manage-page .member-lines .is-present{color:var(--color-accent);font-weight:var(--fw-bold,700)}
+#manage-page .member-lines .is-absent{color:var(--ink)}
+#manage-page .member-lines .is-quiet{color:var(--muted)}
+@media(min-width:48rem){#manage-page .member-directory,#manage-page .member-profile{max-width:40rem}}
