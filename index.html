@@ -156,6 +156,8 @@ main .letter-timer-actions .ui-secondary::after{content:none}
 .letter-coach{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0;padding:.85rem 0;border-bottom:1px solid #E5E2DC}
 .letter-coach-state{font-size:var(--fs-meta);color:var(--color-text-muted,#666)}
 .letter-coach-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.letter-coach-schedule{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
+.letter-coach-schedule input{font:inherit;font-size:var(--fs-small);padding:.55rem .7rem;border:1px solid #E5E2DC;border-radius:.5rem;background:#fff;min-height:2.75rem}
 .letter-coach-note{margin:0;font-size:var(--fs-meta);color:var(--color-text-muted,#666)}
 .letter-coach-note:empty{display:none}
 .letter-coach-link{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-meta);color:#1B4332;text-decoration:underline;text-underline-offset:.25em;cursor:pointer;justify-self:start}
@@ -562,25 +564,65 @@ if (page === 'letter' && dbLetter) {
     copy.after(fade, lock);
   };
   // Coaches edit and publish letters right here. RLS lets only coaches write these tables.
+  // Coaches schedule a letter: it stays hidden (title too) until that time, then opens by
+  // itself to whoever qualifies. "지금 공개" is the same with the current time.
+  const whenFormat = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const localInput = date => { const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
   const showCoachTools = (row, content, db) => {
     const bar = el('div', null, 'letter-coach');
-    const state = el('span', row.status === 'published' ? '공개 중' : '초안이라 코치에게만 보여요', 'letter-coach-state');
+    const at = row.published_at ? new Date(row.published_at) : null;
+    const scheduled = row.status === 'published' && at && at > new Date();
+    const state = el('span', row.status !== 'published' ? '초안이라 코치에게만 보여요'
+      : scheduled ? whenFormat.format(at) + ' 공개 예약' : '공개 중', 'letter-coach-state');
     const edit = el('button', '수정', 'ui-button ui-outline');
     edit.type = 'button';
-    const toggle = el('button', row.status === 'published' ? '초안으로 돌리기' : '공개하기', 'ui-button ' + (row.status === 'published' ? 'ui-outline' : 'ui-primary'));
-    toggle.type = 'button';
     const note = el('p', '', 'letter-coach-note');
     note.setAttribute('role', 'status');
-    toggle.addEventListener('click', async () => {
-      toggle.disabled = true;
-      const publish = row.status !== 'published';
-      const { error } = await db.from('letters').update(publish ? { status: 'published', published_at: row.published_at || new Date().toISOString() } : { status: 'draft' }).eq('slug', row.slug);
-      if (error) { toggle.disabled = false; note.textContent = '바꾸지 못했어요. 다시 눌러주세요.'; return; }
+    const update = async (changes, button) => {
+      button.disabled = true;
+      const { error } = await db.from('letters').update(changes).eq('slug', row.slug);
+      if (error) { button.disabled = false; note.textContent = '바꾸지 못했어요. 다시 눌러주세요.'; return; }
       location.reload();
-    });
+    };
     edit.addEventListener('click', () => { bar.hidden = true; openEditor(row, content, db); });
     const actions = el('div', null, 'letter-coach-actions');
-    actions.append(edit, toggle);
+    actions.append(edit);
+    if (row.status === 'published' && !scheduled) {
+      const back = el('button', '초안으로 돌리기', 'ui-button ui-outline');
+      back.type = 'button';
+      back.addEventListener('click', () => update({ status: 'draft' }, back));
+      actions.append(back);
+    } else {
+      // Suggest tonight 9 PM (or tomorrow if it has passed), or keep the existing schedule.
+      const suggest = new Date();
+      suggest.setHours(21, 0, 0, 0);
+      if (suggest <= new Date()) suggest.setDate(suggest.getDate() + 1);
+      const when = el('input');
+      when.type = 'datetime-local';
+      when.value = localInput(scheduled ? at : suggest);
+      when.setAttribute('aria-label', '공개 시간');
+      const book = el('button', scheduled ? '시간 바꾸기' : '이 시간에 공개', 'ui-button ui-primary');
+      book.type = 'button';
+      book.addEventListener('click', () => {
+        const time = new Date(when.value);
+        if (Number.isNaN(time.getTime())) { note.textContent = '공개 시간을 골라주세요.'; return; }
+        update({ status: 'published', published_at: time.toISOString() }, book);
+      });
+      const now = el('button', '지금 공개', 'letter-coach-link');
+      now.type = 'button';
+      now.addEventListener('click', () => update({ status: 'published', published_at: new Date().toISOString() }, now));
+      const schedule = el('div', null, 'letter-coach-schedule');
+      schedule.append(when, book, now);
+      if (scheduled) {
+        const cancel = el('button', '예약 취소', 'letter-coach-link');
+        cancel.type = 'button';
+        cancel.addEventListener('click', () => update({ status: 'draft' }, cancel));
+        schedule.append(cancel);
+      }
+      bar.append(state, actions, schedule, note);
+      meta.after(bar);
+      return;
+    }
     bar.append(state, actions, note);
     meta.after(bar);
   };
