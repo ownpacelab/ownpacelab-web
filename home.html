@@ -426,9 +426,15 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </section>
         <section id="letter-import" class="letter-import" aria-labelledby="letter-import-title" hidden>
           <h2 id="letter-import-title" class="ops-heading">복습 레터 가져오기</h2>
-          <p class="section-note">레터 JSON 파일을 고르면 DB에 저장해요. 본문은 저장소(GitHub)에 올리지 않고 잠긴 상태로만 보관돼요. 같은 slug는 새 내용으로 바뀌어요.</p>
+          <p class="section-note">레터 JSON 파일을 고르면 DB에 저장해요. 본문은 저장소(GitHub)에 올리지 않고 잠긴 상태로만 보관돼요.</p>
+          <p class="section-note"><strong>주의:</strong> 같은 레터가 이미 있으면 파일 내용으로 덮어써요. 사이트에서 고친 내용도 사라지니, 처음 한 번만 쓰고 이후에는 레터 화면의 '수정'을 써주세요.</p>
           <input id="letter-import-file" type="file" accept="application/json,.json">
           <p id="letter-import-status" class="section-note" role="status"></p>
+          <p class="section-note">레터 하나씩 고치고 공개하려면 레터 화면의 '수정'과 '공개하기'를 쓰세요. 한 과정을 한꺼번에 공개할 수도 있어요.</p>
+          <div class="letter-publish-all">
+            <button type="button" class="secondary-action" data-course="basics">기본기 초안 모두 공개</button>
+            <button type="button" class="secondary-action" data-course="juns-corner">준코너 초안 모두 공개</button>
+          </div>
         </section>
         <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
           <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
@@ -3005,6 +3011,23 @@ function setupLetterImport() {
   const input = get('letter-import-file');
   const status = get('letter-import-status');
   get('letter-import').hidden = false;
+  // Two taps, since publishing makes titles public and opens letters to members.
+  for (const button of document.querySelectorAll('.letter-publish-all button')) {
+    const label = button.textContent;
+    button.addEventListener('click',async () => {
+      if (button.dataset.armed !== '1') {
+        button.dataset.armed = '1';
+        button.textContent = '한 번 더 누르면 공개해요';
+        return;
+      }
+      button.disabled = true;
+      const {data,error} = await db.from('letters').update({status:'published',published_at:new Date().toISOString()}).eq('course',button.dataset.course).eq('status','draft').select('slug');
+      button.disabled = false;
+      button.dataset.armed = '';
+      button.textContent = label;
+      status.textContent = error ? '공개하지 못했어요. 다시 눌러주세요.' : (data.length ? data.length + '편을 공개했어요.' : '공개할 초안이 없어요.');
+    });
+  }
   input.addEventListener('change',async () => {
     const file = input.files[0];
     if (!file) return;
@@ -4019,6 +4042,31 @@ window.ownpaceTrack?.('page_view', new URLSearchParams(location.search).get('lis
     cover.tabIndex = -1;
     setTimeout(() => fold.querySelector('.home-letter-open').focus({preventScroll:true}), 700);
   });
+})();
+</script>
+<script>
+// Fade items up as they scroll into view. Items already on screen stay put (no flash).
+(() => {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const targets = '.letter-index > li, .recruitment-card, .level-card, .letter-level, .reading-copy > *, .letter-fade, .letter-lock, .letter-practice, .letter-next, .cls-section-title, .member-section-title, main section > h2';
+  const seen = new WeakSet();
+  const io = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+  }, {rootMargin: '0px 0px -8% 0px'});
+  const scan = () => {
+    for (const node of document.querySelectorAll(targets)) {
+      if (seen.has(node)) continue;
+      seen.add(node);
+      if (node.parentElement?.closest('.reveal') || node.getBoundingClientRect().top < innerHeight) continue;
+      node.classList.add('reveal');
+      io.observe(node);
+    }
+  };
+  let queued = false;
+  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scan(); }); } })
+    .observe(document.body, {childList: true, subtree: true});
+  addEventListener('DOMContentLoaded', scan);
+  scan();
 })();
 </script>
 </body>
