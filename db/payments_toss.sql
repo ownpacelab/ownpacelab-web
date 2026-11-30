@@ -1,4 +1,4 @@
--- Toss Payments (card, easy pay) for the same orders. Run once AFTER db/payments.sql.
+-- Toss Payments (card, easy pay) for the same orders. Run once AFTER db/payments.sql and db/trial_class.sql.
 -- Safe to run again.
 --
 -- Flow: the page creates an order with method 'toss' (30-minute hold), opens the Toss
@@ -22,7 +22,7 @@ $$;
 
 create or replace function public.create_class_order(p_season uuid, p_depositor text default null, p_cash_receipt text default null, p_method text default 'bank-transfer')
 returns public.orders language plpgsql security definer set search_path = '' as $$
-declare r public.pilot_recruitment; v_taken integer; o public.orders; v_today date := (now() at time zone 'Asia/Seoul')::date;
+declare r public.pilot_recruitment; v_taken integer; v_credit integer; o public.orders; v_today date := (now() at time zone 'Asia/Seoul')::date;
 begin
   if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
   if p_method is null or p_method not in ('bank-transfer','toss') then raise exception 'Invalid method' using errcode = '22023'; end if;
@@ -36,17 +36,21 @@ begin
     raise exception 'Already enrolled' using errcode = '23505';
   end if;
   -- One open application per group. Switching method replaces the old hold.
-  select * into o from public.orders where user_id = auth.uid() and season_id = p_season and status = 'pending' and expires_at > now();
+  select * into o from public.orders where user_id = auth.uid() and season_id = p_season and not is_trial and status = 'pending' and expires_at > now();
   if found and o.method = p_method then return o; end if;
   if found then update public.orders set status = 'canceled' where id = o.id; end if;
   if r.capacity is not null then
     select (select count(*) from public.pilot_enrollments e where e.season_id = p_season)
-         + (select count(*) from public.orders x where x.season_id = p_season and x.status = 'pending' and x.expires_at > now())
+         + (select count(*) from public.orders x where x.season_id = p_season and x.status = 'pending' and x.expires_at > now()
+              and not (x.is_trial and x.user_id = auth.uid()))
       into v_taken;
     if v_taken >= r.capacity then raise exception 'Group is full' using errcode = '53400'; end if;
   end if;
+  -- A paid first-class trial for this group comes off the fee (db/trial_class.sql).
+  select coalesce(sum(x.amount_krw),0) into v_credit from public.orders x
+  where x.user_id = auth.uid() and x.season_id = p_season and x.is_trial and x.status = 'paid';
   insert into public.orders (user_id, kind, season_id, item_name, amount_krw, method, depositor_name, cash_receipt, refund_consent_at, expires_at)
-  values (auth.uid(), 'class', p_season, r.title, r.fee_krw, p_method, nullif(trim(coalesce(p_depositor,'')),''),
+  values (auth.uid(), 'class', p_season, r.title || case when v_credit > 0 then ' (체험비 차감)' else '' end, greatest(r.fee_krw - v_credit, 0), p_method, nullif(trim(coalesce(p_depositor,'')),''),
     nullif(regexp_replace(coalesce(p_cash_receipt,''),'[^0-9-]','','g'),''), now(), payments_private.hold_until(p_method, r.first_session))
   returning * into o;
   update public.orders set order_code = 'OPL-' || lpad(o.id::text, 6, '0') where id = o.id returning * into o;

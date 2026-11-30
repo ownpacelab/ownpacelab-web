@@ -11,9 +11,21 @@ gtag('js', new Date());
 gtag('config', 'G-HFFSDF2K3Q');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
+<script>
+// Public pages (/, classes, letters, policies) can be found in search. Member and coach screens,
+// and /home.html (the same page as /), stay out of search results.
+if (/(^|\/)(home|account|manage|create)\.html$/.test(location.pathname) || location.pathname.includes('/preview/')) {
+  document.write('<meta name="robots" content="noindex">');
+}
+</script>
 <title>오운랩 | OWN PACE LAB</title>
-<meta name="description" content="오운랩 복싱 클래스와 수업에서 배운 움직임을 다시 연습하는 복습 레터를 만나보세요.">
+<meta name="description" content="양재역 퇴근 후 호신복싱, 내 페이스대로 배우는 복싱 클래스. 첫 수업은 체험으로 들어볼 수 있고, 수업 뒤에는 코치의 복습 레터가 이어져요.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오운랩 OWN PACE LAB">
+<meta property="og:title" content="오운랩 | 내 페이스대로 배우는 복싱">
+<meta property="og:description" content="양재역 퇴근 후 호신복싱. 첫 수업은 체험으로 들어볼 수 있어요.">
+<meta property="og:image" content="https://eaizxggeubggjzqidmcj.supabase.co/storage/v1/object/public/class-posters/36d4bd65-0b31-4dad-819c-3367d22c4b59/1b5134f4-e711-4c8b-98d1-4e22bb30a7f5.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--paper:#faf9f6;--ink:#171717;--green:#1B4332;--line:#E5E2DC;--muted:#666666}
 *{box-sizing:border-box}
@@ -800,6 +812,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label>수강료 (원)<input type="number" name="fee_krw" min="0" max="10000000" step="1" inputmode="numeric" placeholder="예: 160000"></label>
           <label>정원 (명)<input type="number" name="capacity" min="1" max="1000" step="1" inputmode="numeric" placeholder="예: 8"></label>
           <label>최소 개강 인원 (명)<input type="number" name="min_headcount" min="1" max="1000" step="1" inputmode="numeric" placeholder="예: 3"></label>
+          <label>첫 수업 체험비 (원)<input type="number" name="trial_fee_krw" min="0" max="10000000" step="1" inputmode="numeric" placeholder="예: 30000"></label>
         </div>
         <fieldset class="coach-picks"><legend>참여 코치</legend><label><input type="checkbox" name="coach_names" value="은서"> 은서</label><label><input type="checkbox" name="coach_names" value="준"> 준</label><p class="field-note">고르지 않으면 클래스 기본 코치가 보여요.</p></fieldset>
         <fieldset class="apply-method"><legend>신청 받는 곳</legend><label><input type="radio" name="pay_on_site" value="yes"> 사이트에서 신청하고 계좌 입금</label><label><input type="radio" name="pay_on_site" value="no"> 센터 신청 페이지로 연결</label></fieldset>
@@ -871,6 +884,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <label>수강료 (원)<input type="number" name="fee_krw" min="0" max="10000000" step="1" inputmode="numeric" placeholder="예: 160000"></label>
           <label>정원 (명)<input type="number" name="capacity" min="1" max="1000" step="1" inputmode="numeric" placeholder="예: 8"></label>
           <label>최소 개강 인원 (명)<input type="number" name="min_headcount" min="1" max="1000" step="1" inputmode="numeric" placeholder="예: 3"></label>
+          <label>첫 수업 체험비 (원)<input type="number" name="trial_fee_krw" min="0" max="10000000" step="1" inputmode="numeric" placeholder="예: 30000"></label>
         </div>
         <fieldset class="coach-picks"><legend>참여 코치</legend><label><input type="checkbox" name="coach_names" value="은서"> 은서</label><label><input type="checkbox" name="coach_names" value="준"> 준</label><p class="field-note">고르지 않으면 클래스 기본 코치가 보여요.</p></fieldset>
         <fieldset class="apply-method"><legend>신청 받는 곳</legend><label><input type="radio" name="pay_on_site" value="yes" disabled> 사이트에서 신청하고 계좌 입금</label><label><input type="radio" name="pay_on_site" value="no" disabled> 센터 신청 페이지로 연결</label></fieldset>
@@ -995,7 +1009,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     const link = event.target.closest?.('a,button');
     if (!link) return;
     if (link.matches('a.recruitment-card,a.cls-card')) window.ownpaceTrack('class_card_click', link.search || link.getAttribute('href'));
-    else if (link.matches('a.cls-apply-button')) window.ownpaceTrack('apply_click', link.dataset.listing);
+    else if (link.matches('a.cls-apply-button')) window.ownpaceTrack(link.matches('.cls-trial-button') ? 'trial_click' : 'apply_click', link.dataset.listing);
     else if (link.closest('.public-class-actions') && link.classList.contains('cta')) window.ownpaceTrack('apply_click', new URLSearchParams(location.search).get('listing'));
     else if (link.matches('a[href*="pf.kakao.com"]')) window.ownpaceTrack('kakao_click');
   }, {capture:true});
@@ -1764,8 +1778,10 @@ function deadlineBadge(facts) {
 
 // Apply links for own classes ask for Kakao login first (existing flow), then go to the group's application page.
 // Center classes take sign-ups on the center's own page, so they go straight there without the Kakao step.
-function applyLink(row, label, className) {
-  const paysHere = row.pay_on_site === true && Number.isFinite(row.fee_krw) && row.fee_krw > 0;
+const offersTrial = row => row.pay_on_site === true && Number.isFinite(row.fee_krw) && row.fee_krw > 0 && Number.isFinite(row.trial_fee_krw) && row.trial_fee_krw > 0;
+// trial: the same link for booking only the first class (첫 수업 체험), paid here by bank transfer.
+function applyLink(row, label, className, trial = false) {
+  const paysHere = trial ? offersTrial(row) : row.pay_on_site === true && Number.isFinite(row.fee_krw) && row.fee_krw > 0;
   const link = programLink(label,paysHere ? '#apply' : row.application_url?.startsWith('https://') ? row.application_url : '#',className + ' cls-apply-button');
   link.dataset.listing = row.season_id;
   const direct = programForListing(row)?.kind === 'center';
@@ -1775,7 +1791,7 @@ function applyLink(row, label, className) {
     if (paysHere) {
       event.preventDefault();
       if (!signedIn) openLogin('apply',row.season_id);
-      else if (!askMemberDetails(() => openOrder(row))) openOrder(row);
+      else if (!askMemberDetails(() => openOrder(row,{kind:trial ? 'trial' : 'class',row}))) openOrder(row,{kind:trial ? 'trial' : 'class',row});
       return;
     }
     if (signedIn && !direct && link.getAttribute('href') !== '#' && askMemberDetails(link.href)) {
@@ -2271,7 +2287,12 @@ function fillClassSchedule(item, rows, selected) {
     links.append(share,programLink('카카오톡 문의',kakaoInquiry,''));
     aside.replaceChildren(deadlineBadge(facts),heading,start);
     if (rows.length > 1) aside.append(timePicker());
-    aside.append(meta,applyLink(selected,'클래스 신청하기','ui-button ui-primary is-block'),links);
+    aside.append(meta,applyLink(selected,'클래스 신청하기','ui-button ui-primary is-block'));
+    if (offersTrial(selected)) {
+      aside.append(applyLink(selected,'첫 수업만 체험하기 ' + won(selected.trial_fee_krw),'ui-button ui-outline is-block cls-trial-button',true));
+      aside.append(Object.assign(textNode('p','체험 후 이 그룹에 등록하면 체험비만큼 빼 드려요.'),{className:'cls-note'}));
+    }
+    aside.append(links);
     if (center) aside.append(Object.assign(textNode('p','신청과 결제는 센터에서 하고, 출석과 복습 레터는 오운랩에서 이어가요.'),{className:'cls-note'}));
 
     const info = document.createElement('span');
@@ -2564,7 +2585,7 @@ async function showRecruitment(url, key) {
   const endpoint = new URL('/rest/v1/pilot_recruitment', url);
   const query = endpoint.searchParams;
   const fields = 'season_id,title,venue,first_session,closes_on,application_url,track,audience,application_label,weekly_days,poster_url,class_description,fee_krw,capacity';
-  query.set('select',fields + ',min_headcount,coach_names,pay_on_site');
+  query.set('select',fields + ',min_headcount,coach_names,pay_on_site,trial_fee_krw');
   query.set('opens_on','lte.' + today);
   query.set('or','(closes_on.is.null,closes_on.gte.' + today + ')');
   query.set('order','closes_on.asc,season_id.asc');
@@ -2577,8 +2598,8 @@ async function showRecruitment(url, key) {
   let data;
   try {
     let response = await fetch(endpoint, {headers:{apikey:key}, signal:controller.signal});
-    // Newer columns (min_headcount, coach_names, pay_on_site) may not be applied yet: drop them one at a time and ask again.
-    for (const select of [fields + ',min_headcount,coach_names',fields + ',min_headcount',fields]) {
+    // Newer columns (min_headcount, coach_names, pay_on_site, trial_fee_krw) may not be applied yet: drop them one at a time and ask again.
+    for (const select of [fields + ',min_headcount,coach_names,pay_on_site',fields + ',min_headcount,coach_names',fields + ',min_headcount',fields]) {
       if (response.status !== 400) break;
       query.set('select',select);
       response = await fetch(endpoint, {headers:{apikey:key}, signal:controller.signal});
@@ -2816,6 +2837,7 @@ async function renderLetterIndex() {
 const bankAccount = {bank:'카카오뱅크',number:'7942-36-82699',holder:'김*서'};
 const won = value => Number(value).toLocaleString('ko-KR') + '원';
 const deadlineFormat = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});
+const trialRefundTerms = ['체험 수업 전날까지는 전액 돌려드려요.','체험 후 같은 그룹에 등록하면 체험비만큼 수강료에서 빼 드려요.','환불은 요청한 날부터 3영업일 안에 입금한 계좌로 보내드려요.'];
 const classRefundTerms = ['첫 수업 전날까지는 전액 돌려드려요.','그 뒤로는 전체 회차의 절반이 지나기 전까지 남은 회차만큼 돌려드려요.','절반이 지난 뒤에는 환불이 어려워요.','최소 인원이 모이지 않아 개강하지 않으면 전액 돌려드려요.','환불은 요청한 날부터 3영업일 안에 입금한 계좌로 보내드려요.'];
 
 function depositGuide(order) {
@@ -2860,21 +2882,28 @@ function loadToss() {
 function openOrder(row, item = {kind:'class', row}) {
   const dialog = get('order-dialog');
   const body = get('order-dialog-body');
-  const isClass = item.kind === 'class';
+  const isTrial = item.kind === 'trial';
+  const isClass = item.kind === 'class' || isTrial;
   let months = item.months || 1;
-  const amount = () => isClass ? row.fee_krw : 4900 * months;
-  get('order-dialog-title').textContent = isClass ? '수업 신청' : '레터 멤버십';
+  const amount = () => isTrial ? row.trial_fee_krw : isClass ? row.fee_krw : 4900 * months;
+  get('order-dialog-title').textContent = isTrial ? '첫 수업 체험' : isClass ? '수업 신청' : '레터 멤버십';
   const form = document.createElement('form');
   form.className = 'recruitment-form order-form';
   const summary = document.createElement('dl');
   summary.className = 'order-summary';
   const price = textNode('dd',won(amount()));
-  for (const [label,value] of [[isClass ? '수업' : '상품',isClass ? row.title : '모든 복습 레터 열람'],[isClass ? '수강료' : '금액',price]]) {
+  for (const [label,value] of [[isClass ? '수업' : '상품',isClass ? row.title : '모든 복습 레터 열람'],[isTrial ? '체험비' : isClass ? '수강료' : '금액',price]]) {
     const entry = document.createElement('div');
     entry.append(textNode('dt',label),value instanceof Node ? value : textNode('dd',value));
     summary.append(entry);
   }
   form.append(summary);
+  // A paid trial for this group comes off the fee on the server; show it here too.
+  if (item.kind === 'class' && currentUserId) Promise.resolve(db.from('orders').select('amount_krw').eq('season_id',row.season_id).eq('is_trial',true).eq('status','paid'))
+    .then(({data}) => {
+      const credit = (data || []).reduce((sum,order) => sum + order.amount_krw,0);
+      if (credit > 0) price.textContent = won(Math.max(row.fee_krw - credit,0)) + ' (체험비 ' + won(credit) + ' 차감)';
+    }).catch(() => {});
   if (!isClass) {
     const select = document.createElement('select');
     select.name = 'months';
@@ -2897,7 +2926,7 @@ function openOrder(row, item = {kind:'class', row}) {
   const methods = document.createElement('fieldset');
   methods.className = 'order-methods';
   methods.append(textNode('legend','결제 방법'));
-  const choices = tossAvailable() ? [['toss','카드, 간편결제'],['bank-transfer','계좌이체']] : [['bank-transfer','계좌이체']];
+  const choices = tossAvailable() && !isTrial ? [['toss','카드, 간편결제'],['bank-transfer','계좌이체']] : [['bank-transfer','계좌이체']];
   for (const [value,text] of choices) {
     const label = document.createElement('label');
     const radio = document.createElement('input');
@@ -2954,7 +2983,7 @@ function openOrder(row, item = {kind:'class', row}) {
   terms.className = 'order-terms';
   terms.append(textNode('p','환불 기준'));
   const list = document.createElement('ul');
-  list.append(...(isClass ? classRefundTerms : membershipRefundTerms).map(text => textNode('li',text)));
+  list.append(...(isTrial ? trialRefundTerms : isClass ? classRefundTerms : membershipRefundTerms).map(text => textNode('li',text)));
   terms.append(list);
   const agree = document.createElement('label');
   agree.className = 'order-agree';
@@ -3003,18 +3032,21 @@ function openOrder(row, item = {kind:'class', row}) {
     status.textContent = '';
     // p_method only for Toss, so bank transfer keeps working before db/payments_toss.sql is run.
     const args = usingToss ? {p_depositor:null,p_cash_receipt:null,p_method:'toss'} : {p_depositor:depositor.value.trim(),p_cash_receipt:receipt.value.trim()};
-    const {data,error} = isClass
+    const {data,error} = isTrial
+      ? await db.rpc('create_trial_order',{p_season:row.season_id,...args})
+      : isClass
       ? await db.rpc('create_class_order',{p_season:row.season_id,...args})
       : await db.rpc('create_membership_order',{p_months:months,...args});
     if (error) {
       submit.disabled = false;
       status.textContent = /full/i.test(error.message) ? '방금 자리가 모두 찼어요. 오픈 대기를 남겨주시면 다음 그룹을 열 때 먼저 알려드려요.'
         : /enrolled/i.test(error.message) ? '이미 등록된 수업이에요. 마이페이지에서 확인할 수 있어요.'
+        : /trial already/i.test(error.message) ? '이미 체험한 그룹이에요. 클래스 신청을 하면 체험비만큼 빼 드려요.'
         : /function|schema/i.test(error.message) ? '아직 이 방법으로 신청을 받을 준비가 안 됐어요. 카카오톡으로 문의해주세요.'
         : '신청하지 못했어요. 잠시 후 다시 눌러주세요.';
       return;
     }
-    if (isClass) window.ownpaceTrack?.('apply_click',row.season_id);
+    if (isClass) window.ownpaceTrack?.(isTrial ? 'trial_click' : 'apply_click',row.season_id);
     if (usingToss) {
       // Toss sends the member back to 마이페이지 with paymentKey; that page asks the server to confirm.
       const back = status => {
@@ -4144,7 +4176,7 @@ async function setupRecruitmentEditor(classes) {
   const editor = get('recruitment-editor');
   const form = get('recruitment-form');
   const status = get('recruitment-result');
-  const {opens, closes, evergreen, url, track, audience, application_label, fee_krw, capacity, min_headcount} = Object.fromEntries(Array.from(form.elements).filter(field => field.name).map(field => [field.name,field]));
+  const {opens, closes, evergreen, url, track, audience, application_label, fee_krw, capacity, min_headcount, trial_fee_krw} = Object.fromEntries(Array.from(form.elements).filter(field => field.name).map(field => [field.name,field]));
   editor.hidden = false;
   form.hidden = true;
   status.textContent = '그룹 정보를 불러오는 중이에요.';
@@ -4258,6 +4290,7 @@ async function setupRecruitmentEditor(classes) {
     fee_krw.value = listing?.fee_krw ?? '';
     capacity.value = listing?.capacity ?? '';
     min_headcount.value = listing?.min_headcount ?? '';
+    trial_fee_krw.value = listing?.trial_fee_krw ?? '';
     for (const box of form.querySelectorAll('input[name=coach_names]')) box.checked = Boolean(listing?.coach_names?.includes(box.value));
     application_label.value = listing?.application_label || '';
     status.textContent = '';
@@ -4309,10 +4342,12 @@ async function setupRecruitmentEditor(classes) {
     // coach_names arrives with db/pilot_recruitment_coach_names.sql; leave it out of the save until someone ticks a coach or the column is there.
     const coachNames = Array.from(form.querySelectorAll('input[name=coach_names]:checked'),box => box.value);
     if (coachNames.length || 'coach_names' in (previous || {})) listing.coach_names = coachNames.length ? coachNames : null;
+    // trial_fee_krw arrives with db/trial_class.sql; same rule as coach_names. Only groups that take sign-ups here offer a trial.
+    if (trial_fee_krw.value !== '' || 'trial_fee_krw' in (previous || {})) listing.trial_fee_krw = !center && Number(trial_fee_krw.value) > 0 ? Number(trial_fee_krw.value) : null;
     button.disabled = true;
     status.textContent = '저장 중이에요.';
     try {
-      const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url,pay_on_site,track,audience,application_label,poster_url,fee_krw,capacity,min_headcount' + ('coach_names' in listing ? ',coach_names' : '')).single();
+      const {data, error} = await db.from('pilot_recruitment').upsert(listing,{onConflict:'season_id'}).select('season_id,opens_on,closes_on,application_url,pay_on_site,track,audience,application_label,poster_url,fee_krw,capacity,min_headcount' + ('coach_names' in listing ? ',coach_names' : '') + ('trial_fee_krw' in listing ? ',trial_fee_krw' : '')).single();
       if (error) throw error;
       saved.set(data.season_id,data);
       showSavedState(data);
@@ -4768,7 +4803,8 @@ try {
             track, audience:fields.get('audience')?.trim() || null, application_label:center ? fields.get('application_label')?.trim() || null : null, poster_url:continuingClass.default_poster_url || null,
             fee_krw:fields.get('fee_krw') ? Number(fields.get('fee_krw')) : null, capacity:fields.get('capacity') ? Number(fields.get('capacity')) : null,
             min_headcount:fields.get('min_headcount') ? Number(fields.get('min_headcount')) : null,
-            ...(fields.getAll('coach_names').length ? {coach_names:fields.getAll('coach_names')} : {})
+            ...(fields.getAll('coach_names').length ? {coach_names:fields.getAll('coach_names')} : {}),
+            ...(!center && Number(fields.get('trial_fee_krw')) > 0 ? {trial_fee_krw:Number(fields.get('trial_fee_krw'))} : {})
           },{onConflict:'season_id'});
           if (listing.error) throw listing.error;
           result.textContent = '새 그룹과 모집 설정을 저장했어요.';
