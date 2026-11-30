@@ -273,6 +273,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <section id="account-people" class="account-section" aria-labelledby="account-people-title" hidden>
       <h2 id="account-people-title">함께하는 사람</h2>
       <ul id="account-people-list" class="account-people-list"></ul>
+      <p id="account-people-names" class="account-people-names"></p>
     </section>
     <section id="my-orders" class="my-orders" aria-labelledby="my-orders-title" hidden>
       <h2 id="my-orders-title">신청과 결제</h2>
@@ -3411,7 +3412,8 @@ async function setupAccountHome(user, {classes, seasons, sessions, enrolledSeaso
     item.append(avatar,text);
     return item;
   }));
-  if (people.length > shown.length) get('account-people-list').append(textNode('li','외 ' + (people.length - shown.length) + '명'));
+  const names = shown.slice(0,3).map(person => (person.nickname || '회원') + (person.is_coach ? ' 코치' : ''));
+  get('account-people-names').textContent = names.join(', ') + (people.length > names.length ? ' 외 ' + (people.length - names.length) + '명과 함께해요.' : '과 함께해요.');
   get('account-people').hidden = false;
 }
 
