@@ -2124,3 +2124,11 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 #manage-page .member-lines .is-absent{color:var(--ink)}
 #manage-page .member-lines .is-quiet{color:var(--muted)}
 @media(min-width:48rem){#manage-page .member-directory,#manage-page .member-profile{max-width:40rem}}
+/* Breathing room above the footer on every page. */
+body > main{padding-bottom:clamp(3rem,8vw,5rem)}
+/* Gentle fade-up as content scrolls into view. Only below-the-fold items get it,
+   and nothing moves for people who prefer reduced motion. */
+@media (prefers-reduced-motion:no-preference){
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+  .reveal.is-in{opacity:1;transform:none}
+}

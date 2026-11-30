@@ -3925,5 +3925,30 @@ window.ownpaceTrack?.('page_view', new URLSearchParams(location.search).get('lis
   });
 })();
 </script>
+<script>
+// Fade items up as they scroll into view. Items already on screen stay put (no flash).
+(() => {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const targets = '.letter-index > li, .recruitment-card, .level-card, .letter-level, .reading-copy > *, .letter-fade, .letter-lock, .letter-practice, .letter-next, .cls-section-title, .member-section-title, main section > h2';
+  const seen = new WeakSet();
+  const io = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+  }, {rootMargin: '0px 0px -8% 0px'});
+  const scan = () => {
+    for (const node of document.querySelectorAll(targets)) {
+      if (seen.has(node)) continue;
+      seen.add(node);
+      if (node.parentElement?.closest('.reveal') || node.getBoundingClientRect().top < innerHeight) continue;
+      node.classList.add('reveal');
+      io.observe(node);
+    }
+  };
+  let queued = false;
+  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scan(); }); } })
+    .observe(document.body, {childList: true, subtree: true});
+  addEventListener('DOMContentLoaded', scan);
+  scan();
+})();
+</script>
 </body>
 </html>

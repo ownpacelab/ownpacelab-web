@@ -150,7 +150,7 @@ main .letter-timer-actions .ui-secondary::after{content:none}
 .letter-fade{display:grid;gap:.85rem;margin-top:.4rem;filter:blur(3px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
 .letter-fade span{display:block;height:.8rem;border-radius:.4rem;background:#E5E2DC}
 .letter-fade .is-gap{height:.2rem;background:transparent}
-.letter-lock{margin-top:1.5rem;text-align:center}
+.letter-lock{margin:1.5rem 0 2rem;text-align:center}
 .letter-lock h2{margin:0 0 .6rem}
 .letter-lock p{color:var(--color-text-muted,#666)}
 .letter-lock .letter-lock-note{font-size:.95rem;margin-top:.9rem}
@@ -820,6 +820,31 @@ if (pageUrl.searchParams.get('page') === 'letter') {
     status.textContent = '로그인 기능을 불러오지 못했어요. 페이지를 새로 열어주세요.';
   }
 }
+</script>
+<script>
+// Fade items up as they scroll into view. Items already on screen stay put (no flash).
+(() => {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const targets = '.letter-index > li, .recruitment-card, .level-card, .letter-level, .reading-copy > *, .letter-fade, .letter-lock, .letter-practice, .letter-next, .cls-section-title, .member-section-title, main section > h2';
+  const seen = new WeakSet();
+  const io = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+  }, {rootMargin: '0px 0px -8% 0px'});
+  const scan = () => {
+    for (const node of document.querySelectorAll(targets)) {
+      if (seen.has(node)) continue;
+      seen.add(node);
+      if (node.parentElement?.closest('.reveal') || node.getBoundingClientRect().top < innerHeight) continue;
+      node.classList.add('reveal');
+      io.observe(node);
+    }
+  };
+  let queued = false;
+  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scan(); }); } })
+    .observe(document.body, {childList: true, subtree: true});
+  addEventListener('DOMContentLoaded', scan);
+  scan();
+})();
 </script>
 </body>
 </html>
