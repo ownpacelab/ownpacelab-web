@@ -2141,3 +2141,6 @@ body > main{padding-bottom:clamp(3rem,8vw,5rem)}
 #manage-page .letter-import{margin:0}
 #manage-page .letter-import-file-title{margin-top:2.5rem}
 #manage-page .deposit-orders{margin-top:1.5rem}
+#manage-page .deposit-alert{display:flex;justify-content:space-between;align-items:center;margin:1.25rem 0 0;padding:.9rem 0;border-bottom:1px solid var(--color-border);color:var(--color-accent);font-weight:var(--fw-bold);text-decoration:none}
+#manage-page .deposit-alert::after{content:"›";font-size:1.4rem;line-height:1;color:var(--color-text-muted)}
+#manage-page .deposit-alert[hidden]{display:none}
