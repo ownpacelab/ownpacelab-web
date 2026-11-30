@@ -2132,3 +2132,4 @@ body > main{padding-bottom:clamp(3rem,8vw,5rem)}
   .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
   .reveal.is-in{opacity:1;transform:none}
 }
+.letter-publish-all{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}

@@ -59,6 +59,10 @@ footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); co
 .demo { margin-top:1.25rem; padding:1rem 0; border-block:1px solid var(--line) }
 .demo summary { cursor:pointer; font-weight:var(--fw-bold) }
 .demo iframe { display:block; width:min(100%, 15rem); height:auto; aspect-ratio:9/16; margin:.85rem 0; border:0 }
+.demo ul { list-style:none; padding:0; margin:0 }
+.demo .demo-label { margin:1rem 0 0; font-weight:var(--fw-medium) }
+.demo iframe.is-wide { width:100%; aspect-ratio:16/9; border-radius:.5rem }
+.demo iframe.is-short { border-radius:.5rem }
 .demo a { text-underline-offset:.25em }
 .timer-panel { margin-top:1.25rem; padding:clamp(1.3rem,5vw,2.5rem); background:transparent; color:var(--ink) }
 .timer-panel .eyebrow { color:var(--muted) }
@@ -144,6 +148,20 @@ main #timer .letter-timer .controls #toggle{min-width:9rem}
 .letter-timer-detail{font-weight:var(--fw-medium);opacity:.8}
 main .letter-timer-actions .ui-secondary::after{content:none}
 @media(max-width:35rem){.letter-timer-actions .ui-button{width:100%}}
+.letter-coach{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0;padding:.85rem 0;border-bottom:1px solid #E5E2DC}
+.letter-coach-state{font-size:var(--fs-meta);color:var(--color-text-muted,#666)}
+.letter-coach-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.letter-coach-note{margin:0;font-size:var(--fs-meta);color:var(--color-text-muted,#666)}
+.letter-coach-note:empty{display:none}
+.letter-coach-link{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-meta);color:#1B4332;text-decoration:underline;text-underline-offset:.25em;cursor:pointer;justify-self:start}
+.letter-editor{display:grid;gap:1.1rem;margin-top:1.5rem}
+.letter-editor label{display:grid;gap:.35rem;font-weight:var(--fw-bold,700);font-size:var(--fs-small)}
+.letter-editor :is(input,textarea){font:inherit;font-size:var(--fs-body);font-weight:var(--fw-regular,400);padding:.65rem .75rem;border:1px solid #E5E2DC;border-radius:.5rem;background:#fff;width:100%;box-sizing:border-box}
+.letter-editor textarea[name=body_md]{line-height:1.7}
+.letter-editor fieldset{display:grid;gap:.6rem;margin:0;padding:0;border:0}
+.letter-editor legend{font-weight:var(--fw-bold,700);font-size:var(--fs-small);margin-bottom:.35rem}
+.letter-editor-pairs{display:grid;gap:.75rem}
+.letter-editor-pair{display:grid;gap:.4rem}
 .letter-sub-badge{display:flex;width:fit-content;align-items:center;gap:.3rem;margin:0 0 .75rem;padding:.2rem .6rem;border-radius:99rem;background:#E8F0EC;color:#1B4332;font-size:.85rem;font-weight:var(--fw-bold,700)}
 .letter-sub-badge svg{width:.85rem;height:.85rem;fill:none;stroke:currentColor;stroke-width:1.5}
 .letter-sub-badge + h1{margin-top:0}
@@ -414,14 +432,31 @@ if (page === 'letter' && dbLetter) {
       return li;
     }));
     const demo = practice.querySelector('.demo');
-    demo.querySelector('ul').replaceChildren(...videos.map(item => {
-      const li = el('li'), link = el('a', item.label || '시범 영상');
-      link.href = item.url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      li.append(link);
+    // YouTube links play right in the letter (no tracking cookies); other links stay links.
+    demo.querySelector('ul').replaceChildren(...videos.slice(0, 3).map(item => {
+      const li = el('li');
+      const id = (item.url.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:.*&)?v=))([\w-]{11})/) || [])[1];
+      if (id) {
+        li.append(el('p', item.label || '시범 영상', 'demo-label'));
+        const frame = el('iframe');
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1';
+        frame.title = item.label || '시범 영상';
+        frame.loading = 'lazy';
+        frame.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.className = /\/shorts\//.test(item.url) ? 'is-short' : 'is-wide';
+        li.append(frame);
+      } else {
+        const link = el('a', item.label || '시범 영상');
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        li.append(link);
+      }
       return li;
     }));
+    demo.open = true;
     demo.hidden = !videos.length;
     practice.hidden = !drills.length;
     next.hidden = false;
@@ -481,9 +516,98 @@ if (page === 'letter' && dbLetter) {
     lock.append(actions);
     copy.after(fade, lock);
   };
+  // Coaches edit and publish letters right here. RLS lets only coaches write these tables.
+  const showCoachTools = (row, content, db) => {
+    const bar = el('div', null, 'letter-coach');
+    const state = el('span', row.status === 'published' ? '공개 중' : '초안이라 코치에게만 보여요', 'letter-coach-state');
+    const edit = el('button', '수정', 'ui-button ui-outline');
+    edit.type = 'button';
+    const toggle = el('button', row.status === 'published' ? '초안으로 돌리기' : '공개하기', 'ui-button ' + (row.status === 'published' ? 'ui-outline' : 'ui-primary'));
+    toggle.type = 'button';
+    const note = el('p', '', 'letter-coach-note');
+    note.setAttribute('role', 'status');
+    toggle.addEventListener('click', async () => {
+      toggle.disabled = true;
+      const publish = row.status !== 'published';
+      const { error } = await db.from('letters').update(publish ? { status: 'published', published_at: row.published_at || new Date().toISOString() } : { status: 'draft' }).eq('slug', row.slug);
+      if (error) { toggle.disabled = false; note.textContent = '바꾸지 못했어요. 다시 눌러주세요.'; return; }
+      location.reload();
+    });
+    edit.addEventListener('click', () => { bar.hidden = true; openEditor(row, content, db); });
+    const actions = el('div', null, 'letter-coach-actions');
+    actions.append(edit, toggle);
+    bar.append(state, actions, note);
+    meta.after(bar);
+  };
+  const openEditor = (row, content, db) => {
+    const form = el('form', null, 'letter-editor');
+    const field = (label, name, value, multiline) => {
+      const wrap = el('label', label);
+      const input = el(multiline ? 'textarea' : 'input');
+      input.name = name;
+      input.value = value || '';
+      if (multiline) input.rows = name === 'body_md' ? 18 : 3;
+      wrap.append(input);
+      return wrap;
+    };
+    const pairRows = (title, items, keys, labels, addLabel, max) => {
+      const box = el('fieldset');
+      box.append(el('legend', title));
+      const list = el('div', null, 'letter-editor-pairs');
+      const addRow = item => {
+        const rowBox = el('div', null, 'letter-editor-pair');
+        keys.forEach((key, i) => {
+          const input = el(i === 1 && key === 'text' ? 'textarea' : 'input');
+          input.dataset.key = key;
+          input.placeholder = labels[i];
+          input.setAttribute('aria-label', labels[i]);
+          input.value = (item && item[key]) || '';
+          if (input.tagName === 'TEXTAREA') input.rows = 2;
+          rowBox.append(input);
+        });
+        list.append(rowBox);
+      };
+      (items.length ? items : [null]).forEach(addRow);
+      const add = el('button', addLabel, 'letter-coach-link');
+      add.type = 'button';
+      add.addEventListener('click', () => { if (!max || list.children.length < max) addRow(null); add.hidden = Boolean(max) && list.children.length >= max; });
+      box.append(list, add);
+      box.read = () => [...list.children].map(rowBox => Object.fromEntries([...rowBox.querySelectorAll('[data-key]')].map(input => [input.dataset.key, input.value.trim()]))).filter(item => keys[0] === 'label' ? item.label && /^https:\/\//.test(item.url) : item.name);
+      return box;
+    };
+    const drills = pairRows('연습', Array.isArray(content.drills) ? content.drills : [], ['name', 'text'], ['연습 이름', '설명'], '연습 추가');
+    const videos = pairRows('시범 영상', Array.isArray(content.videos) ? content.videos : [], ['label', 'url'], ['영상 이름', '유튜브 링크 (쇼츠도 돼요)'], '영상 추가', 3);
+    const status = el('p', '', 'letter-coach-note');
+    status.setAttribute('role', 'status');
+    const save = el('button', '저장', 'ui-button ui-primary');
+    save.type = 'submit';
+    const cancel = el('button', '취소', 'ui-button ui-outline');
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => location.reload());
+    const actions = el('div', null, 'letter-coach-actions');
+    actions.append(save, cancel);
+    form.append(field('제목', 'title', row.title), field('부제', 'subtitle', row.subtitle, true),
+      el('p', '본문은 빈 줄로 문단을 나눠요. ## 로 시작하면 소제목, **굵게**도 쓸 수 있어요.', 'letter-coach-note'),
+      field('본문', 'body_md', content.body_md, true), drills, videos, actions, status);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(form));
+      if (!values.title.trim() || !values.body_md.trim()) { status.textContent = '제목과 본문은 비워둘 수 없어요.'; return; }
+      save.disabled = true;
+      status.textContent = '저장 중이에요.';
+      const head = await db.from('letters').update({ title: values.title.trim(), subtitle: values.subtitle.trim() || null }).eq('slug', row.slug);
+      const body = head.error ? head : await db.from('letter_contents').upsert({ slug: row.slug, body_md: values.body_md.replace(/\r/g, '').trim(), drills: drills.read(), videos: videos.read() }, { onConflict: 'slug' });
+      if (head.error || body.error) { save.disabled = false; status.textContent = '저장하지 못했어요. 다시 눌러주세요.'; return; }
+      location.reload();
+    });
+    for (const node of [heading, subtitle, copy, practice, next]) node.hidden = true;
+    article.querySelectorAll('.letter-fade, .letter-lock').forEach(node => node.remove());
+    meta.after(form);
+    form.querySelector('input').focus();
+  };
   const load = async db => {
     const [letter, content, viewer] = await Promise.all([
-      db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview').eq('slug', letterId).maybeSingle(),
+      db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview,status,published_at').eq('slug', letterId).maybeSingle(),
       db.from('letter_contents').select('body_md,drills,videos').eq('slug', letterId).maybeSingle(),
       db.rpc('letter_viewer')
     ]);
@@ -492,6 +616,8 @@ if (page === 'letter' && dbLetter) {
     showLetter(letter.data, info);
     // A coach previewing as a visitor sees only what a signed-out visitor would.
     const asGuest = query.get('view') === 'guest' && !letter.data.is_free_preview;
+    const me = (viewer.data && viewer.data[0]) || {};
+    if (me.is_coach && !asGuest) showCoachTools(letter.data, content.data || { body_md: '', drills: [], videos: [] }, db);
     if (content.data && !asGuest) showBody(letter.data, content.data);
     else {
       const teaser = await db.rpc('letter_teaser', { p_slug: letterId }).then(result => result.error ? null : result.data, () => null);
