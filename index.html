@@ -148,6 +148,12 @@ main #timer .letter-timer .controls #toggle{min-width:9rem}
 .timer-hint{margin:1rem auto 0!important;max-width:22rem;color:var(--color-inverse-muted);font-size:var(--fs-meta);line-height:1.6}
 .timer-letter-link{margin-top:1.5rem;text-align:center}
 .timer-letter-link a{color:var(--color-accent);font-weight:var(--fw-bold)}
+.timer-letter-link span{color:var(--color-text-muted,#666)}
+@media(max-width:35rem){.timer-letter-link span{display:block}}
+/* The shared footer's layout rule lives inline in home.html; repeat it so the business info does not run together here. */
+.site-footer nav,.site-footer address{display:flex;gap:.5rem 1rem;flex-wrap:wrap;font-style:normal}
+/* On the timer page the shared letter header should point at 타이머, not 복습 레터. */
+.letter-page.timer-page .site-header .desktop-navigation [data-desktop-nav=letters]:not(:hover){background:transparent;color:inherit;border-bottom-color:transparent}
 /* On phones shell.css pins the controls to the bottom of the screen, on the light page background. */
 @media(max-width:47.999rem){
   main #timer .letter-timer .controls #reset{color:var(--ink);border-color:var(--line)}
@@ -290,14 +296,14 @@ body.letter-page > main,body > main{padding-bottom:clamp(4rem,10vw,6rem)}
           <select id="length"><option value="1">1분</option><option value="2">2분</option><option value="3" selected>3분</option></select>
         </label>
         <label class="timer-select">라운드 수
-          <select id="rounds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+          <select id="rounds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option></select>
         </label>
         <label class="sound"><input id="sound" type="checkbox" checked> 타이머 알림 소리</label>
       </div>
       <button id="audio-restore" class="timer-restore" type="button" hidden>소리가 멈췄어요. 눌러서 다시 켜기</button>
       <p class="timer-hint" id="timer-hint"></p>
     </div>
-    <p class="timer-letter-link" id="timer-return"><a href="?page=letter">이번 주 복습 레터와 함께 연습하기</a></p>
+    <p class="timer-letter-link" id="timer-return"><span>혼자 연습하다 막히면, 수업에서 코치와 함께 바로잡아요.</span> <a href="./classes.html">오운랩 수업 보기</a></p>
   </section>
 </main>
 <footer>오운랩 <a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a> <a href="mailto:ownpacelab@gmail.com">이메일</a></footer>
@@ -345,7 +351,8 @@ body.letter-page > main,body > main{padding-bottom:clamp(4rem,10vw,6rem)}
 </script>
 <script>
 const query = new URLSearchParams(location.search);
-const page = query.get('page');
+// ownpacelab.com/timer serves this page as timer.html (see the Pages workflow on main).
+const page = query.get('page') || (/\/timer(\.html)?$/.test(location.pathname) ? 'timer' : null);
 const letterId = query.get('letter') || 'straight-week-1';
 const staticLetter = letterId === 'straight-week-1';
 // Other letters live in the database (public.letters); the server decides whether the body comes back.
@@ -363,6 +370,10 @@ if (!letterMissing && (page === 'letter' || page === 'timer')) {
   document.getElementById('home').hidden = true;
   document.getElementById(page).hidden = false;
   document.title = (page === 'letter' ? '복습 레터' : '라운드 타이머') + ' | 오운랩';
+}
+if (page === 'timer') {
+  document.body.classList.add('timer-page');
+  document.querySelector('[data-desktop-nav="timer"]')?.setAttribute('aria-current', 'page');
 }
 function addPracticeLinks() {
   // One shared practice block at the end of every letter: opens the round timer with this letter's drills.
@@ -921,7 +932,10 @@ if (page === 'timer') {
   if (fromLetter) {
     back.href = '?page=letter&letter=' + encodeURIComponent(letterId) + '#practice';
     back.textContent = '복습 레터로 돌아가기';
+    back.previousElementSibling?.remove();
   }
+  // Without a letter, the last length and round count are remembered on this device.
+  const SETTINGS = 'ownpace-timer-settings-v1';
 
   let plan, total, rounds, work, rest;
   let elapsed = 0, running = false, epoch = 0, base = 0, previous = 0, interval = null, started = false;
@@ -1027,7 +1041,7 @@ if (page === 'timer') {
     let heading, next;
     if (kind === 'done') {
       heading = rounds + '라운드를 마쳤어요';
-      next = fromLetter ? '다음 수업에서 코치와 함께 확인해봐요' : '';
+      next = fromLetter ? '다음 수업에서 코치와 함께 확인해봐요' : '오늘도 내 페이스대로 한 걸음 쌓았어요';
     } else if (kind === 'ready') {
       heading = fromLetter ? '오늘의 복습 ' + rounds + '라운드' : span(work) + ' ' + rounds + '라운드';
       next = '모두 ' + span(total - PREP) + ', 시작하면 10초 뒤 1라운드가 시작돼요';
@@ -1116,6 +1130,7 @@ if (page === 'timer') {
     url.searchParams.set('length', lengthSelect.value);
     url.searchParams.set('rounds', roundsSelect.value);
     history.replaceState(history.state, '', url);
+    if (!fromLetter) try { localStorage.setItem(SETTINGS, JSON.stringify({ length: lengthSelect.value, rounds: roundsSelect.value })); } catch {}
     render();
   }));
   sound.addEventListener('change', async () => {
@@ -1144,6 +1159,10 @@ if (page === 'timer') {
   // Settings come from the link (?length=1|2|3&rounds=1-6); the letter's drill count is the default.
   const pick = (select, value) => { if ([...select.options].some(option => option.value === value)) select.value = value; };
   if (drills.length) pick(roundsSelect, String(Math.min(6, drills.length)));
+  if (!fromLetter && !query.has('length') && !query.has('rounds')) try {
+    const last = JSON.parse(localStorage.getItem(SETTINGS));
+    if (last) { pick(roundsSelect, String(last.rounds)); pick(lengthSelect, String(last.length)); }
+  } catch {}
   pick(roundsSelect, query.get('rounds'));
   pick(lengthSelect, query.get('length'));
   build();
