@@ -371,6 +371,17 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <ul id="member-orders" class="member-lines"></ul>
         <h3 class="member-section-title" id="member-waitlist-title" hidden>오픈 대기</h3>
         <ul id="member-waitlist" class="member-lines" hidden></ul>
+        <h3 class="member-section-title">코치 권한</h3>
+        <form id="member-coach-form" class="member-coach-form">
+          <label>코치 이름<input name="coach_name" maxlength="20" placeholder="코치가 아니면 비워두세요" list="member-coach-names"></label>
+          <datalist id="member-coach-names"><option value="은서"><option value="준"></datalist>
+          <button class="ui-button ui-outline" type="submit">저장</button>
+        </form>
+        <div class="member-operator-row">
+          <span id="member-operator-state"></span>
+          <button id="member-operator-toggle" class="secondary-action" type="button" hidden></button>
+        </div>
+        <p id="member-role-status" class="section-note" role="status"></p>
       </section>
       <div id="operations-classes" hidden>
         <section id="operations-queue" class="ops-next" aria-labelledby="operations-queue-title" hidden>
@@ -2774,7 +2785,58 @@ function setupMemberDirectory() {
     }
   };
   window.addEventListener('popstate',render);
+  setupMemberRoles();
   render();
+}
+
+
+// Coach name and operator access, set by an operator on the member's page (checked again on the server).
+let memberRoleTarget;
+async function showMemberRoles(memberId, data) {
+  memberRoleTarget = memberId;
+  const form = get('member-coach-form');
+  const status = get('member-role-status');
+  const toggle = get('member-operator-toggle');
+  form.elements.namedItem('coach_name').value = data.coach_name || '';
+  status.textContent = '';
+  toggle.hidden = true;
+  delete toggle.dataset.armed;
+  const {data:operator, error} = await db.rpc('operator_is_operator',{p_user:memberId});
+  if (memberRoleTarget !== memberId) return;
+  if (error) { get('member-operator-state').textContent = ''; return; }
+  get('member-operator-state').textContent = operator ? '운영자예요. 모든 회원 정보를 볼 수 있어요.' : '운영자가 아니에요.';
+  toggle.dataset.on = operator ? '1' : '';
+  toggle.textContent = operator ? '운영자 해제' : '운영자로 지정';
+  toggle.hidden = operator && memberId === currentUserId;
+}
+function setupMemberRoles() {
+  const form = get('member-coach-form');
+  const status = get('member-role-status');
+  const toggle = get('member-operator-toggle');
+  form.addEventListener('submit',async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    const name = form.elements.namedItem('coach_name').value.trim();
+    button.disabled = true;
+    const {error} = await db.rpc('operator_set_coach',{p_user:memberRoleTarget,p_coach_name:name});
+    button.disabled = false;
+    status.textContent = error ? '저장하지 못했어요. 이름은 20자 이내로 적어주세요.' : name ? name + ' 코치로 연결했어요. 사진과 소개가 클래스 페이지에 나와요.' : '코치 연결을 풀었어요.';
+  });
+  toggle.addEventListener('click',async () => {
+    const turningOn = !toggle.dataset.on;
+    if (toggle.dataset.armed !== '1') {
+      toggle.dataset.armed = '1';
+      toggle.textContent = turningOn ? '모든 회원 정보를 보게 돼요, 지정' : '해제할게요';
+      return;
+    }
+    delete toggle.dataset.armed;
+    toggle.disabled = true;
+    const {error} = await db.rpc('operator_set_operator',{p_user:memberRoleTarget,p_on:turningOn});
+    toggle.disabled = false;
+    if (error) { status.textContent = '바꾸지 못했어요. 다시 눌러주세요.'; return; }
+    status.textContent = turningOn ? '운영자로 지정했어요.' : '운영자 권한을 뺐어요.';
+    showMemberRoles(memberRoleTarget,{coach_name:form.elements.namedItem('coach_name').value});
+  });
 }
 
 async function showMemberProfile(memberId) {
@@ -2858,6 +2920,7 @@ async function showMemberProfile(memberId) {
     item.append(textNode('small',memberDay.format(new Date(row.paid_at || row.created_at))));
     return item;
   }));
+  showMemberRoles(memberId,data);
   get('member-waitlist-title').hidden = get('member-waitlist').hidden = !data.waitlist.length;
   get('member-waitlist').replaceChildren(...data.waitlist.map(row => memberLine([row.program,row.region].filter(Boolean).join(' '),memberDay.format(new Date(row.created_at)),'is-quiet')));
 }
@@ -3402,7 +3465,6 @@ async function setupRecruitmentEditor(classes) {
       // Less frequent: how recruitment is going. Kept off the daily screen.
       showOperationsSummary(classes,seasons.data,saved,koreaDate.format(new Date()));
       showSiteStats().catch(() => {});
-      setupCoachInvites();
       if (classes.some(course => programForListing(course)?.waitlist)) await showWaitlistOperations();
       return;
     }
