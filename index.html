@@ -107,7 +107,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
 .drills li + li {margin-top:.85rem}
 .drills p {margin:.2rem 0 0}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-17">
+<link rel="stylesheet" href="./shell.css?v=ds-18">
 <style>
 /* Round timer. Loaded after shell.css so these rules win without touching the shared sheet. */
 main .letter-timer .eyebrow{font-variant-numeric:tabular-nums}
@@ -158,6 +158,9 @@ main .letter-timer-actions .ui-secondary::after{content:none}
 .letter-editor label{display:grid;gap:.35rem;font-weight:var(--fw-bold,700);font-size:var(--fs-small)}
 .letter-editor :is(input,textarea){font:inherit;font-size:var(--fs-body);font-weight:var(--fw-regular,400);padding:.65rem .75rem;border:1px solid #E5E2DC;border-radius:.5rem;background:#fff;width:100%;box-sizing:border-box}
 .letter-editor textarea[name=body_md]{line-height:1.7}
+.letter-editor-numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:.75rem}
+.letter-editor select{font:inherit;font-size:var(--fs-body);padding:.65rem .75rem;border:1px solid #E5E2DC;border-radius:.5rem;background:#fff;width:100%}
+body.letter-page > main,body > main{padding-bottom:clamp(4rem,10vw,6rem)}
 .letter-editor fieldset{display:grid;gap:.6rem;margin:0;padding:0;border:0}
 .letter-editor legend{font-weight:var(--fw-bold,700);font-size:var(--fs-small);margin-bottom:.35rem}
 .letter-editor-pairs{display:grid;gap:.75rem}
@@ -586,7 +589,38 @@ if (page === 'letter' && dbLetter) {
     cancel.addEventListener('click', () => location.reload());
     const actions = el('div', null, 'letter-coach-actions');
     actions.append(save, cancel);
-    form.append(field('제목', 'title', row.title), field('부제', 'subtitle', row.subtitle, true),
+    // Order and numbering: the tag reads "<course> <week>주차" (준코너: "<n>단계 <n>호"),
+    // the list is sorted by 순서, and 회차 decides when a class taker's letter opens.
+    const numbers = el('div', null, 'letter-editor-numbers');
+    const courseField = el('label', '과정');
+    const courseSelect = el('select');
+    courseSelect.name = 'course';
+    for (const [value, text] of [['basics', '기본기'], ['juns-corner', '준코너']]) {
+      const option = el('option', text);
+      option.value = value;
+      option.selected = row.course === value;
+      courseSelect.append(option);
+    }
+    courseField.append(courseSelect);
+    const numberField = (label, name, value, min, max) => {
+      const wrap = el('label', label);
+      const input = el('input');
+      input.type = 'number';
+      input.name = name;
+      input.min = min;
+      input.max = max;
+      input.inputMode = 'numeric';
+      input.value = value ?? '';
+      wrap.append(input);
+      return wrap;
+    };
+    const stageField = numberField('단계', 'stage', row.stage, 1, 6);
+    const syncStage = () => { stageField.hidden = courseSelect.value !== 'juns-corner'; };
+    courseSelect.addEventListener('change', syncStage);
+    syncStage();
+    numbers.append(courseField, numberField('순서', 'issue_no', row.issue_no, 1, 999), numberField('회차', 'week_no', row.week_no, 1, 52), stageField);
+    form.append(numbers, el('p', '목록은 순서대로 보여요. 회차는 태그(예: 기본기 4주차)와 수강생에게 열리는 시점을 정해요. 비워두면 순서를 써요.', 'letter-coach-note'),
+      field('제목', 'title', row.title), field('부제', 'subtitle', row.subtitle, true),
       el('p', '본문은 빈 줄로 문단을 나눠요. ## 로 시작하면 소제목, **굵게**도 쓸 수 있어요.', 'letter-coach-note'),
       field('본문', 'body_md', content.body_md, true), drills, videos, actions, status);
     form.addEventListener('submit', async event => {
@@ -595,7 +629,16 @@ if (page === 'letter' && dbLetter) {
       if (!values.title.trim() || !values.body_md.trim()) { status.textContent = '제목과 본문은 비워둘 수 없어요.'; return; }
       save.disabled = true;
       status.textContent = '저장 중이에요.';
-      const head = await db.from('letters').update({ title: values.title.trim(), subtitle: values.subtitle.trim() || null }).eq('slug', row.slug);
+      const number = value => (value === '' || value == null ? null : Number(value));
+      const changes = { title: values.title.trim(), subtitle: values.subtitle.trim() || null, course: values.course,
+        issue_no: number(values.issue_no) || row.issue_no, week_no: number(values.week_no) };
+      if ('stage' in row) changes.stage = values.course === 'juns-corner' ? number(values.stage) : null;
+      const head = await db.from('letters').update(changes).eq('slug', row.slug);
+      if (head.error && /duplicate|unique/i.test(head.error.message || '')) {
+        save.disabled = false;
+        status.textContent = '같은 과정에 순서 ' + changes.issue_no + '번 레터가 이미 있어요. 다른 번호를 넣어주세요.';
+        return;
+      }
       const body = head.error ? head : await db.from('letter_contents').upsert({ slug: row.slug, body_md: values.body_md.replace(/\r/g, '').trim(), drills: drills.read(), videos: videos.read() }, { onConflict: 'slug' });
       if (head.error || body.error) { save.disabled = false; status.textContent = '저장하지 못했어요. 다시 눌러주세요.'; return; }
       location.reload();
@@ -607,7 +650,7 @@ if (page === 'letter' && dbLetter) {
   };
   const load = async db => {
     const [letter, content, viewer] = await Promise.all([
-      db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview,status,published_at').eq('slug', letterId).maybeSingle(),
+      db.from('letters').select('*').eq('slug', letterId).maybeSingle(),
       db.from('letter_contents').select('body_md,drills,videos').eq('slug', letterId).maybeSingle(),
       db.rpc('letter_viewer')
     ]);
