@@ -3820,27 +3820,32 @@ const kakaoContinue = get('kakao-continue');
 const loginStatus = get('login-dialog-status');
 const canonicalHome = document.body.hasAttribute('data-root-home');
 
-function openLogin(reason, listing) {
-  requestedListing = listing;
-  loginStatus.textContent = '';
-  get('login-dialog-description').textContent = reason === 'apply'
-    ? '카카오로 로그인하면 이 클래스의 신청을 이어갈 수 있어요.'
-    : reason === 'waitlist'
-      ? '카카오로 로그인하면 오픈 대기를 신청할 수 있어요.'
-      : '카카오 계정으로 오운랩에 로그인할 수 있어요.';
+// Kakao is the only member login, so every login button goes straight to Kakao.
+// The dialog stays only as a fallback: it opens when Kakao could not start, and at ?login=email
+// for accounts a coach created in Supabase (e.g. the payment review account).
+function showLoginDialog(message) {
+  loginStatus.textContent = message || '';
   if (!loginDialog.open) loginDialog.showModal();
 }
-
-login.addEventListener('click', () => openLogin('account'));
-kakaoContinue.addEventListener('click',async () => {
+function clearLoginReturn() {
+  for (const key of ['ownpace-login-return','ownpace-waitlist-return','ownpace-listing-return','ownpace-root-return','ownpace-page-return']) {
+    try { sessionStorage.removeItem(key); } catch {}
+  }
+}
+async function startKakaoLogin() {
   if (kakaoContinue.disabled) return;
   kakaoContinue.disabled = true;
+  login.disabled = true;
   kakaoContinue.setAttribute('aria-busy','true');
-  loginStatus.textContent = '카카오로 이동 중이에요.';
   try {
     if (!db) throw new Error('Supabase client unavailable');
+    clearLoginReturn();
     if (requestedListing) sessionStorage.setItem('ownpace-listing-return',requestedListing);
     else if (program?.waitlist) sessionStorage.setItem('ownpace-waitlist-return',program.id);
+    else if (!canonicalHome && !['home','create','manage','account'].includes(route)) {
+      // Letters, class pages, refund: come back to the exact page after login.
+      sessionStorage.setItem('ownpace-page-return',location.pathname + location.search + location.hash);
+    }
     if (canonicalHome) sessionStorage.setItem('ownpace-root-return','1');
     sessionStorage.setItem('ownpace-login-return',['create','manage','account'].includes(route) ? route : 'home');
     const {error} = await db.auth.signInWithOAuth({provider:'kakao',options:{
@@ -3849,14 +3854,21 @@ kakaoContinue.addEventListener('click',async () => {
     }});
     if (error) throw error;
   } catch {
-    for (const key of ['ownpace-login-return','ownpace-waitlist-return','ownpace-listing-return','ownpace-root-return']) {
-      try { sessionStorage.removeItem(key); } catch {}
-    }
-    loginStatus.textContent = '카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.';
+    clearLoginReturn();
     kakaoContinue.removeAttribute('aria-busy');
     kakaoContinue.disabled = false;
+    login.disabled = false;
+    showLoginDialog('카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.');
   }
-});
+}
+function openLogin(reason, listing) {
+  requestedListing = listing;
+  startKakaoLogin();
+}
+
+login.addEventListener('click', () => openLogin('account'));
+kakaoContinue.addEventListener('click',() => startKakaoLogin());
+if (params.get('login') === 'email') showLoginDialog();
 // Email and password: for accounts a coach created in Supabase (e.g. the payment review account).
 // There is no public email sign-up; members join with Kakao.
 get('email-login-form').addEventListener('submit',async event => {
@@ -3938,6 +3950,16 @@ try {
       if (failed) destination.searchParams.set('login','failed');
       location.replace(destination.href);
       return;
+    }
+    const pageReturn = sessionStorage.getItem('ownpace-page-return');
+    sessionStorage.removeItem('ownpace-page-return');
+    if (pageReturn && pageReturn.startsWith('/') && !pageReturn.startsWith('//') && (user || failed)) {
+      const destination = new URL(pageReturn,location.origin);
+      if (destination.origin === location.origin && destination.pathname.startsWith(new URL('./',document.baseURI).pathname)) {
+        if (failed) destination.searchParams.set('login','failed');
+        location.replace(destination.href);
+        return;
+      }
     }
   }
   login.hidden = Boolean(user);
