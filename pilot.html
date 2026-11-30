@@ -151,7 +151,7 @@ const selectedSeason = page.searchParams.get('season_id');
 const invitedSeason = coachView ? null : selectedSeason;
 let inviteToken = new URLSearchParams(page.hash.slice(1)).get('invite');
 const demoRoster = page.searchParams.get('demo') === 'roster';
-if (coachView || demoRoster) document.querySelector('.mobile-nav').hidden = true;
+if (coachView || demoRoster) { const nav = document.querySelector('.mobile-nav'); if (nav) nav.hidden = true; }
 if (!coachView) document.querySelector('.mobile-nav [data-nav="pilot"]')?.setAttribute('aria-current','page');
 for (const menu of document.querySelectorAll('header details')) {
   menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));

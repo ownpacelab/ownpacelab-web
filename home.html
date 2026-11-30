@@ -681,7 +681,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <p id="letter-import-status" class="section-note" role="status"></p>
           <h2 class="ops-heading letter-import-file-title">파일에서 가져오기</h2>
           <p class="section-note">처음 한 번만 써요. 같은 레터가 있으면 사이트에서 고친 내용까지 파일 내용으로 덮어써요.</p>
-          <input id="letter-import-file" type="file" accept="application/json,.json">
+          <input id="letter-import-file" class="program-photo-input" type="file" accept="application/json,.json"><label class="program-photo-button" for="letter-import-file">파일 고르기</label>
         </section>
         <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
           <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
@@ -824,11 +824,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <a class="return-link" id="create-back" href="./manage.html?tab=classes" hidden><span aria-hidden="true">‹</span> 클래스 관리</a>
     <div class="admin-page-header">
       <h1 id="create-heading" hidden>새 클래스 개설</h1>
-      <button class="cta" id="save-class" form="class-form" type="submit" hidden>클래스 개설</button>
     </div>
     <p id="creation-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <section id="creation" class="section" hidden>
-      <p id="creation-intro" class="section-note">클래스 이름, 장소, 대표 이미지와 수업 안내를 등록해요.</p>
+      <p id="creation-intro" class="section-note">클래스 이름, 장소, 사진, 수업 안내를 등록해요.</p>
       <form id="class-form" class="recruitment-form">
         <fieldset id="class-information" class="form-group">
         <legend>클래스 정보</legend>
@@ -836,7 +835,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <label id="class-venue-field">기관 또는 운영 장소<input name="organization" required maxlength="80" placeholder="예: 오운랩 자체 수업"></label>
         </fieldset>
         <fieldset id="class-content-fields" class="form-group"><legend>클래스 소개</legend>
-        <label id="class-poster-field">클래스 사진<input type="file" name="poster_file" accept="image/*"><small>휴대폰 사진 그대로 올려도 돼요.</small></label>
+        <div id="class-poster-field" class="photo-field photo-field-inline"><div class="photo-field-thumb" id="create-photo-thumb"><span>사진 없음</span></div><div class="photo-field-body"><p class="photo-field-title">클래스 사진</p><p class="section-note">휴대폰 사진 그대로 올려도 돼요.</p><input id="create-photo" class="program-photo-input" type="file" name="poster_file" accept="image/*"><label class="program-photo-button" for="create-photo">사진 고르기</label></div></div>
         <label id="class-description-field">수업 안내<textarea name="description" rows="5" maxlength="4000" placeholder="수업 대상, 진행 방식, 준비물"></textarea></label>
         </fieldset>
         <fieldset id="season-schedule-fields" class="form-group" hidden disabled>
@@ -881,6 +880,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <p class="section-note">사진은 클래스 사진을 그대로 써요.</p>
           </div>
         </fieldset>
+        <button class="cta" id="save-class" type="submit" hidden>클래스 개설</button>
         <p id="create-status" role="status"></p>
         <a id="new-class-link" hidden>개설한 그룹 관리</a>
       </form>
@@ -4680,6 +4680,18 @@ try {
   evergreen.addEventListener('change',toggleRecruitment);
   for (const radio of recruitmentFields.querySelectorAll('input[name=pay_on_site]')) radio.addEventListener('change',toggleRecruitment);
   toggleRecruitment();
+  // Show the chosen class photo right away instead of the browser's "선택된 파일 없음".
+  const createPhoto = get('create-photo');
+  createPhoto.addEventListener('change',() => {
+    const file = createPhoto.files[0];
+    const thumb = get('create-photo-thumb');
+    if (!file) { thumb.replaceChildren(textNode('span','사진 없음')); return; }
+    const preview = document.createElement('img');
+    preview.alt = '';
+    preview.src = URL.createObjectURL(file);
+    thumb.replaceChildren(preview);
+    createPhoto.nextElementSibling.textContent = '다른 사진 고르기';
+  });
   function updateScheduleSummary() {
     const fields = new FormData(form);
     const days = fields.getAll('weekday').map(day => weekdayNames[Number(day) % 7]);
@@ -4710,6 +4722,8 @@ try {
         link.hidden = false;
         result.textContent = '클래스를 만들었어요.';
         form.reset();
+        get('create-photo-thumb').replaceChildren(textNode('span','사진 없음'));
+        createPhoto.nextElementSibling.textContent = '사진 고르기';
         requestId = undefined;
         button.disabled = false;
       } catch (error) {

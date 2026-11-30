@@ -2285,3 +2285,78 @@ main :is(#refund-page,#privacy-page,#terms-page){max-width:var(--layout-focus);m
 #manage-page .recruitment-groups-title{margin-top:var(--section-gap)}
 #class-form :is(.coach-picks,.apply-method) label{display:inline-flex;align-items:center;gap:.5rem;font-weight:var(--fw-regular)}
 #class-form :is(.coach-picks,.apply-method) input{width:1.1rem;height:1.1rem;min-height:0;padding:0;margin:0;flex:none;accent-color:#1B4332}
+
+/* ============================================================
+   운영 화면 정리 (2026-11-30)
+   One quiet, editorial look for every ops screen: no grey pills with arrows,
+   no boxed panels, native selects that do not break, forms at reading width.
+   ============================================================ */
+:is(#manage-page,#create-page){--ops-line:#E5E2DC}
+
+/* Secondary actions read as plain green text links, not grey pills with arrows. */
+main :is(#manage-page,#create-page) .secondary-action{
+  min-height:2.75rem !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:none !important;
+  color:#1B4332 !important;font-size:var(--fs-small);font-weight:var(--fw-bold);
+}
+main :is(#manage-page,#create-page) .secondary-action::after{content:none !important}
+main :is(#manage-page,#create-page) .secondary-action:hover{color:#171717 !important;text-decoration:underline;text-underline-offset:.2em}
+main :is(#manage-page,#create-page) .secondary-action:disabled{opacity:.5}
+#manage-page #recruitment-groups{margin:0;display:grid}
+#manage-page #recruitment-groups > li{padding:0;border:0}
+#manage-page .letter-publish-all{gap:0 1.5rem}
+#manage-page :is(#season-detail .season-detail-actions,#workspace-settings){gap:0 1.5rem}
+#manage-page #workspace-settings > :is(#season-recruitment,#season-share){margin-right:1.5rem}
+
+/* Selects: one chevron, never a second line (base-select drew its own icon below the text). */
+main :is(#create-page,#manage-page) select,
+main :is(#create-page,#manage-page) select::picker(select){appearance:none !important}
+main :is(#create-page,#manage-page) select{
+  display:block;min-height:var(--control-height,2.75rem);padding:.5rem 2.25rem .5rem .75rem !important;
+  border:1px solid var(--control-border);border-radius:var(--control-radius);background-color:#fff;
+  background-image:linear-gradient(45deg,transparent 50%,#666 50%),linear-gradient(135deg,#666 50%,transparent 50%) !important;
+  background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50% !important;background-size:5px 5px !important;background-repeat:no-repeat !important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+main :is(#create-page,#manage-page) select::picker-icon{display:none}
+
+/* Switch rows sit in the flow, not in a box. */
+main :is(#class-form,.recruitment-form) .admin-switch{padding:.25rem 0;border:0;border-radius:0;font-weight:var(--fw-bold)}
+
+/* Empty states are a quiet line, not a dashed card. */
+#manage-page .empty-state{padding:.75rem 0;border:0;border-block:1px solid var(--ops-line);border-radius:0;background:none;color:#666;text-align:left}
+
+/* Visitor stats: same hairline as every other section. */
+#manage-page .site-stats{border-top:1px solid var(--ops-line);padding-top:1.5rem}
+
+/* Editor screens: one title size, no stacked rules above the back link, forms at reading width. */
+#manage-page .operations-editor:is(#recruitment-editor,#class-edit){border-top:0;padding-top:0;margin-top:0}
+#manage-page :is(#recruitment-editor,#class-edit) > h2{margin:.5rem 0 .25rem;font-size:var(--fs-title);line-height:var(--lh-heading);letter-spacing:var(--ls-tight)}
+#manage-page :is(#recruitment-editor,#class-edit),
+#manage-page #workspace-settings,
+#create-page #creation{max-width:40rem}
+#manage-page #recruitment-title{margin:0;color:#666}
+#manage-page #recruitment-state{margin:.15rem 0 0;color:#1B4332;font-weight:var(--fw-bold)}
+
+/* Create and add-group form: sections separated by a hairline, headings above, nothing inset or boxed. */
+main #class-form > .form-group{margin:0;padding:1.5rem 0 0;border:0;border-top:1px solid var(--ops-line);border-radius:0;box-shadow:none;background:none}
+main #class-form > .form-group:first-of-type{border-top:0;padding-top:.5rem}
+main #class-form > .form-group > legend{float:left;width:100%;margin:0 0 1rem;padding:0;background:none;border-radius:0;font-size:var(--fs-section);font-weight:var(--fw-bold);color:#171717}
+main #class-form > .form-group > legend + *{clear:both}
+main #class-form > .form-group{display:grid;gap:1rem}
+#class-form .weekdays input:checked + span{color:#fff}
+#create-page #save-class{justify-self:start;margin-top:.5rem}
+#create-page .admin-page-header{margin-bottom:.25rem}
+
+/* Photo pickers inside forms. */
+.photo-field-inline{margin:0;padding:0;border:0}
+.photo-field-thumb > img{display:block;width:100%;height:100%;object-fit:cover}
+#manage-page .letter-import .program-photo-button{margin-top:.25rem}
+
+/* Member page: role actions on the right as text. */
+#manage-page .member-operator-row .secondary-action{flex:none}
+
+@media (min-width:48rem){
+  #manage-page #recruitment-form .schedule-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+#manage-page #letter-import{margin-top:1.5rem}
+main #create-page #creation{max-width:40rem}
