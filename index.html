@@ -618,8 +618,8 @@ if (page === 'letter' && dbLetter) {
     const syncStage = () => { stageField.hidden = courseSelect.value !== 'juns-corner'; };
     courseSelect.addEventListener('change', syncStage);
     syncStage();
-    numbers.append(courseField, numberField('순서', 'issue_no', row.issue_no, 1, 999), numberField('회차', 'week_no', row.week_no, 1, 52), stageField);
-    form.append(numbers, el('p', '목록은 순서대로 보여요. 회차는 태그(예: 기본기 4주차)와 수강생에게 열리는 시점을 정해요. 비워두면 순서를 써요.', 'letter-coach-note'),
+    numbers.append(courseField, numberField('회차', 'no', row.week_no || row.issue_no, 1, 999), stageField);
+    form.append(numbers, el('p', '회차가 목록 순서, 태그(예: 기본기 4주차), 수강생에게 열리는 시점을 함께 정해요. 이미 있는 회차를 넣으면 두 레터의 자리를 바꿔요.', 'letter-coach-note'),
       field('제목', 'title', row.title), field('부제', 'subtitle', row.subtitle, true),
       el('p', '본문은 빈 줄로 문단을 나눠요. ## 로 시작하면 소제목, **굵게**도 쓸 수 있어요.', 'letter-coach-note'),
       field('본문', 'body_md', content.body_md, true), drills, videos, actions, status);
@@ -630,15 +630,29 @@ if (page === 'letter' && dbLetter) {
       save.disabled = true;
       status.textContent = '저장 중이에요.';
       const number = value => (value === '' || value == null ? null : Number(value));
+      const no = number(values.no) || row.issue_no;
       const changes = { title: values.title.trim(), subtitle: values.subtitle.trim() || null, course: values.course,
-        issue_no: number(values.issue_no) || row.issue_no, week_no: number(values.week_no) };
+        issue_no: no, week_no: values.course === 'basics' ? no : null };
       if ('stage' in row) changes.stage = values.course === 'juns-corner' ? number(values.stage) : null;
-      const head = await db.from('letters').update(changes).eq('slug', row.slug);
-      if (head.error && /duplicate|unique/i.test(head.error.message || '')) {
-        save.disabled = false;
-        status.textContent = '같은 과정에 순서 ' + changes.issue_no + '번 레터가 이미 있어요. 다른 번호를 넣어주세요.';
-        return;
+      // One number orders the list, makes the tag and opens the letter for class takers.
+      // Taking a number another letter has swaps the two (via a spare number, since it must stay unique).
+      let other = null;
+      if (no !== row.issue_no || values.course !== row.course) {
+        const found = await db.from('letters').select('slug').eq('course', values.course).eq('issue_no', no).neq('slug', row.slug).maybeSingle();
+        other = found.data;
+        if (other && values.course !== row.course) {
+          save.disabled = false;
+          status.textContent = '그 과정에 ' + no + '회차 레터가 이미 있어요. 다른 회차를 넣어주세요.';
+          return;
+        }
+        if (other) {
+          const park = await db.from('letters').update({ issue_no: 999, week_no: null }).eq('slug', other.slug);
+          if (park.error) { save.disabled = false; status.textContent = '자리를 바꾸지 못했어요. 다시 눌러주세요.'; return; }
+        }
       }
+      const head = await db.from('letters').update(changes).eq('slug', row.slug);
+      if (other && head.error) await db.from('letters').update({ issue_no: no, week_no: row.course === 'basics' ? no : null }).eq('slug', other.slug);
+      else if (other) await db.from('letters').update({ issue_no: row.issue_no, week_no: row.course === 'basics' ? row.issue_no : null }).eq('slug', other.slug);
       const body = head.error ? head : await db.from('letter_contents').upsert({ slug: row.slug, body_md: values.body_md.replace(/\r/g, '').trim(), drills: drills.read(), videos: videos.read() }, { onConflict: 'slug' });
       if (head.error || body.error) { save.disabled = false; status.textContent = '저장하지 못했어요. 다시 눌러주세요.'; return; }
       location.reload();
