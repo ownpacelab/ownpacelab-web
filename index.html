@@ -68,6 +68,11 @@ footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); co
 .demo summary { cursor:pointer; font-weight:var(--fw-bold) }
 .demo iframe { display:block; width:min(100%, 15rem); height:auto; aspect-ratio:9/16; margin:.85rem 0; border:0 }
 .demo ul { list-style:none; padding:0; margin:0 }
+.letter-figure { margin:1.75rem 0 }
+.letter-figure img { display:block; width:100%; height:auto; border-radius:.5rem; background:#F3F1EC }
+.letter-figure figcaption { margin-top:.5rem; font-size:var(--fs-meta); color:var(--color-text-muted,#666) }
+.letter-figure figcaption small { display:block; margin-top:.15rem; font-size:var(--fs-caption) }
+.reading-copy a { color:#1B4332; text-underline-offset:.2em }
 .demo .demo-label { margin:1rem 0 0; font-weight:var(--fw-medium) }
 .demo iframe.is-wide { width:100%; aspect-ratio:16/9; border-radius:.5rem }
 .demo iframe.is-short { border-radius:.5rem }
@@ -115,7 +120,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
 .drills li + li {margin-top:.85rem}
 .drills p {margin:.2rem 0 0}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-21">
+<link rel="stylesheet" href="./shell.css?v=ds-22">
 <style>
 /* Round timer. Loaded after shell.css so these rules win without touching the shared sheet. */
 main .letter-timer .eyebrow{font-variant-numeric:tabular-nums}
@@ -159,6 +164,8 @@ main .letter-timer-actions .ui-secondary::after{content:none}
 .letter-coach{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0;padding:.85rem 0;border-bottom:1px solid #E5E2DC}
 .letter-coach-state{font-size:var(--fs-meta);color:var(--color-text-muted,#666)}
 .letter-coach-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.letter-coach-schedule{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
+.letter-coach-schedule input{font:inherit;font-size:var(--fs-small);padding:.55rem .7rem;border:1px solid #E5E2DC;border-radius:.5rem;background:#fff;min-height:2.75rem}
 .letter-coach-note{margin:0;font-size:var(--fs-meta);color:var(--color-text-muted,#666)}
 .letter-coach-note:empty{display:none}
 .letter-coach-link{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-meta);color:#1B4332;text-decoration:underline;text-underline-offset:.25em;cursor:pointer;justify-self:start}
@@ -166,6 +173,10 @@ main .letter-timer-actions .ui-secondary::after{content:none}
 .letter-editor label{display:grid;gap:.35rem;font-weight:var(--fw-bold,700);font-size:var(--fs-small)}
 .letter-editor :is(input,textarea){font:inherit;font-size:var(--fs-body);font-weight:var(--fw-regular,400);padding:.65rem .75rem;border:1px solid #E5E2DC;border-radius:.5rem;background:#fff;width:100%;box-sizing:border-box}
 .letter-editor textarea[name=body_md]{line-height:1.7}
+.letter-editor-image{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .75rem;margin-top:-.5rem}
+.letter-editor-numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:.75rem}
+.letter-editor select{font:inherit;font-size:var(--fs-body);padding:.65rem .75rem;border:1px solid #E5E2DC;border-radius:.5rem;background:#fff;width:100%}
+body.letter-page > main,body > main{padding-bottom:clamp(4rem,10vw,6rem)}
 .letter-editor fieldset{display:grid;gap:.6rem;margin:0;padding:0;border:0}
 .letter-editor legend{font-weight:var(--fw-bold,700);font-size:var(--fs-small);margin-bottom:.35rem}
 .letter-editor-pairs{display:grid;gap:.75rem}
@@ -385,14 +396,42 @@ if (page === 'letter' && dbLetter) {
     return node;
   };
   // Small Markdown subset: paragraphs, "## " headings, "- " lists, **bold**. Text only, never HTML.
+  // Small Markdown subset, rendered as text nodes (never HTML):
+  // "## " headings, "- " and "1. " lists, **bold**, [link](https://...), and block images
+  // ![caption](https://... "credit") from our own storage or Wikimedia only.
   const inline = (node, text) => {
-    text.split(/(\*\*[^*]+\*\*)/).forEach(part => {
+    text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https:\/\/[^\s)]+\))/).forEach(part => {
+      const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/);
       if (/^\*\*[^*]+\*\*$/.test(part)) node.append(el('strong', part.slice(2, -2)));
-      else if (part) node.append(part);
+      else if (link) {
+        const a = el('a', link[1]);
+        a.href = link[2];
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        node.append(a);
+      } else if (part) node.append(part);
     });
     return node;
   };
+  const imageHosts = /^https:\/\/(eaizxggeubggjzqidmcj\.supabase\.co\/storage\/v1\/object\/public\/|upload\.wikimedia\.org\/)/;
   const renderBody = markdown => markdown.replace(/\r/g, '').split(/\n{2,}/).map(block => block.trim()).filter(Boolean).map(block => {
+    const image = block.match(/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)(?:\s+"([^"]*)")?\)$/);
+    if (image) {
+      if (!imageHosts.test(image[2])) return null;
+      const figure = el('figure', null, 'letter-figure');
+      const img = el('img');
+      img.src = image[2];
+      img.alt = image[1];
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      figure.append(img);
+      if (image[1] || image[3]) {
+        const caption = el('figcaption', image[1] || '');
+        if (image[3]) caption.append(el('small', image[3]));
+        figure.append(caption);
+      }
+      return figure;
+    }
     if (block.startsWith('## ')) return inline(el('h2'), block.slice(3).trim());
     const lines = block.split('\n');
     if (lines.every(line => /^- /.test(line))) {
@@ -400,8 +439,13 @@ if (page === 'letter' && dbLetter) {
       lines.forEach(line => list.append(inline(el('li'), line.slice(2).trim())));
       return list;
     }
+    if (lines.every(line => /^\d+\. /.test(line))) {
+      const list = el('ol');
+      lines.forEach(line => list.append(inline(el('li'), line.replace(/^\d+\. /, '').trim())));
+      return list;
+    }
     return inline(el('p'), lines.join(' '));
-  });
+  }).filter(Boolean);
   const courseInfo = {
     basics: { name: '기본기', unit: '주차', cta: ['기본기 수업 일정 보기', './classes.html?class=self-defense'],
       lock: '기본기 수업을 듣고 있다면 수업을 마친 회차의 레터가 무료로 열려요.' },
@@ -447,7 +491,10 @@ if (page === 'letter' && dbLetter) {
       if (id) {
         li.append(el('p', item.label || '시범 영상', 'demo-label'));
         const frame = el('iframe');
-        frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1';
+        // A start time (t=90, t=1m30s, start=90) jumps straight to the scene.
+        const time = (item.url.match(/[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?(?:&|$)/) || []);
+        const start = (+time[1] || 0) * 3600 + (+time[2] || 0) * 60 + (+time[3] || 0);
+        frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1' + (start ? '&start=' + start : '');
         frame.title = item.label || '시범 영상';
         frame.loading = 'lazy';
         frame.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
@@ -525,25 +572,65 @@ if (page === 'letter' && dbLetter) {
     copy.after(fade, lock);
   };
   // Coaches edit and publish letters right here. RLS lets only coaches write these tables.
+  // Coaches schedule a letter: it stays hidden (title too) until that time, then opens by
+  // itself to whoever qualifies. "지금 공개" is the same with the current time.
+  const whenFormat = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const localInput = date => { const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
   const showCoachTools = (row, content, db) => {
     const bar = el('div', null, 'letter-coach');
-    const state = el('span', row.status === 'published' ? '공개 중' : '초안이라 코치에게만 보여요', 'letter-coach-state');
+    const at = row.published_at ? new Date(row.published_at) : null;
+    const scheduled = row.status === 'published' && at && at > new Date();
+    const state = el('span', row.status !== 'published' ? '초안이라 코치에게만 보여요'
+      : scheduled ? whenFormat.format(at) + ' 공개 예약' : '공개 중', 'letter-coach-state');
     const edit = el('button', '수정', 'ui-button ui-outline');
     edit.type = 'button';
-    const toggle = el('button', row.status === 'published' ? '초안으로 돌리기' : '공개하기', 'ui-button ' + (row.status === 'published' ? 'ui-outline' : 'ui-primary'));
-    toggle.type = 'button';
     const note = el('p', '', 'letter-coach-note');
     note.setAttribute('role', 'status');
-    toggle.addEventListener('click', async () => {
-      toggle.disabled = true;
-      const publish = row.status !== 'published';
-      const { error } = await db.from('letters').update(publish ? { status: 'published', published_at: row.published_at || new Date().toISOString() } : { status: 'draft' }).eq('slug', row.slug);
-      if (error) { toggle.disabled = false; note.textContent = '바꾸지 못했어요. 다시 눌러주세요.'; return; }
+    const update = async (changes, button) => {
+      button.disabled = true;
+      const { error } = await db.from('letters').update(changes).eq('slug', row.slug);
+      if (error) { button.disabled = false; note.textContent = '바꾸지 못했어요. 다시 눌러주세요.'; return; }
       location.reload();
-    });
+    };
     edit.addEventListener('click', () => { bar.hidden = true; openEditor(row, content, db); });
     const actions = el('div', null, 'letter-coach-actions');
-    actions.append(edit, toggle);
+    actions.append(edit);
+    if (row.status === 'published' && !scheduled) {
+      const back = el('button', '초안으로 돌리기', 'ui-button ui-outline');
+      back.type = 'button';
+      back.addEventListener('click', () => update({ status: 'draft' }, back));
+      actions.append(back);
+    } else {
+      // Suggest tonight 9 PM (or tomorrow if it has passed), or keep the existing schedule.
+      const suggest = new Date();
+      suggest.setHours(21, 0, 0, 0);
+      if (suggest <= new Date()) suggest.setDate(suggest.getDate() + 1);
+      const when = el('input');
+      when.type = 'datetime-local';
+      when.value = localInput(scheduled ? at : suggest);
+      when.setAttribute('aria-label', '공개 시간');
+      const book = el('button', scheduled ? '시간 바꾸기' : '이 시간에 공개', 'ui-button ui-primary');
+      book.type = 'button';
+      book.addEventListener('click', () => {
+        const time = new Date(when.value);
+        if (Number.isNaN(time.getTime())) { note.textContent = '공개 시간을 골라주세요.'; return; }
+        update({ status: 'published', published_at: time.toISOString() }, book);
+      });
+      const now = el('button', '지금 공개', 'letter-coach-link');
+      now.type = 'button';
+      now.addEventListener('click', () => update({ status: 'published', published_at: new Date().toISOString() }, now));
+      const schedule = el('div', null, 'letter-coach-schedule');
+      schedule.append(when, book, now);
+      if (scheduled) {
+        const cancel = el('button', '예약 취소', 'letter-coach-link');
+        cancel.type = 'button';
+        cancel.addEventListener('click', () => update({ status: 'draft' }, cancel));
+        schedule.append(cancel);
+      }
+      bar.append(state, actions, schedule, note);
+      meta.after(bar);
+      return;
+    }
     bar.append(state, actions, note);
     meta.after(bar);
   };
@@ -580,6 +667,7 @@ if (page === 'letter' && dbLetter) {
       add.type = 'button';
       add.addEventListener('click', () => { if (!max || list.children.length < max) addRow(null); add.hidden = Boolean(max) && list.children.length >= max; });
       box.append(list, add);
+      box.fill = items => { list.replaceChildren(); (items.length ? items : [null]).forEach(addRow); };
       box.read = () => [...list.children].map(rowBox => Object.fromEntries([...rowBox.querySelectorAll('[data-key]')].map(input => [input.dataset.key, input.value.trim()]))).filter(item => keys[0] === 'label' ? item.label && /^https:\/\//.test(item.url) : item.name);
       return box;
     };
@@ -587,25 +675,139 @@ if (page === 'letter' && dbLetter) {
     const videos = pairRows('시범 영상', Array.isArray(content.videos) ? content.videos : [], ['label', 'url'], ['영상 이름', '유튜브 링크 (쇼츠도 돼요)'], '영상 추가', 3);
     const status = el('p', '', 'letter-coach-note');
     status.setAttribute('role', 'status');
+    // Photos go to our own storage, then into the body where the cursor is.
+    // Use only photos we took or may use (licence and credit), never images copied from the web.
+    const imageTools = el('div', null, 'letter-editor-image');
+    const imagePick = el('input');
+    imagePick.type = 'file';
+    imagePick.accept = 'image/jpeg,image/png,image/webp';
+    imagePick.hidden = true;
+    const imageButton = el('button', '사진 넣기', 'letter-coach-link');
+    imageButton.type = 'button';
+    imageButton.addEventListener('click', () => imagePick.click());
+    imagePick.addEventListener('change', async () => {
+      const file = imagePick.files[0];
+      imagePick.value = '';
+      const formats = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+      if (!file || !formats[file.type] || file.size > 5 * 1024 * 1024) { status.textContent = '사진은 JPG, PNG, WebP로 5MB까지 올릴 수 있어요.'; return; }
+      status.textContent = '사진을 올리는 중이에요.';
+      const { data: { user } } = await db.auth.getUser();
+      const bucket = db.storage.from('class-posters');
+      const key = (user && user.id) + '/letters/' + crypto.randomUUID() + '.' + formats[file.type];
+      const { error } = user ? await bucket.upload(key, file, { contentType: file.type }) : { error: true };
+      if (error) { status.textContent = '사진을 올리지 못했어요. 다시 시도해주세요.'; return; }
+      const body = form.elements.body_md;
+      const at = body.selectionEnd ?? body.value.length;
+      const snippet = '\n\n![사진 설명](' + bucket.getPublicUrl(key).data.publicUrl + ' "사진: 출처")\n\n';
+      body.value = body.value.slice(0, at) + snippet + body.value.slice(at);
+      status.textContent = '사진을 넣었어요. 설명과 출처를 고쳐 써주세요.';
+    });
+    imageTools.append(imageButton, imagePick, el('span', '직접 찍었거나 사용 허락을 받은 사진만 올려주세요.', 'letter-coach-note'));
+
+    // Coach memo (never shown to members) and the AI editor that turns draft + memo into a final draft.
+    const memoField = field('수업 메모 (회원에게는 보이지 않아요)', 'memo', '', true);
+    const memoInput = memoField.querySelector('textarea');
+    memoInput.rows = 4;
+    memoInput.placeholder = '수업에서 있었던 장면, 자주 나온 실수, 회원 질문. 이름은 적지 않아요.';
+    let memoReady = false;
+    db.from('letter_notes').select('memo').eq('slug', row.slug).maybeSingle().then(({ data, error }) => {
+      if (error) { memoField.hidden = true; return; }
+      memoReady = true;
+      if (data && !memoInput.value) memoInput.value = data.memo;
+    });
+    const polish = el('button', 'AI로 다듬기', 'ui-button ui-outline');
+    polish.type = 'button';
+    polish.addEventListener('click', async () => {
+      polish.disabled = save.disabled = true;
+      status.textContent = 'AI 편집장이 다듬고 있어요. 1분쯤 걸려요.';
+      const current = Object.fromEntries(new FormData(form));
+      const { data, error } = await db.functions.invoke('letter-ai', { body: { slug: row.slug, memo: memoInput.value,
+        draft: { title: current.title, subtitle: current.subtitle, body_md: current.body_md, drills: drills.read() } } }).catch(error => ({ error }));
+      polish.disabled = save.disabled = false;
+      if (error || !data?.body_md) {
+        status.textContent = error?.context?.status === 404 || /not found|Failed to send/i.test(error?.message || '') ? 'AI 편집 기능이 아직 연결되지 않았어요.' : '다듬지 못했어요. 잠시 후 다시 눌러주세요.';
+        return;
+      }
+      form.elements.title.value = data.title;
+      form.elements.subtitle.value = data.subtitle;
+      form.elements.body_md.value = data.body_md;
+      if (Array.isArray(data.drills) && data.drills.length) drills.fill(data.drills);
+      status.textContent = 'AI 초안을 넣었어요. 읽어보고 고친 뒤 저장해주세요. ' + (data.editor_note || '');
+    });
     const save = el('button', '저장', 'ui-button ui-primary');
     save.type = 'submit';
     const cancel = el('button', '취소', 'ui-button ui-outline');
     cancel.type = 'button';
     cancel.addEventListener('click', () => location.reload());
     const actions = el('div', null, 'letter-coach-actions');
-    actions.append(save, cancel);
-    form.append(field('제목', 'title', row.title), field('부제', 'subtitle', row.subtitle, true),
-      el('p', '본문은 빈 줄로 문단을 나눠요. ## 로 시작하면 소제목, **굵게**도 쓸 수 있어요.', 'letter-coach-note'),
-      field('본문', 'body_md', content.body_md, true), drills, videos, actions, status);
+    actions.append(save, polish, cancel);
+    // Order and numbering: the tag reads "<course> <week>주차" (준코너: "<n>단계 <n>호"),
+    // the list is sorted by 순서, and 회차 decides when a class taker's letter opens.
+    const numbers = el('div', null, 'letter-editor-numbers');
+    const courseField = el('label', '과정');
+    const courseSelect = el('select');
+    courseSelect.name = 'course';
+    for (const [value, text] of [['basics', '기본기'], ['juns-corner', '준코너']]) {
+      const option = el('option', text);
+      option.value = value;
+      option.selected = row.course === value;
+      courseSelect.append(option);
+    }
+    courseField.append(courseSelect);
+    const numberField = (label, name, value, min, max) => {
+      const wrap = el('label', label);
+      const input = el('input');
+      input.type = 'number';
+      input.name = name;
+      input.min = min;
+      input.max = max;
+      input.inputMode = 'numeric';
+      input.value = value ?? '';
+      wrap.append(input);
+      return wrap;
+    };
+    const stageField = numberField('단계', 'stage', row.stage, 1, 6);
+    const syncStage = () => { stageField.hidden = courseSelect.value !== 'juns-corner'; };
+    courseSelect.addEventListener('change', syncStage);
+    syncStage();
+    numbers.append(courseField, numberField('회차', 'no', row.week_no || row.issue_no, 1, 999), stageField);
+    form.append(numbers, el('p', '회차가 목록 순서, 태그(예: 기본기 4주차), 수강생에게 열리는 시점을 함께 정해요. 이미 있는 회차를 넣으면 두 레터의 자리를 바꿔요.', 'letter-coach-note'),
+      memoField, field('제목', 'title', row.title), field('부제', 'subtitle', row.subtitle, true),
+      el('p', '빈 줄로 문단을 나눠요. ## 소제목, **굵게**, [링크 글](https://주소), 이미지는 ![설명](주소 "출처")로 써요.', 'letter-coach-note'),
+      field('본문', 'body_md', content.body_md, true), imageTools, drills, videos, actions, status);
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const values = Object.fromEntries(new FormData(form));
       if (!values.title.trim() || !values.body_md.trim()) { status.textContent = '제목과 본문은 비워둘 수 없어요.'; return; }
       save.disabled = true;
       status.textContent = '저장 중이에요.';
-      const head = await db.from('letters').update({ title: values.title.trim(), subtitle: values.subtitle.trim() || null }).eq('slug', row.slug);
+      const number = value => (value === '' || value == null ? null : Number(value));
+      const no = number(values.no) || row.issue_no;
+      const changes = { title: values.title.trim(), subtitle: values.subtitle.trim() || null, course: values.course,
+        issue_no: no, week_no: values.course === 'basics' ? no : null };
+      if ('stage' in row) changes.stage = values.course === 'juns-corner' ? number(values.stage) : null;
+      // One number orders the list, makes the tag and opens the letter for class takers.
+      // Taking a number another letter has swaps the two (via a spare number, since it must stay unique).
+      let other = null;
+      if (no !== row.issue_no || values.course !== row.course) {
+        const found = await db.from('letters').select('slug').eq('course', values.course).eq('issue_no', no).neq('slug', row.slug).maybeSingle();
+        other = found.data;
+        if (other && values.course !== row.course) {
+          save.disabled = false;
+          status.textContent = '그 과정에 ' + no + '회차 레터가 이미 있어요. 다른 회차를 넣어주세요.';
+          return;
+        }
+        if (other) {
+          const park = await db.from('letters').update({ issue_no: 999, week_no: null }).eq('slug', other.slug);
+          if (park.error) { save.disabled = false; status.textContent = '자리를 바꾸지 못했어요. 다시 눌러주세요.'; return; }
+        }
+      }
+      const head = await db.from('letters').update(changes).eq('slug', row.slug);
+      if (other && head.error) await db.from('letters').update({ issue_no: no, week_no: row.course === 'basics' ? no : null }).eq('slug', other.slug);
+      else if (other) await db.from('letters').update({ issue_no: row.issue_no, week_no: row.course === 'basics' ? row.issue_no : null }).eq('slug', other.slug);
       const body = head.error ? head : await db.from('letter_contents').upsert({ slug: row.slug, body_md: values.body_md.replace(/\r/g, '').trim(), drills: drills.read(), videos: videos.read() }, { onConflict: 'slug' });
       if (head.error || body.error) { save.disabled = false; status.textContent = '저장하지 못했어요. 다시 눌러주세요.'; return; }
+      if (memoReady) await db.from('letter_notes').upsert({ slug: row.slug, memo: memoInput.value.trim(), updated_at: new Date().toISOString() }, { onConflict: 'slug' });
       location.reload();
     });
     for (const node of [heading, subtitle, copy, practice, next]) node.hidden = true;
@@ -615,7 +817,7 @@ if (page === 'letter' && dbLetter) {
   };
   const load = async db => {
     const [letter, content, viewer] = await Promise.all([
-      db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview,status,published_at').eq('slug', letterId).maybeSingle(),
+      db.from('letters').select('*').eq('slug', letterId).maybeSingle(),
       db.from('letter_contents').select('body_md,drills,videos').eq('slug', letterId).maybeSingle(),
       db.rpc('letter_viewer')
     ]);

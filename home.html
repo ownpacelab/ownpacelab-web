@@ -79,7 +79,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-21">
+<link rel="stylesheet" href="./shell.css?v=ds-22">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -2730,7 +2730,7 @@ function showGuestSwitch(asGuest) {
 async function renderLetterIndex() {
   let readableSlugs = null;
   const [list, viewer] = await Promise.all([
-    db.from('letters').select('slug,course,issue_no,week_no,stage,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no')
+    db.from('letters').select('slug,course,issue_no,week_no,stage,title,subtitle,read_minutes,author,is_free_preview,status,published_at').order('issue_no')
       .then(result => result.error ? db.from('letters').select('slug,course,issue_no,week_no,title,subtitle,read_minutes,author,is_free_preview,status').order('issue_no') : result),
     db.rpc('letter_viewer'),
     db.rpc('readable_letters')
@@ -2744,7 +2744,9 @@ async function renderLetterIndex() {
   // The server's own answer when db/letters_progress.sql has run; the older rule otherwise.
   const open = row => asGuest ? row.is_free_preview : readableSlugs ? readableSlugs.has(row.slug) : row.is_free_preview || me.is_coach || me.membership_until || (me.active_member && (me.courses || []).includes(row.course));
   for (const [course, {section, label}] of Object.entries(letterCourses)) {
-    const rows = list.data.filter(row => row.course === course);
+    // Visitors (and a coach previewing as one) never see drafts or letters scheduled for later.
+    const live = row => row.status === 'published' && (!row.published_at || Date.parse(row.published_at) <= Date.now());
+    const rows = list.data.filter(row => row.course === course && (!asGuest || live(row)));
     if (!rows.length) continue;
     const box = get(section);
     let index = box.querySelector('.letter-index');
@@ -2762,7 +2764,7 @@ async function renderLetterIndex() {
       link.className = 'letter-issue';
       link.dataset.access = free ? 'free' : 'locked';
       link.href = './?page=letter&letter=' + encodeURIComponent(row.slug) + (asGuest ? '&view=guest' : '');
-      const meta = textNode('span',label + (row.stage ? ' ' + row.stage + '단계' : '') + ' ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' (초안)' : ''));
+      const meta = textNode('span',label + (row.stage ? ' ' + row.stage + '단계' : '') + ' ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' (초안)' : live(row) ? '' : ' (' + new Date(row.published_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'}) + ' 공개 예정)'));
       meta.className = 'letter-issue-meta';
       link.append(meta,textNode('h3',row.title));
       if (row.subtitle) link.append(textNode('p',row.subtitle));
