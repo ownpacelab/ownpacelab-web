@@ -37,9 +37,9 @@
     if (login.disabled) return;
     login.disabled = true;
     try {
-      sessionStorage.setItem('ownpace-login-return','letter');
+      sessionStorage.setItem('ownpace-login-return',document.body.classList.contains('timer-page') ? 'home' : 'letter');
       const {error} = await db.auth.signInWithOAuth({provider:'kakao',options:{
-        redirectTo:new URL('../kakao/?page=letter',location.href).href,
+        redirectTo:new URL('../kakao/?page=letter',document.baseURI).href,
         queryParams:{scope:'profile_nickname'}
       }});
       if (error) throw error;
