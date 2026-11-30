@@ -2238,3 +2238,14 @@ main #account-page.page{max-width:32rem;margin-inline:auto}
 #account-page .account-settings{margin-top:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0 1.15rem}
 #account-page .account-settings > :is(a,button){min-height:3.1rem}
 #account-page .account-settings > :last-child{border-bottom:0}
+/* Privacy policy and terms: always expanded, quiet text, no boxes. */
+.policy-page h3{margin:1.2rem 0 .3rem;font-size:var(--fs-body,1rem);font-weight:600}
+.policy-page .policy-meta{margin-top:.4rem;font-size:var(--fs-meta,.875rem)}
+.policy-page ol li{color:var(--color-text-muted)}
+.policy-page ol.policy-plain{list-style:none;padding-left:0}
+.policy-page a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
+.policy-page p,.policy-page li{line-height:1.75}
+.site-footer address.business-info{color:var(--muted);font-size:var(--fs-meta,.8125rem);gap:.15rem 1rem}
+.login-dialog-terms{margin-top:.75rem;color:var(--muted);font-size:var(--fs-meta,.8125rem);line-height:1.6}
+.login-dialog-terms a,.member-details-consent a,.evergreen-option a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
+main :is(#refund-page,#privacy-page,#terms-page){max-width:var(--layout-focus);margin-inline:auto}
