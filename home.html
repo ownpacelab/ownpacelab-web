@@ -569,20 +569,20 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </ol>
   </div>
   <div id="manage-page" class="page" hidden>
+    <nav id="operations-navigation" class="ops-nav" aria-label="운영 메뉴" hidden>
+      <p class="ops-nav-brand">운영</p>
+      <a id="operations-classes-link" href="./manage.html">수업</a>
+      <a id="operations-payments-link" href="./manage.html?tab=payments" hidden>결제<span id="ops-pay-badge" class="ops-badge" hidden></span></a>
+      <a id="operations-waitlist-link" href="./manage.html?tab=recruitment">모집</a>
+      <a id="operations-members-link" href="./manage.html?tab=members" hidden>회원</a>
+      <a id="operations-letters-link" href="./manage.html?tab=letters" hidden>레터</a>
+    </nav>
     <div class="admin-page-header">
       <h1 id="manage-heading" hidden>운영</h1>
       <a class="ui-button ui-outline" id="admin-create-class" href="./create.html" hidden>+ 클래스 개설</a>
     </div>
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
-      <nav id="operations-navigation" class="letter-levels" aria-label="운영 메뉴" hidden>
-        <a id="operations-classes-link" href="./manage.html">수업</a>
-        <a id="operations-waitlist-link" href="./manage.html?tab=recruitment">모집</a>
-        <a id="operations-payments-link" href="./manage.html?tab=payments" hidden>결제</a>
-        <a id="operations-letters-link" href="./manage.html?tab=letters" hidden>레터</a>
-        <a id="operations-members-link" href="./manage.html?tab=members" hidden>회원</a>
-      </nav>
-      <a id="deposit-alert" class="deposit-alert" href="./manage.html?tab=payments" hidden></a>
       <section id="deposit-orders" class="deposit-orders" aria-labelledby="deposit-orders-title" hidden>
         <h2 id="deposit-orders-title" class="ops-heading">입금 확인</h2>
         <p class="section-note">통장에 같은 이름, 같은 금액이 들어왔으면 눌러주세요.</p>
@@ -600,7 +600,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <input id="member-search-input" name="q" type="search" placeholder="이름이나 전화번호" aria-label="회원 검색" autocomplete="off" enterkeyhint="search">
         </form>
         <p id="member-search-status" class="section-note" role="status"></p>
-        <ul id="member-results" class="member-results"></ul>
+        <div class="ops-table ops-table-members" role="table" aria-label="회원 목록">
+          <div class="ops-row ops-row-head" role="row"><span role="columnheader">이름</span><span role="columnheader">전화</span><span role="columnheader">수업</span><span role="columnheader">출석</span><span role="columnheader">상태</span></div>
+          <div id="member-results" role="rowgroup"></div>
+        </div>
       </section>
       <section id="member-profile" class="member-profile" aria-labelledby="member-name" hidden>
         <a class="return-link" id="member-back" href="./manage.html?tab=members"><span aria-hidden="true">‹</span> 회원</a>
@@ -633,6 +636,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <p id="member-role-status" class="section-note" role="status"></p>
       </section>
       <div id="operations-classes" hidden>
+        <section id="ops-kpis" class="ops-kpis" aria-label="한눈에 보기" hidden>
+          <a id="kpi-deposits" href="./manage.html?tab=payments"><span>입금 대기</span><strong>0건</strong></a>
+          <a id="kpi-recruiting" href="./manage.html?tab=recruitment"><span>모집 중</span><strong>0그룹</strong></a>
+          <div id="kpi-students"><span>수강생</span><strong>0명</strong></div>
+        </section>
         <section id="operations-queue" class="ops-next" aria-labelledby="operations-queue-title" hidden>
           <h2 id="operations-queue-title">오늘 수업</h2>
           <p id="operations-queue-note" class="section-note" hidden></p>
@@ -644,13 +652,14 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <ul id="operations-deadline-list" class="operations-sessions"></ul>
           </section>
         </section>
-        <section id="operations-summary" class="ops-summary" aria-label="모집 현황" hidden>
-          <dl>
-            <div><dt>모집 중인 그룹</dt><dd id="summary-open">확인 중</dd></div>
-            <div id="summary-waitlist-row" hidden><dt>오픈 대기</dt><dd><a id="summary-waitlist" href="#waitlist-operations">확인 중</a></dd></div>
-          </dl>
-          <h2 class="ops-heading recruitment-groups-title">그룹별 모집</h2>
-          <ul id="recruitment-groups" class="season-overview"></ul>
+        <section id="operations-summary" class="ops-section" aria-labelledby="recruitment-groups-title" hidden>
+          <h2 id="recruitment-groups-title" class="ops-heading">그룹</h2>
+          <div class="ops-table" role="table" aria-labelledby="recruitment-groups-title">
+            <div class="ops-row ops-row-head" role="row"><span role="columnheader">그룹</span><span role="columnheader">모집 기간</span><span role="columnheader">인원</span><span role="columnheader">상태</span></div>
+            <div id="recruitment-groups" role="rowgroup"></div>
+          </div>
+          <p id="summary-waitlist-row" class="ops-footnote" hidden>오픈 대기 <a id="summary-waitlist" href="#waitlist-operations">확인 중</a></p>
+          <span id="summary-open" hidden></span>
         </section>
         <section id="waitlist-operations" aria-labelledby="waitlist-operations-title" hidden>
           <h2 id="waitlist-operations-title" class="ops-heading">오픈 대기 신청</h2>
@@ -668,19 +677,18 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           </div>
         </section>
         <section id="program-photos" aria-labelledby="program-photos-title" hidden>
-          <h2 id="program-photos-title" class="ops-heading">오픈 대기 클래스 사진</h2>
-          <p class="section-note">열린 그룹이 없을 때 클래스 카드에 보여요.</p>
+          <h2 id="program-photos-title" class="ops-heading">오픈 대기 사진</h2>
           <ul id="program-photo-list" class="program-photo-list"></ul>
           <p id="program-photo-status" class="section-note" role="status"></p>
         </section>
         <section id="class-overview" class="operations-editor" aria-labelledby="class-overview-title" hidden>
-          <h2 id="class-overview-title" class="ops-heading">내 클래스</h2>
-          <ul id="season-overview" class="season-overview"></ul>
+          <h2 id="class-overview-title" class="ops-heading">클래스</h2>
+          <div id="season-overview" class="ops-table" role="table" aria-labelledby="class-overview-title"></div>
           <a id="legacy-classes-link" class="return-link" href="./manage.html?tab=tests" hidden>테스트 클래스 보기</a>
         </section>
         <section id="legacy-classes" hidden>
           <h2>테스트 클래스</h2>
-          <ul id="legacy-class-list" class="season-overview"></ul>
+          <div id="legacy-class-list" class="ops-table" role="table"></div>
         </section>
         <section id="letter-import" class="letter-import" aria-labelledby="letter-import-title" hidden>
           <h2 id="letter-import-title" class="ops-heading">초안 공개</h2>
@@ -823,7 +831,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <p class="section-note" id="recruitment-result" role="status"></p>
       <section id="season-cancel" class="season-cancel" aria-labelledby="season-cancel-title" hidden>
         <h3 id="season-cancel-title">이 그룹 진행 안 함</h3>
-        <p class="section-note">모집을 닫고 아직 시작하지 않은 회차를 지워요. 입금한 분은 결제 탭에서 환불해주세요.</p>
+        <p class="section-note"></p>
         <button type="button" id="season-cancel-button" class="program-photo-button season-cancel-button">진행 안 함</button>
         <p id="season-cancel-status" class="section-note" role="status"></p>
       </section>
@@ -1199,33 +1207,58 @@ function renderNextSessions(rows, isToday, courses, bySeason, listings) {
   }));
 }
 
-function showOperationsSummary(classes, seasons, listings, today, sessions = []) {
+// Groups marked 진행 안 함 stay on record (db/pilot_cancel_season.sql) but leave daily lists.
+const isCanceled = season => Boolean(season?.canceled_at);
+const groupState = (season, listing, today) => isCanceled(season) ? '진행 안 함' : recruitmentState(listing,today);
+const shortDate = value => listingDate.format(new Date(value + 'T00:00:00+09:00'));
+
+// Enrolled counts per group, one request.
+async function enrolledCounts(seasonIds) {
+  const counts = new Map();
+  if (!seasonIds.length) return counts;
+  const {data, error} = await db.from('pilot_enrollments').select('season_id').in('season_id',seasonIds);
+  if (!error) for (const row of data) counts.set(row.season_id,(counts.get(row.season_id) || 0) + 1);
+  return counts;
+}
+
+function opsRow(href, cells, state) {
+  const row = document.createElement(href ? 'a' : 'div');
+  row.className = 'ops-row';
+  row.setAttribute('role','row');
+  if (href) row.href = href;
+  cells.forEach((value, index) => {
+    const cell = textNode('span',value ?? '');
+    cell.setAttribute('role','cell');
+    if (index === 0) cell.className = 'ops-cell-main';
+    if (Array.isArray(value)) { cell.replaceChildren(textNode('strong',value[0]),textNode('small',value[1])); cell.className = 'ops-cell-main'; }
+    row.append(cell);
+  });
+  if (state !== undefined) {
+    const pill = textNode('span',state || '');
+    pill.setAttribute('role','cell');
+    pill.className = 'ops-state' + ({'모집 중':' is-on','상시 모집':' is-on','수강 중':' is-on','공개 예정':' is-soon','진행 안 함':' is-off'}[state] || '');
+    row.append(pill);
+  }
+  return row;
+}
+
+async function showOperationsSummary(classes, seasons, listings, today, sessions = []) {
   const courses = new Map(classes.map(course => [course.id,course]));
-  const bySeason = new Map(seasons.map(season => [season.id,season]));
-  const open = [...listings.values()].filter(listing => {
-    const course = courses.get(bySeason.get(listing.season_id)?.class_id);
-    return course && !isTestClass(course) && ['모집 중','상시 모집'].includes(recruitmentState(listing,today));
-  }).length;
-  get('summary-open').textContent = open + '개';
-  // Every group that is recruiting or still has classes ahead, with one tap to its recruitment settings.
   const now = Date.now();
-  const rows = seasons.map(season => {
-    const course = courses.get(season.class_id);
+  // Groups people can still join or that still have classes ahead, then the rest for the record.
+  const groups = seasons.filter(season => courses.has(season.class_id) && !isTestClass(courses.get(season.class_id))).map(season => {
     const listing = listings.get(season.id);
     const ahead = sessions.some(row => row.season_id === season.id && Date.parse(row.starts_at) > now);
-    const state = recruitmentState(listing,today);
-    if (!course || isTestClass(course) || (!ahead && !['모집 중','상시 모집','공개 예정'].includes(state))) return null;
-    const label = !listing ? '모집 전' : state === '모집 중' ? listingDate.format(new Date(listing.closes_on + 'T00:00:00+09:00')) + ' 마감' : state;
-    const item = document.createElement('li');
-    const link = document.createElement('a');
-    link.className = 'managed-class-card';
-    link.href = seasonPage(season.id,true);
-    link.append(textNode('h3',(programForListing(course)?.name || course.name) + ' ' + season.name),textNode('p',course.organization_name + ', ' + label));
-    item.append(link);
-    return item;
-  }).filter(Boolean);
-  get('recruitment-groups').replaceChildren(...rows);
-  get('recruitment-groups').previousElementSibling.hidden = !rows.length;
+    const state = groupState(season,listing,today);
+    return {season,listing,state,current:!isCanceled(season) && (ahead || ['모집 중','상시 모집','공개 예정'].includes(state))};
+  }).sort((a,b) => Number(b.current) - Number(a.current));
+  const counts = await enrolledCounts(groups.map(group => group.season.id));
+  get('recruitment-groups').replaceChildren(...groups.map(({season,listing,state}) => {
+    const course = courses.get(season.class_id);
+    const period = !listing ? '설정 전' : shortDate(listing.opens_on) + (listing.closes_on ? ' ~ ' + shortDate(listing.closes_on) : '부터');
+    const joined = '신청 ' + (counts.get(season.id) || 0) + (listing?.capacity ? ' / ' + listing.capacity + '명' : '명');
+    return opsRow(seasonPage(season.id,true),[[(programForListing(course)?.name || course.name) + ' ' + season.name,course.organization_name],period,joined],listing || isCanceled(season) ? state : '모집 전');
+  }));
   get('operations-summary').hidden = false;
   if (!classes.some(course => programForListing(course)?.waitlist)) return;
   get('summary-waitlist-row').hidden = false;
@@ -1238,24 +1271,40 @@ function isTestClass(course) {
   return course.organization_name === '테스트' || course.name.includes('테스트반');
 }
 
+// 수업 tab: three numbers that tell the coach what needs attention.
+async function showOpsKpis(classes, seasons, listings, sessions) {
+  const today = koreaDate.format(new Date());
+  const courses = new Map(classes.filter(course => !isTestClass(course)).map(course => [course.id,course]));
+  const live = seasons.filter(season => courses.has(season.class_id) && !isCanceled(season));
+  const recruiting = live.filter(season => ['모집 중','상시 모집'].includes(recruitmentState(listings.get(season.id),today))).length;
+  const now = Date.now();
+  const running = live.filter(season => sessions.some(row => row.season_id === season.id && Date.parse(row.check_in_closes_at) > now));
+  const counts = await enrolledCounts(running.map(season => season.id));
+  get('kpi-recruiting').querySelector('strong').textContent = recruiting + '그룹';
+  get('kpi-students').querySelector('strong').textContent = [...counts.values()].reduce((sum, value) => sum + value,0) + '명';
+  get('ops-kpis').hidden = false;
+}
+
 function showSeasonOverview(classes, seasons, saved, sessions) {
   const today = koreaDate.format(new Date());
   const currentClasses = [];
   const testClasses = [];
   for (const course of classes) {
-    const item = document.createElement('li');
-    const link = document.createElement('a');
-    link.className = 'managed-class-card';
-    link.href = workspacePage(course.id);
-    const related = seasons.filter(season => season.class_id === course.id);
+    const related = seasons.filter(season => season.class_id === course.id && !isCanceled(season));
     const current = chooseSeason(related,sessions);
-    const state = current ? recruitmentState(saved.get(current.id),today) : '';
-    link.append(textNode('h3',programForListing(course)?.name || course.name),
-      textNode('p',course.organization_name + (['모집 중','상시 모집'].includes(state) ? ', ' + state : '')));
-    item.append(link);
-    (isTestClass(course) ? testClasses : currentClasses).push(item);
+    const state = current ? recruitmentState(saved.get(current.id),today) : '그룹 없음';
+    const groups = related.length ? '그룹 ' + related.length + '개' : '그룹 없음';
+    const row = opsRow(workspacePage(course.id),[[programForListing(course)?.name || course.name,course.organization_name],groups],state === '미설정' ? '모집 전' : state);
+    (isTestClass(course) ? testClasses : currentClasses).push(row);
   }
-  get('season-overview').replaceChildren(...currentClasses);
+  const head = () => {
+    const row = document.createElement('div');
+    row.className = 'ops-row ops-row-head';
+    row.setAttribute('role','row');
+    row.append(...['클래스','그룹','모집'].map(label => Object.assign(textNode('span',label),{role:'columnheader'})));
+    return row;
+  };
+  get('season-overview').replaceChildren(head(),...currentClasses);
   get('legacy-class-list').replaceChildren(...testClasses);
   const showTests = params.get('tab') === 'tests' && testClasses.length > 0;
   get('legacy-classes-link').hidden = !testClasses.length;
@@ -3174,6 +3223,7 @@ function memberLine(main, side, sideClass) {
 function setupMemberDirectory() {
   document.title = '회원 | 오운랩';
   get('manage-heading').hidden = false;
+  get('manage-heading').textContent = '회원';
   get('admin-create-class').hidden = true;
   get('operations-navigation').hidden = false;
   get('operations-members-link').hidden = false;
@@ -3193,24 +3243,15 @@ function setupMemberDirectory() {
       get('member-results').replaceChildren();
       return;
     }
-    get('member-search-status').textContent = data.length ? (query ? '' : '최근 가입한 순서예요.') : '찾는 회원이 없어요.';
+    get('member-search-status').textContent = data.length ? '' : '찾는 회원이 없어요.';
     get('member-results').replaceChildren(...data.map(row => {
-      const item = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = './manage.html?' + new URLSearchParams({tab:'members',member:row.user_id});
-      const text = document.createElement('div');
-      text.append(textNode('strong',row.name));
-      const meta = [row.classes || '수업 없음', row.present_count ? '출석 ' + row.present_count + '회' : '', memberPhone(row.phone)].filter(Boolean).join(', ');
-      text.append(textNode('p',meta));
-      link.append(text);
-      if (row.active) link.append(textNode('span','수강 중'));
+      const link = opsRow('./manage.html?' + new URLSearchParams({tab:'members',member:row.user_id}),[row.name,memberPhone(row.phone),row.classes || '수업 없음','출석 ' + (row.present_count || 0) + '회'],row.active ? '수강 중' : '');
       link.addEventListener('click',event => {
         event.preventDefault();
         history.pushState({member:row.user_id},'',link.href);
         showMemberProfile(row.user_id);
       });
-      item.append(link);
-      return item;
+      return link;
     }));
   };
   form.addEventListener('submit',event => { event.preventDefault(); clearTimeout(timer); search(); });
@@ -3407,8 +3448,11 @@ async function showMemberProfile(memberId) {
 async function showDepositAlert() {
   const {data, error} = await db.rpc('coach_orders');
   if (error || !data.length) return;
-  get('deposit-alert').textContent = '입금 확인 ' + data.length + '건';
-  get('deposit-alert').hidden = false;
+  get('kpi-deposits').querySelector('strong').textContent = data.length + '건';
+  get('kpi-deposits').classList.toggle('is-alert',data.length > 0);
+  const badge = get('ops-pay-badge');
+  badge.textContent = data.length;
+  badge.hidden = false;
 }
 
 async function showDepositOrders() {
@@ -4148,6 +4192,7 @@ async function setupRecruitmentEditor(classes) {
     get('admin-create-class').hidden = viewingRecruitment || viewingLetters || viewingPayments || params.get('tab') === 'tests';
     get(viewingPayments ? 'operations-payments-link' : viewingLetters ? 'operations-letters-link' : viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
     get('operations-members-link').hidden = !isOperator;
+    get('manage-heading').textContent = viewingPayments ? '결제' : viewingLetters ? '레터' : viewingRecruitment ? '모집' : '수업';
     if (viewingRecruitment) document.title = '모집 현황 | 오운랩';
     if (viewingLetters) document.title = '레터 관리 | 오운랩';
     if (viewingPayments) document.title = '결제 | 오운랩';
@@ -4160,7 +4205,7 @@ async function setupRecruitmentEditor(classes) {
   form.hidden = true;
   status.textContent = '그룹 정보를 불러오는 중이에요.';
   const [seasons, sessions, listings] = await Promise.all([
-    db.from('pilot_seasons').select('id,class_id,name').in('class_id',classes.map(row => row.id)).order('name'),
+    db.from('pilot_seasons').select('*').in('class_id',classes.map(row => row.id)).order('name'),
     db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at').order('starts_at'),
     db.from('pilot_recruitment').select('*')
   ]);
@@ -4172,7 +4217,7 @@ async function setupRecruitmentEditor(classes) {
   if (classWorkspace) {
     const course = classes.find(row => row.id === params.get('class_id'));
     const related = seasons.data.filter(row => row.class_id === course?.id);
-    const selected = related.find(row => row.id === selectedSeasonId) || chooseSeason(related,sessions.data);
+    const selected = related.find(row => row.id === selectedSeasonId) || chooseSeason(related.filter(row => !isCanceled(row)),sessions.data) || chooseSeason(related,sessions.data);
     if (!course) {
       status.textContent = '열 수 있는 담당 클래스가 없어요.';
       return;
@@ -4200,7 +4245,7 @@ async function setupRecruitmentEditor(classes) {
     const groups = get('ws-groups');
     groups.hidden = related.length < 2;
     groups.replaceChildren(...related.map(row => {
-      const link = textNode('a',row.name);
+      const link = textNode('a',row.name + (isCanceled(row) ? ' (진행 안 함)' : ''));
       link.href = workspacePage(course.id,row.id,scheduleWorkspace ? 'schedule' : undefined);
       if (row.id === selected.id) link.setAttribute('aria-current','page');
       return link;
@@ -4214,14 +4259,18 @@ async function setupRecruitmentEditor(classes) {
     if (viewingLetters || viewingPayments) return;
     if (viewingRecruitment) {
       // Less frequent: how recruitment is going. Kept off the daily screen.
-      showOperationsSummary(classes,seasons.data,saved,koreaDate.format(new Date()),sessions.data);
+      showOperationsSummary(classes,seasons.data,saved,koreaDate.format(new Date()),sessions.data).catch(() => {});
       showSiteStats().catch(() => {});
       showProgramPhotos().catch(() => {});
       if (classes.some(course => programForListing(course)?.waitlist)) await showWaitlistOperations();
       return;
     }
     showSeasonOverview(classes,seasons.data,saved,sessions.data);
-    if (get('legacy-classes').hidden) showOperationsQueue(classes,seasons.data,sessions.data,saved);
+    if (get('legacy-classes').hidden) {
+      const live = new Set(seasons.data.filter(season => !isCanceled(season)).map(season => season.id));
+      showOperationsQueue(classes,seasons.data.filter(season => live.has(season.id)),sessions.data.filter(row => live.has(row.season_id)),saved);
+      showOpsKpis(classes,seasons.data,saved,sessions.data).catch(() => {});
+    }
     return;
   }
   const selected = seasons.data.find(row => row.id === selectedSeasonId);
@@ -4232,12 +4281,13 @@ async function setupRecruitmentEditor(classes) {
     showSeasonDetail(course,selected,planned,saved.get(selected.id));
     return;
   }
-  if (!course || !planned.length) {
+  if (!course || (!planned.length && !saved.get(selected?.id))) {
     get('back-to-season').lastChild.textContent = ' 담당 클래스';
     status.textContent = '담당 그룹이나 수업 일정을 찾지 못했어요.';
     return;
   }
-  const firstSession = planned[0];
+  // A group whose sessions were removed earlier still opens, so it can be marked or kept on record.
+  const firstSession = planned[0] || {starts_at:saved.get(selected.id).first_session};
   get('manage-heading').hidden = true;
   get('back-to-season').href = workspacePage(course.id,selected.id,'schedule');
   const selectedListing = {season_id:selected.id,title:course.name + ' / ' + selected.name,venue:course.organization_name,first_session:firstSession.starts_at};
@@ -4345,42 +4395,55 @@ function setupSeasonCancel(season, sessions, saved, showSavedState) {
   const section = get('season-cancel');
   const button = get('season-cancel-button');
   const status = get('season-cancel-status');
-  const upcoming = sessions.filter(row => Date.parse(row.starts_at) > Date.now());
+  const title = get('season-cancel-title');
+  const note = section.querySelector('.section-note');
   const listing = saved.get(season.id);
-  const today = koreaDate.format(new Date());
-  const open = listing && recruitmentState(listing,today) !== '모집 마감';
-  if (!upcoming.length && !open) return;
   section.hidden = false;
   let armed = false;
+  const render = () => {
+    armed = false;
+    button.disabled = false;
+    if (isCanceled(season)) {
+      title.textContent = '진행 안 함';
+      note.textContent = '모집이 닫혀 있고 운영 목록에서 빠져 있어요. 회차와 신청 기록은 남아 있어요.';
+      button.textContent = '다시 진행하기';
+      button.classList.remove('season-cancel-button');
+    } else {
+      title.textContent = '이 그룹 진행 안 함';
+      note.textContent = '모집을 닫고 운영 목록에서 빼요. 기록은 지우지 않아요. 입금한 분은 결제에서 환불해주세요.';
+      button.textContent = '진행 안 함';
+      button.classList.add('season-cancel-button');
+    }
+  };
+  render();
   button.addEventListener('click',async () => {
     if (button.disabled) return;
-    if (!armed) {
+    const restoring = isCanceled(season);
+    if (!restoring && !armed) {
       armed = true;
       button.textContent = '한 번 더 누르면 진행 안 함';
-      status.textContent = '남은 ' + upcoming.length + '회차가 지워지고 모집이 닫혀요.';
       return;
     }
     button.disabled = true;
-    status.textContent = '정리하는 중이에요.';
+    status.textContent = '';
     try {
-      const {data, error} = await db.rpc('pilot_cancel_season',{p_season:season.id});
+      const {error} = await db.rpc(restoring ? 'pilot_restore_season' : 'pilot_cancel_season',{p_season:season.id});
       if (error) {
-        if (error.code === 'PGRST202' || /function/i.test(error.message || '')) throw new Error('먼저 Supabase에서 db/pilot_cancel_season.sql을 실행해주세요.');
+        if (error.code === 'PGRST202' || /function|column/i.test(error.message || '')) throw new Error('먼저 Supabase에서 db/pilot_cancel_season.sql을 실행해주세요.');
         throw error;
       }
-      if (listing) {
+      season.canceled_at = restoring ? null : new Date().toISOString();
+      if (!restoring && listing) {
         const yesterday = koreaDate.format(new Date(Date.now() - 86400000));
         listing.closes_on = yesterday;
         if (listing.opens_on > yesterday) listing.opens_on = yesterday;
         showSavedState(listing);
       }
-      button.hidden = true;
-      status.textContent = '진행하지 않는 그룹으로 정리했어요. 회차 ' + (data || 0) + '개를 지웠어요.';
+      status.textContent = restoring ? '다시 진행해요. 모집을 열려면 위에서 기간을 저장해주세요.' : '진행 안 함으로 바꿨어요.';
+      render();
     } catch (problem) {
-      button.disabled = false;
-      armed = false;
-      button.textContent = '진행 안 함';
-      status.textContent = problem instanceof Error && problem.message.includes('sql') ? problem.message : '정리하지 못했어요. 잠시 후 다시 해주세요.';
+      status.textContent = problem instanceof Error && problem.message.includes('sql') ? problem.message : '바꾸지 못했어요. 잠시 후 다시 해주세요.';
+      render();
     }
   });
 }
