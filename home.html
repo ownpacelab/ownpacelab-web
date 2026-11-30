@@ -329,22 +329,18 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
-      <section id="deposit-orders" class="deposit-orders" aria-labelledby="deposit-orders-title" hidden>
-        <h2 id="deposit-orders-title" class="ops-heading">입금 확인</h2>
-        <p class="section-note">통장에 같은 이름과 금액이 들어왔으면 '입금 확인'을 눌러주세요. 수업은 바로 등록되고, 멤버십은 바로 열려요.</p>
-        <ul id="deposit-order-list" class="deposit-order-list"></ul>
-        <p id="deposit-order-status" class="section-note" role="status"></p>
-        <details id="paid-orders" class="paid-orders" hidden>
-          <summary>최근 결제와 환불 처리</summary>
-          <p class="section-note">통장에서 돈을 먼저 돌려보낸 뒤 '환불 처리'를 눌러주세요. 수업 등록이나 멤버십 기간이 함께 풀려요.</p>
-          <ul id="paid-order-list" class="deposit-order-list"></ul>
-        </details>
-      </section>
       <nav id="operations-navigation" class="letter-levels" aria-label="운영 메뉴" hidden>
         <a id="operations-classes-link" href="./manage.html">수업</a>
         <a id="operations-waitlist-link" href="./manage.html?tab=recruitment">모집</a>
+        <a id="operations-letters-link" href="./manage.html?tab=letters" hidden>레터</a>
         <a id="operations-members-link" href="./manage.html?tab=members" hidden>회원</a>
       </nav>
+      <section id="deposit-orders" class="deposit-orders" aria-labelledby="deposit-orders-title" hidden>
+        <h2 id="deposit-orders-title" class="ops-heading">입금 확인</h2>
+        <p class="section-note">통장에 같은 이름, 같은 금액이 들어왔으면 눌러주세요.</p>
+        <ul id="deposit-order-list" class="deposit-order-list"></ul>
+        <p id="deposit-order-status" class="section-note" role="status"></p>
+      </section>
       <section id="member-directory" class="member-directory" aria-label="회원" hidden>
         <form id="member-search" class="member-search" role="search">
           <input id="member-search-input" name="q" type="search" placeholder="이름이나 전화번호" aria-label="회원 검색" autocomplete="off" enterkeyhint="search">
@@ -425,21 +421,27 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <ul id="legacy-class-list" class="season-overview"></ul>
         </section>
         <section id="letter-import" class="letter-import" aria-labelledby="letter-import-title" hidden>
-          <h2 id="letter-import-title" class="ops-heading">복습 레터 가져오기</h2>
-          <p class="section-note">레터 JSON 파일을 고르면 DB에 저장해요. 본문은 저장소(GitHub)에 올리지 않고 잠긴 상태로만 보관돼요.</p>
-          <p class="section-note"><strong>주의:</strong> 같은 레터가 이미 있으면 파일 내용으로 덮어써요. 사이트에서 고친 내용도 사라지니, 처음 한 번만 쓰고 이후에는 레터 화면의 '수정'을 써주세요.</p>
-          <input id="letter-import-file" type="file" accept="application/json,.json">
-          <p id="letter-import-status" class="section-note" role="status"></p>
-          <p class="section-note">레터 하나씩 고치고 공개하려면 레터 화면의 '수정'과 '공개하기'를 쓰세요. 한 과정을 한꺼번에 공개할 수도 있어요.</p>
+          <h2 id="letter-import-title" class="ops-heading">초안 공개</h2>
+          <p class="section-note">레터 하나씩 고치고 공개하려면 <a href="./letters.html">레터 화면</a>에서 '수정'을 누르세요.</p>
           <div class="letter-publish-all">
             <button type="button" class="secondary-action" data-course="basics">기본기 초안 모두 공개</button>
             <button type="button" class="secondary-action" data-course="juns-corner">준코너 초안 모두 공개</button>
           </div>
+          <p id="letter-import-status" class="section-note" role="status"></p>
+          <h2 class="ops-heading letter-import-file-title">파일에서 가져오기</h2>
+          <p class="section-note">처음 한 번만 써요. 같은 레터가 있으면 사이트에서 고친 내용까지 파일 내용으로 덮어써요.</p>
+          <input id="letter-import-file" type="file" accept="application/json,.json">
         </section>
         <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
           <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
           <ol id="site-stats-funnel" class="site-stats-funnel"></ol>
           <p id="site-stats-sources" class="section-note"></p>
+        </section>
+        <section id="paid-orders" class="paid-orders" aria-labelledby="paid-orders-title" hidden>
+          <h2 id="paid-orders-title" class="ops-heading">최근 결제</h2>
+          <p class="section-note">환불은 통장에서 먼저 돌려보낸 뒤 눌러주세요.</p>
+          <ul id="paid-order-list" class="deposit-order-list"></ul>
+          <p id="paid-order-status" class="section-note" role="status"></p>
         </section>
         <section id="coach-invites" class="coach-invites" aria-labelledby="coach-invites-title" hidden>
           <h2 id="coach-invites-title">코치 계정 연결</h2>
@@ -739,6 +741,7 @@ const editingClass = managingClasses && params.get('view') === 'edit-class';
 const classWorkspace = managingClasses && params.get('view') === 'workspace';
 const viewingRecruitment = managingClasses && ['recruitment','waitlist'].includes(params.get('tab'));
 const viewingMembers = managingClasses && params.get('tab') === 'members';
+const viewingLetters = managingClasses && params.get('tab') === 'letters';
 const scheduleWorkspace = classWorkspace && params.get('panel') === 'schedule';
 const viewingSeason = Boolean(selectedSeasonId && params.get('view') === 'season');
 const publicListing = route === 'classes' ? params.get('listing') : null;
@@ -2684,7 +2687,7 @@ async function showPaidOrders() {
   const since = new Date(Date.now() - 60 * 864e5).toISOString();
   const {data, error} = await db.from('orders').select('id,kind,item_name,amount_krw,depositor_name,method,paid_at').eq('status','paid').gte('paid_at',since).order('paid_at',{ascending:false}).limit(50);
   if (error || !data.length) return;
-  const status = get('deposit-order-status');
+  const status = get('paid-order-status');
   get('paid-order-list').replaceChildren(...data.map(row => {
     const item = document.createElement('li');
     const text = textNode('p','');
@@ -2708,7 +2711,6 @@ async function showPaidOrders() {
     return item;
   }));
   get('paid-orders').hidden = false;
-  get('deposit-orders').hidden = false;
 }
 
 // 회원 tab: one search across every center and class. Operators only (checked again on the server).
@@ -2965,7 +2967,6 @@ async function showMemberProfile(memberId) {
 }
 
 async function showDepositOrders() {
-  showPaidOrders().catch(() => {});
   const {data, error} = await db.rpc('coach_orders');
   if (error || !data.length) return;
   const status = get('deposit-order-status');
@@ -2994,6 +2995,8 @@ async function showDepositOrders() {
         return;
       }
       item.remove();
+      const left = get('deposit-order-list').children.length;
+      get('deposit-orders-title').textContent = left ? '입금 확인 ' + left + '건' : '입금 확인';
       status.textContent = row.depositor_name + ' 님 ' + done;
     };
     confirm.addEventListener('click',() => decide(() => db.rpc('confirm_order',{p_order:row.id}),row.kind === 'class' ? '수업에 등록했어요.' : '멤버십을 열었어요.'));
@@ -3002,6 +3005,7 @@ async function showDepositOrders() {
     item.append(text,actions);
     return item;
   }));
+  get('deposit-orders-title').textContent = '입금 확인 ' + data.length + '건';
   get('deposit-orders').hidden = false;
 }
 
@@ -3453,10 +3457,11 @@ async function setupRecruitmentEditor(classes) {
   }
   if (!classWorkspace && !selectedSeasonId) {
     get('operations-navigation').hidden = false;
-    get('admin-create-class').hidden = viewingRecruitment || params.get('tab') === 'tests';
-    get(viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
+    get('admin-create-class').hidden = viewingRecruitment || viewingLetters || params.get('tab') === 'tests';
+    get(viewingLetters ? 'operations-letters-link' : viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
     get('operations-members-link').hidden = !isOperator;
     if (viewingRecruitment) document.title = '모집 현황 | 오운랩';
+    if (viewingLetters) document.title = '레터 관리 | 오운랩';
   }
   const editor = get('recruitment-editor');
   const form = get('recruitment-form');
@@ -3517,6 +3522,7 @@ async function setupRecruitmentEditor(classes) {
   }
   if (!selectedSeasonId) {
     editor.hidden = true;
+    if (viewingLetters) return;
     if (viewingRecruitment) {
       // Less frequent: how recruitment is going. Kept off the daily screen.
       showOperationsSummary(classes,seasons.data,saved,koreaDate.format(new Date()));
@@ -3805,6 +3811,7 @@ try {
       const registered = enrolledSeasons.size > 0;
       get('manage-heading').hidden = get('create-heading').hidden = get('create-back').hidden = !staff;
       get('profile-manage').hidden = get('staff-link').hidden = !(staff || isOperator);
+      get('operations-letters-link').hidden = !staff;
       get('manage').hidden = viewingMembers ? !isOperator : !staff;
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
       get('manage-status').hidden = viewingMembers ? isOperator : staff;
@@ -3813,8 +3820,12 @@ try {
         else get('manage-status').textContent = '이 계정에는 회원 관리 권한이 없어요.';
       }
       if (staff && route === 'manage' && !viewingMembers) {
-        showDepositOrders().catch(() => {});
-        setupLetterImport();
+        // Money waiting on a coach is the one thing that tops the daily screen, and only when there is some.
+        // Past payments sit with recruitment; letter tools get their own rarely visited tab.
+        const listView = !selectedSeasonId && !classWorkspace && !editingClass;
+        if (listView && viewingLetters) setupLetterImport();
+        else if (listView && viewingRecruitment) showPaidOrders().catch(() => {});
+        else if (listView) showDepositOrders().catch(() => {});
       }
       if (staff && route === 'manage' && managingClasses && !viewingMembers) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
       get('creation').hidden = get('save-class').hidden = !staff;

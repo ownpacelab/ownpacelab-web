@@ -2135,3 +2135,9 @@ body > main{padding-bottom:clamp(3rem,8vw,5rem)}
 .letter-publish-all{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
 #manage-page .member-operator-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding:.8rem 0;border-top:1px solid var(--line)}
 #manage-page #member-role-status:empty{display:none}
+
+/* 운영 tabs: past payments under 모집, letter tools on their own tab */
+#manage-page .paid-orders{margin-top:var(--section-gap)}
+#manage-page .letter-import{margin:0}
+#manage-page .letter-import-file-title{margin-top:2.5rem}
+#manage-page .deposit-orders{margin-top:1.5rem}
