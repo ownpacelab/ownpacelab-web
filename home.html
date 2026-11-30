@@ -625,6 +625,13 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </div>
         <p id="member-profile-status" class="section-note" role="status"></p>
         <dl id="member-facts" class="member-facts"></dl>
+        <h3 class="member-section-title">운영 메모</h3>
+        <form id="member-note-form" class="member-note-form">
+          <textarea id="member-note-body" name="body" rows="2" maxlength="1000" placeholder="상담, 연락, 수업 때 참고할 점" aria-label="운영 메모"></textarea>
+          <button class="ui-button ui-primary" type="submit">남기기</button>
+        </form>
+        <p id="member-note-status" class="section-note" role="status"></p>
+        <ul id="member-notes" class="member-lines member-notes"></ul>
         <h3 class="member-section-title">출석</h3>
         <p id="member-attendance-total" class="member-total"></p>
         <ul id="member-classes" class="member-lines"></ul>
@@ -702,17 +709,32 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <h2>테스트 클래스</h2>
           <div id="legacy-class-list" class="ops-table" role="table"></div>
         </section>
-        <section id="letter-import" class="letter-import" aria-labelledby="letter-import-title" hidden>
-          <h2 id="letter-import-title" class="ops-heading">초안 공개</h2>
-          <p class="section-note">레터 하나씩 고치고 공개하려면 <a href="./letters.html">레터 화면</a>에서 '수정'을 누르세요.</p>
+        <section id="letter-import" class="letter-import" aria-label="레터" hidden>
+          <div class="ops-toolbar">
+            <nav class="ops-segment" id="letter-course" aria-label="과정">
+              <button type="button" data-course="basics" aria-pressed="true">기본기</button>
+              <button type="button" data-course="juns-corner" aria-pressed="false">준코너</button>
+            </nav>
+            <a class="ops-text-action" id="letter-open-site" href="./letters.html?level=basics">사이트에서 보기</a>
+          </div>
+          <section id="letter-kpis" class="ops-kpis" aria-label="레터 현황">
+            <div><span>공개</span><strong id="letter-count-live">0편</strong></div>
+            <div><span>예약</span><strong id="letter-count-scheduled">0편</strong></div>
+            <div><span>초안</span><strong id="letter-count-draft">0편</strong></div>
+          </section>
+          <div class="ops-table ops-table-letters" role="table" aria-label="레터 목록">
+            <div class="ops-row ops-row-head" role="row"><span role="columnheader">회차</span><span role="columnheader">제목</span><span role="columnheader">공개일</span><span role="columnheader">상태</span></div>
+            <div id="letter-rows" role="rowgroup"></div>
+          </div>
           <div class="letter-publish-all">
-            <button type="button" class="secondary-action" data-course="basics">기본기 초안 모두 공개</button>
-            <button type="button" class="secondary-action" data-course="juns-corner">준코너 초안 모두 공개</button>
+            <button type="button" class="secondary-action" id="letter-publish-drafts" hidden>초안 모두 공개</button>
           </div>
           <p id="letter-import-status" class="section-note" role="status"></p>
-          <h2 class="ops-heading letter-import-file-title">파일에서 가져오기</h2>
-          <p class="section-note">처음 한 번만 써요. 같은 레터가 있으면 사이트에서 고친 내용까지 파일 내용으로 덮어써요.</p>
-          <input id="letter-import-file" class="program-photo-input" type="file" accept="application/json,.json"><label class="program-photo-button" for="letter-import-file">파일 고르기</label>
+          <details class="ops-more">
+            <summary>파일에서 가져오기</summary>
+            <p class="section-note">같은 레터가 있으면 사이트에서 고친 내용을 파일 내용으로 덮어써요.</p>
+            <input id="letter-import-file" class="program-photo-input" type="file" accept="application/json,.json"><label class="program-photo-button" for="letter-import-file">JSON 파일 고르기</label>
+          </details>
         </section>
         <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
           <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
@@ -1184,26 +1206,28 @@ function renderNextSessions(rows, isToday, courses, bySeason, listings) {
     const className = programForListing(course)?.name || course.name;
     const started = Date.parse(row.starts_at) <= Date.now();
     const item = document.createElement('li');
-    item.className = 'ops-session';
-    const title = textNode('h3',className);
-    const when = textNode('p',sessionDate.format(new Date(row.starts_at)));
-    when.className = 'ops-session-time';
-    when.textContent += ', ' + course.organization_name;
-    const count = textNode('p','');
-    count.className = 'ops-session-count';
-    item.append(title,when,count);
+    item.className = 'next-row' + (isToday ? ' is-today' : '');
+    const starts = new Date(row.starts_at);
+    const when = document.createElement('div');
+    when.className = 'next-when';
+    when.append(textNode('strong',isToday ? '오늘' : new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',weekday:'short'}).format(starts)),
+      textNode('span',clockTime.format(starts)));
+    const main = document.createElement('div');
+    main.className = 'next-main';
+    const title = document.createElement(isToday ? 'p' : 'a');
+    title.className = 'next-title';
+    title.textContent = className + ' ' + season.name;
+    if (!isToday) title.href = workspacePage(course.id,season.id);
+    const count = textNode('p',course.organization_name);
+    count.className = 'next-meta';
+    main.append(title,count);
+    item.append(when,main);
     if (isToday) {
-      const actions = document.createElement('div');
-      actions.className = 'ops-session-actions';
-      const check = textNode('a','출석 체크하기');
-      check.className = 'ui-button ui-primary';
+      const check = textNode('a','출석 체크');
+      check.className = 'ui-button ui-primary next-action';
       check.href = attendanceLink(row);
-      check.setAttribute('aria-label',className + ' ' + sessionDate.format(new Date(row.starts_at)) + ' 출석 체크하기');
-      actions.append(check);
-      item.append(actions);
-    } else {
-      // Nothing to do before class day: the whole row opens the class page.
-      title.replaceChildren(Object.assign(textNode('a',className),{href:workspacePage(course.id,season.id),className:'ops-session-link'}));
+      check.setAttribute('aria-label',className + ' ' + sessionDate.format(starts) + ' 출석 체크');
+      item.append(check);
     }
     const minimum = Number(listings.get(season.id)?.min_headcount) || 0;
     Promise.all([
@@ -1215,7 +1239,7 @@ function renderNextSessions(rows, isToday, courses, bySeason, listings) {
       const tally = key => records.data.filter(record => record[started ? 'status' : 'rsvp'] === key).length;
       let text = started ? '출석 ' + tally('present') + ' / ' + total + '명' : '등록 ' + total + '명' + (tally('yes') ? ', 참석 예정 ' + tally('yes') + '명' : '');
       if (minimum && !started && total < minimum) text += ' (최소 ' + minimum + '명)';
-      count.textContent = text;
+      count.textContent = course.organization_name + ', ' + text;
     }).catch(() => {});
     return item;
   }));
@@ -3397,7 +3421,7 @@ async function showMemberProfile(memberId) {
   get('member-profile').hidden = false;
   window.scrollTo(0,0);
   const status = get('member-profile-status');
-  for (const id of ['member-facts','member-classes','member-recent','member-orders','member-waitlist']) get(id).replaceChildren();
+  for (const id of ['member-facts','member-notes','member-classes','member-recent','member-orders','member-waitlist']) get(id).replaceChildren();
   get('member-name').textContent = '';
   get('member-sub').textContent = get('member-attendance-total').textContent = get('member-membership').textContent = '';
   get('member-avatar').hidden = true;
@@ -3473,8 +3497,60 @@ async function showMemberProfile(memberId) {
     return item;
   }));
   showMemberRoles(memberId,data);
+  showMemberNotes(memberId);
   get('member-waitlist-title').hidden = get('member-waitlist').hidden = !data.waitlist.length;
   get('member-waitlist').replaceChildren(...data.waitlist.map(row => memberLine([row.program,row.region].filter(Boolean).join(' '),memberDay.format(new Date(row.created_at)),'is-quiet')));
+}
+
+// Operator memo on a member: newest first, the author can delete their own.
+async function showMemberNotes(memberId) {
+  const list = get('member-notes');
+  const status = get('member-note-status');
+  const form = get('member-note-form');
+  const me = (await db.auth.getUser()).data.user?.id;
+  const noteDay = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'2-digit',month:'numeric',day:'numeric'});
+  const load = async () => {
+    const {data, error} = await db.from('member_notes').select('id,body,created_by,created_at').eq('member_id',memberId).order('created_at',{ascending:false});
+    if (error) {
+      form.hidden = true;
+      status.textContent = '운영 메모는 db/ops_data_foundation.sql을 실행하면 쓸 수 있어요.';
+      list.replaceChildren();
+      return;
+    }
+    form.hidden = false;
+    status.textContent = '';
+    list.replaceChildren(...data.map(row => {
+      const item = document.createElement('li');
+      item.append(textNode('span',row.body));
+      const meta = textNode('small',noteDay.format(new Date(row.created_at)));
+      if (row.created_by === me) {
+        const drop = textNode('button','지우기');
+        drop.type = 'button';
+        drop.className = 'order-text-action';
+        drop.addEventListener('click',async () => {
+          if (drop.dataset.armed !== 'yes') { drop.dataset.armed = 'yes'; drop.textContent = '한 번 더 누르면 지워요'; return; }
+          const {error} = await db.from('member_notes').delete().eq('id',row.id);
+          if (error) status.textContent = '지우지 못했어요.'; else load();
+        });
+        meta.append(' ',drop);
+      }
+      item.append(meta);
+      return item;
+    }));
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const body = get('member-note-body').value.trim();
+    if (!body) return;
+    const button = form.querySelector('button');
+    button.disabled = true;
+    const {error} = await db.from('member_notes').insert({member_id:memberId,body,created_by:me});
+    button.disabled = false;
+    if (error) { status.textContent = '메모를 남기지 못했어요.'; return; }
+    get('member-note-body').value = '';
+    load();
+  };
+  await load();
 }
 
 async function showDepositAlert() {
@@ -3540,23 +3616,63 @@ function setupLetterImport() {
   const input = get('letter-import-file');
   const status = get('letter-import-status');
   get('letter-import').hidden = false;
-  // Two taps, since publishing makes titles public and opens letters to members.
-  for (const button of document.querySelectorAll('.letter-publish-all button')) {
-    const label = button.textContent;
-    button.addEventListener('click',async () => {
-      if (button.dataset.armed !== '1') {
-        button.dataset.armed = '1';
-        button.textContent = '한 번 더 누르면 공개해요';
-        return;
-      }
-      button.disabled = true;
-      const {data,error} = await db.from('letters').update({status:'published',published_at:new Date().toISOString()}).eq('course',button.dataset.course).eq('status','draft').select('slug');
-      button.disabled = false;
-      button.dataset.armed = '';
-      button.textContent = label;
-      status.textContent = error ? '공개하지 못했어요. 다시 눌러주세요.' : (data.length ? data.length + '편을 공개했어요.' : '공개할 초안이 없어요.');
+  // Letter list per course: 회차, 제목, 공개일, 상태. Each row opens the letter, where coaches edit it.
+  let course = 'basics';
+  let letters = [];
+  const publishDrafts = get('letter-publish-drafts');
+  const dateFormat = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'2-digit',month:'numeric',day:'numeric'});
+  const stateOf = row => row.status !== 'published' ? '초안' : row.published_at && Date.parse(row.published_at) > Date.now() ? '예약' : '공개';
+  const render = () => {
+    const rows = letters.filter(row => row.course === course);
+    const tally = label => rows.filter(row => stateOf(row) === label).length + '편';
+    get('letter-count-live').textContent = tally('공개');
+    get('letter-count-scheduled').textContent = tally('예약');
+    get('letter-count-draft').textContent = tally('초안');
+    get('letter-open-site').href = './letters.html?level=' + (course === 'juns-corner' ? 'intermediate' : 'basics');
+    get('letter-rows').replaceChildren(...rows.map(row => {
+      const state = stateOf(row);
+      const item = opsRow('./?' + new URLSearchParams({page:'letter',letter:row.slug}),[
+        String(row.issue_no).padStart(2,'0'),
+        [row.title,row.is_free_preview ? '무료 미리보기' : (row.week_no && !row.title.includes(row.week_no + '주차') ? row.week_no + '주차' : '')],
+        state !== '초안' && row.published_at ? dateFormat.format(new Date(row.published_at)) : '-'
+      ],state);
+      item.querySelector('.ops-state')?.classList.toggle('is-on',state === '공개');
+      item.querySelector('.ops-state')?.classList.toggle('is-soon',state === '예약');
+      return item;
+    }));
+    const drafts = rows.filter(row => row.status === 'draft').length;
+    publishDrafts.hidden = !drafts;
+    publishDrafts.textContent = '초안 ' + drafts + '편 모두 공개';
+    publishDrafts.dataset.armed = '';
+  };
+  const load = async () => {
+    const {data, error} = await db.from('letters').select('slug,course,issue_no,week_no,title,status,published_at,is_free_preview').order('issue_no');
+    if (error) { status.textContent = '레터 목록을 불러오지 못했어요.'; return; }
+    letters = data;
+    render();
+  };
+  for (const button of document.querySelectorAll('#letter-course button')) {
+    button.addEventListener('click',() => {
+      course = button.dataset.course;
+      for (const other of document.querySelectorAll('#letter-course button')) other.setAttribute('aria-pressed',String(other === button));
+      status.textContent = '';
+      render();
     });
   }
+  // Two taps, since publishing makes titles public and opens letters to members.
+  publishDrafts.addEventListener('click',async () => {
+    if (publishDrafts.dataset.armed !== '1') {
+      publishDrafts.dataset.armed = '1';
+      publishDrafts.textContent = '한 번 더 누르면 공개해요';
+      return;
+    }
+    publishDrafts.disabled = true;
+    const {data,error} = await db.from('letters').update({status:'published',published_at:new Date().toISOString()}).eq('course',course).eq('status','draft').select('slug');
+    publishDrafts.disabled = false;
+    status.textContent = error ? '공개하지 못했어요. 다시 눌러주세요.' : data.length + '편을 공개했어요.';
+    await load();
+  });
+  load();
   input.addEventListener('change',async () => {
     const file = input.files[0];
     if (!file) return;
