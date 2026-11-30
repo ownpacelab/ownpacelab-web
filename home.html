@@ -72,6 +72,24 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:var(--fs-small)}
 .site-footer nav,.site-footer address {display:flex;gap:.5rem 1rem;flex-wrap:wrap;font-style:normal}
 .ops-class-timer {margin:.85rem 0 0;font-size:var(--fs-small)}
 .ops-class-timer a {color:#1B4332;font-weight:var(--fw-bold);text-underline-offset:.25em}
+.ops-class-timer {display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
+.ops-class-timer button {padding:0;border:0;background:none;font:inherit;color:#1B4332;font-weight:var(--fw-bold);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+#plans-dialog {width:min(40rem,calc(100vw - 2rem))}
+#plan-back {margin-bottom:1rem}
+.plans-list {list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.plans-list li {border-bottom:1px solid var(--line)}
+.plans-list button {display:block;width:100%;padding:.9rem 0;border:0;background:none;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
+.plans-list strong {display:block}
+.plans-list span,.plan-meta {color:#666;font-size:var(--fs-meta)}
+.plan-body {margin-top:1rem;line-height:1.75;word-break:keep-all}
+.plan-body :is(h2,h3,h4) {margin:1.75rem 0 .5rem;font-size:var(--fs-body);line-height:1.5}
+.plan-body h2 {font-size:1.15rem}
+.plan-body p,.plan-body ul,.plan-body ol {margin:.6rem 0}
+.plan-body blockquote {margin:.6rem 0;padding-left:.9rem;border-left:2px solid var(--line);color:#444}
+.plan-table {overflow-x:auto;margin:.8rem 0}
+.plan-body table {border-collapse:collapse;font-size:var(--fs-meta);min-width:100%}
+.plan-body :is(th,td) {padding:.45rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.plan-body th {white-space:nowrap}
 .site-footer a {display:inline-flex;align-items:center;min-height:2.75rem}
 #creation summary {font-size:var(--fs-item);font-weight:var(--fw-bold);cursor:pointer;color:var(--green)}
 #class-form {display:grid;gap:.8rem;max-width:32rem;margin-top:1rem}
@@ -667,7 +685,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <h2 id="operations-queue-title">오늘 수업</h2>
           <p id="operations-queue-note" class="section-note" hidden></p>
           <ul id="operations-sessions" class="ops-sessions"></ul>
-          <p class="ops-class-timer"><a href="https://ownpacelab.github.io/ownpace-timer/" target="_blank" rel="noopener">수업 타이머 열기</a></p>
+          <p class="ops-class-timer"><a href="https://ownpacelab.github.io/ownpace-timer/" target="_blank" rel="noopener">수업 타이머 열기</a><button type="button" id="class-plans-open">지난 수업안</button></p>
           <p id="operations-share-status" class="section-note" role="status"></p>
           <textarea id="operations-share-fallback" class="ops-share-fallback" aria-label="수강생 초대 링크" rows="3" readonly hidden></textarea>
           <section id="operations-deadlines" hidden>
@@ -973,6 +991,20 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <p id="profile-status" class="profile-note" role="status"></p>
   </form>
 </dialog>
+<dialog id="plans-dialog" class="sheet-dialog" aria-labelledby="plans-dialog-title">
+  <div class="login-dialog-heading">
+    <h2 id="plans-dialog-title">지난 수업안</h2>
+    <form method="dialog"><button type="submit" class="secondary-action">닫기</button></form>
+  </div>
+  <p class="plan-meta" id="plans-status" role="status"></p>
+  <ul class="plans-list" id="plans-list"></ul>
+  <article id="plan-view" hidden>
+    <button type="button" class="secondary-action" id="plan-back">목록</button>
+    <h3 id="plan-title"></h3>
+    <p class="plan-meta" id="plan-meta"></p>
+    <div class="plan-body" id="plan-body"></div>
+  </article>
+</dialog>
 <dialog id="details-dialog" class="sheet-dialog" aria-labelledby="details-dialog-title">
   <div class="login-dialog-heading">
     <h2 id="details-dialog-title">신청 전에 알려주세요</h2>
@@ -1169,6 +1201,101 @@ function showOperationsQueue(classes, seasons, sessions, listings) {
   get('operations-deadlines').hidden = !deadlines.length;
   get('operations-queue').hidden = false;
 }
+
+// 지난 수업안: plans coaches actually ran (public.class_plans, readable by coaches and operators only).
+// The body is a small Markdown subset and is rendered as text nodes, never HTML.
+function renderPlanBody(markdown) {
+  const parts = [];
+  const lines = markdown.replace(/\r/g,'').split('\n');
+  const inline = (node, text) => {
+    text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https:\/\/[^\s)]+\))/).forEach(part => {
+      const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/);
+      if (/^\*\*[^*]+\*\*$/.test(part)) node.append(textNode('strong',part.slice(2,-2)));
+      else if (link) {
+        const a = textNode('a',link[1]);
+        a.href = link[2]; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        node.append(a);
+      } else if (part) node.append(part);
+    });
+    return node;
+  };
+  const cells = line => line.trim().replace(/^\||\|$/g,'').split('|').map(cell => cell.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    const heading = line.match(/^(#{1,4})\s+(.*)$/);
+    if (heading) { parts.push(inline(document.createElement('h' + Math.min(4,heading[1].length + 1)),heading[2])); continue; }
+    if (/^\s*\|/.test(line)) {
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+      i--;
+      const table = document.createElement('table');
+      rows.filter(row => !/^\s*\|(\s*:?-{3,}:?\s*\|)+\s*$/.test(row)).forEach((row,index) => {
+        const tr = document.createElement('tr');
+        cells(row).forEach(cell => tr.append(inline(document.createElement(index ? 'td' : 'th'),cell)));
+        table.append(tr);
+      });
+      const wrap = document.createElement('div');
+      wrap.className = 'plan-table';
+      wrap.append(table);
+      parts.push(wrap);
+      continue;
+    }
+    const bullet = /^\s*(?:[-*]|\d+\.)\s+/;
+    if (bullet.test(line)) {
+      const list = document.createElement(/^\s*\d+\./.test(line) ? 'ol' : 'ul');
+      while (i < lines.length && bullet.test(lines[i])) list.append(inline(document.createElement('li'),lines[i++].replace(bullet,'')));
+      i--;
+      parts.push(list);
+      continue;
+    }
+    if (/^>\s?/.test(line)) { parts.push(inline(document.createElement('blockquote'),line.replace(/^>\s?/,''))); continue; }
+    if (/^-{3,}$/.test(line.trim())) continue;
+    parts.push(inline(document.createElement('p'),line));
+  }
+  return parts;
+}
+async function openClassPlans() {
+  const dialog = get('plans-dialog');
+  const list = get('plans-list');
+  const status = get('plans-status');
+  get('plan-view').hidden = true;
+  list.hidden = false;
+  if (!dialog.open) dialog.showModal();
+  if (list.childElementCount) return;
+  status.textContent = '불러오는 중이에요.';
+  const {data,error} = db ? await db.from('class_plans').select('id,title,course,week_label,run_on,run_note').order('run_on',{ascending:false}) : {error:true};
+  if (error) { status.textContent = '수업안을 불러오지 못했어요.'; return; }
+  status.textContent = data.length ? '실제로 진행한 수업의 최종 수업안이에요.' : '아직 올린 수업안이 없어요.';
+  list.replaceChildren(...data.map(plan => {
+    const item = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.append(textNode('strong',plan.title),textNode('span',[plan.course,plan.run_on,plan.run_note].filter(Boolean).join(', ')));
+    button.addEventListener('click',() => showClassPlan(plan));
+    item.append(button);
+    return item;
+  }));
+}
+async function showClassPlan(plan) {
+  const status = get('plans-status');
+  status.textContent = '불러오는 중이에요.';
+  const {data,error} = await db.from('class_plans').select('body_md').eq('id',plan.id).maybeSingle();
+  if (error || !data) { status.textContent = '수업안을 불러오지 못했어요.'; return; }
+  status.textContent = '';
+  get('plans-list').hidden = true;
+  get('plan-title').textContent = plan.title;
+  get('plan-meta').textContent = [plan.course,plan.week_label,plan.run_on,plan.run_note].filter(Boolean).join(', ');
+  get('plan-body').replaceChildren(...renderPlanBody(data.body_md));
+  get('plan-view').hidden = false;
+  get('plans-dialog').scrollTop = 0;
+}
+get('class-plans-open').addEventListener('click',() => openClassPlans());
+get('plan-back').addEventListener('click',() => {
+  get('plan-view').hidden = true;
+  get('plans-list').hidden = false;
+  get('plans-status').textContent = '실제로 진행한 수업의 최종 수업안이에요.';
+});
 
 function attendanceLink(session) {
   return './attendance.html?' + new URLSearchParams({session_id:session.id});
