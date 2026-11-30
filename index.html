@@ -72,6 +72,10 @@ footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); co
 .letter-figure img { display:block; width:100%; height:auto; border-radius:.5rem; background:#F3F1EC }
 .letter-figure figcaption { margin-top:.5rem; font-size:var(--fs-meta); color:var(--color-text-muted,#666) }
 .letter-figure figcaption small { display:block; margin-top:.15rem; font-size:var(--fs-caption) }
+.letter-video { margin:1.75rem 0 }
+.letter-video iframe { display:block; width:100%; height:auto; aspect-ratio:16/9; border:0; border-radius:.5rem; background:#F3F1EC }
+.letter-video iframe.is-short { width:min(100%, 15rem); aspect-ratio:9/16 }
+.letter-video figcaption { margin-top:.5rem; font-size:var(--fs-meta); color:var(--color-text-muted,#666) }
 .reading-copy a { color:#1B4332; text-underline-offset:.2em }
 .demo .demo-label { margin:1rem 0 0; font-weight:var(--fw-medium) }
 .demo iframe.is-wide { width:100%; aspect-ratio:16/9; border-radius:.5rem }
@@ -485,6 +489,22 @@ if (page === 'letter' && dbLetter) {
     });
     return node;
   };
+  // YouTube plays right in the letter (no tracking cookies). A start time (t=90, t=1m30s, start=90) jumps straight to the scene.
+  const youtubeFrame = (url, title) => {
+    const id = (url.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:.*&)?v=))([\w-]{11})/) || [])[1];
+    if (!id) return null;
+    const time = (url.match(/[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?(?:&|$)/) || []);
+    const start = (+time[1] || 0) * 3600 + (+time[2] || 0) * 60 + (+time[3] || 0);
+    const frame = el('iframe');
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1' + (start ? '&start=' + start : '');
+    frame.title = title;
+    frame.loading = 'lazy';
+    frame.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.className = /\/shorts\//.test(url) ? 'is-short' : 'is-wide';
+    return frame;
+  };
   const imageHosts = /^https:\/\/(eaizxggeubggjzqidmcj\.supabase\.co\/storage\/v1\/object\/public\/|upload\.wikimedia\.org\/)/;
   const renderBody = markdown => markdown.replace(/\r/g, '').split(/\n{2,}/).map(block => block.trim()).filter(Boolean).map(block => {
     const image = block.match(/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)(?:\s+"([^"]*)")?\)$/);
@@ -502,6 +522,15 @@ if (page === 'letter' && dbLetter) {
         if (image[3]) caption.append(el('small', image[3]));
         figure.append(caption);
       }
+      return figure;
+    }
+    // A YouTube link alone on its own line, bare or as [caption](url), plays in place.
+    const video = block.match(/^(?:\[([^\]]+)\]\((https:\/\/[^\s)]+)\)|(https:\/\/\S+))$/);
+    const frame = video && youtubeFrame(video[2] || video[3], video[1] || '영상');
+    if (frame) {
+      const figure = el('figure', null, 'letter-video');
+      figure.append(frame);
+      if (video[1]) figure.append(el('figcaption', video[1]));
       return figure;
     }
     if (block.startsWith('## ')) return inline(el('h2'), block.slice(3).trim());
@@ -559,20 +588,9 @@ if (page === 'letter' && dbLetter) {
     // YouTube links play right in the letter (no tracking cookies); other links stay links.
     demo.querySelector('ul').replaceChildren(...videos.slice(0, 3).map(item => {
       const li = el('li');
-      const id = (item.url.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:.*&)?v=))([\w-]{11})/) || [])[1];
-      if (id) {
+      const frame = youtubeFrame(item.url, item.label || '시범 영상');
+      if (frame) {
         li.append(el('p', item.label || '시범 영상', 'demo-label'));
-        const frame = el('iframe');
-        // A start time (t=90, t=1m30s, start=90) jumps straight to the scene.
-        const time = (item.url.match(/[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?(?:&|$)/) || []);
-        const start = (+time[1] || 0) * 3600 + (+time[2] || 0) * 60 + (+time[3] || 0);
-        frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1' + (start ? '&start=' + start : '');
-        frame.title = item.label || '시범 영상';
-        frame.loading = 'lazy';
-        frame.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
-        frame.allowFullscreen = true;
-        frame.referrerPolicy = 'strict-origin-when-cross-origin';
-        frame.className = /\/shorts\//.test(item.url) ? 'is-short' : 'is-wide';
         li.append(frame);
       } else {
         const link = el('a', item.label || '시범 영상');
@@ -847,7 +865,7 @@ if (page === 'letter' && dbLetter) {
     numbers.append(courseField, numberField('회차', 'no', row.week_no || row.issue_no, 1, 999), stageField);
     form.append(numbers, el('p', '회차가 목록 순서, 태그(예: 기본기 4주차), 수강생에게 열리는 시점을 함께 정해요. 이미 있는 회차를 넣으면 두 레터의 자리를 바꿔요.', 'letter-coach-note'),
       memoField, field('제목', 'title', row.title), field('부제', 'subtitle', row.subtitle, true),
-      el('p', '빈 줄로 문단을 나눠요. ## 소제목, **굵게**, [링크 글](https://주소), 이미지는 ![설명](주소 "출처")로 써요.', 'letter-coach-note'),
+      el('p', '빈 줄로 문단을 나눠요. ## 소제목, **굵게**, [링크 글](https://주소), 이미지는 ![설명](주소 "출처")로 써요. 유튜브 링크만 한 줄에 두면 그 자리에 영상이 나와요.', 'letter-coach-note'),
       field('본문', 'body_md', content.body_md, true), imageTools, drills, videos, actions, status);
     form.addEventListener('submit', async event => {
       event.preventDefault();
