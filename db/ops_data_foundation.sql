@@ -77,7 +77,7 @@ create table if not exists public.member_notes (
   id bigint generated always as identity primary key,
   member_id uuid not null references auth.users(id) on delete cascade,
   body text not null check (char_length(body) between 1 and 1000),
-  created_by uuid references auth.users(id) on delete set null default (select auth.uid()),
+  created_by uuid references auth.users(id) on delete set null default auth.uid(),
   created_at timestamptz not null default now()
 );
 create index if not exists member_notes_member_idx on public.member_notes (member_id, created_at desc);
