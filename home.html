@@ -112,7 +112,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-23">
+<link rel="stylesheet" href="./shell.css?v=ds-24">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -232,7 +232,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <h2 id="reference-waitlist-heading">원하는 시간이 없나요?</h2>
           <p>희망 시간을 남기면 새 그룹을 열 때 먼저 알려드려요.</p>
         </div>
-        <a class="ui-button ui-primary" href="./classes.html?class=self-defense">오픈 대기 신청 <span aria-hidden="true">→</span></a>
+        <a class="ui-button ui-primary" href="./classes.html?class=self-defense#waitlist">오픈 대기 신청 <span aria-hidden="true">→</span></a>
       </div>
     </section>
   </div>
@@ -2332,8 +2332,12 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
     }));
     body.append(faq);
   }
+  // Arriving for the waitlist (#waitlist): the form sits right under the class title, no scrolling.
+  const waitlistFirst = !listing && item.waitlist && location.hash === '#waitlist';
   if (item.waitlist) {
-    const waitlist = detailSection('waitlist','원하는 시간이 없나요?');
+    // Up top the anchor moves to the class head, so the title stays in view above the form.
+    const waitlist = detailSection(waitlistFirst ? '' : 'waitlist',waitlistFirst ? '오픈 대기 신청' : '원하는 시간이 없나요?');
+    if (waitlistFirst) head.id = 'waitlist';
     if (listing) {
       waitlist.append(textNode('p','희망 지역과 시간대를 남기면 새 그룹을 열 때 먼저 알려드려요.'),
         arrowLink('오픈 대기 신청',classPage(item) + '#waitlist','ui-text-link'));
@@ -2351,7 +2355,16 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
       </form>
       <p id="waitlist-status" class="section-note" role="status"></p>`);
     }
-    body.append(waitlist);
+    if (waitlistFirst) {
+      const others = programs.filter(other => other.waitlist && other !== item);
+      if (others.length) {
+        const more = document.createElement('p');
+        more.className = 'cls-waitlist-more';
+        more.append(...others.map(other => arrowLink(other.name + ' 오픈 대기',classPage(other) + '#waitlist','ui-text-link')));
+        waitlist.append(more);
+      }
+      head.append(waitlist);
+    } else body.append(waitlist);
   }
 
   const bar = document.createElement('div');
@@ -4895,7 +4908,7 @@ try {
       sessionStorage.removeItem('ownpace-waitlist-return');
       const target = programs.find(item => item.id === returnId && item.waitlist);
       if (target) {
-        location.replace(classPage(target));
+        location.replace(classPage(target) + '#waitlist');
         return;
       }
     }
