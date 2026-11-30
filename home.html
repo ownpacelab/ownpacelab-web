@@ -371,6 +371,16 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <ul id="member-orders" class="member-lines"></ul>
         <h3 class="member-section-title" id="member-waitlist-title" hidden>오픈 대기</h3>
         <ul id="member-waitlist" class="member-lines" hidden></ul>
+        <h3 class="member-section-title">코치 권한</h3>
+        <div class="member-operator-row">
+          <span id="member-coach-state"></span>
+          <button id="member-coach-toggle" class="secondary-action" type="button" hidden></button>
+        </div>
+        <div class="member-operator-row">
+          <span id="member-operator-state"></span>
+          <button id="member-operator-toggle" class="secondary-action" type="button" hidden></button>
+        </div>
+        <p id="member-role-status" class="section-note" role="status"></p>
       </section>
       <div id="operations-classes" hidden>
         <section id="operations-queue" class="ops-next" aria-labelledby="operations-queue-title" hidden>
@@ -2774,7 +2784,92 @@ function setupMemberDirectory() {
     }
   };
   window.addEventListener('popstate',render);
+  setupMemberRoles();
   render();
+}
+
+
+// Coach and operator access, set by an operator on the member's page (checked again on the server).
+// A coach is the account itself; class pages show that account's own nickname and photo.
+let memberRoleTarget;
+let memberRoleState = {coach:false, operator:false};
+function paintMemberRoles(memberId) {
+  const {coach, operator} = memberRoleState;
+  get('member-coach-state').textContent = coach ? '코치예요. 클래스 페이지에 프로필이 나와요.' : '코치가 아니에요.';
+  const coachToggle = get('member-coach-toggle');
+  coachToggle.textContent = coach ? '코치 해제' : '코치로 지정';
+  coachToggle.hidden = false;
+  get('member-operator-state').textContent = operator ? '운영자예요. 모든 회원 정보를 볼 수 있어요.' : '운영자가 아니에요.';
+  const operatorToggle = get('member-operator-toggle');
+  operatorToggle.textContent = operator ? '운영자 해제' : '운영자로 지정';
+  operatorToggle.hidden = operator && memberId === currentUserId;
+  for (const button of [coachToggle,operatorToggle]) delete button.dataset.armed;
+}
+async function showMemberRoles(memberId, data) {
+  memberRoleTarget = memberId;
+  get('member-role-status').textContent = '';
+  get('member-coach-toggle').hidden = get('member-operator-toggle').hidden = true;
+  get('member-coach-state').textContent = get('member-operator-state').textContent = '';
+  const {data:operator, error} = await db.rpc('operator_is_operator',{p_user:memberId});
+  if (memberRoleTarget !== memberId || error) return;
+  memberRoleState = {coach:Boolean(data.coach_name), operator:operator === true};
+  paintMemberRoles(memberId);
+}
+function setupMemberRoles() {
+  const status = get('member-role-status');
+  // Two taps: the first says what will happen, the second does it.
+  const twoTap = (button, confirmText, run) => button.addEventListener('click',async () => {
+    if (button.dataset.armed !== '1') {
+      button.dataset.armed = '1';
+      button.textContent = confirmText();
+      return;
+    }
+    button.disabled = true;
+    const message = await run();
+    button.disabled = false;
+    status.textContent = message;
+    paintMemberRoles(memberRoleTarget);
+  });
+  twoTap(get('member-coach-toggle'),() => memberRoleState.coach ? '클래스 페이지에서 빠져요, 해제' : '이 계정을 코치로, 지정',async () => {
+    const on = !memberRoleState.coach;
+    const {error} = await db.rpc('operator_set_coach',{p_user:memberRoleTarget,p_on:on});
+    if (error) return /Nickname/.test(error.message || '') ? '이 회원이 마이페이지에서 닉네임을 먼저 정해야 해요.' : '바꾸지 못했어요. 다시 눌러주세요.';
+    memberRoleState.coach = on;
+    coachPicks = null;
+    return on ? '코치로 지정했어요. 클래스 모집 설정의 참여 코치에서 고를 수 있어요.' : '코치에서 뺐어요.';
+  });
+  twoTap(get('member-operator-toggle'),() => memberRoleState.operator ? '해제할게요' : '모든 회원 정보를 보게 돼요, 지정',async () => {
+    const on = !memberRoleState.operator;
+    const {error} = await db.rpc('operator_set_operator',{p_user:memberRoleTarget,p_on:on});
+    if (error) return '바꾸지 못했어요. 다시 눌러주세요.';
+    memberRoleState.operator = on;
+    return on ? '운영자로 지정했어요.' : '운영자 권한을 뺐어요.';
+  });
+}
+
+// 참여 코치 checkboxes list every coach account (coach_profiles), shown by profile nickname.
+let coachPicks;
+function renderCoachPicks() {
+  if (!db) return;
+  coachPicks ||= db.rpc('coach_profiles').then(({data,error}) => error || !Array.isArray(data) ? null : data, () => null);
+  coachPicks.then(coaches => {
+    if (!coaches?.length) return;
+    for (const fieldset of document.querySelectorAll('.coach-picks')) {
+      const checked = new Set(Array.from(fieldset.querySelectorAll('input[name=coach_names]:checked'),box => box.value));
+      const note = fieldset.querySelector('.field-note');
+      fieldset.querySelectorAll('label').forEach(label => label.remove());
+      for (const coach of coaches) {
+        const label = document.createElement('label');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.name = 'coach_names';
+        box.value = coach.coach_name;
+        box.checked = checked.has(coach.coach_name);
+        label.append(box,' ' + (coach.nickname?.trim().replace(/\s*코치$/,'') || coach.coach_name));
+        fieldset.insertBefore(label,note);
+      }
+    }
+  });
 }
 
 async function showMemberProfile(memberId) {
@@ -2858,6 +2953,7 @@ async function showMemberProfile(memberId) {
     item.append(textNode('small',memberDay.format(new Date(row.paid_at || row.created_at))));
     return item;
   }));
+  showMemberRoles(memberId,data);
   get('member-waitlist-title').hidden = get('member-waitlist').hidden = !data.waitlist.length;
   get('member-waitlist').replaceChildren(...data.waitlist.map(row => memberLine([row.program,row.region].filter(Boolean).join(' '),memberDay.format(new Date(row.created_at)),'is-quiet')));
 }
@@ -3402,7 +3498,6 @@ async function setupRecruitmentEditor(classes) {
       // Less frequent: how recruitment is going. Kept off the daily screen.
       showOperationsSummary(classes,seasons.data,saved,koreaDate.format(new Date()));
       showSiteStats().catch(() => {});
-      setupCoachInvites();
       if (classes.some(course => programForListing(course)?.waitlist)) await showWaitlistOperations();
       return;
     }
@@ -3605,6 +3700,7 @@ function createClient(url, key) {
 try {
   db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm');
   fillCoachProfiles();
+  if (['manage','create'].includes(route)) renderCoachPicks();
   const {data:{session}} = await db.auth.getSession();
   const user = session ? (await db.auth.getUser()).data.user : null;
   signedIn = Boolean(user);
