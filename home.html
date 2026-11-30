@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-17">
+<link rel="stylesheet" href="./shell.css?v=ds-20">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -248,29 +248,44 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
   </div>
   <div id="account-page" class="page" hidden>
-    <h1>마이페이지</h1>
-    <p id="account-status" class="section-note">카카오로 로그인하면 내 계정과 수업을 확인할 수 있어요.</p>
-    <form id="profile-form" class="profile-form" hidden>
-      <div class="profile-photo-row">
-        <span class="profile-avatar" id="profile-avatar" aria-hidden="true">O</span>
-        <div class="profile-photo-actions">
-          <label class="profile-link-button" for="profile-photo">사진 올리기</label>
-          <input id="profile-photo" class="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
-          <button id="profile-photo-remove" class="profile-link-button is-quiet" type="button" hidden>사진 지우기</button>
-        </div>
+    <div class="account-hero">
+      <span class="profile-avatar account-avatar" id="account-avatar" aria-hidden="true" hidden>O</span>
+      <div class="account-hero-text">
+        <h1 id="account-name">마이페이지</h1>
+        <p id="account-bio" class="account-bio" hidden></p>
+        <p id="account-meta" class="account-meta" hidden></p>
       </div>
-      <label class="profile-field" for="profile-nickname">닉네임</label>
-      <input id="profile-nickname" name="nickname" maxlength="20" autocomplete="nickname" required>
-      <p class="profile-note">수업과 출석에서 이 이름으로 보여요. 코치가 알아볼 수 있는 이름이면 좋아요.</p>
-      <label class="profile-field" for="profile-intro" id="profile-intro-label" hidden>코치 소개</label>
-      <textarea id="profile-intro" name="intro" rows="4" maxlength="400" hidden></textarea>
-      <p class="profile-note" id="profile-intro-note" hidden>내가 맡은 모든 클래스 페이지에 이 소개가 똑같이 보여요.</p>
-      <button class="ui-button ui-primary" type="submit">저장</button>
-      <p id="profile-status" class="profile-note" role="status"></p>
-    </form>
-    <section id="member-details" class="member-details" aria-labelledby="member-details-title" hidden>
-      <h2 id="member-details-title">수업 참고 정보</h2>
-      <p id="member-details-intro" class="profile-note">오운랩 운영진과 담당 코치만 볼 수 있어요. 수업 안내와 회원 관리에만 써요.</p>
+      <button id="profile-edit" class="ui-button account-edit" type="button" hidden>프로필 편집</button>
+    </div>
+    <dl id="account-stats" class="account-stats" hidden></dl>
+    <p id="account-status" class="section-note">카카오로 로그인하면 내 계정과 수업을 확인할 수 있어요.</p>
+    <p id="account-invite-status" class="account-notice" role="status" hidden></p>
+    <section id="account-classes" class="account-section" aria-labelledby="account-classes-title" hidden>
+      <h2 id="account-classes-title">내 수업</h2>
+      <ul id="account-class-list" class="account-class-list"></ul>
+    </section>
+    <section id="account-record" class="account-section" aria-labelledby="account-record-title" hidden>
+      <h2 id="account-record-title">내 기록</h2>
+      <p id="account-record-summary" class="account-record-summary"></p>
+      <progress id="account-progress" class="account-progress" max="10" value="0"></progress>
+      <p class="account-progress-legend"><span id="account-progress-start">시작</span><span id="account-progress-end">10번</span></p>
+    </section>
+    <section id="account-people" class="account-section" aria-labelledby="account-people-title" hidden>
+      <h2 id="account-people-title">함께하는 사람</h2>
+      <ul id="account-people-list" class="account-people-list"></ul>
+    </section>
+    <section id="my-orders" class="my-orders" aria-labelledby="my-orders-title" hidden>
+      <h2 id="my-orders-title">신청과 결제</h2>
+      <ul id="my-order-list" class="my-order-list"></ul>
+    </section>
+    <nav class="account-settings" aria-label="계정 설정">
+      <a id="open-class" class="account-open-class" href="./pilot.html" hidden>내 수업 열기<span aria-hidden="true">›</span></a>
+      <button id="member-details-open" type="button" hidden>수업 참고 정보<span aria-hidden="true">›</span></button>
+      <a id="account-refund-link" href="./home.html?page=refund" hidden>환불 규정<span aria-hidden="true">›</span></a>
+      <button id="logout" class="account-logout" type="button" hidden>로그아웃</button>
+    </nav>
+    <div id="member-details" hidden>
+      <p id="member-details-intro" class="profile-note member-details-scope">오운랩 운영진과 담당 코치만 볼 수 있어요. 수업 안내와 회원 관리에만 써요.</p>
       <form id="member-details-form" class="member-details-form">
         <label><span>휴대전화 번호</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
         <label><span>이메일 <small>(선택)</small></span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
@@ -293,15 +308,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </div>
         <p id="member-details-status" class="profile-note" role="status"></p>
       </form>
-    </section>
-    <div class="account-actions">
-      <a id="open-class" href="./pilot.html" hidden>내 수업 열기</a>
-      <button id="logout" class="login" type="button" hidden>로그아웃</button>
     </div>
-    <section id="my-orders" class="my-orders" aria-labelledby="my-orders-title" hidden>
-      <h2 id="my-orders-title">신청과 결제</h2>
-      <ul id="my-order-list" class="my-order-list"></ul>
-    </section>
   </div>
   <div id="refund-page" class="page policy-page" hidden>
     <h1>환불 규정</h1>
@@ -638,12 +645,37 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <p id="recruitment-share-status" class="section-note" role="status"></p>
   <p id="notice" role="status"></p>
 </main>
-<dialog id="details-dialog" aria-labelledby="details-dialog-title">
+<dialog id="profile-dialog" class="sheet-dialog" aria-labelledby="profile-dialog-title">
+  <div class="login-dialog-heading">
+    <h2 id="profile-dialog-title">프로필 편집</h2>
+    <form method="dialog"><button type="submit" class="secondary-action">닫기</button></form>
+  </div>
+  <form id="profile-form" class="profile-form">
+    <div class="profile-photo-row">
+      <span class="profile-avatar" id="profile-avatar" aria-hidden="true">O</span>
+      <div class="profile-photo-actions">
+        <label class="profile-link-button" for="profile-photo">사진 올리기</label>
+        <input id="profile-photo" class="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
+        <button id="profile-photo-remove" class="profile-link-button is-quiet" type="button" hidden>사진 지우기</button>
+      </div>
+    </div>
+    <label class="profile-field" for="profile-nickname">닉네임</label>
+    <input id="profile-nickname" name="nickname" maxlength="20" autocomplete="nickname" required>
+    <p class="profile-note">수업과 출석에서 이 이름으로 보여요. 코치가 알아볼 수 있는 이름이면 좋아요.</p>
+    <label class="profile-field" for="profile-intro" id="profile-intro-label">한 줄 소개 <small>(선택)</small></label>
+    <textarea id="profile-intro" name="intro" rows="2" maxlength="80" placeholder="예: 퇴근 후 땀 흘리는 게 낙이에요"></textarea>
+    <p class="profile-note" id="profile-intro-note">같은 수업 사람들에게 보여요.</p>
+    <label class="profile-check" id="profile-visible-label"><input id="profile-visible" type="checkbox" checked> 같은 수업 회원에게 내 프로필 보이기</label>
+    <button class="ui-button ui-primary" type="submit">저장</button>
+    <p id="profile-status" class="profile-note" role="status"></p>
+  </form>
+</dialog>
+<dialog id="details-dialog" class="sheet-dialog" aria-labelledby="details-dialog-title">
   <div class="login-dialog-heading">
     <h2 id="details-dialog-title">신청 전에 알려주세요</h2>
     <form method="dialog"><button type="submit" class="secondary-action">닫기</button></form>
   </div>
-  <p class="details-dialog-note">처음 한 번만 적으면 돼요. 마이페이지에서 언제든 고칠 수 있어요.</p>
+  <p class="details-dialog-note" id="details-dialog-note">처음 한 번만 적으면 돼요. 마이페이지에서 언제든 고칠 수 있어요.</p>
   <div id="details-dialog-body"></div>
 </dialog>
 <dialog id="order-dialog" class="order-dialog" aria-labelledby="order-dialog-title">
@@ -3104,11 +3136,16 @@ let memberDetailsReady = false;
 let memberDetailsSaved = true;
 let pendingApplication;
 // next: the application URL to open, or a function to run, once the details are saved.
+function openMemberDetails(applying) {
+  get('details-dialog-title').textContent = applying ? '신청 전에 알려주세요' : '수업 참고 정보';
+  get('details-dialog-note').hidden = !applying;
+  get('details-dialog-body').append(get('member-details-form'));
+  get('details-dialog').showModal();
+}
 function askMemberDetails(next) {
   if (!memberDetailsReady || memberDetailsSaved) return false;
   pendingApplication = next;
-  get('details-dialog-body').append(get('member-details-form'));
-  get('details-dialog').showModal();
+  openMemberDetails(true);
   return true;
 }
 
@@ -3144,7 +3181,10 @@ async function setupMemberDetails(user) {
     get('member-details').append(form);
     pendingApplication = null;
   });
-  if (route === 'account') get('member-details').hidden = false;
+  if (route === 'account') {
+    get('member-details-open').hidden = false;
+    get('member-details-open').addEventListener('click',() => openMemberDetails(false));
+  }
 
   form.addEventListener('submit',async event => {
     event.preventDefault();
@@ -3174,6 +3214,8 @@ async function setupMemberDetails(user) {
         get('details-dialog').close();
         if (typeof next === 'function') next();
         else location.href = next;
+      } else if (get('details-dialog').open) {
+        get('details-dialog').close();
       }
     } catch {
       status.textContent = '저장하지 못했어요. 입력한 내용을 확인해주세요.';
@@ -3300,23 +3342,131 @@ async function squareAvatar(file) {
   return blob;
 }
 
+// 마이페이지 home: my groups, my attendance record, and the people in my groups.
+async function setupAccountHome(user, {classes, seasons, sessions, enrolledSeasons}) {
+  get('account-status').hidden = true;
+  get('account-refund-link').hidden = false;
+  const now = Date.now();
+  const classById = new Map(classes.map(row => [row.id,row]));
+  const mySeasons = seasons.filter(row => enrolledSeasons.has(row.id));
+  const mySessions = sessions.filter(row => enrolledSeasons.has(row.season_id));
+  const classRows = mySeasons.map(season => {
+    const course = classById.get(season.class_id);
+    const own = mySessions.filter(row => row.season_id === season.id);
+    const next = own.find(row => Date.parse(row.starts_at) > now);
+    return {season,course,next,last:own.at(-1)};
+  }).filter(row => row.course).sort((a,b) => Boolean(b.next) - Boolean(a.next) || Date.parse(a.next?.starts_at || 0) - Date.parse(b.next?.starts_at || 0));
+  if (classRows.length) {
+    get('account-class-list').replaceChildren(...classRows.map(({season,course,next}) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = './pilot.html';
+      const text = document.createElement('span');
+      const title = programForListing(course)?.name || course.name;
+      text.append(textNode('strong',title),textNode('small',[course.organization_name,season.name].filter(Boolean).join(', ')));
+      const when = textNode('span',next ? '다음 수업 ' + sessionDate.format(new Date(next.starts_at)) : '수업을 모두 마쳤어요');
+      when.className = next ? 'account-class-next' : 'account-class-next is-done';
+      link.append(text,when,Object.assign(textNode('span','›'),{className:'account-chevron'}));
+      link.lastChild.setAttribute('aria-hidden','true');
+      item.append(link);
+      return item;
+    }));
+  } else {
+    const empty = document.createElement('li');
+    empty.className = 'account-empty';
+    empty.append(textNode('p','아직 듣고 있는 수업이 없어요.'),arrowLink('클래스 둘러보기','./classes.html','ui-text-link'));
+    get('account-class-list').replaceChildren(empty);
+  }
+  get('account-classes').hidden = false;
+
+  const sessionById = new Map(mySessions.map(row => [row.id,row]));
+  const {data:attended,error} = await db.from('pilot_attendance').select('session_id').eq('student_id',user.id).eq('status','present');
+  const dates = error ? [] : attended.map(row => sessionById.get(row.session_id)).filter(Boolean).map(row => new Date(row.starts_at));
+  // First class the member attended (or, before any attendance, the first class of their group that has passed).
+  const firstDate = dates.length ? new Date(Math.min(...dates)) : mySessions.map(row => new Date(row.starts_at)).find(date => date <= now);
+  const dayFormat = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:firstDate && firstDate.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,month:'long',day:'numeric'});
+  const shortDay = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric'});
+  const upcoming = classRows.find(row => row.next)?.next;
+  const stats = [['출석',dates.length + '회'],['첫 수업',firstDate ? dayFormat.format(firstDate) : '곧'],['다음 수업',upcoming ? shortDay.format(new Date(upcoming.starts_at)) : '없음']];
+  if (classRows.length) {
+    get('account-stats').replaceChildren(...stats.map(([label,value]) => {
+      const entry = document.createElement('div');
+      entry.append(textNode('dt',label),textNode('dd',value));
+      return entry;
+    }));
+    get('account-stats').hidden = false;
+  }
+  if (classRows.length) {
+    // Records, not rewards: the count so far and the distance to the next milestone (10, 30, 50, 100).
+    const count = dates.length;
+    const milestones = [10,30,50,100];
+    const next = milestones.find(step => step > count) || Math.ceil((count + 1) / 50) * 50;
+    const previous = [0,...milestones].filter(step => step <= count).at(-1) ?? 0;
+    get('account-record-summary').textContent = count
+      ? '지금까지 ' + count + '번 출석했어요. ' + next + '번째까지 ' + (next - count) + '번 남았어요.'
+      : '첫 출석부터 이곳에 쌓여요.';
+    const bar = get('account-progress');
+    bar.max = next - previous;
+    bar.value = count - previous;
+    bar.setAttribute('aria-label',next + '번째 출석까지 진행');
+    get('account-progress-start').textContent = previous ? previous + '번' : '시작';
+    get('account-progress-end').textContent = next + '번';
+    get('account-record').hidden = false;
+  }
+
+  const {data:people,error:peopleError} = await db.rpc('my_classmates');
+  if (peopleError || !people?.length) return;
+  const shown = people.slice(0,12);
+  get('account-people-list').replaceChildren(...shown.map(person => {
+    const item = document.createElement('li');
+    const avatar = document.createElement('span');
+    avatar.className = 'profile-avatar';
+    avatar.setAttribute('aria-hidden','true');
+    showAvatar(avatar,person.nickname || '회원',person.avatar_url);
+    const text = document.createElement('span');
+    text.append(textNode('strong',(person.nickname || '회원') + (person.is_coach ? ' 코치' : '')));
+    if (person.bio) text.append(textNode('small',person.bio));
+    item.append(avatar,text);
+    return item;
+  }));
+  if (people.length > shown.length) get('account-people-list').append(textNode('li','외 ' + (people.length - shown.length) + '명'));
+  get('account-people').hidden = false;
+}
+
 async function setupProfile(user, kakaoName) {
-  const {data,error} = await db.from('profiles').select('nickname,avatar_url,coach_name,bio').eq('user_id',user.id).maybeSingle();
+  // show_to_classmates comes with db/account_community.sql; before that, ask without it.
+  let community = true;
+  let {data,error} = await db.from('profiles').select('nickname,avatar_url,coach_name,bio,show_to_classmates').eq('user_id',user.id).maybeSingle();
+  if (error) {
+    community = false;
+    ({data,error} = await db.from('profiles').select('nickname,avatar_url,coach_name,bio').eq('user_id',user.id).maybeSingle());
+  }
   if (error) return;
-  const profile = {nickname:data?.nickname || '',avatar_url:data?.avatar_url || null};
+  const profile = {nickname:data?.nickname || '',avatar_url:data?.avatar_url || null,bio:data?.bio || ''};
+  const visibleInput = get('profile-visible');
+  get('profile-visible-label').hidden = !community;
+  visibleInput.checked = data?.show_to_classmates ?? true;
   const introInput = get('profile-intro');
   let isCoach = Boolean(data?.coach_name);
   const invite = pendingCoachInvite();
   if (invite) {
     const {data:coachName,error:inviteError} = await db.rpc('claim_coach_invite',{p_token:invite});
     try { sessionStorage.removeItem('ownpace-coach-invite'); } catch {}
-    get('profile-status').textContent = inviteError
+    const notice = get('account-invite-status');
+    notice.textContent = inviteError
       ? '코치 초대 링크가 만료됐거나 이미 사용됐어요. 새 링크를 받아주세요.'
-      : coachName + ' 코치로 연결됐어요. 아래에 코치 소개를 적고 저장해주세요.';
+      : coachName + ' 코치로 연결됐어요. 프로필 편집에서 코치 소개를 적어주세요.';
+    notice.hidden = false;
     if (!inviteError) isCoach = true;
   }
-  for (const id of ['profile-intro-label','profile-intro','profile-intro-note']) get(id).hidden = !isCoach;
-  introInput.value = data?.bio || '';
+  if (isCoach) {
+    get('profile-intro-label').textContent = '코치 소개';
+    get('profile-intro-note').textContent = '내가 맡은 모든 클래스 페이지에 이 소개가 똑같이 보여요.';
+    introInput.maxLength = 400;
+    introInput.rows = 5;
+    introInput.placeholder = '';
+  }
+  introInput.value = profile.bio;
   const form = get('profile-form');
   const status = get('profile-status');
   const nicknameInput = get('profile-nickname');
@@ -3327,6 +3477,11 @@ async function setupProfile(user, kakaoName) {
     get('profile-name').textContent = shownName();
     showAvatar(get('profile-initial'),shownName(),profile.avatar_url);
     showAvatar(get('profile-avatar'),shownName(),profile.avatar_url);
+    showAvatar(get('account-avatar'),shownName(),profile.avatar_url);
+    get('account-avatar').hidden = false;
+    get('account-name').textContent = shownName();
+    get('account-bio').textContent = profile.bio;
+    get('account-bio').hidden = !profile.bio;
     removeButton.hidden = !profile.avatar_url;
     photoInput.previousElementSibling.textContent = profile.avatar_url ? '사진 바꾸기' : '사진 올리기';
   }
@@ -3342,7 +3497,16 @@ async function setupProfile(user, kakaoName) {
   }
   nicknameInput.value = shownName();
   render();
-  if (route === 'account') form.hidden = false;
+  if (route === 'account') {
+    const dialog = get('profile-dialog');
+    get('profile-edit').hidden = false;
+    get('profile-edit').addEventListener('click',() => {
+      nicknameInput.value = shownName();
+      introInput.value = profile.bio;
+      status.textContent = '';
+      dialog.showModal();
+    });
+  }
 
   form.addEventListener('submit',async event => {
     event.preventDefault();
@@ -3355,10 +3519,14 @@ async function setupProfile(user, kakaoName) {
     button.disabled = true;
     status.textContent = '저장 중이에요.';
     try {
-      await save(isCoach ? {nickname,bio:introInput.value.trim() || null} : {nickname});
+      const fields = {nickname,bio:introInput.value.trim() || null};
+      if (community) fields.show_to_classmates = visibleInput.checked;
+      await save(fields);
+      profile.bio = fields.bio || '';
       nicknameInput.value = nickname;
       render();
       status.textContent = '저장했어요.';
+      get('profile-dialog').close();
     } catch {
       status.textContent = '저장하지 못했어요. 20자 이내로 다시 시도해주세요.';
     } finally {
@@ -3792,6 +3960,7 @@ try {
     get('profile-name').textContent = nickname;
     get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
+    get('account-name').textContent = nickname;
     setupProfile(user,nickname).catch(() => {});
     setupMemberDetails(user).catch(() => {});
     if (route === 'account') {
@@ -3824,6 +3993,7 @@ try {
       }
       const enrolledSeasons = new Set(enrollments.data.map(row => row.season_id));
       const registered = enrolledSeasons.size > 0;
+      if (route === 'account') setupAccountHome(user,{classes:classes.data,seasons:seasons.data,sessions:sessions.data,enrolledSeasons}).catch(() => {});
       get('manage-heading').hidden = get('create-heading').hidden = get('create-back').hidden = !staff;
       get('profile-manage').hidden = get('staff-link').hidden = !(staff || isOperator);
       get('operations-letters-link').hidden = get('operations-payments-link').hidden = !staff;
