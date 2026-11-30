@@ -2,6 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HFFSDF2K3Q"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-HFFSDF2K3Q');
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>오운랩 | OWN PACE LAB</title>
@@ -71,7 +79,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-18">
+<link rel="stylesheet" href="./shell.css?v=ds-22">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -248,29 +256,44 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
   </div>
   <div id="account-page" class="page" hidden>
-    <h1>마이페이지</h1>
-    <p id="account-status" class="section-note">카카오로 로그인하면 내 계정과 수업을 확인할 수 있어요.</p>
-    <form id="profile-form" class="profile-form" hidden>
-      <div class="profile-photo-row">
-        <span class="profile-avatar" id="profile-avatar" aria-hidden="true">O</span>
-        <div class="profile-photo-actions">
-          <label class="profile-link-button" for="profile-photo">사진 올리기</label>
-          <input id="profile-photo" class="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
-          <button id="profile-photo-remove" class="profile-link-button is-quiet" type="button" hidden>사진 지우기</button>
-        </div>
+    <div class="account-hero">
+      <span class="profile-avatar account-avatar" id="account-avatar" aria-hidden="true" hidden>O</span>
+      <div class="account-hero-text">
+        <h1 id="account-name">마이페이지</h1>
+        <p id="account-bio" class="account-bio" hidden></p>
+        <p id="account-meta" class="account-meta" hidden></p>
       </div>
-      <label class="profile-field" for="profile-nickname">닉네임</label>
-      <input id="profile-nickname" name="nickname" maxlength="20" autocomplete="nickname" required>
-      <p class="profile-note">수업과 출석에서 이 이름으로 보여요. 코치가 알아볼 수 있는 이름이면 좋아요.</p>
-      <label class="profile-field" for="profile-intro" id="profile-intro-label" hidden>코치 소개</label>
-      <textarea id="profile-intro" name="intro" rows="4" maxlength="400" hidden></textarea>
-      <p class="profile-note" id="profile-intro-note" hidden>내가 맡은 모든 클래스 페이지에 이 소개가 똑같이 보여요.</p>
-      <button class="ui-button ui-primary" type="submit">저장</button>
-      <p id="profile-status" class="profile-note" role="status"></p>
-    </form>
-    <section id="member-details" class="member-details" aria-labelledby="member-details-title" hidden>
-      <h2 id="member-details-title">수업 참고 정보</h2>
-      <p id="member-details-intro" class="profile-note">오운랩 운영진과 담당 코치만 볼 수 있어요. 수업 안내와 회원 관리에만 써요.</p>
+      <button id="profile-edit" class="ui-button account-edit" type="button" hidden>프로필 편집</button>
+    </div>
+    <dl id="account-stats" class="account-stats" hidden></dl>
+    <p id="account-status" class="section-note">카카오로 로그인하면 내 계정과 수업을 확인할 수 있어요.</p>
+    <p id="account-invite-status" class="account-notice" role="status" hidden></p>
+    <section id="account-classes" class="account-section" aria-labelledby="account-classes-title" hidden>
+      <h2 id="account-classes-title">내 수업</h2>
+      <ul id="account-class-list" class="account-class-list"></ul>
+    </section>
+    <section id="account-record" class="account-section" aria-labelledby="account-record-title" hidden>
+      <h2 id="account-record-title">내 기록</h2>
+      <p id="account-record-summary" class="account-record-summary"></p>
+      <progress id="account-progress" class="account-progress" max="10" value="0"></progress>
+      <p class="account-progress-legend"><span id="account-progress-start">시작</span><span id="account-progress-end">10번</span></p>
+    </section>
+    <section id="account-people" class="account-section" aria-labelledby="account-people-title" hidden>
+      <h2 id="account-people-title">함께하는 사람</h2>
+      <ul id="account-people-list" class="account-people-list"></ul>
+    </section>
+    <section id="my-orders" class="my-orders" aria-labelledby="my-orders-title" hidden>
+      <h2 id="my-orders-title">신청과 결제</h2>
+      <ul id="my-order-list" class="my-order-list"></ul>
+    </section>
+    <nav class="account-settings" aria-label="계정 설정">
+      <a id="open-class" class="account-open-class" href="./pilot.html" hidden>내 수업 열기<span aria-hidden="true">›</span></a>
+      <button id="member-details-open" type="button" hidden>수업 참고 정보<span aria-hidden="true">›</span></button>
+      <a id="account-refund-link" href="./home.html?page=refund" hidden>환불 규정<span aria-hidden="true">›</span></a>
+      <button id="logout" class="account-logout" type="button" hidden>로그아웃</button>
+    </nav>
+    <div id="member-details" hidden>
+      <p id="member-details-intro" class="profile-note member-details-scope">오운랩 운영진과 담당 코치만 볼 수 있어요. 수업 안내와 회원 관리에만 써요.</p>
       <form id="member-details-form" class="member-details-form">
         <label><span>휴대전화 번호</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
         <label><span>이메일 <small>(선택)</small></span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
@@ -286,22 +309,14 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </fieldset>
         <label><span>코치가 알아야 할 부상이나 몸 상태 <small>(선택)</small></span><textarea name="health_note" rows="3" maxlength="300" placeholder="예: 오른쪽 어깨 수술 이력, 허리 디스크"></textarea></label>
         <label class="member-details-consent" id="health-consent" hidden><input name="health_consent" type="checkbox"> 적어 준 몸 상태를 담당 코치와 오운랩 운영진이 수업 강도 조절에 참고하는 데 동의해요.</label>
-        <label class="member-details-consent"><input name="consent" type="checkbox" required> 위 정보를 오운랩 수업 안내와 회원 관리에 쓰는 데 동의해요. 수강이 끝나고 1년이 지나면 지워요.</label>
+        <label class="member-details-consent"><input name="consent" type="checkbox" required> 위 정보를 오운랩 수업 안내와 회원 관리에 쓰는 데 동의해요. 수강이 끝나고 1년이 지나면 지워요. 동의하지 않으면 수업을 신청할 수 없어요. <a href="./home.html?page=terms" target="_blank">이용약관</a>과 <a href="./home.html?page=privacy" target="_blank">개인정보처리방침</a>에도 동의해요. 만 14세 이상이에요.</label>
         <div class="member-details-actions">
           <button class="ui-button ui-primary" type="submit">저장</button>
           <button id="member-details-delete" class="profile-link-button is-quiet" type="button" hidden>정보 지우기</button>
         </div>
         <p id="member-details-status" class="profile-note" role="status"></p>
       </form>
-    </section>
-    <div class="account-actions">
-      <a id="open-class" href="./pilot.html" hidden>내 수업 열기</a>
-      <button id="logout" class="login" type="button" hidden>로그아웃</button>
     </div>
-    <section id="my-orders" class="my-orders" aria-labelledby="my-orders-title" hidden>
-      <h2 id="my-orders-title">신청과 결제</h2>
-      <ul id="my-order-list" class="my-order-list"></ul>
-    </section>
   </div>
   <div id="refund-page" class="page policy-page" hidden>
     <h1>환불 규정</h1>
@@ -322,6 +337,227 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <h2>환불 방법</h2>
     <p>카카오톡 채널이나 이메일로 요청해주세요. 요청한 날부터 3영업일 안에 결제한 수단으로 돌려드려요. 카드 결제는 카드 취소로, 계좌이체는 입금한 계좌로 보내드려요.</p>
   </div>
+  <div id="privacy-page" class="page policy-page" hidden>
+    <h1>개인정보처리방침</h1>
+    <p class="section-note">오운랩이 어떤 정보를 왜 받고, 얼마나 두고, 어떻게 지우는지 적었어요. 필요한 만큼만 받고, 수업과 레터를 위해서만 써요.</p>
+    <p class="policy-meta">시행일 2026년 12월 1일</p>
+
+    <h2>1. 처리하는 목적</h2>
+    <ol>
+      <li>회원 가입과 로그인, 본인 확인, 부정 이용 방지</li>
+      <li>클래스 신청 접수, 반 편성, 수업 안내와 일정 변경 연락</li>
+      <li>코치가 수업 강도를 조절하고 안전하게 지도하기 위한 참고</li>
+      <li>출석 기록, 복습 레터 열람 권한 관리, 레터 멤버십 운영</li>
+      <li>수업료와 멤버십 입금 확인, 현금영수증 발급, 환불 처리</li>
+      <li>오픈 대기 신청자에게 클래스 오픈 안내</li>
+      <li>문의 응대, 분쟁 처리, 서비스 개선을 위한 익명 통계</li>
+    </ol>
+
+    <h2>2. 처리하는 항목과 받는 방법</h2>
+    <h3>카카오 로그인</h3>
+    <p>카카오 회원 식별값, 닉네임, 프로필 사진을 받아요. 카카오에서 이메일 제공에 동의했다면 이메일도 받아요. 로그인할 때 카카오로부터 받아요.</p>
+    <h3>마이페이지 프로필</h3>
+    <p>닉네임, 프로필 사진, 한 줄 소개, 같은 수업 회원에게 보여줄지 여부를 받아요. 회원이 직접 입력해요.</p>
+    <h3>첫 클래스 신청</h3>
+    <p>필수 항목은 휴대전화 번호와 운동 경험이에요. 선택 항목은 이메일, 출생연도, 성별, 부상이나 몸 상태예요. 신청할 때 회원이 직접 입력하고, 선택 항목은 비워둬도 신청할 수 있어요.</p>
+    <p>부상이나 몸 상태는 건강에 관한 민감정보예요. 따로 동의를 받은 경우에만 저장하고, 담당 코치와 운영진이 수업 강도를 조절하는 데만 써요.</p>
+    <h3>오픈 대기 신청</h3>
+    <p>회원이 고른 연락처 하나(이메일 또는 휴대전화 번호)를 받아요.</p>
+    <h3>결제</h3>
+    <p>입금자명, 주문 내역(상품, 금액, 입금 기한, 결제 상태), 현금영수증 발급 번호(휴대전화 번호 또는 사업자등록번호)를 받아요.</p>
+    <h3>서비스 이용 중 생기는 정보</h3>
+    <p>출석 기록, 수강 내역, 복습 레터 열람과 진도 기록이 남아요. 방문한 페이지, 유입 경로, 브라우저 탭마다 새로 만드는 임시 번호를 이름이나 연락처와 연결하지 않은 익명 통계로 남겨요. 웹사이트를 보여주는 과정에서 접속 IP와 브라우저 정보가 서버 기록에 남을 수 있어요.</p>
+
+    <h2>3. 보유 기간</h2>
+    <ol>
+      <li>회원 계정과 프로필은 탈퇴할 때까지 두고, 탈퇴하면 바로 지워요.</li>
+      <li>클래스 신청 정보(휴대전화, 운동 경험, 선택 항목)는 마지막 수강이 끝나고 1년이 지나면 지워요. 마이페이지에서 언제든 직접 지울 수도 있어요.</li>
+      <li>출석 기록은 수강 정보와 함께 마지막 수강이 끝나고 1년 동안 두고 지워요.</li>
+      <li>오픈 대기 연락처는 신청한 날부터 1년이 지나거나 회원이 취소하면 지워요.</li>
+      <li>익명 방문 기록은 180일이 지나면 주 단위 합계만 남기고 지워요.</li>
+    </ol>
+    <p>법에서 보관하라고 정한 기록은 그 기간 동안 따로 보관해요.</p>
+    <ol>
+      <li>계약 또는 청약철회, 대금 결제와 재화 공급에 관한 기록 5년 (전자상거래 등에서의 소비자보호에 관한 법률)</li>
+      <li>소비자 불만이나 분쟁 처리에 관한 기록 3년 (전자상거래 등에서의 소비자보호에 관한 법률)</li>
+      <li>현금영수증 등 거래 증빙 5년 (국세기본법, 부가가치세법)</li>
+      <li>웹사이트 접속 기록 3개월 (통신비밀보호법)</li>
+    </ol>
+
+    <h2>4. 회원 정보를 볼 수 있는 사람</h2>
+    <p>오운랩 코치와 운영진은 수업 운영과 회원 관리를 위해 회원의 신청 정보, 출석, 결제 내역을 볼 수 있어요. 권한은 계정별로 운영자가 직접 지정하고, 업무가 끝나면 거둬들여요.</p>
+    <p>같은 수업을 듣는 회원끼리는 마이페이지의 '함께하는 사람'에서 서로의 프로필 사진, 닉네임, 한 줄 소개를 볼 수 있어요. 연락처나 신청 정보는 보이지 않아요. 마이페이지에서 언제든 보이지 않게 바꿀 수 있어요.</p>
+    <p>코치의 닉네임, 사진, 소개는 클래스 페이지에 공개돼요.</p>
+
+    <h2>5. 제3자 제공</h2>
+    <p>회원 정보를 다른 회사나 사람에게 제공하지 않아요. 회원이 따로 동의했거나, 법령에 따라 수사기관 등이 정해진 절차로 요구한 경우에만 예외로 해요.</p>
+
+    <h2>6. 처리 위탁과 국외 이전</h2>
+    <p>서비스를 운영하기 위해 아래 업체에 정보 보관을 맡기고 있어요. 이 업체들은 해외 회사이거나 해외에 서버가 있어서, 정보가 국외로 옮겨져요.</p>
+    <h3>Supabase Inc.</h3>
+    <ol>
+      <li>맡기는 일: 회원 정보와 서비스 기록 저장, 로그인 처리, 프로필 사진 보관</li>
+      <li>옮겨지는 항목: 2번에 적은 항목 전부</li>
+      <li>옮겨지는 곳: 일본 도쿄의 데이터센터 (Amazon Web Services 도쿄 리전)</li>
+      <li>옮기는 시점과 방법: 서비스를 이용할 때마다 암호화된 네트워크로 전송</li>
+      <li>보유 기간: 3번에 적은 기간과 같고, 위탁 계약이 끝나면 지워요</li>
+      <li>연락처: supabase.com/privacy</li>
+    </ol>
+    <h3>GitHub, Inc.</h3>
+    <ol>
+      <li>맡기는 일: 웹사이트 화면 제공(호스팅)</li>
+      <li>옮겨지는 항목: 접속 IP, 브라우저 정보 같은 접속 기록</li>
+      <li>옮겨지는 곳: 미국</li>
+      <li>옮기는 시점과 방법: 웹사이트에 접속할 때 네트워크로 전송</li>
+      <li>보유 기간: GitHub의 서버 기록 보관 기준에 따라요</li>
+      <li>연락처: docs.github.com/site-policy/privacy-policies</li>
+    </ol>
+    <h3>Google LLC</h3>
+    <ol>
+      <li>맡기는 일: 방문 통계 분석 (Google Analytics)</li>
+      <li>옮겨지는 항목: 방문한 페이지, 머문 시간, 들어온 경로, 기기와 브라우저 정보, 대략적인 지역, 쿠키 식별값</li>
+      <li>옮겨지는 곳: 미국</li>
+      <li>옮기는 시점과 방법: 웹사이트에 접속할 때 네트워크로 전송</li>
+      <li>보유 기간: 수집한 날부터 최대 14개월</li>
+      <li>연락처: policies.google.com/privacy</li>
+    </ol>
+    <p>국외 이전을 원하지 않으면 회원 가입을 하지 않거나 탈퇴할 수 있어요. 다만 이 경우 클래스 신청과 레터 열람을 할 수 없어요.</p>
+    <p>복습 레터의 수업 영상은 YouTube(Google LLC) 영상으로 넣어두었어요. 영상을 재생하면 YouTube가 자체 방침에 따라 쿠키를 쓰거나 이용 기록을 남길 수 있어요.</p>
+
+    <h2>7. 쿠키와 브라우저 저장소</h2>
+    <p>로그인 상태 유지와 로그인 뒤 원래 보던 화면으로 돌아가기 위해 브라우저 저장소를 써요. 브라우저 설정에서 지울 수 있고, 지우면 다시 로그인해야 해요.</p>
+    <p>어떤 페이지가 많이 읽히는지 알고 사이트를 고치기 위해 Google Analytics 쿠키를 써요. 이름이나 연락처는 보내지 않고, 광고에는 쓰지 않아요. 브라우저 설정에서 쿠키를 막거나 Google 애널리틱스 차단 부가기능(tools.google.com/dlpage/gaoptout)을 설치하면 수집을 거부할 수 있고, 거부해도 서비스는 그대로 이용할 수 있어요.</p>
+
+    <h2>8. 지우는 방법</h2>
+    <p>보유 기간이 지나거나 목적을 다한 정보는 지체 없이 지워요. 데이터베이스의 정보는 복구할 수 없게 삭제하고, 프로필 사진 파일도 저장소에서 함께 지워요. 법에 따라 보관하는 기록은 다른 정보와 분리해 두었다가 기간이 끝나면 지워요.</p>
+
+    <h2>9. 회원의 권리와 행사 방법</h2>
+    <p>회원은 언제든 자기 정보를 보거나 고치거나 지우라고 요구할 수 있고, 처리를 멈추라고 하거나 동의를 거둘 수 있어요.</p>
+    <ol>
+      <li>프로필과 클래스 신청 정보는 마이페이지에서 직접 고치거나 지울 수 있어요.</li>
+      <li>탈퇴나 그 밖의 요청은 카카오톡 채널이나 이메일로 알려주세요. 본인 확인 뒤 10일 안에 처리하고 결과를 알려드려요.</li>
+      <li>법정대리인이나 위임받은 사람을 통해서도 요청할 수 있어요.</li>
+    </ol>
+
+    <h2>10. 만 14세 미만</h2>
+    <p>오운랩은 만 14세 이상만 가입할 수 있어요. 만 14세 미만의 정보는 받지 않아요.</p>
+
+    <h2>11. 안전하게 지키는 방법</h2>
+    <ol>
+      <li>모든 통신은 암호화(HTTPS)해요.</li>
+      <li>데이터베이스는 행 단위 접근 권한으로 묶어서, 본인과 권한을 받은 코치, 운영진만 볼 수 있어요.</li>
+      <li>회원 정보에 접근할 수 있는 사람을 최소한으로 두고, 권한을 계정별로 관리해요.</li>
+      <li>회원 사진과 신청 정보는 공개 저장소에 두지 않아요.</li>
+    </ol>
+
+    <h2>12. 개인정보 보호책임자</h2>
+    <p>개인정보에 관한 문의, 불만, 피해 구제는 아래로 연락주세요.</p>
+    <ol>
+      <li>책임자: [개인정보 보호책임자 이름] (대표)</li>
+      <li>이메일: <a href="mailto:ownpacelab@gmail.com">ownpacelab@gmail.com</a></li>
+      <li>카카오톡: <a href="https://pf.kakao.com/_xfrAFX">오운랩 채널</a></li>
+    </ol>
+    <p>도움이 더 필요하면 아래 기관에 문의할 수 있어요.</p>
+    <ol>
+      <li>개인정보분쟁조정위원회 1833-6972, www.kopico.go.kr</li>
+      <li>개인정보침해신고센터 국번 없이 118, privacy.kisa.or.kr</li>
+      <li>대검찰청 국번 없이 1301, www.spo.go.kr</li>
+      <li>경찰청 국번 없이 182, ecrm.police.go.kr</li>
+    </ol>
+
+    <h2>13. 방침이 바뀔 때</h2>
+    <p>이 방침을 바꾸면 시행 7일 전에 이 페이지에 알려요. 회원에게 불리하거나 중요한 변경은 30일 전에 알려요.</p>
+  </div>
+  <div id="terms-page" class="page policy-page" hidden>
+    <h1>이용약관</h1>
+    <p class="section-note">오운랩 웹사이트와 클래스, 복습 레터를 이용할 때의 약속이에요.</p>
+    <p class="policy-meta">시행일 2026년 12월 1일</p>
+
+    <h2>제1조 목적</h2>
+    <p>이 약관은 [상호](이하 '오운랩')가 운영하는 웹사이트에서 제공하는 복싱 클래스 신청, 복습 레터, 라운드 타이머, 출석 기록 서비스의 이용 조건과 절차, 오운랩과 회원의 권리와 의무를 정해요.</p>
+
+    <h2>제2조 용어</h2>
+    <ol>
+      <li>회원: 카카오 계정으로 로그인해 이 약관에 동의한 사람이에요.</li>
+      <li>클래스: 오운랩 코치가 진행하는 복싱 수업이에요. 문화센터 등 다른 기관이 접수하는 수업은 그 기관의 약관을 따라요.</li>
+      <li>복습 레터: 코치가 수업 내용을 정리한 글과 영상이에요.</li>
+      <li>레터 멤버십: 잠긴 복습 레터를 정해진 기간 동안 열람할 수 있는 유료 이용권이에요.</li>
+    </ol>
+
+    <h2>제3조 약관의 효력과 변경</h2>
+    <p>이 약관은 웹사이트에 게시하면 효력이 생겨요. 약관을 바꾸면 시행 7일 전에, 회원에게 불리한 변경은 30일 전에 웹사이트에 알려요. 바뀐 약관에 동의하지 않으면 탈퇴할 수 있어요.</p>
+
+    <h2>제4조 가입과 탈퇴</h2>
+    <ol>
+      <li>카카오 계정으로 로그인하면 가입이 돼요. 만 14세 이상만 가입할 수 있어요.</li>
+      <li>다른 사람의 정보로 가입하거나 신청 정보를 거짓으로 적으면 이용이 제한될 수 있어요.</li>
+      <li>탈퇴는 카카오톡 채널이나 이메일로 요청하면 바로 처리해요. 남은 멤버십이나 수업료는 <a href="./home.html?page=refund">환불 규정</a>에 따라 정산해요.</li>
+    </ol>
+
+    <h2>제5조 클래스 신청과 결제</h2>
+    <ol>
+      <li>클래스 페이지에서 신청하고 안내된 계좌로 입금하면, 오운랩이 입금을 확인한 뒤 등록이 확정돼요.</li>
+      <li>입금 기한 안에 입금하지 않으면 신청은 자동으로 취소돼요.</li>
+      <li>계좌이체로 결제하면 요청한 번호로 현금영수증을 발급해요.</li>
+      <li>최소 인원이 모이지 않으면 개강하지 않을 수 있고, 이때는 전액 돌려드려요.</li>
+      <li>장소나 시간이 바뀌면 미리 연락드려요.</li>
+    </ol>
+
+    <h2>제6조 레터 멤버십</h2>
+    <ol>
+      <li>1개월권 4,900원, 3개월권 14,700원이에요. 입금이 확인된 날부터 기간이 시작돼요.</li>
+      <li>기간이 끝나면 자동으로 결제되지 않아요. 계속 보려면 다시 신청해요.</li>
+      <li>수강 중인 회원은 자신이 들은 클래스의 레터를 수강 기간 동안 멤버십 없이 볼 수 있어요.</li>
+    </ol>
+
+    <h2>제7조 청약철회와 환불</h2>
+    <p>취소와 환불은 <a href="./home.html?page=refund">환불 규정</a>을 따라요. 환불 규정은 「전자상거래 등에서의 소비자보호에 관한 법률」 등 관련 법령보다 회원에게 불리하게 적용하지 않아요.</p>
+
+    <h2>제8조 수업 중 안전</h2>
+    <ol>
+      <li>회원은 부상이나 몸 상태를 미리 코치에게 알려주세요. 코치는 이를 참고해 강도를 조절해요.</li>
+      <li>수업 중에는 코치의 안내를 따라주세요. 안전을 위해 코치가 특정 동작이나 스파링 참여를 제한할 수 있어요.</li>
+      <li>오운랩은 안전한 수업을 위해 주의를 다해요. 다만 회원이 안내를 따르지 않았거나 알리지 않은 몸 상태로 생긴 부상까지 책임지기는 어려워요. 오운랩의 고의나 과실로 생긴 손해는 법에 따라 책임져요.</li>
+    </ol>
+
+    <h2>제9조 복습 레터와 콘텐츠의 권리</h2>
+    <ol>
+      <li>복습 레터의 글, 영상, 사진, 커리큘럼과 웹사이트의 콘텐츠는 오운랩과 각 코치의 저작물이에요.</li>
+      <li>회원은 콘텐츠를 본인의 개인 학습을 위해서만 볼 수 있어요.</li>
+      <li>허락 없이 복제, 캡처해서 게시, 배포, 판매, 다른 사람과 공유하거나 강의 자료나 인공지능 학습에 쓰면 안 돼요.</li>
+      <li>계정을 다른 사람과 함께 쓰거나 빌려주면 안 돼요.</li>
+      <li>이를 어기면 이용이 제한될 수 있고, 손해가 생기면 배상을 청구할 수 있어요.</li>
+    </ol>
+
+    <h2>제10조 회원의 약속</h2>
+    <ol>
+      <li>다른 회원의 사진, 닉네임, 소개를 허락 없이 저장하거나 밖으로 퍼뜨리지 않아요.</li>
+      <li>다른 회원이나 코치를 비방하거나 괴롭히지 않아요.</li>
+      <li>서비스를 방해하거나 다른 사람의 계정에 접근하지 않아요.</li>
+    </ol>
+
+    <h2>제11조 이용 제한</h2>
+    <p>회원이 이 약관을 어기면 오운랩은 이유를 알리고 이용을 제한하거나 탈퇴 처리할 수 있어요. 회원은 카카오톡 채널이나 이메일로 이의를 제기할 수 있어요.</p>
+
+    <h2>제12조 서비스의 변경과 중단</h2>
+    <p>설비 점검이나 서비스 개편으로 웹사이트를 잠시 멈출 수 있어요. 미리 알릴 수 있으면 미리 알려요. 유료 서비스를 중단하게 되면 남은 기간만큼 돌려드려요.</p>
+
+    <h2>제13조 책임의 한계</h2>
+    <p>천재지변, 통신 장애처럼 오운랩이 막을 수 없는 일로 서비스를 제공하지 못하면 책임이 줄어들 수 있어요. 오운랩의 고의나 과실로 생긴 손해는 법에 따라 책임져요.</p>
+
+    <h2>제14조 분쟁 해결</h2>
+    <p>분쟁이 생기면 먼저 성실히 대화로 풀어요. 소송이 필요하면 「민사소송법」에 따른 관할 법원에서 다뤄요. 이 약관은 대한민국 법을 따라요.</p>
+
+    <h2>사업자 정보</h2>
+    <ol class="policy-plain">
+      <li>상호 [상호]</li>
+      <li>대표자 [대표자 이름]</li>
+      <li>사업자등록번호 [000-00-00000]</li>
+      <li>통신판매업 신고번호 [제0000-서울○○-0000호]</li>
+      <li>주소 [사업장 주소]</li>
+      <li>연락처 <a href="mailto:ownpacelab@gmail.com">ownpacelab@gmail.com</a>, <a href="https://pf.kakao.com/_xfrAFX">카카오톡 채널</a></li>
+    </ol>
+  </div>
   <div id="manage-page" class="page" hidden>
     <div class="admin-page-header">
       <h1 id="manage-heading" hidden>운영</h1>
@@ -329,22 +565,26 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
-      <section id="deposit-orders" class="deposit-orders" aria-labelledby="deposit-orders-title" hidden>
-        <h2 id="deposit-orders-title" class="ops-heading">입금 확인</h2>
-        <p class="section-note">통장에 같은 이름과 금액이 들어왔으면 '입금 확인'을 눌러주세요. 수업은 바로 등록되고, 멤버십은 바로 열려요.</p>
-        <ul id="deposit-order-list" class="deposit-order-list"></ul>
-        <p id="deposit-order-status" class="section-note" role="status"></p>
-        <details id="paid-orders" class="paid-orders" hidden>
-          <summary>최근 결제와 환불 처리</summary>
-          <p class="section-note">통장에서 돈을 먼저 돌려보낸 뒤 '환불 처리'를 눌러주세요. 수업 등록이나 멤버십 기간이 함께 풀려요.</p>
-          <ul id="paid-order-list" class="deposit-order-list"></ul>
-        </details>
-      </section>
       <nav id="operations-navigation" class="letter-levels" aria-label="운영 메뉴" hidden>
         <a id="operations-classes-link" href="./manage.html">수업</a>
         <a id="operations-waitlist-link" href="./manage.html?tab=recruitment">모집</a>
+        <a id="operations-payments-link" href="./manage.html?tab=payments" hidden>결제</a>
+        <a id="operations-letters-link" href="./manage.html?tab=letters" hidden>레터</a>
         <a id="operations-members-link" href="./manage.html?tab=members" hidden>회원</a>
       </nav>
+      <a id="deposit-alert" class="deposit-alert" href="./manage.html?tab=payments" hidden></a>
+      <section id="deposit-orders" class="deposit-orders" aria-labelledby="deposit-orders-title" hidden>
+        <h2 id="deposit-orders-title" class="ops-heading">입금 확인</h2>
+        <p class="section-note">통장에 같은 이름, 같은 금액이 들어왔으면 눌러주세요.</p>
+        <ul id="deposit-order-list" class="deposit-order-list"></ul>
+        <p id="deposit-order-status" class="section-note" role="status"></p>
+      </section>
+      <section id="paid-orders" class="paid-orders" aria-labelledby="paid-orders-title" hidden>
+        <h2 id="paid-orders-title" class="ops-heading">최근 결제</h2>
+        <p class="section-note">환불은 통장에서 먼저 돌려보낸 뒤 눌러주세요.</p>
+        <ul id="paid-order-list" class="deposit-order-list"></ul>
+        <p id="paid-order-status" class="section-note" role="status"></p>
+      </section>
       <section id="member-directory" class="member-directory" aria-label="회원" hidden>
         <form id="member-search" class="member-search" role="search">
           <input id="member-search-input" name="q" type="search" placeholder="이름이나 전화번호" aria-label="회원 검색" autocomplete="off" enterkeyhint="search">
@@ -415,6 +655,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <button id="waitlist-next" type="button" class="secondary-action" hidden>다음</button>
           </div>
         </section>
+        <section id="program-photos" aria-labelledby="program-photos-title" hidden>
+          <h2 id="program-photos-title" class="ops-heading">오픈 대기 클래스 사진</h2>
+          <p class="section-note">열린 그룹이 없을 때 클래스 카드와 클래스 페이지에 보여요. JPG, PNG, WebP, 최대 5MB.</p>
+          <ul id="program-photo-list" class="program-photo-list"></ul>
+          <p id="program-photo-status" class="section-note" role="status"></p>
+        </section>
         <section id="class-overview" class="operations-editor" aria-labelledby="class-overview-title" hidden>
           <h2 id="class-overview-title" class="ops-heading">내 클래스</h2>
           <ul id="season-overview" class="season-overview"></ul>
@@ -425,16 +671,16 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <ul id="legacy-class-list" class="season-overview"></ul>
         </section>
         <section id="letter-import" class="letter-import" aria-labelledby="letter-import-title" hidden>
-          <h2 id="letter-import-title" class="ops-heading">복습 레터 가져오기</h2>
-          <p class="section-note">레터 JSON 파일을 고르면 DB에 저장해요. 본문은 저장소(GitHub)에 올리지 않고 잠긴 상태로만 보관돼요.</p>
-          <p class="section-note"><strong>주의:</strong> 같은 레터가 이미 있으면 파일 내용으로 덮어써요. 사이트에서 고친 내용도 사라지니, 처음 한 번만 쓰고 이후에는 레터 화면의 '수정'을 써주세요.</p>
-          <input id="letter-import-file" type="file" accept="application/json,.json">
-          <p id="letter-import-status" class="section-note" role="status"></p>
-          <p class="section-note">레터 하나씩 고치고 공개하려면 레터 화면의 '수정'과 '공개하기'를 쓰세요. 한 과정을 한꺼번에 공개할 수도 있어요.</p>
+          <h2 id="letter-import-title" class="ops-heading">초안 공개</h2>
+          <p class="section-note">레터 하나씩 고치고 공개하려면 <a href="./letters.html">레터 화면</a>에서 '수정'을 누르세요.</p>
           <div class="letter-publish-all">
             <button type="button" class="secondary-action" data-course="basics">기본기 초안 모두 공개</button>
             <button type="button" class="secondary-action" data-course="juns-corner">준코너 초안 모두 공개</button>
           </div>
+          <p id="letter-import-status" class="section-note" role="status"></p>
+          <h2 class="ops-heading letter-import-file-title">파일에서 가져오기</h2>
+          <p class="section-note">처음 한 번만 써요. 같은 레터가 있으면 사이트에서 고친 내용까지 파일 내용으로 덮어써요.</p>
+          <input id="letter-import-file" type="file" accept="application/json,.json">
         </section>
         <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
           <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
@@ -634,12 +880,37 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <p id="recruitment-share-status" class="section-note" role="status"></p>
   <p id="notice" role="status"></p>
 </main>
-<dialog id="details-dialog" aria-labelledby="details-dialog-title">
+<dialog id="profile-dialog" class="sheet-dialog" aria-labelledby="profile-dialog-title">
+  <div class="login-dialog-heading">
+    <h2 id="profile-dialog-title">프로필 편집</h2>
+    <form method="dialog"><button type="submit" class="secondary-action">닫기</button></form>
+  </div>
+  <form id="profile-form" class="profile-form">
+    <div class="profile-photo-row">
+      <span class="profile-avatar" id="profile-avatar" aria-hidden="true">O</span>
+      <div class="profile-photo-actions">
+        <label class="profile-link-button" for="profile-photo">사진 올리기</label>
+        <input id="profile-photo" class="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif">
+        <button id="profile-photo-remove" class="profile-link-button is-quiet" type="button" hidden>사진 지우기</button>
+      </div>
+    </div>
+    <label class="profile-field" for="profile-nickname">닉네임</label>
+    <input id="profile-nickname" name="nickname" maxlength="20" autocomplete="nickname" required>
+    <p class="profile-note">수업과 출석에서 이 이름으로 보여요. 코치가 알아볼 수 있는 이름이면 좋아요.</p>
+    <label class="profile-field" for="profile-intro" id="profile-intro-label">한 줄 소개 <small>(선택)</small></label>
+    <textarea id="profile-intro" name="intro" rows="2" maxlength="80" placeholder="예: 퇴근 후 땀 흘리는 게 낙이에요"></textarea>
+    <p class="profile-note" id="profile-intro-note">같은 수업 사람들에게 보여요.</p>
+    <label class="profile-check" id="profile-visible-label"><input id="profile-visible" type="checkbox" checked> 같은 수업 회원에게 내 프로필 보이기</label>
+    <button class="ui-button ui-primary" type="submit">저장</button>
+    <p id="profile-status" class="profile-note" role="status"></p>
+  </form>
+</dialog>
+<dialog id="details-dialog" class="sheet-dialog" aria-labelledby="details-dialog-title">
   <div class="login-dialog-heading">
     <h2 id="details-dialog-title">신청 전에 알려주세요</h2>
     <form method="dialog"><button type="submit" class="secondary-action">닫기</button></form>
   </div>
-  <p class="details-dialog-note">처음 한 번만 적으면 돼요. 마이페이지에서 언제든 고칠 수 있어요.</p>
+  <p class="details-dialog-note" id="details-dialog-note">처음 한 번만 적으면 돼요. 마이페이지에서 언제든 고칠 수 있어요.</p>
   <div id="details-dialog-body"></div>
 </dialog>
 <dialog id="order-dialog" class="order-dialog" aria-labelledby="order-dialog-title">
@@ -656,6 +927,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <p id="login-dialog-description">카카오 계정으로 오운랩에 로그인할 수 있어요.</p>
   <button id="kakao-continue" class="cta" type="button">카카오로 로그인</button>
+  <p class="login-dialog-terms">로그인하면 <a href="./home.html?page=terms">이용약관</a>에 동의하고 <a href="./home.html?page=privacy">개인정보처리방침</a>을 확인한 것으로 봐요. 만 14세 이상만 가입할 수 있어요.</p>
   <details class="email-login">
     <summary>이메일로 로그인</summary>
     <form id="email-login-form" class="recruitment-form">
@@ -668,7 +940,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 </dialog>
 <footer class="site-footer">
   <strong>OWN PACE LAB</strong>
-  <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="./home.html?page=refund">환불 규정</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
+  <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="./home.html?page=terms">이용약관</a><a href="./home.html?page=privacy"><strong>개인정보처리방침</strong></a><a href="./home.html?page=refund">환불 규정</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
+  <address class="business-info"><span>[상호]</span><span>대표 [대표자 이름]</span><span>사업자등록번호 [000-00-00000]</span><span>통신판매업 신고 [제0000-서울○○-0000호]</span><span>[사업장 주소]</span><span>개인정보 보호책임자 [이름]</span></address>
   <nav class="mobile-nav" aria-label="하단 메뉴">
     <a href="../../" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
     <a href="./classes.html" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
@@ -730,8 +1003,9 @@ menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => 
 const file = location.pathname.split('/').pop();
 const params = new URLSearchParams(location.search);
 const fileRoute = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
-// Policy pages ride on the home shell (?page=refund) so the deploy needs no new file.
-const route = fileRoute === 'home' && params.get('page') === 'refund' ? 'refund' : fileRoute;
+// Policy pages ride on the home shell (?page=refund|privacy|terms) so the deploy needs no new file.
+const policyRoute = ['refund','privacy','terms'].includes(params.get('page')) ? params.get('page') : null;
+const route = fileRoute === 'home' && policyRoute ? policyRoute : fileRoute;
 const level = params.get('level');
 const managingClasses = route === 'manage';
 const selectedSeasonId = managingClasses ? params.get('season_id') : null;
@@ -739,6 +1013,8 @@ const editingClass = managingClasses && params.get('view') === 'edit-class';
 const classWorkspace = managingClasses && params.get('view') === 'workspace';
 const viewingRecruitment = managingClasses && ['recruitment','waitlist'].includes(params.get('tab'));
 const viewingMembers = managingClasses && params.get('tab') === 'members';
+const viewingLetters = managingClasses && params.get('tab') === 'letters';
+const viewingPayments = managingClasses && params.get('tab') === 'payments';
 const scheduleWorkspace = classWorkspace && params.get('panel') === 'schedule';
 const viewingSeason = Boolean(selectedSeasonId && params.get('view') === 'season');
 const publicListing = route === 'classes' ? params.get('listing') : null;
@@ -1366,6 +1642,32 @@ const programs = [
     faq:beginnerFaq}
 ];
 const programForListing = row => programs.find(item => item.match.test((row.title || row.name || '').replace(/\s/g,'')));
+// Photos for classes with no open group (e.g. 준코너 while it waits to open), set in 운영 > 모집.
+// Images live in Supabase Storage only; this table holds just the address.
+let programPhotos = new Map();
+const programPhoto = item => programPhotos.get(item?.id)?.startsWith('https://') ? programPhotos.get(item.id) : '';
+async function loadProgramPhotos(url, key) {
+  try {
+    const endpoint = new URL('/rest/v1/program_photos', url);
+    endpoint.searchParams.set('select','program_id,photo_url');
+    const response = await fetch(endpoint,{headers:{apikey:key}});
+    if (!response.ok) return programPhotos;
+    programPhotos = new Map((await response.json()).map(row => [row.program_id,row.photo_url]));
+  } catch {}
+  return programPhotos;
+}
+function photoMedia(src, className, onError) {
+  const media = document.createElement('div');
+  media.className = className;
+  const photo = document.createElement('img');
+  photo.alt = '';
+  photo.loading = 'lazy';
+  photo.referrerPolicy = 'no-referrer';
+  photo.src = src;
+  photo.addEventListener('error',() => { media.remove(); onError?.(); },{once:true});
+  media.append(photo);
+  return media;
+}
 const classPage = program => './classes.html?' + new URLSearchParams({class:program.id});
 const listingPage = row => './classes.html?' + new URLSearchParams({listing:row.season_id});
 const legacyProgram = {basics:'self-defense',intermediate:'juns-corner'};
@@ -1562,6 +1864,11 @@ function renderClassList(rows) {
       const arrow = textNode('span','→');
       arrow.setAttribute('aria-hidden','true');
       cta.append(arrow);
+      const src = programPhoto(parent);
+      if (src) {
+        link.append(photoMedia(src,'cls-card-media',() => item.classList.remove('has-photo')));
+        item.classList.add('has-photo');
+      }
       link.append(badge,textNode('h3',parent.name),line,cta);
       item.append(link);
       return item;
@@ -1778,7 +2085,7 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
         <label>희망 요일과 시간대<input name="time" placeholder="예: 월, 수 저녁 7시 이후" maxlength="120" required></label>
         <label>안내받을 방법<select name="contact_method"><option value="email">이메일</option><option value="phone">휴대전화 문자</option></select></label>
         <label><span id="waitlist-contact-label">이메일 주소</span><input name="contact" type="email" autocomplete="email" maxlength="254" required></label>
-        <label class="evergreen-option"><input name="contact_consent" type="checkbox" required> 입력한 연락처를 이 클래스의 오픈 안내에 사용하는 데 동의해요.</label>
+        <label class="evergreen-option"><input name="contact_consent" type="checkbox" required> 입력한 연락처를 이 클래스의 오픈 안내에 사용하는 데 동의해요. 신청한 날부터 1년 동안 보관해요. <a href="./home.html?page=privacy" target="_blank">개인정보처리방침</a></label>
         <button type="submit" class="cta">대기 신청 저장</button>
       </form>
       <p id="waitlist-status" class="section-note" role="status"></p>`);
@@ -2066,6 +2373,76 @@ async function setupWaitlist(user) {
   });
 }
 
+// 운영 > 모집: a photo per own class, used while it has no open group (오픈 대기). One tap uploads and saves.
+async function showProgramPhotos() {
+  const section = get('program-photos');
+  const list = get('program-photo-list');
+  const status = get('program-photo-status');
+  const {data,error} = await db.from('program_photos').select('program_id,photo_url');
+  if (error) return; // table not created yet (db/program_photos.sql)
+  programPhotos = new Map(data.map(row => [row.program_id,row.photo_url]));
+  section.hidden = false;
+  const render = () => list.replaceChildren(...programs.filter(item => item.kind === 'own').map(item => {
+    const row = document.createElement('li');
+    const thumb = document.createElement('div');
+    thumb.className = 'program-photo-thumb';
+    const src = programPhoto(item);
+    if (src) thumb.append(photoMedia(src,'program-photo-image'));
+    const name = textNode('p',item.name);
+    name.className = 'program-photo-name';
+    const actions = document.createElement('div');
+    actions.className = 'program-photo-actions';
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/jpeg,image/png,image/webp';
+    input.id = 'program-photo-' + item.id;
+    input.className = 'program-photo-input';
+    const pick = textNode('label',src ? '사진 바꾸기' : '사진 올리기');
+    pick.htmlFor = input.id;
+    pick.className = 'program-photo-button';
+    actions.append(input,pick);
+    const save = async url => {
+      const {error:saveError} = await db.rpc('set_program_photo',{p_program:item.id,p_url:url});
+      if (saveError) throw new Error('저장하지 못했어요. 잠시 후 다시 시도해주세요.');
+      if (url) programPhotos.set(item.id,url); else programPhotos.delete(item.id);
+    };
+    input.addEventListener('change',async () => {
+      if (!input.files[0]) return;
+      pick.setAttribute('aria-disabled','true');
+      status.textContent = item.name + ' 사진을 올리는 중이에요.';
+      try {
+        await save(await uploadPoster(input.files[0]));
+        status.textContent = item.name + ' 사진을 저장했어요.';
+        render();
+      } catch (problem) {
+        status.textContent = problem.message;
+        pick.removeAttribute('aria-disabled');
+        input.value = '';
+      }
+    });
+    if (src) {
+      const remove = textNode('button','사진 지우기');
+      remove.type = 'button';
+      remove.className = 'program-photo-button is-quiet';
+      remove.addEventListener('click',async () => {
+        remove.disabled = true;
+        try {
+          await save(null);
+          status.textContent = item.name + ' 사진을 지웠어요.';
+          render();
+        } catch (problem) {
+          status.textContent = problem.message;
+          remove.disabled = false;
+        }
+      });
+      actions.append(remove);
+    }
+    row.append(thumb,name,actions);
+    return row;
+  }));
+  render();
+}
+
 async function showWaitlistOperations() {
   get('waitlist-operations').hidden = false;
   const status = get('waitlist-operations-status');
@@ -2163,6 +2540,7 @@ async function showRecruitment(url, key) {
   query.set('order','closes_on.asc,season_id.asc');
   query.set('limit','100');
   const listingId = route === 'classes' ? params.get('listing') : null;
+  const photosReady = loadProgramPhotos(url,key);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
@@ -2182,11 +2560,23 @@ async function showRecruitment(url, key) {
     skeleton.hidden = true;
     list.removeAttribute('aria-busy');
   }
+  await photosReady;
   if (listingId) {
     showPublicClassDetail(data.find(row => row.season_id === listingId),data);
     return;
   }
   if (program) {
+    const head = document.querySelector('#class-detail .cls-detail-head');
+    const src = programPhoto(program);
+    if (head && src && !head.querySelector('.cls-poster')) {
+      const image = document.createElement('img');
+      image.className = 'cls-poster';
+      image.src = src;
+      image.alt = '';
+      image.referrerPolicy = 'no-referrer';
+      image.addEventListener('error',() => image.remove(),{once:true});
+      head.append(image);
+    }
     fillClassSchedule(program,data.filter(row => programForListing(row) === program));
     return;
   }
@@ -2306,6 +2696,14 @@ async function showRecruitment(url, key) {
       const cta = textNode('p',parent.waitlist ? '오픈 알림 받기 →' : '자세히 보기 →');
       cta.className = 'home-class-facts home-class-waitlist';
       detail.append(tag,textNode('h3',parent.name),line,cta);
+      const src = programPhoto(parent);
+      if (src) {
+        const media = photoMedia(src,'recruitment-media',() => item.classList.remove('has-photo'));
+        media.setAttribute('aria-hidden','true');
+        media.dataset.track = parent.level || 'other';
+        link.append(media);
+        item.classList.add('has-photo');
+      }
       link.append(detail);
       item.append(link);
       list.append(item);
@@ -2686,14 +3084,14 @@ async function showPaidOrders() {
   const since = new Date(Date.now() - 60 * 864e5).toISOString();
   const {data, error} = await db.from('orders').select('id,kind,item_name,amount_krw,depositor_name,method,paid_at').eq('status','paid').gte('paid_at',since).order('paid_at',{ascending:false}).limit(50);
   if (error || !data.length) return;
-  const status = get('deposit-order-status');
+  const status = get('paid-order-status');
   get('paid-order-list').replaceChildren(...data.map(row => {
     const item = document.createElement('li');
     const text = textNode('p','');
-    text.append(textNode('strong',(row.depositor_name || '카드 결제') + ' ' + won(row.amount_krw)),' ' + row.item_name + ', ' + deadlineFormat.format(new Date(row.paid_at)) + ' 결제');
-    const refund = textNode('button','환불 처리');
+    text.append(textNode('strong',(row.depositor_name || '카드 결제') + ' ' + won(row.amount_krw)),textNode('span',row.item_name + ', ' + deadlineFormat.format(new Date(row.paid_at))));
+    const refund = textNode('button','환불');
     refund.type = 'button';
-    refund.className = 'secondary-action';
+    refund.className = 'order-text-action';
     refund.addEventListener('click',async () => {
       if (refund.dataset.armed !== '1') {
         refund.dataset.armed = '1';
@@ -2710,7 +3108,6 @@ async function showPaidOrders() {
     return item;
   }));
   get('paid-orders').hidden = false;
-  get('deposit-orders').hidden = false;
 }
 
 // 회원 tab: one search across every center and class. Operators only (checked again on the server).
@@ -2966,19 +3363,29 @@ async function showMemberProfile(memberId) {
   get('member-waitlist').replaceChildren(...data.waitlist.map(row => memberLine([row.program,row.region].filter(Boolean).join(' '),memberDay.format(new Date(row.created_at)),'is-quiet')));
 }
 
-async function showDepositOrders() {
-  showPaidOrders().catch(() => {});
+async function showDepositAlert() {
   const {data, error} = await db.rpc('coach_orders');
   if (error || !data.length) return;
+  get('deposit-alert').textContent = '입금 확인 ' + data.length + '건';
+  get('deposit-alert').hidden = false;
+}
+
+async function showDepositOrders() {
+  const {data, error} = await db.rpc('coach_orders');
+  get('deposit-orders').hidden = false;
+  if (error || !data.length) {
+    get('deposit-order-status').textContent = error ? '입금 대기 목록을 불러오지 못했어요.' : '입금을 기다리는 신청이 없어요.';
+    return;
+  }
   const status = get('deposit-order-status');
   get('deposit-order-list').replaceChildren(...data.map(row => {
     const item = document.createElement('li');
     if (row.expired) item.className = 'is-expired';
     const text = textNode('p','');
     text.append(textNode('strong',row.depositor_name + ' ' + won(row.amount_krw)),
-      ' ' + row.item_name + (row.member_name && row.member_name !== row.depositor_name ? ', 회원 ' + row.member_name : '') +
+      textNode('span',row.item_name + (row.member_name && row.member_name !== row.depositor_name ? ', 회원 ' + row.member_name : '') +
       (row.cash_receipt ? ', 현금영수증 ' + (/^01/.test(row.cash_receipt) ? '소득공제 ' : '지출증빙 ') + row.cash_receipt : ', 현금영수증 자진발급') +
-      ', ' + (row.expired ? '기한 지남' : '기한 ' + deadlineFormat.format(new Date(row.expires_at))));
+      ', ' + (row.expired ? '기한 지남' : '기한 ' + deadlineFormat.format(new Date(row.expires_at)))));
     const actions = document.createElement('div');
     actions.className = 'deposit-order-actions';
     const confirm = textNode('button','입금 확인');
@@ -2986,7 +3393,7 @@ async function showDepositOrders() {
     confirm.className = 'ui-button ui-primary';
     const drop = textNode('button','취소');
     drop.type = 'button';
-    drop.className = 'secondary-action';
+    drop.className = 'order-text-action';
     const decide = async (call, done) => {
       confirm.disabled = drop.disabled = true;
       const {error} = await call();
@@ -2996,6 +3403,8 @@ async function showDepositOrders() {
         return;
       }
       item.remove();
+      const left = get('deposit-order-list').children.length;
+      get('deposit-orders-title').textContent = left ? '입금 확인 ' + left + '건' : '입금 확인';
       status.textContent = row.depositor_name + ' 님 ' + done;
     };
     confirm.addEventListener('click',() => decide(() => db.rpc('confirm_order',{p_order:row.id}),row.kind === 'class' ? '수업에 등록했어요.' : '멤버십을 열었어요.'));
@@ -3004,6 +3413,7 @@ async function showDepositOrders() {
     item.append(text,actions);
     return item;
   }));
+  get('deposit-orders-title').textContent = '입금 확인 ' + data.length + '건';
   get('deposit-orders').hidden = false;
 }
 
@@ -3088,11 +3498,16 @@ let memberDetailsReady = false;
 let memberDetailsSaved = true;
 let pendingApplication;
 // next: the application URL to open, or a function to run, once the details are saved.
+function openMemberDetails(applying) {
+  get('details-dialog-title').textContent = applying ? '신청 전에 알려주세요' : '수업 참고 정보';
+  get('details-dialog-note').hidden = !applying;
+  get('details-dialog-body').append(get('member-details-form'));
+  get('details-dialog').showModal();
+}
 function askMemberDetails(next) {
   if (!memberDetailsReady || memberDetailsSaved) return false;
   pendingApplication = next;
-  get('details-dialog-body').append(get('member-details-form'));
-  get('details-dialog').showModal();
+  openMemberDetails(true);
   return true;
 }
 
@@ -3128,7 +3543,10 @@ async function setupMemberDetails(user) {
     get('member-details').append(form);
     pendingApplication = null;
   });
-  if (route === 'account') get('member-details').hidden = false;
+  if (route === 'account') {
+    get('member-details-open').hidden = false;
+    get('member-details-open').addEventListener('click',() => openMemberDetails(false));
+  }
 
   form.addEventListener('submit',async event => {
     event.preventDefault();
@@ -3158,6 +3576,8 @@ async function setupMemberDetails(user) {
         get('details-dialog').close();
         if (typeof next === 'function') next();
         else location.href = next;
+      } else if (get('details-dialog').open) {
+        get('details-dialog').close();
       }
     } catch {
       status.textContent = '저장하지 못했어요. 입력한 내용을 확인해주세요.';
@@ -3284,23 +3704,131 @@ async function squareAvatar(file) {
   return blob;
 }
 
+// 마이페이지 home: my groups, my attendance record, and the people in my groups.
+async function setupAccountHome(user, {classes, seasons, sessions, enrolledSeasons}) {
+  get('account-status').hidden = true;
+  get('account-refund-link').hidden = false;
+  const now = Date.now();
+  const classById = new Map(classes.map(row => [row.id,row]));
+  const mySeasons = seasons.filter(row => enrolledSeasons.has(row.id));
+  const mySessions = sessions.filter(row => enrolledSeasons.has(row.season_id));
+  const classRows = mySeasons.map(season => {
+    const course = classById.get(season.class_id);
+    const own = mySessions.filter(row => row.season_id === season.id);
+    const next = own.find(row => Date.parse(row.starts_at) > now);
+    return {season,course,next,last:own.at(-1)};
+  }).filter(row => row.course).sort((a,b) => Boolean(b.next) - Boolean(a.next) || Date.parse(a.next?.starts_at || 0) - Date.parse(b.next?.starts_at || 0));
+  if (classRows.length) {
+    get('account-class-list').replaceChildren(...classRows.map(({season,course,next}) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = './pilot.html';
+      const text = document.createElement('span');
+      const title = programForListing(course)?.name || course.name;
+      text.append(textNode('strong',title),textNode('small',[course.organization_name,season.name].filter(Boolean).join(', ')));
+      const when = textNode('span',next ? '다음 수업 ' + sessionDate.format(new Date(next.starts_at)) : '수업을 모두 마쳤어요');
+      when.className = next ? 'account-class-next' : 'account-class-next is-done';
+      link.append(text,when,Object.assign(textNode('span','›'),{className:'account-chevron'}));
+      link.lastChild.setAttribute('aria-hidden','true');
+      item.append(link);
+      return item;
+    }));
+  } else {
+    const empty = document.createElement('li');
+    empty.className = 'account-empty';
+    empty.append(textNode('p','아직 듣고 있는 수업이 없어요.'),arrowLink('클래스 둘러보기','./classes.html','ui-text-link'));
+    get('account-class-list').replaceChildren(empty);
+  }
+  get('account-classes').hidden = false;
+
+  const sessionById = new Map(mySessions.map(row => [row.id,row]));
+  const {data:attended,error} = await db.from('pilot_attendance').select('session_id').eq('student_id',user.id).eq('status','present');
+  const dates = error ? [] : attended.map(row => sessionById.get(row.session_id)).filter(Boolean).map(row => new Date(row.starts_at));
+  // First class the member attended (or, before any attendance, the first class of their group that has passed).
+  const firstDate = dates.length ? new Date(Math.min(...dates)) : mySessions.map(row => new Date(row.starts_at)).find(date => date <= now);
+  const dayFormat = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:firstDate && firstDate.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,month:'long',day:'numeric'});
+  const shortDay = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric'});
+  const upcoming = classRows.find(row => row.next)?.next;
+  const stats = [['출석',dates.length + '회'],['첫 수업',firstDate ? dayFormat.format(firstDate) : '곧'],['다음 수업',upcoming ? shortDay.format(new Date(upcoming.starts_at)) : '없음']];
+  if (classRows.length) {
+    get('account-stats').replaceChildren(...stats.map(([label,value]) => {
+      const entry = document.createElement('div');
+      entry.append(textNode('dt',label),textNode('dd',value));
+      return entry;
+    }));
+    get('account-stats').hidden = false;
+  }
+  if (classRows.length) {
+    // Records, not rewards: the count so far and the distance to the next milestone (10, 30, 50, 100).
+    const count = dates.length;
+    const milestones = [10,30,50,100];
+    const next = milestones.find(step => step > count) || Math.ceil((count + 1) / 50) * 50;
+    const previous = [0,...milestones].filter(step => step <= count).at(-1) ?? 0;
+    get('account-record-summary').textContent = count
+      ? '지금까지 ' + count + '번 출석했어요. ' + next + '번째까지 ' + (next - count) + '번 남았어요.'
+      : '첫 출석부터 이곳에 쌓여요.';
+    const bar = get('account-progress');
+    bar.max = next - previous;
+    bar.value = count - previous;
+    bar.setAttribute('aria-label',next + '번째 출석까지 진행');
+    get('account-progress-start').textContent = previous ? previous + '번' : '시작';
+    get('account-progress-end').textContent = next + '번';
+    get('account-record').hidden = false;
+  }
+
+  const {data:people,error:peopleError} = await db.rpc('my_classmates');
+  if (peopleError || !people?.length) return;
+  const shown = people.slice(0,12);
+  get('account-people-list').replaceChildren(...shown.map(person => {
+    const item = document.createElement('li');
+    const avatar = document.createElement('span');
+    avatar.className = 'profile-avatar';
+    avatar.setAttribute('aria-hidden','true');
+    showAvatar(avatar,person.nickname || '회원',person.avatar_url);
+    const text = document.createElement('span');
+    text.append(textNode('strong',(person.nickname || '회원') + (person.is_coach ? ' 코치' : '')));
+    if (person.bio) text.append(textNode('small',person.bio));
+    item.append(avatar,text);
+    return item;
+  }));
+  if (people.length > shown.length) get('account-people-list').append(textNode('li','외 ' + (people.length - shown.length) + '명'));
+  get('account-people').hidden = false;
+}
+
 async function setupProfile(user, kakaoName) {
-  const {data,error} = await db.from('profiles').select('nickname,avatar_url,coach_name,bio').eq('user_id',user.id).maybeSingle();
+  // show_to_classmates comes with db/account_community.sql; before that, ask without it.
+  let community = true;
+  let {data,error} = await db.from('profiles').select('nickname,avatar_url,coach_name,bio,show_to_classmates').eq('user_id',user.id).maybeSingle();
+  if (error) {
+    community = false;
+    ({data,error} = await db.from('profiles').select('nickname,avatar_url,coach_name,bio').eq('user_id',user.id).maybeSingle());
+  }
   if (error) return;
-  const profile = {nickname:data?.nickname || '',avatar_url:data?.avatar_url || null};
+  const profile = {nickname:data?.nickname || '',avatar_url:data?.avatar_url || null,bio:data?.bio || ''};
+  const visibleInput = get('profile-visible');
+  get('profile-visible-label').hidden = !community;
+  visibleInput.checked = data?.show_to_classmates ?? true;
   const introInput = get('profile-intro');
   let isCoach = Boolean(data?.coach_name);
   const invite = pendingCoachInvite();
   if (invite) {
     const {data:coachName,error:inviteError} = await db.rpc('claim_coach_invite',{p_token:invite});
     try { sessionStorage.removeItem('ownpace-coach-invite'); } catch {}
-    get('profile-status').textContent = inviteError
+    const notice = get('account-invite-status');
+    notice.textContent = inviteError
       ? '코치 초대 링크가 만료됐거나 이미 사용됐어요. 새 링크를 받아주세요.'
-      : coachName + ' 코치로 연결됐어요. 아래에 코치 소개를 적고 저장해주세요.';
+      : coachName + ' 코치로 연결됐어요. 프로필 편집에서 코치 소개를 적어주세요.';
+    notice.hidden = false;
     if (!inviteError) isCoach = true;
   }
-  for (const id of ['profile-intro-label','profile-intro','profile-intro-note']) get(id).hidden = !isCoach;
-  introInput.value = data?.bio || '';
+  if (isCoach) {
+    get('profile-intro-label').textContent = '코치 소개';
+    get('profile-intro-note').textContent = '내가 맡은 모든 클래스 페이지에 이 소개가 똑같이 보여요.';
+    introInput.maxLength = 400;
+    introInput.rows = 5;
+    introInput.placeholder = '';
+  }
+  introInput.value = profile.bio;
   const form = get('profile-form');
   const status = get('profile-status');
   const nicknameInput = get('profile-nickname');
@@ -3311,6 +3839,11 @@ async function setupProfile(user, kakaoName) {
     get('profile-name').textContent = shownName();
     showAvatar(get('profile-initial'),shownName(),profile.avatar_url);
     showAvatar(get('profile-avatar'),shownName(),profile.avatar_url);
+    showAvatar(get('account-avatar'),shownName(),profile.avatar_url);
+    get('account-avatar').hidden = false;
+    get('account-name').textContent = shownName();
+    get('account-bio').textContent = profile.bio;
+    get('account-bio').hidden = !profile.bio;
     removeButton.hidden = !profile.avatar_url;
     photoInput.previousElementSibling.textContent = profile.avatar_url ? '사진 바꾸기' : '사진 올리기';
   }
@@ -3326,7 +3859,16 @@ async function setupProfile(user, kakaoName) {
   }
   nicknameInput.value = shownName();
   render();
-  if (route === 'account') form.hidden = false;
+  if (route === 'account') {
+    const dialog = get('profile-dialog');
+    get('profile-edit').hidden = false;
+    get('profile-edit').addEventListener('click',() => {
+      nicknameInput.value = shownName();
+      introInput.value = profile.bio;
+      status.textContent = '';
+      dialog.showModal();
+    });
+  }
 
   form.addEventListener('submit',async event => {
     event.preventDefault();
@@ -3339,10 +3881,14 @@ async function setupProfile(user, kakaoName) {
     button.disabled = true;
     status.textContent = '저장 중이에요.';
     try {
-      await save(isCoach ? {nickname,bio:introInput.value.trim() || null} : {nickname});
+      const fields = {nickname,bio:introInput.value.trim() || null};
+      if (community) fields.show_to_classmates = visibleInput.checked;
+      await save(fields);
+      profile.bio = fields.bio || '';
       nicknameInput.value = nickname;
       render();
       status.textContent = '저장했어요.';
+      get('profile-dialog').close();
     } catch {
       status.textContent = '저장하지 못했어요. 20자 이내로 다시 시도해주세요.';
     } finally {
@@ -3455,10 +4001,12 @@ async function setupRecruitmentEditor(classes) {
   }
   if (!classWorkspace && !selectedSeasonId) {
     get('operations-navigation').hidden = false;
-    get('admin-create-class').hidden = viewingRecruitment || params.get('tab') === 'tests';
-    get(viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
+    get('admin-create-class').hidden = viewingRecruitment || viewingLetters || viewingPayments || params.get('tab') === 'tests';
+    get(viewingPayments ? 'operations-payments-link' : viewingLetters ? 'operations-letters-link' : viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
     get('operations-members-link').hidden = !isOperator;
     if (viewingRecruitment) document.title = '모집 현황 | 오운랩';
+    if (viewingLetters) document.title = '레터 관리 | 오운랩';
+    if (viewingPayments) document.title = '결제 | 오운랩';
   }
   const editor = get('recruitment-editor');
   const form = get('recruitment-form');
@@ -3519,10 +4067,12 @@ async function setupRecruitmentEditor(classes) {
   }
   if (!selectedSeasonId) {
     editor.hidden = true;
+    if (viewingLetters || viewingPayments) return;
     if (viewingRecruitment) {
       // Less frequent: how recruitment is going. Kept off the daily screen.
       showOperationsSummary(classes,seasons.data,saved,koreaDate.format(new Date()));
       showSiteStats().catch(() => {});
+      showProgramPhotos().catch(() => {});
       if (classes.some(course => programForListing(course)?.waitlist)) await showWaitlistOperations();
       return;
     }
@@ -3633,27 +4183,32 @@ const kakaoContinue = get('kakao-continue');
 const loginStatus = get('login-dialog-status');
 const canonicalHome = document.body.hasAttribute('data-root-home');
 
-function openLogin(reason, listing) {
-  requestedListing = listing;
-  loginStatus.textContent = '';
-  get('login-dialog-description').textContent = reason === 'apply'
-    ? '카카오로 로그인하면 이 클래스의 신청을 이어갈 수 있어요.'
-    : reason === 'waitlist'
-      ? '카카오로 로그인하면 오픈 대기를 신청할 수 있어요.'
-      : '카카오 계정으로 오운랩에 로그인할 수 있어요.';
+// Kakao is the only member login, so every login button goes straight to Kakao.
+// The dialog stays only as a fallback: it opens when Kakao could not start, and at ?login=email
+// for accounts a coach created in Supabase (e.g. the payment review account).
+function showLoginDialog(message) {
+  loginStatus.textContent = message || '';
   if (!loginDialog.open) loginDialog.showModal();
 }
-
-login.addEventListener('click', () => openLogin('account'));
-kakaoContinue.addEventListener('click',async () => {
+function clearLoginReturn() {
+  for (const key of ['ownpace-login-return','ownpace-waitlist-return','ownpace-listing-return','ownpace-root-return','ownpace-page-return']) {
+    try { sessionStorage.removeItem(key); } catch {}
+  }
+}
+async function startKakaoLogin() {
   if (kakaoContinue.disabled) return;
   kakaoContinue.disabled = true;
+  login.disabled = true;
   kakaoContinue.setAttribute('aria-busy','true');
-  loginStatus.textContent = '카카오로 이동 중이에요.';
   try {
     if (!db) throw new Error('Supabase client unavailable');
+    clearLoginReturn();
     if (requestedListing) sessionStorage.setItem('ownpace-listing-return',requestedListing);
     else if (program?.waitlist) sessionStorage.setItem('ownpace-waitlist-return',program.id);
+    else if (!canonicalHome && !['home','create','manage','account'].includes(route)) {
+      // Letters, class pages, refund: come back to the exact page after login.
+      sessionStorage.setItem('ownpace-page-return',location.pathname + location.search + location.hash);
+    }
     if (canonicalHome) sessionStorage.setItem('ownpace-root-return','1');
     sessionStorage.setItem('ownpace-login-return',['create','manage','account'].includes(route) ? route : 'home');
     const {error} = await db.auth.signInWithOAuth({provider:'kakao',options:{
@@ -3662,14 +4217,21 @@ kakaoContinue.addEventListener('click',async () => {
     }});
     if (error) throw error;
   } catch {
-    for (const key of ['ownpace-login-return','ownpace-waitlist-return','ownpace-listing-return','ownpace-root-return']) {
-      try { sessionStorage.removeItem(key); } catch {}
-    }
-    loginStatus.textContent = '카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.';
+    clearLoginReturn();
     kakaoContinue.removeAttribute('aria-busy');
     kakaoContinue.disabled = false;
+    login.disabled = false;
+    showLoginDialog('카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.');
   }
-});
+}
+function openLogin(reason, listing) {
+  requestedListing = listing;
+  startKakaoLogin();
+}
+
+login.addEventListener('click', () => openLogin('account'));
+kakaoContinue.addEventListener('click',() => startKakaoLogin());
+if (params.get('login') === 'email') showLoginDialog();
 // Email and password: for accounts a coach created in Supabase (e.g. the payment review account).
 // There is no public email sign-up; members join with Kakao.
 get('email-login-form').addEventListener('submit',async event => {
@@ -3752,6 +4314,16 @@ try {
       location.replace(destination.href);
       return;
     }
+    const pageReturn = sessionStorage.getItem('ownpace-page-return');
+    sessionStorage.removeItem('ownpace-page-return');
+    if (pageReturn && pageReturn.startsWith('/') && !pageReturn.startsWith('//') && (user || failed)) {
+      const destination = new URL(pageReturn,location.origin);
+      if (destination.origin === location.origin && destination.pathname.startsWith(new URL('./',document.baseURI).pathname)) {
+        if (failed) destination.searchParams.set('login','failed');
+        location.replace(destination.href);
+        return;
+      }
+    }
   }
   login.hidden = Boolean(user);
   if (!user && route === 'account' && pendingCoachInvite()) get('account-status').textContent = '코치 계정 연결을 마치려면 카카오로 로그인해주세요.';
@@ -3773,6 +4345,7 @@ try {
     get('profile-name').textContent = nickname;
     get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
+    get('account-name').textContent = nickname;
     setupProfile(user,nickname).catch(() => {});
     setupMemberDetails(user).catch(() => {});
     if (route === 'account') {
@@ -3805,8 +4378,10 @@ try {
       }
       const enrolledSeasons = new Set(enrollments.data.map(row => row.season_id));
       const registered = enrolledSeasons.size > 0;
+      if (route === 'account') setupAccountHome(user,{classes:classes.data,seasons:seasons.data,sessions:sessions.data,enrolledSeasons}).catch(() => {});
       get('manage-heading').hidden = get('create-heading').hidden = get('create-back').hidden = !staff;
       get('profile-manage').hidden = get('staff-link').hidden = !(staff || isOperator);
+      get('operations-letters-link').hidden = get('operations-payments-link').hidden = !staff;
       get('manage').hidden = viewingMembers ? !isOperator : !staff;
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
       get('manage-status').hidden = viewingMembers ? isOperator : staff;
@@ -3815,8 +4390,11 @@ try {
         else get('manage-status').textContent = '이 계정에는 회원 관리 권한이 없어요.';
       }
       if (staff && route === 'manage' && !viewingMembers) {
-        showDepositOrders().catch(() => {});
-        setupLetterImport();
+        // Money lives on its own tab. The daily screen only gets a one-line nudge while deposits wait.
+        const listView = !selectedSeasonId && !classWorkspace && !editingClass;
+        if (listView && viewingLetters) setupLetterImport();
+        else if (listView && viewingPayments) { showDepositOrders().catch(() => {}); showPaidOrders().catch(() => {}); }
+        else if (listView && !viewingRecruitment) showDepositAlert().catch(() => {});
       }
       if (staff && route === 'manage' && managingClasses && !viewingMembers) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
       get('creation').hidden = get('save-class').hidden = !staff;
