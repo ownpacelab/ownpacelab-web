@@ -1,28 +1,41 @@
 -- Run once in the Supabase SQL editor (eaizxggeubggjzqidmcj), after db/operator_members.sql.
--- Operators link coaches and give operator access from the 회원 page, no invite link or SQL needed:
--- find the person (they log in once with Kakao first), check their Kakao name and phone, then set it.
+-- Operators make a member a coach, or an operator, from the 회원 page. No invite link, no name to type:
+-- find the person (they log in once with Kakao and set a nickname first), then tap.
 
--- Coach name (e.g. 준) for a member account. Empty clears it. One account per coach name:
--- giving the name to a new account takes it off the old one (when a coach changes accounts).
-create or replace function public.operator_set_coach(p_user uuid, p_coach_name text)
+-- Make a member account a coach, or stop. The coach is the account itself (user_id); the class pages
+-- show the coach's own profile nickname and photo. coach_name is only an internal handle the class
+-- pages use, taken from the nickname when the coach is made (a renamed nickname still shows correctly).
+-- Two coaches with the same nickname get different handles, so they never get mixed up.
+drop function if exists public.operator_set_coach(uuid, text);
+create or replace function public.operator_set_coach(p_user uuid, p_on boolean)
 returns text language plpgsql security definer set search_path = '' as $$
-declare name text := nullif(btrim(coalesce(p_coach_name, '')), '');
+declare base text; handle text; n integer := 1; current_handle text;
 begin
   if not admin_private.is_operator() then
     raise exception 'Operator access required' using errcode = '42501';
   end if;
-  if name is not null and name !~ '^[가-힣A-Za-z0-9 ]{1,20}$' then
-    raise exception 'Coach name must be 1 to 20 letters' using errcode = '22023';
-  end if;
   if not exists (select from auth.users where id = p_user) then
     raise exception 'Member not found' using errcode = 'P0002';
   end if;
-  if name is not null then
-    update public.profiles set coach_name = null, updated_at = now() where coach_name = name and user_id <> p_user;
+  select coach_name into current_handle from public.profiles where user_id = p_user;
+  if not p_on then
+    update public.profiles set coach_name = null, updated_at = now() where user_id = p_user;
+    return null;
   end if;
-  insert into public.profiles (user_id, coach_name) values (p_user, name)
-  on conflict (user_id) do update set coach_name = excluded.coach_name, updated_at = now();
-  return name;
+  if current_handle is not null then
+    return current_handle;
+  end if;
+  base := left(btrim(regexp_replace(coalesce((select nickname from public.profiles where user_id = p_user), ''), '[[:space:]]*코치$', '')), 18);
+  if base = '' then
+    raise exception 'Nickname required' using errcode = '22023';
+  end if;
+  handle := base;
+  while exists (select from public.profiles where coach_name = handle) loop
+    n := n + 1;
+    handle := base || ' ' || n;
+  end loop;
+  update public.profiles set coach_name = handle, updated_at = now() where user_id = p_user;
+  return handle;
 end;
 $$;
 
@@ -59,6 +72,6 @@ begin
 end;
 $$;
 
-revoke all on function public.operator_set_coach(uuid, text), public.operator_set_operator(uuid, boolean), public.operator_is_operator(uuid) from public, anon;
-grant execute on function public.operator_set_coach(uuid, text), public.operator_set_operator(uuid, boolean), public.operator_is_operator(uuid) to authenticated;
+revoke all on function public.operator_set_coach(uuid, boolean), public.operator_set_operator(uuid, boolean), public.operator_is_operator(uuid) from public, anon;
+grant execute on function public.operator_set_coach(uuid, boolean), public.operator_set_operator(uuid, boolean), public.operator_is_operator(uuid) to authenticated;
 notify pgrst, 'reload schema';

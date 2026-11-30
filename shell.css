@@ -2124,8 +2124,5 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 #manage-page .member-lines .is-absent{color:var(--ink)}
 #manage-page .member-lines .is-quiet{color:var(--muted)}
 @media(min-width:48rem){#manage-page .member-directory,#manage-page .member-profile{max-width:40rem}}
-#manage-page .member-coach-form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem;padding:.8rem 0;border-top:1px solid var(--line)}
-#manage-page .member-coach-form label{display:grid;gap:.3rem;flex:1 1 12rem;max-width:18rem;color:var(--muted);font-size:var(--fs-meta)}
-#manage-page .member-coach-form input{min-height:var(--control-height,2.75rem);width:100%;box-sizing:border-box;font:inherit;font-size:var(--fs-body);color:var(--ink);background:var(--surface);padding:.45rem .7rem;border:1px solid var(--line);border-radius:var(--radius-sm,.5rem)}
 #manage-page .member-operator-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding:.8rem 0;border-top:1px solid var(--line)}
 #manage-page #member-role-status:empty{display:none}
