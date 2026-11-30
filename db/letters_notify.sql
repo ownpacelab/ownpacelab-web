@@ -18,6 +18,15 @@ create table if not exists letters_private.letter_notifications (
 alter table letters_private.letter_notifications enable row level security;
 revoke all on letters_private.letter_notifications from public, anon, authenticated;
 
+-- People who asked not to get letter alerts (by Kakao channel). Add with:
+--   insert into letters_private.letter_notify_optout (user_id) values ('<uuid>');
+create table if not exists letters_private.letter_notify_optout (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table letters_private.letter_notify_optout enable row level security;
+revoke all on letters_private.letter_notify_optout from public, anon, authenticated;
+
 -- Lessons a given person has had in a course (lessons_had() is the same for the signed-in user).
 create or replace function letters_private.lessons_had_by(p_user uuid, p_course text)
 returns integer language sql stable security definer set search_path = '' as $$
@@ -49,6 +58,7 @@ language sql stable security definer set search_path = '' as $$
   ), people as (
     select d.user_id, d.phone from public.member_details d
     where not exists (select 1 from public.pilot_classes c where c.coach_id = d.user_id)
+      and not exists (select 1 from letters_private.letter_notify_optout o where o.user_id = d.user_id)
   )
   select l.slug, p.user_id,
          coalesce(nullif(btrim(pr.nickname), ''),
