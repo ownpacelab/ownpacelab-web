@@ -2189,3 +2189,34 @@ body > main{padding-bottom:clamp(3rem,8vw,5rem)}
 .letter-publish-all{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
 #manage-page .member-operator-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding:.8rem 0;border-top:1px solid var(--line)}
 #manage-page #member-role-status:empty{display:none}
+
+/* 마이페이지 look: app-like cards, centered profile (2026-11-30) */
+#account-page{max-width:30rem;margin-inline:auto}
+#account-page .account-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem;margin:0 0 1.25rem}
+#account-page .account-avatar{width:6rem;height:6rem;font-size:var(--fs-title)}
+#account-page .account-hero-text{flex:none}
+#account-page .account-hero h1{font-size:var(--fs-section)}
+#account-page .account-bio{font-size:var(--fs-body);margin-top:.15rem}
+#account-page .account-edit{min-height:2.25rem;padding:.25rem .9rem;font-size:var(--fs-meta);background:var(--color-panel);border-color:transparent}
+#account-page .account-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 .75rem;padding:1rem .5rem;background:var(--surface);border:1px solid var(--line);border-radius:16px;text-align:center}
+#account-page .account-stats div{display:grid;gap:.15rem}
+#account-page .account-stats div + div{border-left:1px solid var(--line)}
+#account-page .account-stats dt{order:2;color:var(--muted);font-size:var(--fs-caption)}
+#account-page .account-stats dd{margin:0;font-weight:var(--fw-bold);font-size:var(--fs-body)}
+#account-page .account-section,#account-page .my-orders{margin:0 0 .75rem;padding:1.1rem 1.15rem;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+#account-page .account-section h2,#account-page .my-orders h2{font-size:var(--fs-body);margin:0 0 .35rem}
+#account-page .account-class-list a{border-bottom:0;padding:.5rem 0}
+#account-page .account-class-list strong{font-size:var(--fs-body)}
+#account-page .account-progress{height:8px;border-radius:4px;max-width:none}
+#account-page .account-progress::-webkit-progress-value,#account-page .account-progress::-moz-progress-bar{border-radius:4px}
+#account-page .account-progress-legend{max-width:none}
+#account-page .account-record-summary{font-size:var(--fs-small)}
+#account-page .account-people-list{display:flex;gap:1rem;overflow-x:auto;padding:.25rem 0 .1rem;grid-template-columns:none}
+#account-page .account-people-list li{flex-direction:column;align-items:center;gap:.35rem;padding:0;width:4.25rem;flex:none;text-align:center}
+#account-page .account-people-list .profile-avatar{width:3.5rem;height:3.5rem}
+#account-page .account-people-list li > span:last-child{justify-items:center}
+#account-page .account-people-list strong{font-size:var(--fs-meta)}
+#account-page .account-people-list small{display:none}
+#account-page .account-settings{margin-top:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:0 1.15rem}
+#account-page .account-settings > :is(a,button){min-height:3.1rem}
+#account-page .account-settings > :last-child{border-bottom:0}
