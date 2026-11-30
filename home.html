@@ -655,6 +655,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <button id="waitlist-next" type="button" class="secondary-action" hidden>다음</button>
           </div>
         </section>
+        <section id="program-photos" aria-labelledby="program-photos-title" hidden>
+          <h2 id="program-photos-title" class="ops-heading">오픈 대기 클래스 사진</h2>
+          <p class="section-note">열린 그룹이 없을 때 클래스 카드와 클래스 페이지에 보여요. JPG, PNG, WebP, 최대 5MB.</p>
+          <ul id="program-photo-list" class="program-photo-list"></ul>
+          <p id="program-photo-status" class="section-note" role="status"></p>
+        </section>
         <section id="class-overview" class="operations-editor" aria-labelledby="class-overview-title" hidden>
           <h2 id="class-overview-title" class="ops-heading">내 클래스</h2>
           <ul id="season-overview" class="season-overview"></ul>
@@ -1636,6 +1642,32 @@ const programs = [
     faq:beginnerFaq}
 ];
 const programForListing = row => programs.find(item => item.match.test((row.title || row.name || '').replace(/\s/g,'')));
+// Photos for classes with no open group (e.g. 준코너 while it waits to open), set in 운영 > 모집.
+// Images live in Supabase Storage only; this table holds just the address.
+let programPhotos = new Map();
+const programPhoto = item => programPhotos.get(item?.id)?.startsWith('https://') ? programPhotos.get(item.id) : '';
+async function loadProgramPhotos(url, key) {
+  try {
+    const endpoint = new URL('/rest/v1/program_photos', url);
+    endpoint.searchParams.set('select','program_id,photo_url');
+    const response = await fetch(endpoint,{headers:{apikey:key}});
+    if (!response.ok) return programPhotos;
+    programPhotos = new Map((await response.json()).map(row => [row.program_id,row.photo_url]));
+  } catch {}
+  return programPhotos;
+}
+function photoMedia(src, className, onError) {
+  const media = document.createElement('div');
+  media.className = className;
+  const photo = document.createElement('img');
+  photo.alt = '';
+  photo.loading = 'lazy';
+  photo.referrerPolicy = 'no-referrer';
+  photo.src = src;
+  photo.addEventListener('error',() => { media.remove(); onError?.(); },{once:true});
+  media.append(photo);
+  return media;
+}
 const classPage = program => './classes.html?' + new URLSearchParams({class:program.id});
 const listingPage = row => './classes.html?' + new URLSearchParams({listing:row.season_id});
 const legacyProgram = {basics:'self-defense',intermediate:'juns-corner'};
@@ -1832,6 +1864,11 @@ function renderClassList(rows) {
       const arrow = textNode('span','→');
       arrow.setAttribute('aria-hidden','true');
       cta.append(arrow);
+      const src = programPhoto(parent);
+      if (src) {
+        link.append(photoMedia(src,'cls-card-media',() => item.classList.remove('has-photo')));
+        item.classList.add('has-photo');
+      }
       link.append(badge,textNode('h3',parent.name),line,cta);
       item.append(link);
       return item;
@@ -2336,6 +2373,76 @@ async function setupWaitlist(user) {
   });
 }
 
+// 운영 > 모집: a photo per own class, used while it has no open group (오픈 대기). One tap uploads and saves.
+async function showProgramPhotos() {
+  const section = get('program-photos');
+  const list = get('program-photo-list');
+  const status = get('program-photo-status');
+  const {data,error} = await db.from('program_photos').select('program_id,photo_url');
+  if (error) return; // table not created yet (db/program_photos.sql)
+  programPhotos = new Map(data.map(row => [row.program_id,row.photo_url]));
+  section.hidden = false;
+  const render = () => list.replaceChildren(...programs.filter(item => item.kind === 'own').map(item => {
+    const row = document.createElement('li');
+    const thumb = document.createElement('div');
+    thumb.className = 'program-photo-thumb';
+    const src = programPhoto(item);
+    if (src) thumb.append(photoMedia(src,'program-photo-image'));
+    const name = textNode('p',item.name);
+    name.className = 'program-photo-name';
+    const actions = document.createElement('div');
+    actions.className = 'program-photo-actions';
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/jpeg,image/png,image/webp';
+    input.id = 'program-photo-' + item.id;
+    input.className = 'program-photo-input';
+    const pick = textNode('label',src ? '사진 바꾸기' : '사진 올리기');
+    pick.htmlFor = input.id;
+    pick.className = 'program-photo-button';
+    actions.append(input,pick);
+    const save = async url => {
+      const {error:saveError} = await db.rpc('set_program_photo',{p_program:item.id,p_url:url});
+      if (saveError) throw new Error('저장하지 못했어요. 잠시 후 다시 시도해주세요.');
+      if (url) programPhotos.set(item.id,url); else programPhotos.delete(item.id);
+    };
+    input.addEventListener('change',async () => {
+      if (!input.files[0]) return;
+      pick.setAttribute('aria-disabled','true');
+      status.textContent = item.name + ' 사진을 올리는 중이에요.';
+      try {
+        await save(await uploadPoster(input.files[0]));
+        status.textContent = item.name + ' 사진을 저장했어요.';
+        render();
+      } catch (problem) {
+        status.textContent = problem.message;
+        pick.removeAttribute('aria-disabled');
+        input.value = '';
+      }
+    });
+    if (src) {
+      const remove = textNode('button','사진 지우기');
+      remove.type = 'button';
+      remove.className = 'program-photo-button is-quiet';
+      remove.addEventListener('click',async () => {
+        remove.disabled = true;
+        try {
+          await save(null);
+          status.textContent = item.name + ' 사진을 지웠어요.';
+          render();
+        } catch (problem) {
+          status.textContent = problem.message;
+          remove.disabled = false;
+        }
+      });
+      actions.append(remove);
+    }
+    row.append(thumb,name,actions);
+    return row;
+  }));
+  render();
+}
+
 async function showWaitlistOperations() {
   get('waitlist-operations').hidden = false;
   const status = get('waitlist-operations-status');
@@ -2433,6 +2540,7 @@ async function showRecruitment(url, key) {
   query.set('order','closes_on.asc,season_id.asc');
   query.set('limit','100');
   const listingId = route === 'classes' ? params.get('listing') : null;
+  const photosReady = loadProgramPhotos(url,key);
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
@@ -2452,11 +2560,23 @@ async function showRecruitment(url, key) {
     skeleton.hidden = true;
     list.removeAttribute('aria-busy');
   }
+  await photosReady;
   if (listingId) {
     showPublicClassDetail(data.find(row => row.season_id === listingId),data);
     return;
   }
   if (program) {
+    const head = document.querySelector('#class-detail .cls-detail-head');
+    const src = programPhoto(program);
+    if (head && src && !head.querySelector('.cls-poster')) {
+      const image = document.createElement('img');
+      image.className = 'cls-poster';
+      image.src = src;
+      image.alt = '';
+      image.referrerPolicy = 'no-referrer';
+      image.addEventListener('error',() => image.remove(),{once:true});
+      head.append(image);
+    }
     fillClassSchedule(program,data.filter(row => programForListing(row) === program));
     return;
   }
@@ -2576,6 +2696,14 @@ async function showRecruitment(url, key) {
       const cta = textNode('p',parent.waitlist ? '오픈 알림 받기 →' : '자세히 보기 →');
       cta.className = 'home-class-facts home-class-waitlist';
       detail.append(tag,textNode('h3',parent.name),line,cta);
+      const src = programPhoto(parent);
+      if (src) {
+        const media = photoMedia(src,'recruitment-media',() => item.classList.remove('has-photo'));
+        media.setAttribute('aria-hidden','true');
+        media.dataset.track = parent.level || 'other';
+        link.append(media);
+        item.classList.add('has-photo');
+      }
       link.append(detail);
       item.append(link);
       list.append(item);
@@ -3942,6 +4070,7 @@ async function setupRecruitmentEditor(classes) {
       // Less frequent: how recruitment is going. Kept off the daily screen.
       showOperationsSummary(classes,seasons.data,saved,koreaDate.format(new Date()));
       showSiteStats().catch(() => {});
+      showProgramPhotos().catch(() => {});
       if (classes.some(course => programForListing(course)?.waitlist)) await showWaitlistOperations();
       return;
     }

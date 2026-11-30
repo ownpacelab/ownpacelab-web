@@ -2249,3 +2249,19 @@ main #account-page.page{max-width:32rem;margin-inline:auto}
 .login-dialog-terms{margin-top:.75rem;color:var(--muted);font-size:var(--fs-meta,.8125rem);line-height:1.6}
 .login-dialog-terms a,.member-details-consent a,.evergreen-option a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
 main :is(#refund-page,#privacy-page,#terms-page){max-width:var(--layout-focus);margin-inline:auto}
+
+/* 운영 > 모집: photos for classes waiting to open (no boxes, one line per class) */
+#program-photos{margin-top:2.5rem}
+.program-photo-list{list-style:none;margin:1rem 0 0;padding:0}
+.program-photo-list li{display:grid;grid-template-columns:4.5rem 1fr auto;align-items:center;gap:1rem;padding:.875rem 0;border-top:1px solid #E5E2DC}
+.program-photo-list li:last-child{border-bottom:1px solid #E5E2DC}
+.program-photo-thumb{width:4.5rem;aspect-ratio:4/5;background:#F3F1EC;overflow:hidden}
+.program-photo-image,.program-photo-image img{width:100%;height:100%}
+.program-photo-image img{display:block;object-fit:cover}
+.program-photo-name{margin:0;font-weight:700;color:#171717}
+.program-photo-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 1rem}
+.program-photo-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.program-photo-button{display:inline-flex;align-items:center;min-height:2.75rem;padding:0;border:0;background:none;color:#1B4332;font:inherit;font-weight:700;cursor:pointer}
+.program-photo-button.is-quiet{color:#666;font-weight:600}
+.program-photo-button[aria-disabled=true]{opacity:.5;pointer-events:none}
+.program-photo-input:focus-visible + .program-photo-button{outline:3px solid #1B4332;outline-offset:3px}
