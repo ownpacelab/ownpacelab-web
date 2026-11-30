@@ -151,6 +151,12 @@ main #timer .letter-timer .controls #toggle{min-width:9rem}
 .timer-restore{display:block;margin:1rem auto 0;padding:.6rem 1rem;border:1px solid #ffffff40;border-radius:99rem;background:transparent;color:var(--color-inverse-text);font:inherit;font-weight:var(--fw-bold);cursor:pointer}
 .timer-hint{margin:1rem auto 0!important;max-width:22rem;color:var(--color-inverse-muted);font-size:var(--fs-meta);line-height:1.6}
 .timer-letter-link{margin-top:1.5rem;text-align:center}
+/* Class plan mode (?plan=): the coach runs a 수업안 block by block. */
+.plan-cue{max-width:24rem;margin:.75rem auto 0!important;color:var(--color-inverse-muted);font-size:var(--fs-small);line-height:1.6;white-space:pre-line}
+.plan-skip{display:flex;justify-content:center;gap:.5rem;margin-top:.9rem}
+.plan-skip button{min-height:2.75rem;padding:0 1rem;border:0;border-radius:99rem;background:transparent;color:var(--color-inverse-muted);font:inherit;font-size:var(--fs-small);cursor:pointer}
+.plan-skip button:hover:not(:disabled){color:var(--color-inverse-text);background:#ffffff14}
+.plan-skip button:disabled{opacity:.35;cursor:default}
 .timer-letter-link a{color:var(--color-accent);font-weight:var(--fw-bold)}
 .timer-letter-link span{color:var(--color-text-muted,#666)}
 @media(max-width:35rem){.timer-letter-link span{display:block}}
@@ -291,11 +297,16 @@ body.letter-page > main,body > main{padding-bottom:clamp(4rem,10vw,6rem)}
       <h2 id="timer-title">준비</h2>
       <div id="dial" class="dial"><div id="clock" class="clock" role="timer" aria-label="현재 구간 남은 시간">3:00</div></div>
       <p id="next-up" class="next-up" aria-live="polite">시작하면 10초 뒤 1라운드가 시작돼요</p>
+      <p id="plan-cue" class="plan-cue" hidden></p>
       <div class="controls">
         <button id="reset" class="button ui-button" type="button" disabled>처음으로</button>
         <button id="toggle" class="button ui-button ui-primary" type="button">시작</button>
       </div>
-      <div class="timer-options">
+      <div class="plan-skip" id="plan-skip" hidden>
+        <button id="plan-prev" type="button">이전 구간</button>
+        <button id="plan-next" type="button">다음 구간</button>
+      </div>
+      <div class="timer-options" id="timer-options">
         <label class="timer-select">라운드 길이
           <select id="length"><option value="1">1분</option><option value="2">2분</option><option value="3" selected>3분</option></select>
         </label>
@@ -956,6 +967,9 @@ if (page === 'timer') {
   const SETTINGS = 'ownpace-timer-settings-v1';
 
   let plan, total, rounds, work, rest;
+  // ?plan=<id>: a 수업안 from 운영 > 수업안 (coaches only), played block by block.
+  const planId = /^[a-z0-9-]{3,80}$/.test(query.get('plan') || '') ? query.get('plan') : null;
+  let planBlocks = null, planTransition = 30, planTitle = '';
   let elapsed = 0, running = false, epoch = 0, base = 0, previous = 0, interval = null, started = false;
   let audio = null, buffers = {}, preparing = null, wake = null, lastSaved = 0;
 
@@ -963,9 +977,10 @@ if (page === 'timer') {
   const fmt = s => { s = Math.max(0, Math.ceil(s - 1e-6)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const drillName = n => drills[n - 1] || '';
   const roundName = n => n + '라운드' + (drillName(n) ? ', ' + drillName(n) : '');
-  const config = () => (fromLetter ? letterId : '') + '|' + work + '|' + rounds;
+  const config = () => planId ? 'plan:' + planId + '|' + total : (fromLetter ? letterId : '') + '|' + work + '|' + rounds;
 
   function build() {
+    if (planBlocks) return buildPlan();
     rounds = Number(roundsSelect.value);
     work = Number(lengthSelect.value) * 60;
     rest = work >= 180 ? 60 : 30;
@@ -980,6 +995,24 @@ if (page === 'timer') {
     hint.textContent = span(work) + ' 라운드 사이에 ' + span(rest) + '씩 쉬어요. 아이폰은 무음 모드를 끄면 소리가 나요.' +
       ('wakeLock' in navigator ? '' : ' 연습하는 동안 화면이 꺼지지 않게 해주세요.');
   }
+  function buildPlan() {
+    plan = [{ kind: 'prep', start: 0, end: PREP }];
+    let at = PREP;
+    const push = phase => { plan.push({ ...phase, start: at, end: at + phase.length }); at += phase.length; };
+    planBlocks.forEach((block, b) => {
+      for (let n = 1; n <= block.rounds; n++) {
+        push({ kind: 'work', block: b, round: n, length: block.work });
+        if (n < block.rounds && block.rest > 0) push({ kind: 'rest', block: b, round: n, length: block.rest });
+      }
+      if (b < planBlocks.length - 1 && planTransition > 0) push({ kind: 'rest', block: b, transition: true, length: planTransition });
+    });
+    total = at;
+    rounds = planBlocks.length;
+    work = plan[1]?.length || 0;
+    hint.textContent = '모두 ' + span(total - PREP) + '. 아이폰은 무음 모드를 끄면 소리가 나요.' + ('wakeLock' in navigator ? '' : ' 화면이 꺼지지 않게 해주세요.');
+  }
+  const planBlockName = b => planBlocks[b]?.name || '구간 ' + (b + 1);
+  const planWorkName = p => planBlockName(p.block) + (planBlocks[p.block].rounds > 1 ? ' ' + p.round + '라운드' : '');
   const phaseAt = t => plan.find(p => t < p.end);
 
   // Sound
@@ -1050,14 +1083,44 @@ if (page === 'timer') {
   }
   const now = () => running ? Math.min(total, base + (Date.now() - epoch) / 1000) : elapsed;
 
+  function renderPlan(p, kind) {
+    const nextOf = phase => {
+      const upcoming = plan[plan.indexOf(phase) + 1];
+      if (!upcoming) return '마지막이에요';
+      if (upcoming.kind === 'work') return '다음은 ' + planWorkName(upcoming);
+      return upcoming.transition ? '다음은 전환 ' + span(upcoming.end - upcoming.start) + ', 이어서 ' + planBlockName(upcoming.block + 1) : '다음은 휴식 ' + span(upcoming.end - upcoming.start);
+    };
+    let eyebrow, heading, next, cue = '';
+    if (kind === 'done') {
+      eyebrow = '완료'; heading = '오늘 수업을 마쳤어요'; next = '수업 후 메모를 남겨두면 다음 수업안이 쉬워져요';
+    } else if (kind === 'ready') {
+      eyebrow = '구간 ' + planBlocks.length + '개'; heading = planTitle; next = '모두 ' + span(total - PREP) + ', 시작하면 10초 뒤 ' + planWorkName(plan[1]) + '부터 시작해요';
+    } else if (p.kind === 'prep') {
+      eyebrow = '준비'; heading = '준비'; next = '다음은 ' + planWorkName(plan[1]); cue = planBlocks[0].memo || '';
+    } else if (p.kind === 'work') {
+      const block = planBlocks[p.block];
+      eyebrow = block.rounds > 1 ? 'ROUND ' + p.round + ' / ' + block.rounds : '구간 ' + (p.block + 1) + ' / ' + planBlocks.length;
+      heading = block.name; next = nextOf(p); cue = block.memo || '';
+    } else if (p.transition) {
+      eyebrow = '전환'; heading = '다음 구간 준비'; next = '다음은 ' + planWorkName({ block: p.block + 1, round: 1 }); cue = planBlocks[p.block + 1].memo || '';
+    } else {
+      eyebrow = '휴식'; heading = '휴식'; next = nextOf(p); cue = planBlocks[p.block].memo || '';
+    }
+    label.textContent = eyebrow;
+    if (kind !== 'ready' && kind !== 'done') next += ', 남은 수업 ' + fmt(total - elapsed);
+    return [heading, next, cue];
+  }
   function render() {
+    if (!plan) return;
     const p = phaseAt(elapsed);
     const kind = p ? (running || elapsed > 0 ? p.kind : 'ready') : 'done';
     panel.dataset.phase = kind;
     const current = p?.kind === 'work' ? p.round : p?.kind === 'rest' ? p.round + 1 : 1;
-    label.textContent = kind === 'done' ? '완료' : p.kind === 'rest' ? '휴식' : 'ROUND ' + current + ' / ' + rounds;
-    let heading, next;
-    if (kind === 'done') {
+    if (!planBlocks) label.textContent = kind === 'done' ? '완료' : p.kind === 'rest' ? '휴식' : 'ROUND ' + current + ' / ' + rounds;
+    let heading, next, cue = '';
+    if (planBlocks) {
+      [heading, next, cue] = renderPlan(p, kind);
+    } else if (kind === 'done') {
       heading = rounds + '라운드를 마쳤어요';
       next = fromLetter ? '다음 수업에서 코치와 함께 확인해봐요' : '오늘도 내 페이스대로 한 걸음 쌓았어요';
     } else if (kind === 'ready') {
@@ -1076,6 +1139,13 @@ if (page === 'timer') {
     if (!running && elapsed > 0 && kind !== 'done') next = '일시정지했어요. ' + next;
     if (title.textContent !== heading) title.textContent = heading;
     if (nextUp.textContent !== next) nextUp.textContent = next;
+    if (planBlocks) {
+      const cueNode = $('plan-cue');
+      if (cueNode.textContent !== cue) cueNode.textContent = cue;
+      cueNode.hidden = !cue;
+      $('plan-prev').disabled = elapsed <= 0;
+      $('plan-next').disabled = kind === 'done';
+    }
     const left = kind === 'ready' ? work : p ? p.end - elapsed : 0;
     const whole = kind === 'ready' ? work : p ? p.end - p.start : 1;
     const text = fmt(left);
@@ -1095,8 +1165,8 @@ if (page === 'timer') {
       if (before !== after) {
         if (after?.kind === 'work' || before?.kind === 'work') play('bell');
       } else if (after) {
-        const half = after.start + work / 2;
-        if (after.kind === 'work' && previous < half && elapsed >= half) play('half');
+        const half = after.start + (after.end - after.start) / 2;
+        if (after.kind === 'work' && (!planBlocks || after.end - after.start >= 120) && previous < half && elapsed >= half) play('half');
         const was = Math.ceil(after.end - previous), is = Math.ceil(after.end - elapsed);
         if (is <= 3 && is !== was) play('warning');
       }
@@ -1108,9 +1178,9 @@ if (page === 'timer') {
   }
 
   async function start() {
-    if (running) return;
+    if (running || !plan) return;
     if (elapsed >= total) elapsed = 0;
-    if (!started) window.ownpaceTrack?.('timer_start', (fromLetter ? letterId : 'standalone') + ':' + work / 60 + 'm', 'timer');
+    if (!started) window.ownpaceTrack?.('timer_start', planBlocks ? 'class-plan' : (fromLetter ? letterId : 'standalone') + ':' + work / 60 + 'm', 'timer');
     started = running = true;
     base = previous = elapsed;
     epoch = Date.now();
@@ -1183,13 +1253,63 @@ if (page === 'timer') {
   } catch {}
   pick(roundsSelect, query.get('rounds'));
   pick(lengthSelect, query.get('length'));
-  build();
   // Pick up where the member left off if the page reloads mid-workout (kept for 2 hours, restored paused).
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE));
-    if (saved?.config === config() && Date.now() - saved.at < 7_200_000 && saved.elapsed > 0 && saved.elapsed < total) elapsed = saved.elapsed;
-  } catch {}
-  render();
+  const resume = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE));
+      if (saved?.config === config() && Date.now() - saved.at < 7_200_000 && saved.elapsed > 0 && saved.elapsed < total) elapsed = saved.elapsed;
+    } catch {}
+  };
+  if (planId) {
+    // Skip to the start of the previous or next phase (round, rest or transition).
+    const jump = to => {
+      elapsed = Math.max(0, Math.min(total, to));
+      base = previous = elapsed;
+      epoch = Date.now();
+      save();
+      render();
+    };
+    $('plan-prev').addEventListener('click', () => {
+      const t = now(), p = phaseAt(t) || plan[plan.length - 1], i = plan.indexOf(p);
+      jump(t - p.start > 3 || i === 0 ? p.start : plan[i - 1].start);
+    });
+    $('plan-next').addEventListener('click', () => { const p = phaseAt(now()); if (p) jump(p.end); });
+    $('timer-options').hidden = true;
+    back.href = './manage.html?' + new URLSearchParams({ tab: 'plans', plan: planId }) + '#after';
+    back.textContent = '수업안으로 돌아가기';
+    back.previousElementSibling?.remove();
+    toggle.disabled = true;
+    title.textContent = '수업안을 불러오는 중이에요';
+    nextUp.textContent = '';
+    label.textContent = '';
+    clock.textContent = '0:00';
+    const fail = message => { title.textContent = '수업안을 열 수 없어요'; nextUp.textContent = message; label.textContent = ''; };
+    const load = async db => {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) return fail('코치 계정으로 로그인한 뒤 다시 열어주세요.');
+      const { data, error } = await db.from('class_plans').select('title,blocks,transition_seconds').eq('id', planId).maybeSingle();
+      const blocks = Array.isArray(data?.blocks) ? data.blocks.filter(b => b && b.rounds >= 1 && b.work > 0) : [];
+      if (error || !data) return fail('코치 계정으로 로그인했는지 확인해주세요.');
+      if (!blocks.length) return fail('수업안에 구간을 먼저 넣어주세요.');
+      planBlocks = blocks.map(b => ({ name: String(b.name || ''), rounds: Math.min(30, Math.round(b.rounds)), work: Math.round(b.work), rest: Math.max(0, Math.round(b.rest || 0)), memo: String(b.memo || '') }));
+      planTransition = Math.max(0, Number(data.transition_seconds ?? 30));
+      planTitle = data.title;
+      document.title = data.title + ' | 수업 타이머';
+      $('plan-skip').hidden = false;
+      toggle.disabled = false;
+      build();
+      resume();
+      render();
+    };
+    const begin = db => load(db).catch(() => fail('잠시 후 다시 열어주세요.'));
+    setTimeout(() => { if (!planBlocks && toggle.disabled && !label.textContent) fail('잠시 후 다시 열어주세요.'); }, 10000);
+    if (window.ownpaceDb) begin(window.ownpaceDb);
+    else document.addEventListener('ownpace:db', event => begin(event.detail), { once: true });
+  } else {
+    build();
+    resume();
+    render();
+  }
 }
 </script>
 <script type="module">

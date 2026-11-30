@@ -73,14 +73,49 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:var(--fs-small)}
 .ops-class-timer {margin:.85rem 0 0;font-size:var(--fs-small)}
 .ops-class-timer a {color:#1B4332;font-weight:var(--fw-bold);text-underline-offset:.25em}
 .ops-class-timer {display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
-.ops-class-timer button {padding:0;border:0;background:none;font:inherit;color:#1B4332;font-weight:var(--fw-bold);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
-#plans-dialog {width:min(40rem,calc(100vw - 2rem))}
-#plan-back {margin-bottom:1rem}
-.plans-list {list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.plans-list li {border-bottom:1px solid var(--line)}
-.plans-list button {display:block;width:100%;padding:.9rem 0;border:0;background:none;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
-.plans-list strong {display:block}
-.plans-list span,.plan-meta {color:#666;font-size:var(--fs-meta)}
+/* 수업안 (운영 > 수업안): list, reading view, editor. */
+.plan-meta {color:#666;font-size:var(--fs-meta)}
+#manage-page .ops-table-plans [role=rowgroup] > p {margin:0;padding:1rem 1.15rem;color:#666;font-size:var(--fs-small)}
+#manage-page .ops-table-plans .ops-row {grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,.7fr) 6.5rem}
+.plan-detail {max-width:40rem}
+.plan-detail h2 {margin:.25rem 0 .35rem;font-size:var(--fs-section);letter-spacing:-.03em;line-height:1.35}
+.plan-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;margin:1.25rem 0 .5rem}
+@media(max-width:40rem){.plan-actions .ui-button {flex:1 1 100%;margin-bottom:.25rem}}
+.plan-section-title {margin:2.25rem 0 .6rem;font-size:var(--fs-body);font-weight:var(--fw-bold)}
+.plan-section-title span {margin-left:.4rem;color:#666;font-weight:var(--fw-regular,400);font-size:var(--fs-meta)}
+.plan-blocks {list-style:none;margin:0;padding:0;border-top:1px solid #E5E2DC;counter-reset:block}
+.plan-blocks li {display:grid;grid-template-columns:1.75rem minmax(0,1fr) auto;gap:.15rem .5rem;padding:.8rem 0;border-bottom:1px solid #E5E2DC;counter-increment:block}
+.plan-blocks li::before {content:counter(block);color:#999;font-size:var(--fs-meta);font-variant-numeric:tabular-nums;padding-top:.15rem}
+.plan-blocks strong {font-weight:var(--fw-bold)}
+.plan-blocks .plan-block-time {color:#666;font-size:var(--fs-meta);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:.15rem}
+.plan-blocks p {grid-column:2/-1;margin:0;color:#666;font-size:var(--fs-meta);line-height:1.6;white-space:pre-line}
+.plan-after-form textarea,.plan-form :is(input,select,textarea) {width:100%;min-width:0;padding:.55rem .7rem;border:1px solid #E5E2DC;border-radius:8px;background:#fff;color:#171717;font:inherit;line-height:1.6}
+.plan-form :is(input,select) {min-height:2.75rem}
+.plan-after-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;margin-top:.6rem}
+.plan-done-check {display:inline-flex;align-items:center;gap:.4rem;font-size:var(--fs-small)}
+.plan-done-check input {width:1.1rem;height:1.1rem;accent-color:#1B4332}
+.plan-form {display:grid;gap:1rem}
+.plan-form h2 {margin-bottom:0}
+.plan-form > label,.plan-form-row label,.plan-transition {display:grid;gap:.3rem;font-weight:var(--fw-bold);font-size:var(--fs-small)}
+.plan-form small {color:#666;font-weight:var(--fw-regular,400)}
+.plan-form-row {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.75rem}
+.plan-block-editor {margin:0;padding:0;border:0;min-width:0}
+.plan-block-editor legend {padding:0;font-weight:var(--fw-bold);font-size:var(--fs-small)}
+.plan-block-editor legend span {margin-left:.35rem;color:#666;font-weight:var(--fw-regular,400)}
+.plan-block-editor > .plan-meta {margin:.2rem 0 .6rem}
+.plan-block-fields {list-style:none;margin:0;padding:0;border-top:1px solid #E5E2DC}
+.plan-block-fields li {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:.5rem;padding:.85rem 0;border-bottom:1px solid #E5E2DC}
+.plan-block-fields label {display:grid;gap:.2rem;color:#666;font-size:var(--fs-caption);font-weight:var(--fw-bold)}
+.plan-block-fields .plan-block-name,.plan-block-fields .plan-block-memo,.plan-block-tools {grid-column:1/-1}
+.plan-block-fields textarea {min-height:2.75rem}
+.plan-block-tools {display:flex;justify-content:flex-end;gap:.25rem}
+.plan-block-tools button {min-width:2.75rem;min-height:2.25rem;padding:0 .6rem;border:0;border-radius:6px;background:none;color:#666;font:inherit;font-size:var(--fs-meta);cursor:pointer}
+.plan-block-tools button:hover {background:#F3F1EC;color:#171717}
+.plan-block-add {display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 1rem}
+.plan-transition {max-width:12rem}
+.plan-form-actions {display:flex;flex-wrap:wrap;gap:.5rem}
+.plan-form-actions .plan-delete {margin-left:auto;color:#8a2c2c}
+@media(min-width:40rem){.plan-block-fields li {grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr))}.plan-block-fields .plan-block-name {grid-column:auto}}
 .plan-body {margin-top:1rem;line-height:1.75;word-break:keep-all}
 .plan-body :is(h2,h3,h4) {margin:1.75rem 0 .5rem;font-size:var(--fs-body);line-height:1.5}
 .plan-body h2 {font-size:1.15rem}
@@ -609,6 +644,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a id="operations-waitlist-link" href="./manage.html?tab=recruitment">모집</a>
       <a id="operations-members-link" href="./manage.html?tab=members" hidden>회원</a>
       <a id="operations-letters-link" href="./manage.html?tab=letters" hidden>레터</a>
+      <a id="operations-plans-link" href="./manage.html?tab=plans" hidden>수업안</a>
     </nav>
     <div class="admin-page-header">
       <h1 id="manage-heading" hidden>운영</h1>
@@ -685,7 +721,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <h2 id="operations-queue-title">오늘 수업</h2>
           <p id="operations-queue-note" class="section-note" hidden></p>
           <ul id="operations-sessions" class="ops-sessions"></ul>
-          <p class="ops-class-timer"><a href="https://ownpacelab.github.io/ownpace-timer/" target="_blank" rel="noopener">수업 타이머 열기</a><button type="button" id="class-plans-open">지난 수업안</button></p>
+          <p class="ops-class-timer"><a href="https://ownpacelab.github.io/ownpace-timer/" target="_blank" rel="noopener">수업 타이머 열기</a><a id="class-plans-open" href="./manage.html?tab=plans">수업안</a></p>
           <p id="operations-share-status" class="section-note" role="status"></p>
           <textarea id="operations-share-fallback" class="ops-share-fallback" aria-label="수강생 초대 링크" rows="3" readonly hidden></textarea>
           <section id="operations-deadlines" hidden>
@@ -757,6 +793,75 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <p class="section-note">같은 레터가 있으면 사이트에서 고친 내용을 파일 내용으로 덮어써요.</p>
             <input id="letter-import-file" class="program-photo-input" type="file" accept="application/json,.json"><label class="program-photo-button" for="letter-import-file">JSON 파일 고르기</label>
           </details>
+        </section>
+        <section id="class-plans" class="class-plans" aria-label="수업안" hidden>
+          <div id="plan-list-view">
+            <div class="ops-toolbar">
+              <nav class="ops-segment" id="plan-filter" aria-label="상태">
+                <button type="button" data-status="all" aria-pressed="true">전체</button>
+                <button type="button" data-status="draft" aria-pressed="false">초안</button>
+                <button type="button" data-status="done" aria-pressed="false">진행 완료</button>
+              </nav>
+              <a class="ui-button ui-primary" id="plan-new" href="./manage.html?tab=plans&amp;plan=new">새 수업안</a>
+            </div>
+            <div class="ops-table ops-table-plans" role="table" aria-label="수업안 목록">
+              <div class="ops-row ops-row-head" role="row"><span role="columnheader">수업안</span><span role="columnheader">수업일</span><span role="columnheader">시간</span><span role="columnheader">상태</span></div>
+              <div id="plan-rows" role="rowgroup"></div>
+            </div>
+          </div>
+          <article id="plan-detail" class="plan-detail" hidden>
+            <a class="return-link" href="./manage.html?tab=plans"><span aria-hidden="true">‹</span> 수업안</a>
+            <div id="plan-read">
+              <h2 id="plan-detail-title"></h2>
+              <p class="plan-meta" id="plan-detail-meta"></p>
+              <div class="plan-actions">
+                <a class="ui-button ui-primary" id="plan-run" target="_blank" rel="noopener">이 수업안으로 타이머 시작</a>
+                <button type="button" class="secondary-action" id="plan-edit">수정</button>
+                <button type="button" class="secondary-action" id="plan-copy">복사해서 새로 쓰기</button>
+              </div>
+              <p class="plan-meta" id="plan-run-note" hidden>구간을 넣으면 타이머로 진행할 수 있어요.</p>
+              <h3 class="plan-section-title" id="plan-blocks-title">구간 <span id="plan-total"></span></h3>
+              <ol class="plan-blocks" id="plan-blocks"></ol>
+              <h3 class="plan-section-title" id="plan-body-title">수업 내용</h3>
+              <div class="plan-body" id="plan-detail-body"></div>
+              <h3 class="plan-section-title" id="after">수업 후 메모</h3>
+              <form id="plan-after-form" class="plan-after-form">
+                <textarea id="plan-after" rows="4" maxlength="8000" placeholder="잘 된 것, 바꿀 것, 다음 수업에 이어갈 것" aria-label="수업 후 메모"></textarea>
+                <div class="plan-after-actions">
+                  <button class="ui-button ui-primary" type="submit">메모 저장</button>
+                  <label class="plan-done-check"><input type="checkbox" id="plan-after-done"> 진행 완료로 표시</label>
+                </div>
+              </form>
+            </div>
+            <form id="plan-form" class="plan-form" hidden>
+              <h2 id="plan-form-title">새 수업안</h2>
+              <label>제목<input name="title" maxlength="120" required placeholder="예: 2주 원투와 백스텝"></label>
+              <div class="plan-form-row">
+                <label>과정<input name="course" maxlength="60" required list="plan-courses" placeholder="예: 기본기 12주"></label>
+                <label>수업일<input name="run_on" type="date"></label>
+              </div>
+              <label>한 줄 메모 <small>(선택)</small><input name="run_note" maxlength="120" placeholder="예: 양재 월 18시"></label>
+              <datalist id="plan-courses"></datalist>
+              <fieldset class="plan-block-editor">
+                <legend>구간 <span id="plan-form-total"></span></legend>
+                <p class="plan-meta">라운드 시간과 휴식은 3:00, 0:40처럼 적어요. 타이머가 이 순서대로 진행해요.</p>
+                <ol id="plan-block-fields" class="plan-block-fields"></ol>
+                <div class="plan-block-add">
+                  <button type="button" class="secondary-action" id="plan-block-add">구간 추가</button>
+                  <button type="button" class="secondary-action" id="plan-block-template" hidden>기본 50분 구성 넣기</button>
+                </div>
+                <label class="plan-transition">구간 사이 전환<input name="transition" inputmode="numeric" value="0:30" placeholder="0:30"></label>
+              </fieldset>
+              <label>수업 내용 <small>(코칭 큐, 설명할 말, 준비물)</small><textarea name="body_md" rows="10" maxlength="40000" placeholder="# 제목, - 목록, | 표 |, **굵게** 를 쓸 수 있어요."></textarea></label>
+              <label>상태<select name="status"><option value="draft">초안</option><option value="done">진행 완료</option></select></label>
+              <div class="plan-form-actions">
+                <button class="ui-button ui-primary" type="submit">저장</button>
+                <button type="button" class="secondary-action" id="plan-cancel">취소</button>
+                <button type="button" class="secondary-action plan-delete" id="plan-delete" hidden>삭제</button>
+              </div>
+            </form>
+            <p class="section-note" id="plan-status" role="status"></p>
+          </article>
         </section>
         <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
           <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문자 흐름</h2><p class="section-note">방문한 사람 수 기준이에요. 개인정보 없이 기록해요.</p></div>
@@ -991,20 +1096,6 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <p id="profile-status" class="profile-note" role="status"></p>
   </form>
 </dialog>
-<dialog id="plans-dialog" class="sheet-dialog" aria-labelledby="plans-dialog-title">
-  <div class="login-dialog-heading">
-    <h2 id="plans-dialog-title">지난 수업안</h2>
-    <form method="dialog"><button type="submit" class="secondary-action">닫기</button></form>
-  </div>
-  <p class="plan-meta" id="plans-status" role="status"></p>
-  <ul class="plans-list" id="plans-list"></ul>
-  <article id="plan-view" hidden>
-    <button type="button" class="secondary-action" id="plan-back">목록</button>
-    <h3 id="plan-title"></h3>
-    <p class="plan-meta" id="plan-meta"></p>
-    <div class="plan-body" id="plan-body"></div>
-  </article>
-</dialog>
 <dialog id="details-dialog" class="sheet-dialog" aria-labelledby="details-dialog-title">
   <div class="login-dialog-heading">
     <h2 id="details-dialog-title">신청 전에 알려주세요</h2>
@@ -1115,6 +1206,7 @@ const viewingRecruitment = managingClasses && ['recruitment','waitlist'].include
 const viewingMembers = managingClasses && params.get('tab') === 'members';
 const viewingLetters = managingClasses && params.get('tab') === 'letters';
 const viewingPayments = managingClasses && params.get('tab') === 'payments';
+const viewingPlans = managingClasses && params.get('tab') === 'plans';
 const scheduleWorkspace = classWorkspace && params.get('panel') === 'schedule';
 const viewingSeason = Boolean(selectedSeasonId && params.get('view') === 'season');
 const publicListing = route === 'classes' ? params.get('listing') : null;
@@ -1202,7 +1294,7 @@ function showOperationsQueue(classes, seasons, sessions, listings) {
   get('operations-queue').hidden = false;
 }
 
-// 지난 수업안: plans coaches actually ran (public.class_plans, readable by coaches and operators only).
+// 수업안 (public.class_plans): coaches and operators only. Managed on 운영 > 수업안.
 // The body is a small Markdown subset and is rendered as text nodes, never HTML.
 function renderPlanBody(markdown) {
   const parts = [];
@@ -1255,47 +1347,242 @@ function renderPlanBody(markdown) {
   }
   return parts;
 }
-async function openClassPlans() {
-  const dialog = get('plans-dialog');
-  const list = get('plans-list');
-  const status = get('plans-status');
-  get('plan-view').hidden = true;
-  list.hidden = false;
-  if (!dialog.open) dialog.showModal();
-  if (list.childElementCount) return;
-  status.textContent = '불러오는 중이에요.';
-  const {data,error} = db ? await db.from('class_plans').select('id,title,course,week_label,run_on,run_note').order('run_on',{ascending:false}) : {error:true};
-  if (error) { status.textContent = '수업안을 불러오지 못했어요.'; return; }
-  status.textContent = data.length ? '실제로 진행한 수업의 최종 수업안이에요.' : '아직 올린 수업안이 없어요.';
-  list.replaceChildren(...data.map(plan => {
-    const item = document.createElement('li');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.append(textNode('strong',plan.title),textNode('span',[plan.course,plan.run_on,plan.run_note].filter(Boolean).join(', ')));
-    button.addEventListener('click',() => showClassPlan(plan));
-    item.append(button);
-    return item;
-  }));
+// 수업안 관리: list, reading view, editor and the link that runs a plan on the timer.
+// Blocks are [{name, rounds, work, rest, memo}] in seconds; the timer plays them in order.
+const PLAN_TEMPLATE = [
+  {name:'워밍업',rounds:6,work:15,rest:15,memo:''},
+  {name:'스탠스와 풋워크',rounds:2,work:180,rest:60,memo:''},
+  {name:'쉐도우',rounds:6,work:180,rest:40,memo:''},
+  {name:'파트너',rounds:3,work:180,rest:40,memo:''},
+  {name:'파트너 피니셔',rounds:1,work:40,rest:0,memo:''},
+  {name:'컨디셔닝',rounds:6,work:30,rest:15,memo:''},
+  {name:'마무리',rounds:1,work:60,rest:0,memo:''}
+];
+const planClock = seconds => Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0');
+// "3:00", "0:40", "40" (seconds) or "3분" all work.
+function planSeconds(text) {
+  const value = String(text ?? '').trim().replace(/\s/g,'');
+  let match = value.match(/^(\d{1,3}):(\d{1,2})$/);
+  if (match) return Number(match[1]) * 60 + Number(match[2]);
+  match = value.match(/^(?:(\d{1,3})분)?(?:(\d{1,3})초)?$/);
+  if (match && (match[1] || match[2])) return Number(match[1] || 0) * 60 + Number(match[2] || 0);
+  return /^\d{1,4}$/.test(value) ? Number(value) : NaN;
 }
-async function showClassPlan(plan) {
-  const status = get('plans-status');
+const planBlockSeconds = block => block.rounds * block.work + Math.max(0,block.rounds - 1) * block.rest;
+const planTotalSeconds = (blocks, transition) => blocks.length ? blocks.reduce((sum, block) => sum + planBlockSeconds(block),0) + transition * (blocks.length - 1) : 0;
+const planMinutes = seconds => {
+  const minutes = Math.floor(seconds / 60), rest = seconds % 60;
+  return (minutes ? minutes + '분' : '') + (rest ? (minutes ? ' ' : '') + rest + '초' : '') || '0분';
+};
+const planBlockLine = block => block.rounds > 1
+  ? block.rounds + '라운드, ' + planClock(block.work) + (block.rest ? ' 휴식 ' + planClock(block.rest) : '')
+  : planClock(block.work);
+const planTimerLink = id => './?' + new URLSearchParams({page:'timer',plan:id});
+const planDate = new Intl.DateTimeFormat('ko-KR',{timeZone:'UTC',year:'2-digit',month:'numeric',day:'numeric',weekday:'short'});
+const planDay = value => value ? planDate.format(new Date(value + 'T00:00:00Z')) : '';
+
+async function setupClassPlans() {
+  get('class-plans').hidden = false;
+  const status = get('plan-status');
+  const planId = params.get('plan');
+  if (!planId) return showPlanList();
+  get('plan-list-view').hidden = true;
+  get('plan-detail').hidden = false;
+  get('manage-heading').hidden = true;
+  if (planId === 'new') return openPlanForm(null);
   status.textContent = '불러오는 중이에요.';
-  const {data,error} = await db.from('class_plans').select('body_md').eq('id',plan.id).maybeSingle();
+  const {data,error} = await db.from('class_plans').select('*').eq('id',planId).maybeSingle();
   if (error || !data) { status.textContent = '수업안을 불러오지 못했어요.'; return; }
   status.textContent = '';
-  get('plans-list').hidden = true;
-  get('plan-title').textContent = plan.title;
-  get('plan-meta').textContent = [plan.course,plan.week_label,plan.run_on,plan.run_note].filter(Boolean).join(', ');
-  get('plan-body').replaceChildren(...renderPlanBody(data.body_md));
-  get('plan-view').hidden = false;
-  get('plans-dialog').scrollTop = 0;
+  showPlan(data);
+  if (location.hash === '#after') setTimeout(() => get('after').scrollIntoView({block:'start'}),50);
 }
-get('class-plans-open').addEventListener('click',() => openClassPlans());
-get('plan-back').addEventListener('click',() => {
-  get('plan-view').hidden = true;
-  get('plans-list').hidden = false;
-  get('plans-status').textContent = '실제로 진행한 수업의 최종 수업안이에요.';
-});
+
+async function showPlanList() {
+  const rows = get('plan-rows');
+  const {data,error} = await db.from('class_plans').select('id,title,course,week_label,run_on,run_note,status,blocks,transition_seconds,updated_at').order('run_on',{ascending:false,nullsFirst:true}).order('updated_at',{ascending:false});
+  if (error) { rows.replaceChildren(textNode('p','수업안을 불러오지 못했어요. 운영 화면 SQL이 적용됐는지 확인해주세요.')); return; }
+  const courses = [...new Set(data.map(row => row.course))];
+  sessionStorage.setItem('ownpace-plan-courses',JSON.stringify(courses));
+  let filter = 'all';
+  const render = () => {
+    const shown = data.filter(row => filter === 'all' || (row.status || 'done') === filter);
+    rows.replaceChildren(...shown.map(row => {
+      const blocks = Array.isArray(row.blocks) ? row.blocks : [];
+      const state = row.status === 'draft' ? '초안' : '진행 완료';
+      const item = opsRow('./manage.html?' + new URLSearchParams({tab:'plans',plan:row.id}),[
+        [row.title,[row.course,row.week_label !== row.title ? row.week_label : '',row.run_note].filter(Boolean).join(', ')],
+        planDay(row.run_on) || '날짜 미정',
+        blocks.length ? planMinutes(planTotalSeconds(blocks,row.transition_seconds ?? 30)) : '-'
+      ],state);
+      item.querySelector('.ops-state')?.classList.toggle('is-soon',state === '초안');
+      return item;
+    }));
+    if (!shown.length) rows.replaceChildren(textNode('p',filter === 'draft' ? '초안이 없어요.' : '아직 수업안이 없어요. 새 수업안으로 시작해보세요.'));
+  };
+  for (const button of document.querySelectorAll('#plan-filter button')) {
+    button.addEventListener('click',() => {
+      filter = button.dataset.status;
+      for (const other of document.querySelectorAll('#plan-filter button')) other.setAttribute('aria-pressed',String(other === button));
+      render();
+    });
+  }
+  render();
+}
+
+function showPlan(plan) {
+  const blocks = Array.isArray(plan.blocks) ? plan.blocks : [];
+  const transition = plan.transition_seconds ?? 30;
+  document.title = plan.title + ' | 수업안';
+  get('plan-form').hidden = true;
+  get('plan-read').hidden = false;
+  get('plan-detail-title').textContent = plan.title;
+  get('plan-detail-meta').textContent = [plan.status === 'draft' ? '초안' : '진행 완료',plan.course,plan.week_label !== plan.title ? plan.week_label : '',planDay(plan.run_on),plan.run_note].filter(Boolean).join(', ');
+  const run = get('plan-run');
+  run.hidden = !blocks.length;
+  run.href = planTimerLink(plan.id);
+  get('plan-run-note').hidden = Boolean(blocks.length);
+  get('plan-total').textContent = blocks.length ? '모두 ' + planMinutes(planTotalSeconds(blocks,transition)) + (transition && blocks.length > 1 ? ', 구간 사이 ' + planClock(transition) : '') : '';
+  get('plan-blocks-title').hidden = get('plan-blocks').hidden = !blocks.length;
+  get('plan-blocks').replaceChildren(...blocks.map(block => {
+    const item = document.createElement('li');
+    item.append(textNode('strong',block.name),textNode('span',planBlockLine(block)));
+    item.lastChild.className = 'plan-block-time';
+    if (block.memo) item.append(textNode('p',block.memo));
+    return item;
+  }));
+  const body = (plan.body_md || '').trim();
+  get('plan-body-title').hidden = get('plan-detail-body').hidden = !body;
+  get('plan-detail-body').replaceChildren(...(body ? renderPlanBody(body) : []));
+  get('plan-after').value = plan.after_note || '';
+  get('plan-after-done').checked = plan.status === 'done';
+  get('plan-edit').onclick = () => openPlanForm(plan);
+  get('plan-copy').onclick = () => openPlanForm({...plan,id:null,title:plan.title + ' (복사)',status:'draft',run_on:null,after_note:null});
+  get('plan-after-form').onsubmit = async event => {
+    event.preventDefault();
+    const button = event.submitter || get('plan-after-form').querySelector('button');
+    const changes = {after_note:get('plan-after').value.trim() || null,status:get('plan-after-done').checked ? 'done' : 'draft'};
+    button.disabled = true;
+    const {error} = await db.from('class_plans').update(changes).eq('id',plan.id);
+    button.disabled = false;
+    get('plan-status').textContent = error ? '저장하지 못했어요. 다시 눌러주세요.' : '수업 후 메모를 저장했어요.';
+    if (!error) { Object.assign(plan,changes); showPlan(plan); }
+  };
+}
+
+function openPlanForm(plan) {
+  const form = get('plan-form');
+  const fields = get('plan-block-fields');
+  const status = get('plan-status');
+  const editing = Boolean(plan?.id);
+  status.textContent = '';
+  get('plan-read').hidden = true;
+  form.hidden = false;
+  get('plan-form-title').textContent = editing ? '수업안 수정' : '새 수업안';
+  document.title = (editing ? '수업안 수정' : '새 수업안') + ' | 오운랩';
+  try { get('plan-courses').replaceChildren(...[...new Set(['기본기 12주','준코너',...JSON.parse(sessionStorage.getItem('ownpace-plan-courses') || '[]')])].map(value => new Option(value))); } catch {}
+  form.elements.title.value = plan?.title || '';
+  form.elements.course.value = plan?.course || '';
+  form.elements.run_on.value = plan?.run_on || '';
+  form.elements.run_note.value = plan?.run_note || '';
+  form.elements.body_md.value = plan?.body_md || '';
+  form.elements.status.value = plan?.status || 'draft';
+  form.elements.transition.value = planClock(plan?.transition_seconds ?? 30);
+  const total = () => {
+    const blocks = readBlocks(false);
+    get('plan-form-total').textContent = blocks.length ? '모두 ' + planMinutes(planTotalSeconds(blocks,planSeconds(form.elements.transition.value) || 0)) : '';
+    get('plan-block-template').hidden = fields.childElementCount > 0;
+  };
+  const field = (label, className, input) => {
+    const wrap = textNode('label',label);
+    wrap.className = className;
+    wrap.append(input);
+    return wrap;
+  };
+  const blockRow = (block = {name:'',rounds:1,work:180,rest:60,memo:''}) => {
+    const item = document.createElement('li');
+    const name = Object.assign(document.createElement('input'),{value:block.name,maxLength:40,placeholder:'예: 쉐도우',required:true});
+    const rounds = Object.assign(document.createElement('input'),{type:'number',min:1,max:30,value:block.rounds,required:true});
+    const work = Object.assign(document.createElement('input'),{value:planClock(block.work),inputMode:'numeric',placeholder:'3:00',required:true});
+    const rest = Object.assign(document.createElement('input'),{value:planClock(block.rest),inputMode:'numeric',placeholder:'0:40'});
+    const memo = Object.assign(document.createElement('textarea'),{value:block.memo || '',rows:2,maxLength:600,placeholder:'코칭 큐, 전반과 후반 과제'});
+    name.dataset.key = 'name'; rounds.dataset.key = 'rounds'; work.dataset.key = 'work'; rest.dataset.key = 'rest'; memo.dataset.key = 'memo';
+    for (const input of [work,rest]) input.addEventListener('blur',() => { const seconds = planSeconds(input.value); if (Number.isFinite(seconds)) input.value = planClock(seconds); });
+    const tools = document.createElement('div');
+    tools.className = 'plan-block-tools';
+    const tool = (text, label, run) => {
+      const button = textNode('button',text);
+      button.type = 'button';
+      button.setAttribute('aria-label',label);
+      button.addEventListener('click',() => { run(); total(); });
+      return button;
+    };
+    tools.append(
+      tool('위로','구간을 위로',() => item.previousElementSibling?.before(item)),
+      tool('아래로','구간을 아래로',() => item.nextElementSibling?.after(item)),
+      tool('삭제','구간 삭제',() => item.remove())
+    );
+    item.append(field('구간','plan-block-name',name),field('라운드','',rounds),field('라운드 시간','',work),field('휴식','',rest),field('메모','plan-block-memo',memo),tools);
+    return item;
+  };
+  fields.replaceChildren(...(Array.isArray(plan?.blocks) ? plan.blocks : []).map(blockRow));
+  fields.oninput = total;
+  form.elements.transition.oninput = total;
+  get('plan-block-add').onclick = () => { fields.append(blockRow()); fields.lastChild.querySelector('input').focus(); total(); };
+  get('plan-block-template').onclick = () => { fields.replaceChildren(...PLAN_TEMPLATE.map(blockRow)); total(); };
+  total();
+  const remove = get('plan-delete');
+  remove.hidden = !editing || plan.status !== 'draft';
+  remove.textContent = '삭제';
+  remove.dataset.armed = '';
+  remove.onclick = async () => {
+    if (remove.dataset.armed !== '1') { remove.dataset.armed = '1'; remove.textContent = '한 번 더 누르면 삭제돼요'; return; }
+    remove.disabled = true;
+    const {error} = await db.from('class_plans').delete().eq('id',plan.id);
+    remove.disabled = false;
+    if (error) { status.textContent = '삭제하지 못했어요.'; return; }
+    location.assign('./manage.html?tab=plans');
+  };
+  get('plan-cancel').onclick = () => {
+    if (editing) { status.textContent = ''; showPlan(plan); }
+    else location.assign('./manage.html?tab=plans');
+  };
+  function readBlocks(strict) {
+    return [...fields.children].map(item => {
+      const value = key => item.querySelector('[data-key="' + key + '"]').value;
+      const block = {name:value('name').trim(),rounds:Math.round(Number(value('rounds'))),work:planSeconds(value('work')),rest:value('rest').trim() ? planSeconds(value('rest')) : 0,memo:value('memo').trim()};
+      if (!strict) return {...block,rounds:block.rounds > 0 ? block.rounds : 0,work:block.work || 0,rest:block.rest || 0};
+      return block;
+    });
+  }
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const blocks = readBlocks(true);
+    const bad = blocks.findIndex(block => !block.name || !(block.rounds >= 1 && block.rounds <= 30) || !(block.work >= 5 && block.work <= 3600) || !(block.rest >= 0 && block.rest <= 600));
+    if (bad >= 0) { status.textContent = (bad + 1) + '번째 구간을 확인해주세요. 라운드 시간은 3:00처럼 적어요.'; return; }
+    const transition = planSeconds(form.elements.transition.value || '0');
+    if (!(transition >= 0 && transition <= 600)) { status.textContent = '구간 사이 전환 시간을 0:30처럼 적어주세요.'; return; }
+    const row = {
+      title:form.elements.title.value.trim(),course:form.elements.course.value.trim(),run_on:form.elements.run_on.value || null,
+      run_note:form.elements.run_note.value.trim() || null,body_md:form.elements.body_md.value.replace(/\r/g,'').trim(),
+      status:form.elements.status.value,blocks,transition_seconds:transition
+    };
+    const button = event.submitter || form.querySelector('[type=submit]');
+    button.disabled = true;
+    status.textContent = '저장하는 중이에요.';
+    const id = editing ? plan.id : 'plan-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.random().toString(36).slice(2,7);
+    const {data,error} = editing
+      ? await db.from('class_plans').update(row).eq('id',id).select('*').maybeSingle()
+      : await db.from('class_plans').insert({...row,id}).select('*').maybeSingle();
+    button.disabled = false;
+    if (error || !data) { status.textContent = '저장하지 못했어요. 운영 화면 SQL(class_plans_editor.sql)이 적용됐는지 확인해주세요.'; return; }
+    status.textContent = '저장했어요.';
+    history.replaceState(null,'','./manage.html?' + new URLSearchParams({tab:'plans',plan:data.id}));
+    showPlan(data);
+    window.scrollTo({top:0});
+  };
+  window.scrollTo({top:0});
+}
 
 function attendanceLink(session) {
   return './attendance.html?' + new URLSearchParams({session_id:session.id});
@@ -4481,13 +4768,14 @@ async function setupRecruitmentEditor(classes) {
   }
   if (!classWorkspace && !selectedSeasonId) {
     get('operations-navigation').hidden = false;
-    get('admin-create-class').hidden = viewingRecruitment || viewingLetters || viewingPayments || params.get('tab') === 'tests';
-    get(viewingPayments ? 'operations-payments-link' : viewingLetters ? 'operations-letters-link' : viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
+    get('admin-create-class').hidden = viewingRecruitment || viewingLetters || viewingPayments || viewingPlans || params.get('tab') === 'tests';
+    get(viewingPlans ? 'operations-plans-link' : viewingPayments ? 'operations-payments-link' : viewingLetters ? 'operations-letters-link' : viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
     get('operations-members-link').hidden = !isOperator;
-    get('manage-heading').textContent = viewingPayments ? '결제' : viewingLetters ? '레터' : viewingRecruitment ? '모집' : '수업';
+    get('manage-heading').textContent = viewingPlans ? '수업안' : viewingPayments ? '결제' : viewingLetters ? '레터' : viewingRecruitment ? '모집' : '수업';
     if (viewingRecruitment) document.title = '모집 현황 | 오운랩';
     if (viewingLetters) document.title = '레터 관리 | 오운랩';
     if (viewingPayments) document.title = '결제 | 오운랩';
+    if (viewingPlans) document.title = '수업안 | 오운랩';
   }
   const editor = get('recruitment-editor');
   const form = get('recruitment-form');
@@ -4548,7 +4836,7 @@ async function setupRecruitmentEditor(classes) {
   }
   if (!selectedSeasonId) {
     editor.hidden = true;
-    if (viewingLetters || viewingPayments) return;
+    if (viewingLetters || viewingPayments || viewingPlans) return;
     if (viewingRecruitment) {
       // Less frequent: how recruitment is going. Kept off the daily screen.
       showOperationsSummary(classes,seasons.data,saved,koreaDate.format(new Date()),sessions.data).catch(() => {});
@@ -4952,7 +5240,7 @@ try {
       if (route === 'account') setupAccountHome(user,{classes:classes.data,seasons:seasons.data,sessions:sessions.data,enrolledSeasons}).catch(() => {});
       get('manage-heading').hidden = get('create-heading').hidden = get('create-back').hidden = !staff;
       get('profile-manage').hidden = get('staff-link').hidden = !(staff || isOperator);
-      get('operations-letters-link').hidden = get('operations-payments-link').hidden = !staff;
+      get('operations-letters-link').hidden = get('operations-payments-link').hidden = get('operations-plans-link').hidden = !staff;
       get('manage').hidden = viewingMembers ? !isOperator : !staff;
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
       get('manage-status').hidden = viewingMembers ? isOperator : staff;
@@ -4964,6 +5252,7 @@ try {
         // Money lives on its own tab. The daily screen only gets a one-line nudge while deposits wait.
         const listView = !selectedSeasonId && !classWorkspace && !editingClass;
         if (listView && viewingLetters) setupLetterImport();
+        else if (listView && viewingPlans) setupClassPlans();
         else if (listView && viewingPayments) { showDepositOrders().catch(() => {}); showPaidOrders().catch(() => {}); }
         else if (listView && !viewingRecruitment) showDepositAlert().catch(() => {});
       }
