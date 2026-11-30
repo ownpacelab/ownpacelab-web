@@ -1775,6 +1775,7 @@ main #public-class-list #class-catalog.cls-catalog{display:grid;grid-template-co
 #classes-page .cls-faq[open] summary::after{content:"−"}
 #classes-page .cls-faq p{margin:0 0 1rem;color:var(--color-text-muted)}
 #classes-page .cls-waitlist-form{margin-top:1rem}
+#classes-page .cls-waitlist-more{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:1.25rem 0 0;font-size:var(--fs-small)}
 #classes-page #waitlist-login{margin-top:.25rem}
 
 /* Apply card: sits under the title on phones, sticks to the right on wide screens */
