@@ -71,7 +71,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-18">
+<link rel="stylesheet" href="./shell.css?v=ds-19">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -266,8 +266,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <section id="account-record" class="account-section" aria-labelledby="account-record-title" hidden>
       <h2 id="account-record-title">내 기록</h2>
       <p id="account-record-summary" class="account-record-summary"></p>
-      <ol id="account-weeks" class="account-weeks" aria-label="최근 12주 출석"></ol>
-      <p class="account-weeks-legend"><span>12주 전</span><span>이번 주</span></p>
+      <progress id="account-progress" class="account-progress" max="10" value="0"></progress>
+      <p class="account-progress-legend"><span id="account-progress-start">시작</span><span id="account-progress-end">10번</span></p>
     </section>
     <section id="account-people" class="account-section" aria-labelledby="account-people-title" hidden>
       <h2 id="account-people-title">함께하는 사람</h2>
@@ -3244,37 +3244,29 @@ async function setupAccountHome(user, {classes, seasons, sessions, enrolledSeaso
   const sessionById = new Map(mySessions.map(row => [row.id,row]));
   const {data:attended,error} = await db.from('pilot_attendance').select('session_id').eq('student_id',user.id).eq('status','present');
   const dates = error ? [] : attended.map(row => sessionById.get(row.session_id)).filter(Boolean).map(row => new Date(row.starts_at));
-  const firstSession = mySessions.find(row => Date.parse(row.starts_at) <= now);
+  // First class the member attended (or, before any attendance, the first class of their group that has passed).
+  const firstDate = dates.length ? new Date(Math.min(...dates)) : mySessions.map(row => new Date(row.starts_at)).find(date => date <= now);
+  const dayFormat = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:firstDate && firstDate.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,month:'long',day:'numeric'});
   const meta = [];
-  if (firstSession) {
-    const weeks = Math.max(1,Math.ceil((now - Date.parse(firstSession.starts_at)) / (7 * 864e5)));
-    meta.push('함께한 지 ' + weeks + '주');
-  }
+  if (firstDate) meta.push('첫 수업 ' + dayFormat.format(firstDate));
   if (dates.length) meta.push('출석 ' + dates.length + '회');
   get('account-meta').textContent = meta.join(', ');
   get('account-meta').hidden = !meta.length;
   if (classRows.length) {
-    // Twelve weeks, oldest first; a filled square is a week with at least one class attended.
-    const weekStart = date => {
-      const day = new Date(koreaDate.format(date) + 'T00:00:00+09:00');
-      day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() + 6) % 7));
-      return day.getTime();
-    };
-    const thisWeek = weekStart(new Date());
-    const counts = new Map();
-    for (const date of dates) counts.set(weekStart(date),(counts.get(weekStart(date)) || 0) + 1);
-    get('account-weeks').replaceChildren(...Array.from({length:12},(_,index) => {
-      const start = thisWeek - (11 - index) * 7 * 864e5;
-      const count = counts.get(start) || 0;
-      const cell = document.createElement('li');
-      cell.className = count ? 'is-on' : '';
-      cell.title = (11 - index ? (11 - index) + '주 전' : '이번 주') + (count ? ', ' + count + '회 출석' : '');
-      return cell;
-    }));
-    const recent = Array.from(counts.keys()).filter(start => start > thisWeek - 4 * 7 * 864e5).length;
-    get('account-record-summary').textContent = dates.length
-      ? '지금까지 ' + dates.length + '번 출석했어요. 최근 4주 중 ' + recent + '주 나왔어요.'
-      : '첫 출석이 이곳에 쌓여요.';
+    // Records, not rewards: the count so far and the distance to the next milestone (10, 30, 50, 100).
+    const count = dates.length;
+    const milestones = [10,30,50,100];
+    const next = milestones.find(step => step > count) || Math.ceil((count + 1) / 50) * 50;
+    const previous = [0,...milestones].filter(step => step <= count).at(-1) ?? 0;
+    get('account-record-summary').textContent = count
+      ? '지금까지 ' + count + '번 출석했어요. ' + next + '번째까지 ' + (next - count) + '번 남았어요.'
+      : '첫 출석부터 이곳에 쌓여요.';
+    const bar = get('account-progress');
+    bar.max = next - previous;
+    bar.value = count - previous;
+    bar.setAttribute('aria-label',next + '번째 출석까지 진행');
+    get('account-progress-start').textContent = previous ? previous + '번' : '시작';
+    get('account-progress-end').textContent = next + '번';
     get('account-record').hidden = false;
   }
 

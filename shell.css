@@ -2150,10 +2150,6 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 #account-page .account-empty{padding:.5rem 0}
 #account-page .account-empty p{margin:0 0 .35rem;color:var(--muted)}
 #account-page .account-record-summary{margin:0 0 .9rem;color:var(--muted)}
-#account-page .account-weeks{display:grid;grid-template-columns:repeat(12,1fr);gap:.35rem;list-style:none;margin:0;padding:0;max-width:24rem}
-#account-page .account-weeks li{aspect-ratio:1;border-radius:4px;background:var(--surface-warm);border:1px solid var(--line)}
-#account-page .account-weeks li.is-on{background:var(--color-accent);border-color:var(--color-accent)}
-#account-page .account-weeks-legend{display:flex;justify-content:space-between;max-width:24rem;margin:.35rem 0 0;color:var(--muted);font-size:var(--fs-caption)}
 #account-page .account-people-list{display:grid;gap:.25rem 1.5rem}
 @media(min-width:40rem){#account-page .account-people-list{grid-template-columns:1fr 1fr}}
 #account-page .account-people-list li{display:flex;align-items:center;gap:.75rem;padding:.55rem 0;min-width:0}
@@ -2177,3 +2173,8 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 @media(max-width:30rem){#account-page .account-hero{display:grid;grid-template-columns:auto 1fr}#account-page .account-edit{grid-column:1 / -1;justify-self:start}}
 #account-page .account-settings > .account-open-class{display:none}
 #account-page .account-class-list li:last-child a{border-bottom:0}
+#account-page .account-progress{display:block;width:100%;max-width:24rem;height:4px;border:0;border-radius:2px;background:var(--line);appearance:none;-webkit-appearance:none;overflow:hidden}
+#account-page .account-progress::-webkit-progress-bar{background:var(--line)}
+#account-page .account-progress::-webkit-progress-value{background:var(--color-accent)}
+#account-page .account-progress::-moz-progress-bar{background:var(--color-accent)}
+#account-page .account-progress-legend{display:flex;justify-content:space-between;max-width:24rem;margin:.4rem 0 0;color:var(--muted);font-size:var(--fs-caption)}
