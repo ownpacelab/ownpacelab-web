@@ -2402,3 +2402,150 @@ main #class-form > .form-group{display:grid;gap:1rem}
 }
 #manage-page #letter-import{margin-top:1.5rem}
 main #create-page #creation{max-width:40rem}
+
+/* ============================================================
+   운영 콘솔 (B2B admin layout, 2026-11-30)
+   PC: left menu + content. Lists are tables in white panels.
+   Mobile: menu scrolls across the top, tables fold into two-line rows.
+   ============================================================ */
+:is(#manage-page,#create-page){--ops-line:#E5E2DC;--ops-panel:#FFFFFF;--ops-soft:#F3F1EC;--ops-radius:12px}
+body:has(:is(#manage-page,#create-page):not([hidden])) .site-footer .mobile-nav{display:none!important}
+body:has(:is(#manage-page,#create-page):not([hidden])) main{padding-bottom:3rem}
+
+/* Menu */
+#manage-page .ops-nav{display:flex;gap:.25rem;margin:0 0 1rem;padding:0;border-bottom:1px solid var(--ops-line);overflow-x:auto;scrollbar-width:none}
+#manage-page .ops-nav::-webkit-scrollbar{display:none}
+#manage-page .ops-nav-brand{display:none}
+#manage-page .ops-nav a{position:relative;display:inline-flex;align-items:center;gap:.4rem;flex:none;min-height:2.75rem;padding:0 .75rem;color:#666;font-weight:var(--fw-medium);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+#manage-page .ops-nav a:hover{color:#171717}
+#manage-page .ops-nav a[aria-current=page]{color:#171717;font-weight:var(--fw-bold);border-bottom-color:#1B4332}
+#manage-page .ops-badge{display:inline-flex;align-items:center;justify-content:center;min-width:1.25rem;height:1.25rem;padding:0 .35rem;border-radius:99rem;background:#1B4332;color:#fff;font-size:.72rem;font-weight:var(--fw-bold);line-height:1}
+
+@media (min-width:64rem){
+  #manage-page:has(> .ops-nav:not([hidden])){display:grid;grid-template-columns:11.5rem minmax(0,1fr);column-gap:3rem;align-items:start}
+  #manage-page:has(> .ops-nav:not([hidden])) > :not(.ops-nav){grid-column:2;min-width:0}
+  #manage-page > .ops-nav{grid-column:1;grid-row:1 / span 20;position:sticky;top:5rem;flex-direction:column;gap:.15rem;margin:0;padding:.5rem 0 0;border:0;overflow:visible}
+  #manage-page .ops-nav-brand{display:block;margin:0 0 .75rem;padding:0 .75rem;font-size:var(--fs-caption);font-weight:var(--fw-bold);letter-spacing:.08em;color:#999}
+  #manage-page .ops-nav a{justify-content:space-between;min-height:2.5rem;padding:0 .75rem;border:0;border-radius:8px;margin:0}
+  #manage-page .ops-nav a:hover{background:var(--ops-soft)}
+  #manage-page .ops-nav a[aria-current=page]{background:var(--ops-soft);border:0}
+}
+
+/* Page title */
+#manage-page .admin-page-header{margin:0 0 1.25rem;align-items:center}
+#manage-page #manage-heading{font-size:clamp(1.5rem,3vw,1.875rem);line-height:1.2;letter-spacing:var(--ls-tight)}
+#manage-page #admin-create-class{min-height:2.5rem;padding:.4rem .95rem;border-radius:8px;background:#1B4332;border-color:#1B4332;color:#fff;font-size:var(--fs-small)}
+
+/* Section headings */
+#manage-page .ops-heading,#manage-page #operations-queue-title,#manage-page #class-overview-title{margin:2.25rem 0 .75rem;font-size:var(--fs-body);font-weight:var(--fw-bold);color:#171717;letter-spacing:0}
+#manage-page #operations-classes > section:first-child .ops-heading{margin-top:0}
+
+/* Numbers at a glance */
+#manage-page .ops-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:0 0 .5rem}
+#manage-page .ops-kpis > *{display:grid;gap:.35rem;padding:1rem 1.15rem;background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius);color:#171717;text-decoration:none}
+#manage-page .ops-kpis a:hover{border-color:#1B4332}
+#manage-page .ops-kpis span{font-size:var(--fs-meta);color:#666}
+#manage-page .ops-kpis strong{font-size:clamp(1.25rem,3vw,1.6rem);font-weight:var(--fw-bold);letter-spacing:var(--ls-tight)}
+#manage-page .ops-kpis .is-alert{border-color:#1B4332;background:#E8F0EC}
+#manage-page .ops-kpis .is-alert strong{color:#1B4332}
+
+/* Tables */
+#manage-page .ops-table{display:block;margin:0;padding:0;background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius);overflow:hidden;list-style:none}
+#manage-page .ops-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1.4fr) minmax(0,.8fr) 6.5rem;align-items:center;gap:1rem;padding:.85rem 1.15rem;border-top:1px solid var(--ops-line);color:#171717;text-decoration:none;font-size:var(--fs-small)}
+#manage-page .ops-table > .ops-row:first-child,#manage-page .ops-table [role=rowgroup] > .ops-row:first-child{border-top:0}
+#manage-page .ops-row-head + [role=rowgroup] > .ops-row:first-child{border-top:1px solid var(--ops-line)}
+#manage-page a.ops-row:hover{background:#FAF9F6;color:#171717}
+#manage-page .ops-row-head{padding-block:.6rem;background:var(--ops-soft);color:#666;font-size:var(--fs-caption);font-weight:var(--fw-bold)}
+#manage-page .ops-cell-main{display:grid;gap:.1rem;min-width:0}
+#manage-page .ops-cell-main strong{font-size:var(--fs-body);font-weight:var(--fw-bold);overflow-wrap:anywhere}
+#manage-page .ops-cell-main small{font-size:var(--fs-caption);color:#666}
+#manage-page span.ops-cell-main:not(:has(strong)){font-weight:var(--fw-bold)}
+#manage-page .ops-state{justify-self:end;display:inline-flex;align-items:center;min-height:1.6rem;padding:0 .6rem;border-radius:99rem;background:var(--ops-soft);color:#666;font-size:var(--fs-caption);font-weight:var(--fw-bold);white-space:nowrap}
+#manage-page .ops-state:empty{display:none}
+#manage-page .ops-state.is-on{background:#E8F0EC;color:#1B4332}
+#manage-page .ops-state.is-soon{background:#fff;border:1px solid var(--ops-line);color:#171717}
+#manage-page .ops-state.is-off{background:none;color:#999;text-decoration:line-through}
+#manage-page #season-overview .ops-row,#manage-page #legacy-class-list .ops-row{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 6.5rem}
+#manage-page .ops-table-members .ops-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,.6fr) 5.5rem}
+#manage-page .ops-footnote{margin:.6rem 0 0;font-size:var(--fs-meta);color:#666}
+#manage-page .ops-footnote a{color:#1B4332;font-weight:var(--fw-bold)}
+
+@media (max-width:47.99rem){
+  #manage-page .ops-kpis{gap:.5rem}
+  #manage-page .ops-kpis > *{padding:.8rem .85rem}
+  #manage-page .ops-row-head{display:none!important}
+  #manage-page .ops-row-head + [role=rowgroup] > .ops-row:first-child{border-top:0}
+  /* Rows fold into: name + state on the first line, the other cells as one quiet line below. */
+  #manage-page .ops-row,
+  #manage-page #season-overview .ops-row,#manage-page #legacy-class-list .ops-row,
+  #manage-page .ops-table-members .ops-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.2rem .5rem;padding:.85rem 1rem}
+  #manage-page .ops-row > .ops-cell-main{flex:1 0 calc(100% - 7rem);order:0}
+  #manage-page .ops-row:not(:has(.ops-state:not(:empty))) > .ops-cell-main{flex-basis:100%}
+  #manage-page .ops-row > .ops-state{order:1;flex:none}
+  #manage-page .ops-row > :not(.ops-cell-main):not(.ops-state){order:2;color:#666;font-size:var(--fs-meta)}
+  #manage-page .ops-row > :not(.ops-cell-main):not(.ops-state) + :not(.ops-state){margin-left:.5rem}
+}
+/* Panels for the existing lists (today, deposits, waitlist, photos, stats) */
+#manage-page :is(#operations-sessions,#deposit-order-list,#paid-order-list,.program-photo-list,#operations-deadline-list){margin:0;padding:0;list-style:none;background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius);overflow:hidden}
+#manage-page :is(#operations-sessions,#deposit-order-list,#paid-order-list,.program-photo-list,#operations-deadline-list) > li{margin:0;padding:.9rem 1.15rem;border:0;border-top:1px solid var(--ops-line);background:none;border-radius:0;box-shadow:none}
+#manage-page :is(#operations-sessions,#deposit-order-list,#paid-order-list,.program-photo-list,#operations-deadline-list) > li:first-child{border-top:0}
+#manage-page .program-photo-list li:last-child{border-bottom:0}
+#manage-page #operations-sessions:empty,#manage-page #paid-order-list:empty,#manage-page #deposit-order-list:empty{display:none}
+#manage-page #operations-queue{margin:0;padding:0;border:0}
+#manage-page .ops-session{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.2rem 1rem}
+#manage-page .ops-session h3{grid-column:1;margin:0;font-size:var(--fs-body)}
+#manage-page .ops-session :is(.ops-session-time,.ops-session-count){grid-column:1;margin:0;font-size:var(--fs-meta);color:#666;font-weight:var(--fw-regular)}
+#manage-page .ops-session .ops-session-actions{grid-column:2;grid-row:1 / span 3;margin:0}
+#manage-page .ops-session .ui-button{min-height:2.5rem;border-radius:8px}
+#manage-page #operations-queue-note{margin:0;padding:1rem 1.15rem;background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius);color:#666}
+#manage-page :is(.waitlist-table-scroll){background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius)}
+#manage-page .site-stats{padding:1.15rem;border:1px solid var(--ops-line)!important;border-radius:var(--ops-radius);background:var(--ops-panel);margin-top:2.25rem}
+#manage-page :is(#deposit-orders,#paid-orders) > .section-note{margin:-.35rem 0 .75rem;font-size:var(--fs-meta)}
+#manage-page :is(#deposit-orders,#paid-orders) .ops-heading{margin-top:0}
+#manage-page #paid-orders{margin-top:2.25rem}
+#manage-page .empty-state{padding:1rem 1.15rem;border:1px solid var(--ops-line);border-radius:var(--ops-radius);background:var(--ops-panel)}
+#manage-page #deposit-order-status:not(:empty){padding:1rem 1.15rem;background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius);color:#666}
+
+/* Detail and edit screens get the same panel treatment around their forms */
+#manage-page :is(#recruitment-form,#class-edit-form),#create-page #class-form{padding:1.25rem;background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius)}
+#manage-page .photo-field{margin:1rem 0;padding:1rem 1.25rem;background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius)}
+#manage-page .season-cancel{margin-top:1.5rem;padding:1rem 1.25rem;border:1px solid var(--ops-line);border-radius:var(--ops-radius);background:var(--ops-panel)}
+#manage-page :is(.cta,.ui-primary){border-radius:8px}
+#create-page .cta{border-radius:8px}
+
+/* Today's class rows: name, time and count on the left, the action on the right. */
+#manage-page .ops-session h3 a,#manage-page .ops-session-link{display:inline;padding:0;background:none;border:0;color:#171717;font-weight:var(--fw-bold);text-decoration:none}
+#manage-page .ops-session h3 a::after{content:" ›";color:#999}
+#manage-page .ops-session h3 a:hover{color:#1B4332}
+
+/* Class workspace: header, group switcher, then panels (sessions | students and settings on PC). */
+#manage-page #season-detail{margin:0;padding:0}
+#manage-page #season-class{font-size:clamp(1.5rem,3vw,1.875rem);line-height:1.2;letter-spacing:var(--ls-tight);margin:.25rem 0 0}
+#manage-page #workspace-venue{margin:.15rem 0 1rem;color:#666;font-size:var(--fs-meta)}
+#manage-page .ws-groups{display:inline-flex;gap:.25rem;padding:.25rem;margin:0 0 1.25rem;background:var(--ops-soft);border-radius:10px}
+#manage-page .ws-groups a{min-height:2.25rem;padding:0 .9rem;display:inline-flex;align-items:center;border:0;border-radius:8px;background:none;color:#666;font-size:var(--fs-small);font-weight:var(--fw-medium);text-decoration:none;box-shadow:none}
+#manage-page .ws-groups a[aria-current=page]{background:#fff;color:#171717;font-weight:var(--fw-bold);box-shadow:0 1px 2px rgba(23,23,23,.08)}
+#manage-page #ws-overview{display:grid;gap:1.25rem}
+#manage-page #ws-overview .ws-block{margin:0;padding:1.1rem 1.15rem;background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius)}
+#manage-page #ws-overview .ws-block h3{margin:0 0 .6rem;font-size:var(--fs-body);font-weight:var(--fw-bold)}
+#manage-page #ws-sessions{margin:0;padding:0;list-style:none}
+#manage-page #ws-sessions li{border-top:1px solid var(--ops-line)}
+#manage-page #ws-sessions li:first-child{border-top:0}
+#manage-page #ws-sessions li a{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:2.9rem;color:#171717;text-decoration:none;font-size:var(--fs-small)}
+#manage-page #ws-sessions li a.ws-today{margin:.35rem 0;padding:0 1rem;border-radius:8px;color:#fff}
+#manage-page #ws-share{min-height:2.5rem;border-radius:8px;font-size:var(--fs-small)}
+#manage-page .ws-settings ul{margin:0;padding:0;list-style:none}
+#manage-page .ws-settings li{border-top:1px solid var(--ops-line)}
+#manage-page .ws-settings li:first-child{border-top:0}
+#manage-page .ws-settings li a{display:flex;justify-content:space-between;align-items:center;min-height:2.75rem;color:#171717;text-decoration:none;font-size:var(--fs-small)}
+#manage-page .ws-settings li a::after{content:"›";color:#999}
+@media (min-width:56rem){
+  #manage-page #ws-overview{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+  #manage-page #ws-overview > .ws-block:first-child{grid-row:span 2}
+}
+/* Schedule panel facts as a panel too. */
+#manage-page #workspace-settings{padding:1.1rem 1.15rem;background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius)}
+#manage-page #workspace-settings-heading{margin:0 0 .5rem;font-size:var(--fs-body)}
+#manage-page .return-link{font-size:var(--fs-meta);color:#666}
+#manage-page :is(.ws-settings li,#ws-sessions li){border-bottom:0!important;padding:0}
+#manage-page :is(.ws-settings li a,#ws-sessions li a:not(.ws-today)){border:0!important;padding-inline:0}
