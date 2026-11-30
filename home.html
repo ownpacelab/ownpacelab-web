@@ -3225,7 +3225,7 @@ async function setupAccountHome(user, {classes, seasons, sessions, enrolledSeaso
       link.href = './pilot.html';
       const text = document.createElement('span');
       const title = programForListing(course)?.name || course.name;
-      text.append(textNode('strong',title),textNode('small',[course.organization_name,season.name].filter(Boolean).join(' · ')));
+      text.append(textNode('strong',title),textNode('small',[course.organization_name,season.name].filter(Boolean).join(', ')));
       const when = textNode('span',next ? '다음 수업 ' + sessionDate.format(new Date(next.starts_at)) : '수업을 모두 마쳤어요');
       when.className = next ? 'account-class-next' : 'account-class-next is-done';
       link.append(text,when,Object.assign(textNode('span','›'),{className:'account-chevron'}));
@@ -3251,7 +3251,7 @@ async function setupAccountHome(user, {classes, seasons, sessions, enrolledSeaso
     meta.push('함께한 지 ' + weeks + '주');
   }
   if (dates.length) meta.push('출석 ' + dates.length + '회');
-  get('account-meta').textContent = meta.join(' · ');
+  get('account-meta').textContent = meta.join(', ');
   get('account-meta').hidden = !meta.length;
   if (classRows.length) {
     // Twelve weeks, oldest first; a filled square is a week with at least one class attended.
