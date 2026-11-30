@@ -2265,3 +2265,23 @@ main :is(#refund-page,#privacy-page,#terms-page){max-width:var(--layout-focus);m
 .program-photo-button.is-quiet{color:#666;font-weight:600}
 .program-photo-button[aria-disabled=true]{opacity:.5;pointer-events:none}
 .program-photo-input:focus-visible + .program-photo-button{outline:3px solid #1B4332;outline-offset:3px}
+
+/* 운영: how sign-ups are taken, the class photo, and stopping a group */
+.apply-method{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem;min-inline-size:0}
+.apply-method legend{padding:0;margin-bottom:.4rem;font-size:var(--fs-meta);color:#666}
+.apply-method label{display:inline-flex;align-items:center;gap:.5rem;font-weight:var(--fw-regular)}
+.apply-method input{inline-size:1.1rem;block-size:1.1rem;min-height:0;padding:0;accent-color:#1B4332;margin:0}
+.center-apply-fields{display:grid;gap:inherit}
+.center-apply-fields[hidden]{display:none}
+.photo-field{display:grid;grid-template-columns:6rem 1fr;gap:1.25rem;align-items:center;margin:1.5rem 0 .5rem;padding-block:1.25rem;border-block:1px solid #E5E2DC}
+.photo-field[hidden]{display:none}
+.photo-field-thumb{width:6rem;aspect-ratio:4/5;background:#F3F1EC;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#666;font-size:var(--fs-caption)}
+.photo-field-thumb img,.photo-field-image,.photo-field-image img{display:block;width:100%;height:100%;object-fit:cover}
+.photo-field-title{margin:0;font-weight:700;color:#171717}
+.photo-field-body .section-note{margin:.25rem 0 .25rem}
+.season-cancel{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid #E5E2DC}
+.season-cancel h3{margin:0 0 .25rem;font-size:var(--fs-body);color:#171717}
+#manage-page .season-cancel-button{color:#8A2C1F}
+#manage-page .recruitment-groups-title{margin-top:var(--section-gap)}
+#class-form :is(.coach-picks,.apply-method) label{display:inline-flex;align-items:center;gap:.5rem;font-weight:var(--fw-regular)}
+#class-form :is(.coach-picks,.apply-method) input{width:1.1rem;height:1.1rem;min-height:0;padding:0;margin:0;flex:none;accent-color:#1B4332}
