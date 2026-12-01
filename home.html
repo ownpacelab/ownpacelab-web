@@ -1353,7 +1353,7 @@ async function showDayPlan(day, started) {
   };
   const plan = data[0];
   if (!plan) {
-    line.replaceChildren(textNode('span','이 날 수업안이 없어요.'),link('수업안 고르기','./manage?tab=plans'),link('수업 타이머 열기','./timer'));
+    line.replaceChildren(textNode('span','수업안에 이 날짜를 수업일로 넣으면 여기 떠요.'),link('수업안 고르기','./manage?tab=plans'),link('수업 타이머 열기','./timer'));
     line.lastChild.target = '_blank';
     return;
   }
