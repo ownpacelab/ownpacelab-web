@@ -61,7 +61,7 @@ font:400 .75rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabul
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ds-42">
+<link rel="stylesheet" href="./shell.css?v=ds-43">
 </head>
 <body>
 <!-- site-header -->
@@ -144,6 +144,25 @@ font:400 .75rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabul
   </section>
   <section id="letter-panel" hidden><a id="letter" class="ui-button ui-secondary">이 수업 복습 레터 읽기</a></section>
   <p id="notice" role="status"></p>
+  <p id="review-line" class="review-line" hidden><button id="review-open" type="button" class="ui-text-link">후기 남기기</button></p>
+  <dialog id="review-dialog" class="sheet-dialog review-dialog" aria-labelledby="review-title">
+    <form id="review-form">
+      <h2 id="review-title">첫 수업 어떠셨어요?</h2>
+      <p id="review-class" class="review-class"></p>
+      <fieldset class="review-stars">
+        <legend>별점</legend>
+        <span id="review-star-row"></span>
+      </fieldset>
+      <label for="review-body" class="review-label">한 줄 소감</label>
+      <textarea id="review-body" rows="3" maxlength="300" required placeholder="예: 처음인데도 따라갈 수 있게 천천히 알려주셨어요"></textarea>
+      <label class="review-check"><input id="review-share" type="checkbox"> 수업 소개에 닉네임과 함께 실어도 좋아요</label>
+      <div class="review-actions">
+        <button class="ui-button ui-primary" type="submit">보내기</button>
+        <button id="review-later" class="secondary-action" type="button">나중에</button>
+      </div>
+      <p id="review-status" class="review-status" role="status"></p>
+    </form>
+  </dialog>
   <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button></div>
   <dialog id="roster-drawer" class="admin-drawer" aria-labelledby="roster-drawer-title">
     <div class="admin-drawer-header">
@@ -202,6 +221,79 @@ function hideContent() {
   for (const id of ['invite-login','no-class','copy-result','session-panel','student-panel','coach-panel','letter-panel','session-actions']) get(id).hidden = true;
 }
 
+// 수업 후기: after the first class (trial or first attendance) and after the 4th, the sheet opens once
+// on entry. "나중에" keeps it closed on this device; the line under the class stays. ?review opens it always.
+let reviewPrompt = null, reviewChecked = false, reviewRating = 0;
+const reviewTitles = {first:'첫 수업 어떠셨어요?', fourth:'4번 함께해보니 어떠세요?'};
+function reviewKey(row) { return 'ownpace-review-later:' + row.season_id + ':' + row.stage; }
+function paintStars() {
+  get('review-star-row').querySelectorAll('button').forEach((star,index) => {
+    star.setAttribute('aria-pressed',String(index < reviewRating));
+    star.classList.toggle('is-on',index < reviewRating);
+  });
+}
+function openReview() {
+  if (!reviewPrompt) return;
+  get('review-title').textContent = reviewPrompt.body ? '남긴 후기' : reviewTitles[reviewPrompt.stage];
+  get('review-class').textContent = reviewPrompt.title;
+  reviewRating = reviewPrompt.rating || 0;
+  get('review-body').value = reviewPrompt.body || '';
+  get('review-share').checked = Boolean(reviewPrompt.share_ok);
+  get('review-status').textContent = '';
+  paintStars();
+  get('review-dialog').showModal();
+}
+async function showReviewPrompt() {
+  if (reviewChecked) return;
+  reviewChecked = true;
+  let rows;
+  try { rows = await data(db.rpc('my_review_prompts')); } catch { return; }
+  if (!rows?.length) return;
+  reviewPrompt = rows.find(row => !row.body) || rows[0];
+  const line = get('review-line');
+  get('review-open').textContent = reviewPrompt.body ? '남긴 후기 보기' : (reviewPrompt.stage === 'first' ? '첫 수업 후기 남기기' : '4회 후기 남기기');
+  line.hidden = false;
+  let later = false;
+  try { later = localStorage.getItem(reviewKey(reviewPrompt)) === '1'; } catch {}
+  if (page.searchParams.has('review') || (!reviewPrompt.body && !later)) openReview();
+}
+function setupReview() {
+  get('review-star-row').replaceChildren(...[1,2,3,4,5].map(value => {
+    const star = element('button','★');
+    star.type = 'button';
+    star.className = 'review-star';
+    star.setAttribute('aria-label','별 ' + value + '개');
+    star.addEventListener('click',() => { reviewRating = value; paintStars(); });
+    return star;
+  }));
+  get('review-open').addEventListener('click',openReview);
+  get('review-later').addEventListener('click',() => {
+    try { localStorage.setItem(reviewKey(reviewPrompt),'1'); } catch {}
+    get('review-dialog').close();
+  });
+  get('review-form').addEventListener('submit',async event => {
+    event.preventDefault();
+    const status = get('review-status');
+    const text = get('review-body').value.trim();
+    if (!reviewRating) { status.textContent = '별점을 골라주세요.'; return; }
+    if (!text) { status.textContent = '한 줄만 남겨주세요.'; return; }
+    const button = event.submitter || get('review-form').querySelector('[type="submit"]');
+    button.disabled = true;
+    try {
+      await data(db.rpc('save_class_review',{p_season:reviewPrompt.season_id,p_stage:reviewPrompt.stage,p_rating:reviewRating,p_body:text,p_share:get('review-share').checked}));
+      Object.assign(reviewPrompt,{rating:reviewRating,body:text,share_ok:get('review-share').checked});
+      get('review-open').textContent = '남긴 후기 보기';
+      get('review-title').textContent = '✓ 코치에게 전했어요';
+      status.textContent = '';
+      setTimeout(() => get('review-dialog').close(),1200);
+    } catch {
+      status.textContent = '보내지 못했어요. 다시 시도해주세요.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
 async function showAccount() {
   hideContent();
   const result = await db.auth.getUser();
@@ -236,6 +328,7 @@ async function showAccount() {
     }
   }
   get('session-actions').hidden = false;
+  if (!coachView) showReviewPrompt();
   const [classes, seasons, available, enrollments] = await Promise.all([
     data(db.from('pilot_classes').select('id,name,coach_id')),
     data(db.from('pilot_seasons').select('id,class_id,name')),
@@ -821,6 +914,7 @@ if (demoRoster) {
     catch {get('notice').textContent = '수업 정보를 불러오지 못했어요.';}
   };
   get('refresh').addEventListener('click',refresh);
+  if (!coachView) setupReview();
   for (const id of ['course', 'season', 'session-month', 'session']) {
     get(id).addEventListener('change', async () => {
       if (id === 'course') showSeasons();
