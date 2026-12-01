@@ -2835,7 +2835,8 @@ function fillClassSchedule(item, rows, selected) {
       empty.className = 'cls-apply-empty';
       const action = item.waitlist ? arrowLink('오픈 대기 신청','#waitlist','ui-button ui-primary is-block') : arrowLink('카카오톡 문의',kakaoInquiry,'ui-button ui-primary is-block');
       aside.replaceChildren(textNode('h2',item.name),empty,action);
-      bar.replaceChildren(Object.assign(textNode('span','열려 있는 일정이 없어요'),{className:'cls-bar-info'}),action.cloneNode(true));
+      // No open group: the page already says so, so the bar is just the one full-width button.
+      bar.replaceChildren(action.cloneNode(true));
       return;
     }
 
