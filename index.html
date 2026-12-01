@@ -200,6 +200,14 @@ main .letter-timer-actions .ui-secondary::after{content:none}
 body.letter-page > main,body > main{padding-bottom:clamp(4rem,10vw,6rem)}
 .letter-editor fieldset{display:grid;gap:.6rem;margin:0;padding:0;border:0}
 .letter-editor legend{font-weight:var(--fw-bold,700);font-size:var(--fs-small);margin-bottom:.35rem}
+.letter-editor-body{display:grid;gap:.5rem}
+.letter-editor-body-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:var(--fw-bold,700);font-size:var(--fs-small)}
+.letter-editor-tabs{display:inline-flex;gap:.25rem;padding:.25rem;background:#F3F1EC;border-radius:10px}
+.letter-editor-tabs button{min-height:2.1rem;padding:0 .95rem;border:0;border-radius:8px;background:none;color:#666;font:inherit;font-size:var(--fs-small);font-weight:var(--fw-medium,500);cursor:pointer}
+.letter-editor-tabs button[aria-pressed=true]{background:#fff;color:#171717;font-weight:var(--fw-bold,700);box-shadow:0 1px 2px rgba(23,23,23,.08)}
+main .letter-editor .letter-editor-preview{margin:0!important;padding:1rem 1.1rem!important;border:1px solid #E5E2DC!important;border-radius:.5rem;background:#fff;min-height:12rem;font-size:var(--fs-body)!important;line-height:1.85!important}
+main .letter-editor .letter-editor-preview > *{opacity:1!important;transform:none!important}
+main .letter-editor .letter-editor-preview > p:first-child::first-letter{float:none;font:inherit;color:inherit;margin:0}
 .letter-editor-pairs{display:grid;gap:.75rem}
 .letter-editor-pair{display:grid;gap:.4rem}
 .letter-sub-badge{display:flex;width:fit-content;align-items:center;gap:.3rem;margin:0 0 .75rem;padding:.2rem .6rem;border-radius:99rem;background:#E8F0EC;color:#1B4332;font-size:.85rem;font-weight:var(--fw-bold,700)}
@@ -812,6 +820,41 @@ if (page === 'letter' && dbLetter) {
     });
     imageTools.append(imageButton, imagePick, el('span', '직접 찍었거나 사용 허락을 받은 사진만 올려주세요.', 'letter-coach-note'));
 
+    // 본문: 쓰기와 미리보기를 오가며 실제로 어떻게 보이는지 확인해요.
+    const bodyField = el('div', null, 'letter-editor-body');
+    const bodyInput = el('textarea');
+    bodyInput.name = 'body_md';
+    bodyInput.value = content.body_md || '';
+    bodyInput.rows = 18;
+    bodyInput.setAttribute('aria-label', '본문');
+    const bodyHead = el('div', null, 'letter-editor-body-head');
+    const bodyTabs = el('div', null, 'letter-editor-tabs');
+    bodyTabs.setAttribute('role', 'group');
+    bodyTabs.setAttribute('aria-label', '본문 보기 방식');
+    const bodyPreview = el('div', null, 'reading-copy letter-editor-preview');
+    bodyPreview.hidden = true;
+    const showPreview = on => {
+      writeTab.setAttribute('aria-pressed', String(!on));
+      previewTab.setAttribute('aria-pressed', String(on));
+      bodyInput.hidden = on;
+      bodyPreview.hidden = !on;
+      if (on) {
+        const text = form.elements.body_md.value;
+        bodyPreview.replaceChildren(...(text.trim() ? renderBody(text) : [el('p', '아직 본문이 없어요.', 'letter-coach-note')]));
+      }
+    };
+    const writeTab = el('button', '쓰기');
+    const previewTab = el('button', '미리보기');
+    for (const [tab, on] of [[writeTab, false], [previewTab, true]]) {
+      tab.type = 'button';
+      tab.addEventListener('click', () => showPreview(on));
+      bodyTabs.append(tab);
+    }
+    bodyHead.append(el('span', '본문'), bodyTabs);
+    bodyField.append(bodyHead, bodyInput, bodyPreview);
+    writeTab.setAttribute('aria-pressed', 'true');
+    previewTab.setAttribute('aria-pressed', 'false');
+
     // Coach memo (never shown to members) and the AI editor that turns draft + memo into a final draft.
     const memoField = field('수업 메모 (회원에게는 보이지 않아요)', 'memo', '', true);
     const memoInput = memoField.querySelector('textarea');
@@ -882,7 +925,7 @@ if (page === 'letter' && dbLetter) {
     form.append(numbers, el('p', '회차가 목록 순서, 태그(예: 기본기 4주차), 수강생에게 열리는 시점을 함께 정해요. 이미 있는 회차를 넣으면 두 레터의 자리를 바꿔요.', 'letter-coach-note'),
       memoField, field('제목', 'title', row.title), field('부제', 'subtitle', row.subtitle, true),
       el('p', '빈 줄로 문단을 나눠요. ## 소제목, **굵게**, [링크 글](https://주소), 이미지는 ![설명](주소 "출처")로 써요. 유튜브 링크만 한 줄에 두면 그 자리에 영상이 나와요.', 'letter-coach-note'),
-      field('본문', 'body_md', content.body_md, true), imageTools, drills, videos, actions, status);
+      bodyField, imageTools, drills, videos, actions, status);
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const values = Object.fromEntries(new FormData(form));
