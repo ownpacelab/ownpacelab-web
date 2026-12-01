@@ -64,12 +64,12 @@ transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--tilt,0deg));-webkit-ma
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ds-31">
+<link rel="stylesheet" href="./shell.css?v=ds-33">
 </head>
 <body>
 <!-- site-header -->
 <main>
-  <div class="detail-heading"><a class="return-link" id="back-to-operations" href="./manage.html" hidden><span aria-hidden="true">‹</span> 수업 운영</a><h1 id="title">내 수업</h1></div>
+  <div class="detail-heading"><a class="return-link" id="back-to-operations" href="./manage" hidden><span aria-hidden="true">‹</span> 수업 운영</a><h1 id="title">내 수업</h1></div>
   <div id="pilot-skeleton" class="loading-skeleton" aria-hidden="true"></div>
   <section id="invite-login" class="season-access" hidden>
     <h2>센터에서 신청한 수업 확인</h2>
@@ -79,7 +79,7 @@ transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--tilt,0deg));-webkit-ma
   <div id="no-class" class="empty-state" hidden>
     <p>아직 내 계정에 연결된 수업이 없어요.</p>
     <p>이미 신청했다면 강사에게 받은 등록 링크를 열어주세요.</p>
-    <a href="./classes.html">클래스 둘러보기</a>
+    <a href="./classes">클래스 둘러보기</a>
   </div>
   <section id="copy-result" class="season-access" hidden>
     <p id="copy-status" role="status"></p>
@@ -87,7 +87,7 @@ transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--tilt,0deg));-webkit-ma
   </section>
   <nav id="coach-tabs" class="letter-levels coach-tabs" aria-label="수업 운영" hidden>
     <a href="./my-classes?view=coach" aria-current="page">출석 관리</a>
-    <a href="./manage.html?tab=classes">클래스 관리</a>
+    <a href="./manage?tab=classes">클래스 관리</a>
   </nav>
   <section id="session-panel" hidden>
     <nav id="today-choices" class="today-choices" aria-label="오늘 담당 회차" hidden></nav>
@@ -247,7 +247,7 @@ async function showAccount() {
     if (!selectedSeason) back.hidden = true;
     if (selectedSeason) {
       const returning = seasons.find(season => season.id === selectedSeason);
-      back.href = returning ? './manage.html?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:returning.class_id,season_id:selectedSeason}) : './manage.html?tab=classes';
+      back.href = returning ? './manage?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:returning.class_id,season_id:selectedSeason}) : './manage?tab=classes';
       back.lastChild.textContent = ' 시즌 정보';
     }
   }
@@ -276,7 +276,7 @@ async function showAccount() {
   const sessionId = page.searchParams.get('session_id');
   const exact = sessions.find(row => row.id === sessionId);
   if (sessionId && !exact) {
-    get('notice').replaceChildren('이 회차를 열 수 없어요. ', Object.assign(element('a','수업 목록으로'),{href:coachView ? './manage.html' : './my-classes'}));
+    get('notice').replaceChildren('이 회차를 열 수 없어요. ', Object.assign(element('a','수업 목록으로'),{href:coachView ? './manage' : './my-classes'}));
     return;
   }
   const dateInSeoul = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'});

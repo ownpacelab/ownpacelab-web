@@ -131,7 +131,7 @@ progress { width:100%; height:.45rem; accent-color:var(--color-accent); margin:1
 .drills li + li {margin-top:.85rem}
 .drills p {margin:.2rem 0 0}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-31">
+<link rel="stylesheet" href="./shell.css?v=ds-33">
 <style>
 /* Round timer. Loaded after shell.css so these rules win without touching the shared sheet. */
 main .letter-timer .eyebrow{font-variant-numeric:tabular-nums}
@@ -254,7 +254,7 @@ main .letter-editor .letter-editor-preview > p:first-child::first-letter{float:n
       <a href="?page=letter">레터 읽기</a>
     </section>
   </div>
-  <section class="reading" id="letter-unavailable" hidden><h1>레터를 찾을 수 없어요</h1><a href="./letters.html?level=basics">복습 레터 목록</a></section>
+  <section class="reading" id="letter-unavailable" hidden><h1>레터를 찾을 수 없어요</h1><a href="./letters?level=basics">복습 레터 목록</a></section>
   <article id="letter" class="reading" hidden>
     <a class="back" href="./">홈으로</a>
     <h1>원투를 하고도 다시 움직일 수 있나요?</h1>
@@ -294,7 +294,7 @@ main .letter-editor .letter-editor-preview > p:first-child::first-letter{float:n
       <nav class="letter-pager" aria-label="이전 다음 레터" hidden></nav>
       <div class="letter-class">
         <p class="letter-next-copy">혼자 하다 막히는 동작은, 수업에서 코치와 함께 바로잡아요.</p>
-        <a class="letter-class-card letter-next-cta" href="./classes.html?class=self-defense">
+        <a class="letter-class-card letter-next-cta" href="./classes?class=self-defense">
           <span class="letter-class-photo" hidden><img alt="" loading="lazy" referrerpolicy="no-referrer"></span>
           <span class="letter-class-text">
             <span class="letter-class-meta" hidden></span>
@@ -304,7 +304,7 @@ main .letter-editor .letter-editor-preview > p:first-child::first-letter{float:n
           </span>
         </a>
       </div>
-      <a class="letter-list-link" href="./letters.html?level=basics">복습 레터 목록</a>
+      <a class="letter-list-link" href="./letters?level=basics">복습 레터 목록</a>
     </aside>
     <section class="account" aria-label="오운랩 계정">
       <p>오운랩 계정으로 로그인하거나 처음 가입할 수 있어요.</p>
@@ -341,7 +341,7 @@ main .letter-editor .letter-editor-preview > p:first-child::first-letter{float:n
       <button id="audio-restore" class="timer-restore" type="button" hidden>소리가 멈췄어요. 눌러서 다시 켜기</button>
       <p class="timer-hint" id="timer-hint"></p>
     </div>
-    <p class="timer-letter-link" id="timer-return"><span>혼자 연습하다 막히면, 수업에서 코치와 함께 바로잡아요.</span> <a href="./classes.html">오운랩 수업 보기</a></p>
+    <p class="timer-letter-link" id="timer-return"><span>혼자 연습하다 막히면, 수업에서 코치와 함께 바로잡아요.</span> <a href="./classes">오운랩 수업 보기</a></p>
   </section>
 </main>
 <footer>오운랩 <a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a> <a href="mailto:ownpacelab@gmail.com">이메일</a></footer>
@@ -447,7 +447,7 @@ function finishLetter({ author, course, no, took, db }) {
   article.querySelector('.letter-sign')?.remove();
   const next = article.querySelector('.letter-next');
   const level = course === 'juns-corner' ? 'juns-corner' : 'basics';
-  next.querySelector('.letter-list-link').href = './letters.html?level=' + level;
+  next.querySelector('.letter-list-link').href = './letters?level=' + level;
   // Class takers already have a class; the invitation is for everyone else.
   next.querySelector('.letter-class').hidden = !!took;
   if (!took) fillClassCard(next.querySelector('.letter-class'), level, db);
@@ -480,8 +480,8 @@ function finishLetter({ author, course, no, took, db }) {
 }
 // Letter ending class card: the class this letter belongs to, with its open group's place, times and trial fee.
 const letterClasses = {
-  basics: { id: 'self-defense', name: '호신 복싱', match: /호신복싱/, href: './classes.html?class=self-defense', short: '처음이라면 여기서 시작해요.' },
-  'juns-corner': { id: 'juns-corner', name: '준코너', match: /준코너|jun[’']?scorner/i, href: './classes.html?class=juns-corner', short: '스파링과 대회 준비까지, 배운 기본기를 실전에서 써봐요.' }
+  basics: { id: 'self-defense', name: '호신 복싱', match: /호신복싱/, href: './classes?class=self-defense', short: '처음이라면 여기서 시작해요.' },
+  'juns-corner': { id: 'juns-corner', name: '준코너', match: /준코너|jun[’']?scorner/i, href: './classes?class=juns-corner', short: '스파링과 대회 준비까지, 배운 기본기를 실전에서 써봐요.' }
 };
 const seoulDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' });
 const seoulClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -632,9 +632,9 @@ if (page === 'letter' && dbLetter) {
     return inline(el('p'), lines.join(' '));
   }).filter(Boolean);
   const courseInfo = {
-    basics: { name: '기본기', unit: '주차', cta: ['기본기 수업 일정 보기', './classes.html?class=self-defense'],
+    basics: { name: '기본기', unit: '주차', cta: ['기본기 수업 일정 보기', './classes?class=self-defense'],
       lock: '기본기 수업을 듣고 있다면 수업을 마친 회차의 레터가 무료로 열려요.' },
-    'juns-corner': { name: '준코너', unit: '호', cta: ['준코너 수업 보기', './classes.html?class=juns-corner'],
+    'juns-corner': { name: '준코너', unit: '호', cta: ['준코너 수업 보기', './classes?class=juns-corner'],
       lock: '준코너를 듣고 있다면 수업을 마친 회차의 레터가 무료로 열려요.' }
   };
   document.getElementById('home').hidden = true;
@@ -725,7 +725,7 @@ if (page === 'letter' && dbLetter) {
     const actions = el('div', null, 'letter-lock-actions');
     if (viewer.pending_request) {
       const mine = el('a', '입금 안내 보기', 'ui-button ui-primary letter-lock-cta');
-      mine.href = './account.html';
+      mine.href = './account';
       actions.append(mine);
     } else if (!viewer.signed_in) {
       // Subscribing needs an account, so this signs in first and comes back here.
@@ -738,9 +738,9 @@ if (page === 'letter' && dbLetter) {
       actions.append(start, member);
     } else {
       const buy = el('a', '구독하고 이어 읽기', 'ui-button ui-primary letter-lock-cta');
-      buy.href = './account.html?buy=membership&months=1';
+      buy.href = './account?buy=membership&months=1';
       const three = el('a', '3개월 14,700원', 'letter-lock-login');
-      three.href = './account.html?buy=membership&months=3';
+      three.href = './account?buy=membership&months=3';
       actions.append(buy, three);
     }
     lock.append(actions);
@@ -1382,7 +1382,7 @@ if (page === 'timer') {
     });
     $('plan-next').addEventListener('click', () => { const p = phaseAt(now()); if (p) jump(p.end); });
     $('timer-options').hidden = true;
-    back.href = './manage.html?' + new URLSearchParams({ tab: 'plans', plan: planId }) + '#after';
+    back.href = './manage?' + new URLSearchParams({ tab: 'plans', plan: planId }) + '#after';
     back.textContent = '수업안으로 돌아가기';
     back.previousElementSibling?.remove();
     toggle.disabled = true;
