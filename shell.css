@@ -2978,3 +2978,9 @@ body main #home-page .home-hero-letter .letter-fold-bottom{justify-content:flex-
 #classes-page .wl-consent a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
 #classes-page .cls-waitlist-form .ui-button{justify-self:start;min-height:3.25rem;padding:0 1.75rem;border-radius:var(--btn-radius)}
 @media(max-width:47.999rem){#classes-page .cls-waitlist-form .ui-button{justify-self:stretch}}
+/* Waitlist: two compact rows (places with an inline "다른 곳", then four time slots) */
+#classes-page .wl-chips label{flex:none;width:auto}
+#classes-page .wl-chips span{min-width:0}
+#classes-page .wl-chips .wl-other{position:static;opacity:1;margin:0;padding:0 .9rem;cursor:text;flex:0 1 7.5rem;width:7.5rem;max-width:none;min-height:2.75rem}
+#classes-page .cls-waitlist-form{gap:1.5rem}
+#classes-page .wl-group legend{margin-bottom:.6rem}
