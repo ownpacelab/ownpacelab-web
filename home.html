@@ -154,7 +154,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-31">
+<link rel="stylesheet" href="./shell.css?v=ds-32">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -163,27 +163,27 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <summary aria-label="메뉴 열기"><span class="menu-icon" aria-hidden="true"></span></summary>
     <nav aria-label="주 메뉴">
       <a href="./">홈</a>
-      <a href="./classes.html">클래스</a>
-      <a href="./letters.html?level=basics">복습 레터</a>
+      <a href="./classes">클래스</a>
+      <a href="./letters?level=basics">복습 레터</a>
       <a href="./timer">라운드 타이머</a>
       <a id="my-class-link" href="./my-classes" hidden>내 수업</a>
-      <a id="staff-link" href="./manage.html" hidden>운영</a>
+      <a id="staff-link" href="./manage" hidden>운영</a>
     </nav>
   </details>
   <a class="brand" href="./" aria-label="오운랩 홈" lang="en">Own <b>Pace</b> LAB</a>
   <nav class="desktop-navigation" aria-label="주 메뉴">
     <a data-desktop-nav="home" href="./">홈</a>
-    <a data-desktop-nav="classes" href="./classes.html">클래스</a>
-    <a data-desktop-nav="letters" href="./letters.html?level=basics">복습 레터</a>
+    <a data-desktop-nav="classes" href="./classes">클래스</a>
+    <a data-desktop-nav="letters" href="./letters?level=basics">복습 레터</a>
     <a data-desktop-nav="timer" href="./timer">타이머</a>
   </nav>
   <button id="login" class="login" type="button">로그인</button>
   <details id="account" class="menu account-menu" hidden>
     <summary aria-label="내 계정"><span class="profile-initial" id="profile-initial" aria-hidden="true">O</span></summary>
     <nav aria-label="계정 메뉴">
-      <a class="profile-overview" href="./account.html"><strong id="profile-name">오운랩 회원</strong><span>마이페이지</span></a>
+      <a class="profile-overview" href="./account"><strong id="profile-name">오운랩 회원</strong><span>마이페이지</span></a>
       <a id="profile-classes" href="./my-classes" hidden>내 수업</a>
-      <a id="profile-manage" href="./manage.html" hidden>운영</a>
+      <a id="profile-manage" href="./manage" hidden>운영</a>
       <button id="header-logout" type="button">로그아웃</button>
     </nav>
   </details>
@@ -212,7 +212,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <h1 id="class-discovery-title">내 페이스대로 쌓아가는,<br>나를 지키는 <span class="hero-accent">자신감</span></h1>
         <p class="hero-description">처음이어도 괜찮아요. 내 속도로 배우고, 수업이 끝나도 혼자 또 함께 이어갈 수 있게.</p>
         <div class="reference-hero-actions">
-          <a class="ui-button ui-primary hero-action" href="./classes.html?class=self-defense">첫 수업 체험하기 <span aria-hidden="true">→</span></a>
+          <a class="ui-button ui-primary hero-action" href="./classes?class=self-defense">첫 수업 체험하기 <span aria-hidden="true">→</span></a>
           <a class="ui-button ui-outline" href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a>
         </div>
         <p class="hero-timer-link">집에서 혼자 연습할 때는, <a href="./timer">라운드 타이머</a></p>
@@ -243,7 +243,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           </div>
           <div class="letter-fold-bottom">
             <span class="home-letter-from">은서 코치, 1주차 복습 레터</span>
-            <a class="home-letter-open" href="./letter.html?letter=straight-week-1">편지 전체 읽기 <span aria-hidden="true">→</span></a>
+            <a class="home-letter-open" href="./letter?letter=straight-week-1">편지 전체 읽기 <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </aside>
@@ -266,7 +266,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <p class="home-center-note">동네 문화센터에서도 오운랩 코치가 복싱 기본기를 함께 나눠요. 신청은 각 센터에서 받아요.</p>
         <ul class="home-center-list" data-center-list></ul>
       </div>
-      <a id="more-recruitment" class="ui-text-link" href="./classes.html">클래스 전체 보기 <span aria-hidden="true">→</span></a>
+      <a id="more-recruitment" class="ui-text-link" href="./classes">클래스 전체 보기 <span aria-hidden="true">→</span></a>
     </section>
     <section class="reference-levels home-section" aria-labelledby="reference-levels-heading">
       <div class="ui-section-heading">
@@ -275,8 +275,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </div>
       </div>
       <nav aria-label="과정별 수업" class="class-choices level-cards">
-        <a class="level-card" href="./classes.html?level=basics"><strong>기본기 <em>호신복싱</em></strong><small>복싱이 처음이라면 여기서 시작해요.</small><span class="level-card-link">수업 보기 <span aria-hidden="true">→</span></span></a>
-        <a class="level-card" href="./classes.html?level=intermediate"><strong>실전 <em>준코너</em></strong><small>기본기를 거리와 타이밍에 맞춰 써봐요.</small><span class="level-card-link">수업 보기 <span aria-hidden="true">→</span></span></a>
+        <a class="level-card" href="./classes?level=basics"><strong>기본기 <em>호신복싱</em></strong><small>복싱이 처음이라면 여기서 시작해요.</small><span class="level-card-link">수업 보기 <span aria-hidden="true">→</span></span></a>
+        <a class="level-card" href="./classes?level=intermediate"><strong>실전 <em>준코너</em></strong><small>기본기를 거리와 타이밍에 맞춰 써봐요.</small><span class="level-card-link">수업 보기 <span aria-hidden="true">→</span></span></a>
       </nav>
     </section>
     <section class="reference-waitlist home-section" aria-labelledby="reference-waitlist-heading">
@@ -285,7 +285,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <h2 id="reference-waitlist-heading">원하는 시간이 없나요?</h2>
           <p>희망 시간을 남기면 새 그룹을 열 때 먼저 알려드려요.</p>
         </div>
-        <a class="ui-button ui-primary" href="./classes.html?class=self-defense#waitlist">오픈 대기 신청 <span aria-hidden="true">→</span></a>
+        <a class="ui-button ui-primary" href="./classes?class=self-defense#waitlist">오픈 대기 신청 <span aria-hidden="true">→</span></a>
       </div>
     </section>
   </div>
@@ -316,14 +316,14 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <p class="letters-dek">수업에서 짚은 기준을 글로 다시 정리해 보내드려요. 읽고 3분 타이머로 바로 연습해요.</p>
     </div>
     <nav class="letter-levels" aria-label="복습 레터 단계">
-      <a id="basics-level" href="./letters.html?level=basics">기본기</a>
-      <a id="intermediate-level" href="./letters.html?level=intermediate">실전</a>
+      <a id="basics-level" href="./letters?level=basics">기본기</a>
+      <a id="intermediate-level" href="./letters?level=intermediate">실전</a>
     </nav>
     <section id="basics-letters" class="letter-level" aria-labelledby="basics-level">
       <!-- Each entry carries data-access="free" or "locked"; the access code only flips that attribute. -->
       <ol class="letter-index">
         <li>
-          <a class="letter-issue" data-access="free" href="./letter.html?letter=straight-week-1">
+          <a class="letter-issue" data-access="free" href="./letter?letter=straight-week-1">
             <span class="letter-issue-meta">호신복싱 1주차</span>
             <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
             <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
@@ -336,11 +336,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </li>
       </ol>
       <p class="letters-next">읽은 동작은 수업에서 코치와 직접 맞춰봐요.</p>
-      <a class="ui-button ui-primary letters-class-cta" href="./classes.html?class=self-defense">호신 복싱 수업 보기</a>
+      <a class="ui-button ui-primary letters-class-cta" href="./classes?class=self-defense">호신 복싱 수업 보기</a>
     </section>
     <section id="intermediate-letters" class="letter-level" aria-labelledby="intermediate-level" hidden>
       <p class="empty-state">아직 공개된 실전 레터가 없어요. 준코너 수업에서 다룬 내용이 이곳에 실려요.</p>
-      <a class="ui-button ui-primary letters-class-cta" href="./classes.html?class=juns-corner">준코너 수업 보기</a>
+      <a class="ui-button ui-primary letters-class-cta" href="./classes?class=juns-corner">준코너 수업 보기</a>
     </section>
   </div>
   <div id="account-page" class="page" hidden>
@@ -357,7 +357,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <p id="account-status" class="section-note">카카오로 로그인하면 내 계정과 수업을 확인할 수 있어요.</p>
     <div id="account-signed-out" class="account-signed-out" hidden>
       <button id="account-login" class="ui-button ui-primary" type="button">카카오로 로그인</button>
-      <a class="ui-text-link" href="./classes.html">수업 먼저 둘러보기</a>
+      <a class="ui-text-link" href="./classes">수업 먼저 둘러보기</a>
     </div>
     <p id="account-invite-status" class="account-notice" role="status" hidden></p>
     <section id="account-classes" class="account-section" aria-labelledby="account-classes-title" hidden>
@@ -664,16 +664,16 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <div id="manage-page" class="page" hidden>
     <nav id="operations-navigation" class="ops-nav" aria-label="운영 메뉴" hidden>
       <p class="ops-nav-brand">운영</p>
-      <a id="operations-classes-link" href="./manage.html">수업</a>
-      <a id="operations-payments-link" href="./manage.html?tab=payments" hidden>결제<span id="ops-pay-badge" class="ops-badge" hidden></span></a>
-      <a id="operations-waitlist-link" href="./manage.html?tab=recruitment">모집</a>
-      <a id="operations-members-link" href="./manage.html?tab=members" hidden>회원</a>
-      <a id="operations-letters-link" href="./manage.html?tab=letters" hidden>레터</a>
-      <a id="operations-plans-link" href="./manage.html?tab=plans" hidden>수업안</a>
+      <a id="operations-classes-link" href="./manage">수업</a>
+      <a id="operations-payments-link" href="./manage?tab=payments" hidden>결제<span id="ops-pay-badge" class="ops-badge" hidden></span></a>
+      <a id="operations-waitlist-link" href="./manage?tab=recruitment">모집</a>
+      <a id="operations-members-link" href="./manage?tab=members" hidden>회원</a>
+      <a id="operations-letters-link" href="./manage?tab=letters" hidden>레터</a>
+      <a id="operations-plans-link" href="./manage?tab=plans" hidden>수업안</a>
     </nav>
     <div class="admin-page-header">
       <h1 id="manage-heading" hidden>운영</h1>
-      <a class="ui-button ui-outline" id="admin-create-class" href="./create.html" hidden>+ 클래스 개설</a>
+      <a class="ui-button ui-outline" id="admin-create-class" href="./create" hidden>+ 클래스 개설</a>
     </div>
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
@@ -700,7 +700,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </div>
       </section>
       <section id="member-profile" class="member-profile" aria-labelledby="member-name" hidden>
-        <a class="return-link" id="member-back" href="./manage.html?tab=members"><span aria-hidden="true">‹</span> 회원</a>
+        <a class="return-link" id="member-back" href="./manage?tab=members"><span aria-hidden="true">‹</span> 회원</a>
         <div class="member-profile-head">
           <img id="member-avatar" alt="" width="56" height="56" hidden>
           <div><h2 id="member-name"></h2><p id="member-sub" class="section-note"></p></div>
@@ -738,15 +738,15 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       </section>
       <div id="operations-classes" hidden>
         <section id="ops-kpis" class="ops-kpis" aria-label="한눈에 보기" hidden>
-          <a id="kpi-deposits" href="./manage.html?tab=payments"><span>입금 대기</span><strong>0건</strong></a>
-          <a id="kpi-recruiting" href="./manage.html?tab=recruitment"><span>모집 중</span><strong>0그룹</strong></a>
+          <a id="kpi-deposits" href="./manage?tab=payments"><span>입금 대기</span><strong>0건</strong></a>
+          <a id="kpi-recruiting" href="./manage?tab=recruitment"><span>모집 중</span><strong>0그룹</strong></a>
           <div id="kpi-students"><span>수강생</span><strong>0명</strong></div>
         </section>
         <section id="operations-queue" class="ops-next" aria-labelledby="operations-queue-title" hidden>
           <h2 id="operations-queue-title">오늘 수업</h2>
           <p id="operations-queue-note" class="section-note" hidden></p>
           <ul id="operations-sessions" class="ops-sessions"></ul>
-          <p class="ops-class-timer"><a href="./timer" target="_blank" rel="noopener">수업 타이머 열기</a><a id="class-plans-open" href="./manage.html?tab=plans">수업안</a></p>
+          <p class="ops-class-timer"><a href="./timer" target="_blank" rel="noopener">수업 타이머 열기</a><a id="class-plans-open" href="./manage?tab=plans">수업안</a></p>
           <p id="operations-share-status" class="section-note" role="status"></p>
           <textarea id="operations-share-fallback" class="ops-share-fallback" aria-label="수강생 초대 링크" rows="3" readonly hidden></textarea>
           <section id="operations-deadlines" hidden>
@@ -787,7 +787,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <section id="class-overview" class="operations-editor" aria-labelledby="class-overview-title" hidden>
           <h2 id="class-overview-title" class="ops-heading">클래스</h2>
           <div id="season-overview" class="ops-table" role="table" aria-labelledby="class-overview-title"></div>
-          <a id="legacy-classes-link" class="return-link" href="./manage.html?tab=tests" hidden>테스트 클래스 보기</a>
+          <a id="legacy-classes-link" class="return-link" href="./manage?tab=tests" hidden>테스트 클래스 보기</a>
         </section>
         <section id="legacy-classes" hidden>
           <h2>테스트 클래스</h2>
@@ -799,7 +799,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
               <button type="button" data-course="basics" aria-pressed="true">기본기</button>
               <button type="button" data-course="juns-corner" aria-pressed="false">준코너</button>
             </nav>
-            <a class="ops-text-action" id="letter-open-site" href="./letters.html?level=basics">사이트에서 보기</a>
+            <a class="ops-text-action" id="letter-open-site" href="./letters?level=basics">사이트에서 보기</a>
           </div>
           <section id="letter-kpis" class="ops-kpis" aria-label="레터 현황">
             <div><span>공개</span><strong id="letter-count-live">0편</strong></div>
@@ -828,7 +828,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
                 <button type="button" data-status="draft" aria-pressed="false">초안</button>
                 <button type="button" data-status="done" aria-pressed="false">진행 완료</button>
               </nav>
-              <a class="ui-button ui-primary" id="plan-new" href="./manage.html?tab=plans&amp;plan=new">새 수업안</a>
+              <a class="ui-button ui-primary" id="plan-new" href="./manage?tab=plans&amp;plan=new">새 수업안</a>
             </div>
             <div class="ops-table ops-table-plans" role="table" aria-label="수업안 목록">
               <div class="ops-row ops-row-head" role="row"><span role="columnheader">수업안</span><span role="columnheader">수업일</span><span role="columnheader">시간</span><span role="columnheader">상태</span></div>
@@ -836,7 +836,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             </div>
           </div>
           <article id="plan-detail" class="plan-detail" hidden>
-            <a class="return-link" href="./manage.html?tab=plans"><span aria-hidden="true">‹</span> 수업안</a>
+            <a class="return-link" href="./manage?tab=plans"><span aria-hidden="true">‹</span> 수업안</a>
             <div id="plan-read">
               <h2 id="plan-detail-title"></h2>
               <p class="plan-meta" id="plan-detail-meta"></p>
@@ -906,7 +906,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <p id="coach-invite-result" hidden><input id="coach-invite-link" readonly aria-label="코치 초대 링크"></p>
         </section>
         <section class="operations-editor" id="class-edit" hidden>
-          <a class="return-link" id="class-edit-return" href="./manage.html?tab=classes"><span aria-hidden="true">‹</span> 담당 클래스</a>
+          <a class="return-link" id="class-edit-return" href="./manage?tab=classes"><span aria-hidden="true">‹</span> 담당 클래스</a>
           <h2>클래스 정보 수정</h2>
           <div id="class-photo" class="photo-field" hidden></div>
           <form id="class-edit-form" class="recruitment-form" hidden>
@@ -918,7 +918,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <p class="section-note" id="class-edit-status" role="status"></p>
         </section>
         <section class="operations-editor" id="season-detail" hidden>
-          <a class="return-link" id="ws-return" href="./manage.html?tab=classes"><span aria-hidden="true">‹</span> 담당 클래스</a>
+          <a class="return-link" id="ws-return" href="./manage?tab=classes"><span aria-hidden="true">‹</span> 담당 클래스</a>
           <div class="workspace-heading">
             <h2 id="season-class">클래스</h2>
             <a class="secondary-action class-edit-icon" id="workspace-class-edit" aria-label="클래스 정보 편집" title="클래스 정보 편집"><span aria-hidden="true">✎</span></a>
@@ -989,7 +989,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 
         </section>
         <section class="operations-editor" id="recruitment-editor" hidden>
-          <a class="return-link" id="back-to-season" href="./manage.html?tab=classes"><span aria-hidden="true">‹</span> 그룹 정보</a>
+          <a class="return-link" id="back-to-season" href="./manage?tab=classes"><span aria-hidden="true">‹</span> 그룹 정보</a>
           <h2>그룹 모집 수정</h2>
           <p id="recruitment-title" class="section-note"></p>
       <p class="section-note" id="recruitment-state"></p>
@@ -1028,7 +1028,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
   </div>
   <div id="create-page" class="page" hidden>
-    <a class="return-link" id="create-back" href="./manage.html?tab=classes" hidden><span aria-hidden="true">‹</span> 클래스 관리</a>
+    <a class="return-link" id="create-back" href="./manage?tab=classes" hidden><span aria-hidden="true">‹</span> 클래스 관리</a>
     <div class="admin-page-header">
       <h1 id="create-heading" hidden>새 클래스 개설</h1>
     </div>
@@ -1161,9 +1161,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <address class="business-info"><span>오운랩(Own Pace LAB)</span><span>대표 김은서</span><span>사업자등록번호 292-28-01882</span><span>서울 서초구</span><span>개인정보 보호책임자 김은서</span></address>
   <nav class="mobile-nav" aria-label="하단 메뉴">
     <a href="./" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
-    <a href="./classes.html" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
-    <a href="./letters.html?level=basics" data-nav="letters"><span class="shortcut-icon shortcut-letter" aria-hidden="true"></span><span>복습 레터</span></a>
-    <a href="./account.html" data-nav="account"><span class="shortcut-icon shortcut-account" aria-hidden="true"></span><span>마이</span></a>
+    <a href="./classes" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
+    <a href="./letters?level=basics" data-nav="letters"><span class="shortcut-icon shortcut-letter" aria-hidden="true"></span><span>복습 레터</span></a>
+    <a href="./account" data-nav="account"><span class="shortcut-icon shortcut-account" aria-hidden="true"></span><span>마이</span></a>
     <a id="mobile-my-classes" href="./my-classes" data-nav="pilot" hidden><span class="shortcut-icon shortcut-check" aria-hidden="true"></span><span>내 수업</span></a>
   </nav>
 </footer>
@@ -1444,7 +1444,7 @@ async function showPlanList() {
     rows.replaceChildren(...shown.map(row => {
       const blocks = Array.isArray(row.blocks) ? row.blocks : [];
       const state = row.status === 'draft' ? '초안' : '진행 완료';
-      const item = opsRow('./manage.html?' + new URLSearchParams({tab:'plans',plan:row.id}),[
+      const item = opsRow('./manage?' + new URLSearchParams({tab:'plans',plan:row.id}),[
         [row.title,[row.course,row.week_label !== row.title ? row.week_label : '',row.run_note].filter(Boolean).join(', ')],
         planDay(row.run_on) || '날짜 미정',
         blocks.length ? planMinutes(planTotalSeconds(blocks,row.transition_seconds ?? 30)) : '-'
@@ -1575,11 +1575,11 @@ function openPlanForm(plan) {
     const {error} = await db.from('class_plans').delete().eq('id',plan.id);
     remove.disabled = false;
     if (error) { status.textContent = '삭제하지 못했어요.'; return; }
-    location.assign('./manage.html?tab=plans');
+    location.assign('./manage?tab=plans');
   };
   get('plan-cancel').onclick = () => {
     if (editing) { status.textContent = ''; showPlan(plan); }
-    else location.assign('./manage.html?tab=plans');
+    else location.assign('./manage?tab=plans');
   };
   function readBlocks(strict) {
     return [...fields.children].map(item => {
@@ -1611,7 +1611,7 @@ function openPlanForm(plan) {
     button.disabled = false;
     if (error || !data) { status.textContent = '저장하지 못했어요. 운영 화면 SQL(class_plans_editor.sql)이 적용됐는지 확인해주세요.'; return; }
     status.textContent = '저장했어요.';
-    history.replaceState(null,'','./manage.html?' + new URLSearchParams({tab:'plans',plan:data.id}));
+    history.replaceState(null,'','./manage?' + new URLSearchParams({tab:'plans',plan:data.id}));
     showPlan(data);
     window.scrollTo({top:0});
   };
@@ -1807,7 +1807,7 @@ function workspacePage(id,season,panel) {
   const query = new URLSearchParams({tab:'classes',view:'workspace',class_id:id});
   if (season) query.set('season_id',season);
   if (panel === 'schedule') query.set('panel','schedule');
-  return './manage.html?' + query;
+  return './manage?' + query;
 }
 
 function chooseSeason(seasons,sessions) {
@@ -1821,7 +1821,7 @@ function chooseSeason(seasons,sessions) {
 }
 
 function seasonPage(id, edit = false) {
-  return './manage.html?' + new URLSearchParams({tab:'classes',season_id:id,...(edit ? {} : {view:'season'})});
+  return './manage?' + new URLSearchParams({tab:'classes',season_id:id,...(edit ? {} : {view:'season'})});
 }
 
 function seasonDateRange(rows) {
@@ -1868,14 +1868,14 @@ function showSeasonDetail(course, season, rows, listing) {
       back.href = workspacePage(course.id,season.id);
       back.lastChild.textContent = ' ' + (programForListing(course)?.name || course.name);
     } else {
-      back.href = './manage.html';
+      back.href = './manage';
       back.lastChild.textContent = ' 운영';
     }
   }
   if (classWorkspace && !scheduleWorkspace && rows.length) showWorkspaceOverview(course,season,rows);
   recruitment.href = seasonPage(season.id,true);
-  get('workspace-class-edit').href = './manage.html?' + new URLSearchParams({tab:'classes',view:'edit-class',class_id:course.id,from_season:season.id});
-  get('workspace-new-season').href = './create.html?class_id=' + encodeURIComponent(course.id);
+  get('workspace-class-edit').href = './manage?' + new URLSearchParams({tab:'classes',view:'edit-class',class_id:course.id,from_season:season.id});
+  get('workspace-new-season').href = './create?class_id=' + encodeURIComponent(course.id);
   if (!classWorkspace || scheduleWorkspace) setupReschedule(rows);
   const share = get('season-share');
   const feedback = get('season-action-status');
@@ -1913,8 +1913,8 @@ async function showWorkspaceOverview(course, season, rows) {
   get('season-detail-title').hidden = true;
   get('ws-link-schedule').href = workspacePage(course.id,season.id,'schedule');
   get('ws-link-recruitment').href = seasonPage(season.id,true);
-  get('ws-link-class').href = './manage.html?' + new URLSearchParams({tab:'classes',view:'edit-class',class_id:course.id,from_season:season.id});
-  get('ws-link-season').href = './create.html?class_id=' + encodeURIComponent(course.id);
+  get('ws-link-class').href = './manage?' + new URLSearchParams({tab:'classes',view:'edit-class',class_id:course.id,from_season:season.id});
+  get('ws-link-season').href = './create?class_id=' + encodeURIComponent(course.id);
   const share = get('ws-share');
   share.onclick = () => copyInviteLink(season.id,share,get('ws-share-status'),get('ws-share-fallback'));
 
@@ -2159,7 +2159,7 @@ function setupReschedule(rows) {
 }
 
 async function shareRecruitment(row,button) {
-  const url = new URL('./classes.html',location.href);
+  const url = new URL('./classes',location.href);
   url.searchParams.set('listing',row.season_id);
   if (navigator.share) {
     try { await navigator.share({title:row.title,url:url.href}); return; }
@@ -2183,7 +2183,7 @@ const coachDefaults = {
 };
 const beginnerFaq = [
   ['처음인데 따라갈 수 있을까요?','처음 오신 분 기준으로 안내해요. 동작마다 쉬운 버전이 있고, 힘들면 쉬어 가도 괜찮아요.'],
-  ['스파링을 하나요?','하지 않아요. 섀도우와 파트너 드릴로 거리를 두고 연습해요. 스파링이나 대회 준비를 원하면 기본기를 마친 뒤 실전반 준코너로 이어갈 수 있어요.',['준코너 보기','./classes.html?class=juns-corner']]
+  ['스파링을 하나요?','하지 않아요. 섀도우와 파트너 드릴로 거리를 두고 연습해요. 스파링이나 대회 준비를 원하면 기본기를 마친 뒤 실전반 준코너로 이어갈 수 있어요.',['준코너 보기','./classes?class=juns-corner']]
 ];
 const programs = [
   {id:'self-defense',name:'호신 복싱',tab:'호신복싱',english:'hosin boxing',venue:'오운랩 양재',kind:'own',level:'basics',
@@ -2197,13 +2197,13 @@ const programs = [
     faq:[...beginnerFaq,['무엇을 준비하나요?','운동복, 실내 운동화, 물이면 돼요. 12월 패드 훈련 날에는 글러브를 무료로 빌려드려요. 2027년부터는 개인 장비를 공동구매로 준비할 수 있어요.',['구매 문의',kakaoInquiry]]]},
   {id:'juns-corner',name:'준코너',tab:'준코너',english:'JUN’s Corner',venue:'오운랩',kind:'own',level:'intermediate',
     description:'기본기를 바탕으로 복싱 동작을 연결하고 응용하는 클래스예요.', match:/준코너|jun[’']?scorner/i,
-    waitlist:true, short:'스파링과 대회 준비까지, 배운 기본기를 실전에서 써봐요.',
+    waitlist:true, tagline:'실전반, 스파링과 대회 준비', short:'스파링과 대회 준비까지, 배운 기본기를 실전에서 써봐요.',
     lead:'기본기를 배웠다면 이제 실전이에요. 스파링과 대회 준비까지 함께해요.',
     learn:[['거리와 타이밍','배운 펀치를 콤보로 잇고, 상대와의 거리를 읽어요.'],['스파링','강도를 조절하며 단계적으로 스파링을 해요.'],['대회 준비','생활체육 대회에 나갈 수 있게 준비해요.']],
     learnNote:'기본기를 익힌 분을 위한 실전반이에요. 오픈 대기가 모이면 새 그룹을 열어요.',
     flow:['몸 풀기','기술과 콤보','스파링과 파트너 드릴','체력 운동과 마무리'],
     coaches:['준','은서'],
-    faq:[['스파링이 처음이어도 괜찮나요?','가벼운 강도부터 단계적으로 시작해요. 코치가 곁에서 강도와 거리를 봐요.'],['누가 들을 수 있나요?','호신 복싱처럼 기본기를 먼저 익힌 분이 대상이에요.',['호신 복싱 보기','./classes.html?class=self-defense']]]},
+    faq:[['스파링이 처음이어도 괜찮나요?','가벼운 강도부터 단계적으로 시작해요. 코치가 곁에서 강도와 거리를 봐요.'],['누가 들을 수 있나요?','호신 복싱처럼 기본기를 먼저 익힌 분이 대상이에요.',['호신 복싱 보기','./classes?class=self-defense']]]},
   {id:'boxing-fitness',name:'복싱피트니스',tab:'복싱피트니스',english:'Boxing Fitness',venue:'언남문화체육센터',kind:'center',level:'basics',
     description:'복싱 기본 동작을 익히고 전신 운동에 활용하는 센터 클래스예요.', match:/복싱피트니스/,
     lead:'복싱 기본 동작으로 땀 흘리는 전신 운동. 센터에서 신청하고 오운랩 코치와 함께해요.',
@@ -2246,8 +2246,8 @@ function photoMedia(src, className, onError) {
   media.append(photo);
   return media;
 }
-const classPage = program => './classes.html?' + new URLSearchParams({class:program.id});
-const listingPage = row => './classes.html?' + new URLSearchParams({listing:row.season_id});
+const classPage = program => './classes?' + new URLSearchParams({class:program.id});
+const listingPage = row => './classes?' + new URLSearchParams({listing:row.season_id});
 const legacyProgram = {basics:'self-defense',intermediate:'juns-corner'};
 const programId = route === 'classes' && !publicListing ? params.get('class') || legacyProgram[level] : null;
 const program = programs.find(item => item.id === programId);
@@ -2384,7 +2384,7 @@ function renderClassFilter(rows) {
   nav.hidden = !current;
   if (!current) { nav.replaceChildren(); return; }
   const all = textNode('a','모든 클래스 보기');
-  all.href = './classes.html';
+  all.href = './classes';
   nav.replaceChildren(all);
 }
 
@@ -2507,7 +2507,7 @@ function renderClassList(rows) {
     if (current?.waitlist) status.append(arrowLink('오픈 대기 신청',classPage(current) + '#waitlist','ui-text-link'));
     else if (!current) status.append(arrowLink('오픈 대기 신청',classPage(programs[0]) + '#waitlist','ui-text-link'));
     else if (current) status.append(arrowLink('카카오톡으로 일정 문의',kakaoInquiry,'ui-text-link'));
-    else status.append(arrowLink('복습 레터 먼저 읽어보기','./letters.html?level=basics','ui-text-link'));
+    else status.append(arrowLink('복습 레터 먼저 읽어보기','./letters?level=basics','ui-text-link'));
   }
   list.replaceChildren(...cards.map(({parent,rows:group,waiting}) => {
     if (waiting) {
@@ -2515,10 +2515,13 @@ function renderClassList(rows) {
       const link = programLink('',classPage(parent) + (parent.waitlist ? '#waitlist' : ''),'cls-card');
       const badge = textNode('span','다음 그룹 준비 중');
       badge.className = 'ui-badge is-quiet';
+      // Same lines as an open card: what kind of class, name, one line about it, what to do now.
+      const kicker = textNode('p',parent.tagline || shortVenue(parent.venue) || parent.venue);
+      kicker.className = 'cls-card-kicker';
       const line = textNode('p',parent.short || parent.description);
-      line.className = 'cls-card-venue';
+      line.className = 'cls-card-venue cls-card-short';
       const cta = textNode('p',parent.waitlist ? '오픈 알림 받기' : '자세히 보기');
-      cta.className = 'cls-card-facts cls-card-waitlist';
+      cta.className = 'cls-card-facts';
       const src = programPhoto(parent);
       if (src) {
         const media = photoMedia(src,'cls-card-media',() => { item.classList.remove('has-photo'); link.prepend(badge); });
@@ -2527,7 +2530,7 @@ function renderClassList(rows) {
         item.classList.add('has-photo');
       } else link.append(badge);
       link.setAttribute('aria-label',parent.name + ', 다음 그룹 준비 중');
-      link.append(textNode('h3',parent.name),line,cta);
+      link.append(kicker,textNode('h3',parent.name),line,cta);
       item.append(link);
       return item;
     }
@@ -2630,7 +2633,7 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
   const crumbs = document.createElement('nav');
   crumbs.className = 'cls-crumbs';
   crumbs.setAttribute('aria-label','위치');
-  crumbs.append(programLink('클래스','./classes.html',''),textNode('span','›'));
+  crumbs.append(programLink('클래스','./classes',''),textNode('span','›'));
   crumbs.lastChild.setAttribute('aria-hidden','true');
   if (listing && item.id) crumbs.append(programLink(item.name,classPage(item),''));
   else crumbs.append(textNode('span',item.name));
@@ -2710,7 +2713,7 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
   if (item.level) {
     const letter = detailSection('','수업이 끝나도 이어가요');
     letter.append(textNode('p','수업이 끝나면 그날 짚은 기준을 코치가 복습 레터로 보내드려요. 혼자서도, 함께 모여서도 이어갈 수 있게요.'),
-      arrowLink('복습 레터 미리 읽기','./letters.html?level=' + item.level,'ui-text-link'));
+      arrowLink('복습 레터 미리 읽기','./letters?level=' + item.level,'ui-text-link'));
     body.append(letter);
   }
   if (item.faq?.length) {
@@ -2725,12 +2728,9 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
     }));
     body.append(faq);
   }
-  // Arriving for the waitlist (#waitlist): the form sits right under the class title, no scrolling.
-  const waitlistFirst = !listing && item.waitlist && location.hash === '#waitlist';
+  // The waitlist stays at the end of the class page; arriving with #waitlist scrolls down to it.
   if (item.waitlist) {
-    // Up top the anchor moves to the class head, so the title stays in view above the form.
-    const waitlist = detailSection(waitlistFirst ? '' : 'waitlist',waitlistFirst ? '오픈 대기 신청' : '원하는 시간이 없나요?');
-    if (waitlistFirst) head.id = 'waitlist';
+    const waitlist = detailSection('waitlist','원하는 시간이 없나요?');
     if (listing) {
       waitlist.append(textNode('p','희망 지역과 시간대를 남기면 새 그룹을 열 때 먼저 알려드려요.'),
         arrowLink('오픈 대기 신청',classPage(item) + '#waitlist','ui-text-link'));
@@ -2748,16 +2748,7 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
       </form>
       <p id="waitlist-status" class="section-note" role="status"></p>`);
     }
-    if (waitlistFirst) {
-      const others = programs.filter(other => other.waitlist && other !== item);
-      if (others.length) {
-        const more = document.createElement('p');
-        more.className = 'cls-waitlist-more';
-        more.append(...others.map(other => arrowLink(other.name + ' 오픈 대기',classPage(other) + '#waitlist','ui-text-link')));
-        waitlist.append(more);
-      }
-      head.append(waitlist);
-    } else body.append(waitlist);
+    body.append(waitlist);
   }
 
   const bar = document.createElement('div');
@@ -2961,10 +2952,10 @@ function showPublicClassDetail(row, rows) {
   if (!row) {
     const article = get('class-detail');
     article.hidden = false;
-    article.replaceChildren(programLink('‹ 클래스 목록','./classes.html','return-link'),
+    article.replaceChildren(programLink('‹ 클래스 목록','./classes','return-link'),
       textNode('h1','지금은 신청할 수 없는 일정이에요.'),
       Object.assign(textNode('p','모집이 마감됐거나 아직 공개되지 않았어요. 다른 그룹을 둘러보세요.'),{className:'cls-lead'}),
-      arrowLink('모집 중인 그룹 보기','./classes.html','ui-button ui-primary'));
+      arrowLink('모집 중인 그룹 보기','./classes','ui-button ui-primary'));
     return;
   }
   const parent = programForListing(row);
@@ -3290,7 +3281,7 @@ async function showRecruitment(url, key) {
   status.textContent = route === 'home' ? '지금 모집 중인 오운랩 수업이 없어요.' : '지금 모집 중인 그룹이 없어요.';
   if (!data.length && route === 'classes') {
     const reading = textNode('a','복습 레터 보기');
-    reading.href = './letters.html?level=' + (level === 'intermediate' ? level : 'basics');
+    reading.href = './letters?level=' + (level === 'intermediate' ? level : 'basics');
     status.append(' ',reading);
   }
   // Home: groups of the same class at the same place (only the time differs) share one card.
@@ -3306,7 +3297,7 @@ async function showRecruitment(url, key) {
     const link = document.createElement('a');
     link.className = 'recruitment-card';
     const parent = programForListing(row);
-    link.href = parent ? classPage(parent) : './classes.html?' + new URLSearchParams({listing:row.season_id});
+    link.href = parent ? classPage(parent) : './classes?' + new URLSearchParams({listing:row.season_id});
     link.setAttribute('aria-label',row.title + ' 수업 상세 보기');
     const media = document.createElement('div');
     media.className = 'recruitment-media';
@@ -3384,11 +3375,12 @@ async function showRecruitment(url, key) {
       detail.className = 'recruitment-card-info';
       const tag = textNode('span','다음 그룹 준비 중');
       tag.className = 'recruitment-date-tag';
-      const line = textNode('p',parent.short || '');
+      // Same three lines as an open card: what kind of class, name, what to do now.
+      const line = textNode('p',parent.tagline || shortVenue(parent.venue) || parent.venue);
       line.className = 'home-class-line';
       const cta = textNode('p',parent.waitlist ? '오픈 알림 받기' : '자세히 보기');
-      cta.className = 'home-class-facts home-class-waitlist';
-      detail.append(textNode('h3',parent.name),line,cta);
+      cta.className = 'home-class-facts';
+      detail.append(line,textNode('h3',parent.name),cta);
       const src = programPhoto(parent);
       if (!src) detail.prepend(tag);
       if (src) {
@@ -3419,7 +3411,7 @@ function showGuestSwitch(asGuest) {
     get(Object.values(letterCourses)[0].section).before(note);
   }
   const link = textNode('a',asGuest ? '코치 화면으로 돌아가기' : '방문자에게 보이는 화면 보기');
-  link.href = asGuest ? './letters.html' : './letters.html?view=guest';
+  link.href = asGuest ? './letters' : './letters?view=guest';
   note.replaceChildren(asGuest ? '지금 방문자 화면이에요. 잠긴 레터는 자물쇠로 보여요. ' : '코치는 모든 레터가 열려 보여요. ',link);
 }
 
@@ -3459,7 +3451,7 @@ async function renderLetterIndex() {
       const link = document.createElement('a');
       link.className = 'letter-issue';
       link.dataset.access = free ? 'free' : 'locked';
-      link.href = './letter.html?letter=' + encodeURIComponent(row.slug) + (asGuest ? '&view=guest' : '');
+      link.href = './letter?letter=' + encodeURIComponent(row.slug) + (asGuest ? '&view=guest' : '');
       const meta = textNode('span',label + (row.stage ? ' ' + row.stage + '단계' : '') + ' ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' (초안)' : live(row) ? '' : ' (' + new Date(row.published_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'}) + ' 공개 예정)'));
       meta.className = 'letter-issue-meta';
       link.append(meta,textNode('h3',row.title));
@@ -3706,7 +3698,7 @@ function openOrder(row, item = {kind:'class', row}) {
     if (usingToss) {
       // Toss sends the member back to 마이페이지 with paymentKey; that page asks the server to confirm.
       const back = status => {
-        const url = new URL('./account.html',document.baseURI);
+        const url = new URL('./account',document.baseURI);
         url.searchParams.set('toss',status);
         return url.href;
       };
@@ -3726,7 +3718,7 @@ function openOrder(row, item = {kind:'class', row}) {
     next.className = 'section-note';
     const ask = arrowLink('궁금한 점은 카카오톡으로 물어보기',kakaoInquiry,'ui-text-link');
     done.append(next);
-    const account = arrowLink('마이페이지에서 다시 보기','./account.html','ui-text-link');
+    const account = arrowLink('마이페이지에서 다시 보기','./account','ui-text-link');
     body.replaceChildren(done,account,ask);
   });
   body.replaceChildren(form);
@@ -3739,7 +3731,7 @@ async function finishTossReturn() {
   const status = params.get('toss');
   if (!status) return;
   const note = get('account-status');
-  const clean = () => history.replaceState(null,'','./account.html');
+  const clean = () => history.replaceState(null,'','./account');
   if (status === 'fail') {
     note.textContent = params.get('code') === 'PAY_PROCESS_CANCELED' ? '결제를 취소했어요.' : '결제가 완료되지 않았어요. ' + (params.get('message') || '다시 시도해주세요.');
     clean();
@@ -3878,7 +3870,7 @@ function setupMemberDirectory() {
     }
     get('member-search-status').textContent = data.length ? '' : '찾는 회원이 없어요.';
     get('member-results').replaceChildren(...data.map(row => {
-      const link = opsRow('./manage.html?' + new URLSearchParams({tab:'members',member:row.user_id}),[row.name,memberPhone(row.phone),row.classes || '수업 없음','출석 ' + (row.present_count || 0) + '회'],row.active ? '수강 중' : '');
+      const link = opsRow('./manage?' + new URLSearchParams({tab:'members',member:row.user_id}),[row.name,memberPhone(row.phone),row.classes || '수업 없음','출석 ' + (row.present_count || 0) + '회'],row.active ? '수강 중' : '');
       link.addEventListener('click',event => {
         event.preventDefault();
         history.pushState({member:row.user_id},'',link.href);
@@ -4205,7 +4197,7 @@ function setupLetterImport() {
     get('letter-count-live').textContent = tally('공개');
     get('letter-count-scheduled').textContent = tally('예약');
     get('letter-count-draft').textContent = tally('초안');
-    get('letter-open-site').href = './letters.html?level=' + (course === 'juns-corner' ? 'intermediate' : 'basics');
+    get('letter-open-site').href = './letters?level=' + (course === 'juns-corner' ? 'intermediate' : 'basics');
     get('letter-rows').replaceChildren(...rows.map(row => {
       const state = stateOf(row);
       const item = opsRow('./?' + new URLSearchParams({page:'letter',letter:row.slug}),[
@@ -4481,7 +4473,7 @@ async function setupCoachInvites() {
     try {
       const {data:token,error} = await db.rpc('create_coach_invite',{p_coach_name:name});
       if (error) throw error;
-      const url = new URL('./account.html',location.href);
+      const url = new URL('./account',location.href);
       url.hash = new URLSearchParams({coach_invite:token}).toString();
       get('coach-invite-link').value = url.href;
       get('coach-invite-result').hidden = false;
@@ -4573,7 +4565,7 @@ async function setupAccountHome(user, {classes, seasons, sessions, enrolledSeaso
   } else {
     const empty = document.createElement('li');
     empty.className = 'account-empty';
-    empty.append(textNode('p','아직 듣고 있는 수업이 없어요.'),arrowLink('클래스 둘러보기','./classes.html','ui-text-link'));
+    empty.append(textNode('p','아직 듣고 있는 수업이 없어요.'),arrowLink('클래스 둘러보기','./classes','ui-text-link'));
     get('account-class-list').replaceChildren(empty);
   }
   get('account-classes').hidden = false;
@@ -4985,8 +4977,8 @@ async function setupRecruitmentEditor(classes) {
       get('workspace-settings').hidden = true;
       get('season-empty-note').hidden = false;
       get('season-share').hidden = true;
-      get('workspace-class-edit').href = './manage.html?' + new URLSearchParams({view:'edit-class',class_id:course.id});
-      get('workspace-new-season').href = './create.html?class_id=' + encodeURIComponent(course.id);
+      get('workspace-class-edit').href = './manage?' + new URLSearchParams({view:'edit-class',class_id:course.id});
+      get('workspace-new-season').href = './create?class_id=' + encodeURIComponent(course.id);
       return;
     }
     editor.hidden = true;
@@ -5119,7 +5111,7 @@ async function setupRecruitmentEditor(classes) {
     if (button.disabled) return;
     const previous = saved.get(selected.id);
     // The column needs an address even when sign-ups happen here, so it points at the class list.
-    const applicationUrl = center ? url.value.trim() : previous?.application_url?.startsWith('https://') ? previous.application_url : new URL('./classes.html',location.href).href;
+    const applicationUrl = center ? url.value.trim() : previous?.application_url?.startsWith('https://') ? previous.application_url : new URL('./classes',location.href).href;
     const listing = {...selectedListing, opens_on:opens.value, closes_on:evergreen.checked ? null : closes.value, application_url:applicationUrl,pay_on_site:!center,track:track.value,audience:audience.value.trim() || null,application_label:center ? application_label.value.trim() || null : null,poster_url:course.default_poster_url || previous?.poster_url || null,fee_krw:fee_krw.value === '' ? null : Number(fee_krw.value),capacity:capacity.value === '' ? null : Number(capacity.value),min_headcount:min_headcount.value === '' ? null : Number(min_headcount.value)};
     // coach_names arrives with db/pilot_recruitment_coach_names.sql; leave it out of the save until someone ticks a coach or the column is there.
     const coachNames = Array.from(form.querySelectorAll('input[name=coach_names]:checked'),box => box.value);
@@ -5135,7 +5127,7 @@ async function setupRecruitmentEditor(classes) {
       showSavedState(data);
       status.replaceChildren('모집 설정을 저장했어요. ');
       const link = textNode('a','사이트에서 보기');
-      link.href = program ? classPage(program) : './classes.html';
+      link.href = program ? classPage(program) : './classes';
       status.append(link);
     } catch {
       status.textContent = '저장하지 못했어요. 입력값을 확인하고 다시 해주세요.';
@@ -5285,7 +5277,7 @@ get('email-login-form').addEventListener('submit',async event => {
     const {error} = await db.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});
     if (error) throw error;
     if (requestedListing) {
-      const destination = new URL('./classes.html',document.baseURI);
+      const destination = new URL('./classes',document.baseURI);
       destination.searchParams.set('listing',requestedListing);
       location.assign(destination.href);
     } else location.reload();
@@ -5349,7 +5341,7 @@ try {
     sessionStorage.removeItem('ownpace-listing-return');
     sessionStorage.removeItem('ownpace-root-return');
     if (listingReturn && (user || failed)) {
-      const destination = new URL('./classes.html',document.baseURI);
+      const destination = new URL('./classes',document.baseURI);
       destination.searchParams.set('listing',listingReturn);
       if (failed) destination.searchParams.set('login','failed');
       location.replace(destination.href);
@@ -5400,7 +5392,7 @@ try {
     if (route === 'account') {
       // Paying from a locked letter lands here: open the membership checkout.
       if (params.get('buy') === 'membership') {
-        history.replaceState(null,'','./account.html');
+        history.replaceState(null,'','./account');
         openOrder(null,{kind:'membership',months:params.get('months') === '3' ? 3 : 1});
       }
       finishTossReturn().catch(() => {}).finally(() => showMyOrders().catch(() => {}));
@@ -5426,7 +5418,7 @@ try {
 
       if (!staff && !isOperator) get('manage-status').textContent = '이 계정에는 수업 운영 권한이 없어요.';
       if (route === 'manage' && !staff && isOperator && !viewingMembers) {
-        location.replace('./manage.html?tab=members');
+        location.replace('./manage?tab=members');
         return;
       }
       const enrolledSeasons = new Set(enrollments.data.map(row => row.season_id));
@@ -5494,7 +5486,7 @@ try {
         const single = todayRows.length === 1 ? todayRows[0] : null;
         get('task-title').textContent = single ? coachedCourses.get(single.season_id).name : '운영';
         get('task-detail').textContent = single ? sessionDate.format(new Date(single.starts_at)) : todayRows.length ? '오늘 담당 수업 ' + todayRows.length + '회' : '다음 담당 수업과 출석을 확인하세요.';
-        get('task-action').href = single ? attendanceLink(single) : './manage.html';
+        get('task-action').href = single ? attendanceLink(single) : './manage';
         get('task-action').textContent = single ? '출석 체크하기' : '운영 열기';
         if (todayRows.length) {
           Promise.all(todayRows.map(row => db.from('pilot_attendance').select('student_id',{count:'exact',head:true})
@@ -5569,7 +5561,7 @@ try {
         const {data,error} = await db.rpc('pilot_create_class',{p_request:requestId,p_name:fields.get('name'),p_venue:fields.get('organization'),p_description:fields.get('description'),p_poster_url:poster});
         if (error) throw error;
         const link = get('new-class-link');
-        link.href = './create.html?class_id=' + encodeURIComponent(data);
+        link.href = './create?class_id=' + encodeURIComponent(data);
         link.textContent = '그룹 추가';
         link.hidden = false;
         result.textContent = '클래스를 만들었어요.';
@@ -5599,7 +5591,7 @@ try {
     const opensOn = fields.get('opens');
     const closesOn = fields.get('closes');
     const center = createPayOnSite.value === 'no';
-    const applicationUrl = center ? fields.get('url')?.trim() : new URL('./classes.html',location.href).href;
+    const applicationUrl = center ? fields.get('url')?.trim() : new URL('./classes',location.href).href;
     if (publish.checked && ((!evergreen.checked && opensOn > closesOn) || !applicationUrl?.startsWith('https://'))) {
       result.textContent = '모집 날짜 순서와 https://로 시작하는 센터 신청 페이지를 확인해주세요.';
       return;

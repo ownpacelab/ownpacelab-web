@@ -2877,3 +2877,7 @@ main #letter a.letter-class-card:focus-visible{outline:2px solid var(--color-acc
   main #letter a.letter-class-card{grid-template-columns:minmax(0,1fr);gap:1rem}
 }
 @media(prefers-reduced-motion:reduce){main #letter a.letter-class-card:hover .letter-class-photo img{transform:none}}
+/* v2.3 (2026-12-01): culture-center block reads as its own sub-section, not another card title */
+body main #home-page .home-center{margin-top:clamp(3.5rem,8vw,5rem)}
+body main #home-page .home-center-title{font-family:var(--font-head);font-weight:var(--head-weight);letter-spacing:var(--head-track);font-size:clamp(1.375rem,1.2rem + .7vw,1.625rem);line-height:1.3}
+body main #home-page .home-center-note{margin:.5rem 0 1rem}

@@ -2,10 +2,10 @@
 <!-- Public pages only. Keep in step with the programs array in home.html when a class opens or closes. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ownpacelab.com/</loc></url>
-  <url><loc>https://ownpacelab.com/classes.html</loc></url>
-  <url><loc>https://ownpacelab.com/classes.html?class=self-defense</loc></url>
-  <url><loc>https://ownpacelab.com/classes.html?class=juns-corner</loc></url>
-  <url><loc>https://ownpacelab.com/letters.html?level=basics</loc></url>
+  <url><loc>https://ownpacelab.com/classes</loc></url>
+  <url><loc>https://ownpacelab.com/classes?class=self-defense</loc></url>
+  <url><loc>https://ownpacelab.com/classes?class=juns-corner</loc></url>
+  <url><loc>https://ownpacelab.com/letters?level=basics</loc></url>
   <url><loc>https://ownpacelab.com/timer</loc></url>
   <url><loc>https://ownpacelab.com/privacy</loc></url>
   <url><loc>https://ownpacelab.com/terms</loc></url>

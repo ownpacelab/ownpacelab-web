@@ -21,7 +21,7 @@ gtag('config', 'G-HFFSDF2K3Q', {send_page_view:false, page_location: (() => {
 <meta name="robots" content="noindex">
 <title>출석 체크 | 오운랩</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ds-31">
+<link rel="stylesheet" href="./shell.css?v=ds-32">
 <style>
 /* Coach attendance check. One column at the 40rem focus width, built for one thumb on a phone. */
 body.att-page{margin:0;background:var(--color-bg);color:var(--color-text);font:1rem/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
@@ -93,7 +93,7 @@ body.att-page main{padding:1rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
 <body class="standalone-attendance att-page">
 <main>
   <div class="att-top">
-    <a id="att-back" href="./manage.html"><span aria-hidden="true">‹</span>&nbsp;운영</a>
+    <a id="att-back" href="./manage"><span aria-hidden="true">‹</span>&nbsp;운영</a>
     <span id="att-mode" hidden>샘플 화면</span>
   </div>
   <p id="att-loading" class="att-loading" role="status">출석부를 불러오는 중이에요.</p>
@@ -102,7 +102,7 @@ body.att-page main{padding:1rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
     <h1>출석 체크</h1>
     <p id="att-gate-text"></p>
     <button id="att-login" class="ui-button ui-primary" type="button" hidden>카카오로 로그인</button>
-    <a id="att-gate-link" class="ui-button ui-outline" href="./manage.html" hidden>운영 화면으로 가기</a>
+    <a id="att-gate-link" class="ui-button ui-outline" href="./manage" hidden>운영 화면으로 가기</a>
   </section>
 
   <div id="att-app" hidden>
@@ -530,7 +530,7 @@ async function start() {
   session = chosen;
   const back = get('att-back');
   if (page.searchParams.get('from') === 'workspace') {
-    back.href = './manage.html?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:chosen.course.id,season_id:chosen.season_id});
+    back.href = './manage?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:chosen.course.id,season_id:chosen.season_id});
     back.lastChild.textContent = ' ' + chosen.course.name;
   }
   roster = await data(db.from('pilot_enrollments').select('student_id,display_name').eq('season_id',chosen.season_id).order('display_name'));

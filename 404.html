@@ -12,10 +12,10 @@
 {
   const path = location.pathname.toLowerCase().replace(/\/+$/,'').replace(/\.html$/,'') || '/';
   const target = {
-    '/class':'/classes.html','/classes':'/classes.html','/apply':'/classes.html','/signup':'/classes.html',
-    '/letters':'/letters.html','/letter':'/letter.html','/timer':'/timer',
-    '/account':'/account.html','/my':'/account.html','/mypage':'/account.html',
-    '/manage':'/manage.html','/admin':'/manage.html','/ops':'/manage.html',
+    '/class':'/classes','/classes':'/classes','/apply':'/classes','/signup':'/classes',
+    '/letters':'/letters','/letter':'/letter','/timer':'/timer',
+    '/account':'/account','/my':'/account','/mypage':'/account',
+    '/manage':'/manage','/admin':'/manage','/ops':'/manage',
     '/my-class':'/my-classes','/myclass':'/my-classes',
     '/home':'/','/index':'/'
   }[path];
@@ -28,7 +28,7 @@
 }
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="/shell.css?v=ds-31">
+<link rel="stylesheet" href="/shell.css?v=ds-32">
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:var(--color-text);line-height:var(--lh-body);word-break:keep-all}
@@ -51,7 +51,7 @@ body main.not-found{width:min(100% - 2 * var(--page-gutter),var(--layout-focus))
   <h1>찾으시는 페이지가 없어요</h1>
   <p>주소가 바뀌었거나 잘못 입력됐을 수 있어요. 아래에서 다시 시작해 주세요.</p>
   <div class="not-found-actions">
-    <a class="cta" href="/classes.html">클래스 보기</a>
+    <a class="cta" href="/classes">클래스 보기</a>
     <a href="/">홈으로</a>
     <a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a>
   </div>
