@@ -2400,6 +2400,16 @@ function classCards(rows) {
   return [...cards.values()];
 }
 
+// "오운랩 양재역 (예약 확정 후 안내)" -> "양재역" for cards.
+const shortVenue = venue => (venue || '').replace(/\s*\([^)]*\)\s*$/,'').replace(/^오운랩\s*/,'');
+// "월요일 저녁" style summary of one or more groups' weekly slots.
+const weeklyPart = rows => {
+  const part = date => { const hour = Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(date)); return hour < 12 ? '오전' : hour < 18 ? '오후' : '저녁'; };
+  const days = [...new Set(rows.flatMap(row => row.weekly_days || []))].sort((a,b) => (a || 7) - (b || 7));
+  const parts = [...new Set(rows.map(row => new Date(row.first_session)).filter(date => !Number.isNaN(date.getTime())).map(part))];
+  if (!days.length) return parts.join(', ');
+  return days.map(day => weekdayNames[day % 7]).join(', ') + (days.length === 1 ? '요일' : '') + (parts.length ? ' ' + parts.join(', ') : '');
+};
 const shortTime = row => {
   const first = new Date(row.first_session);
   if (Number.isNaN(first.getTime())) return row.title;
@@ -2465,17 +2475,17 @@ function renderClassList(rows) {
       badge.className = 'ui-badge is-quiet';
       const line = textNode('p',parent.short || parent.description);
       line.className = 'cls-card-venue';
-      const cta = textNode('span',(parent.waitlist ? '오픈 대기 신청' : '자세히 보기') + ' ');
-      cta.className = 'cls-card-cta';
-      const arrow = textNode('span','→');
-      arrow.setAttribute('aria-hidden','true');
-      cta.append(arrow);
+      const cta = textNode('p',parent.waitlist ? '오픈 알림 받기' : '자세히 보기');
+      cta.className = 'cls-card-facts cls-card-waitlist';
       const src = programPhoto(parent);
       if (src) {
-        link.append(photoMedia(src,'cls-card-media',() => item.classList.remove('has-photo')));
+        const media = photoMedia(src,'cls-card-media',() => { item.classList.remove('has-photo'); link.prepend(badge); });
+        media.append(badge);
+        link.append(media);
         item.classList.add('has-photo');
-      }
-      link.append(badge,textNode('h3',parent.name),line,cta);
+      } else link.append(badge);
+      link.setAttribute('aria-label',parent.name + ', 다음 그룹 준비 중');
+      link.append(textNode('h3',parent.name),line,cta);
       item.append(link);
       return item;
     }
@@ -2500,25 +2510,19 @@ function renderClassList(rows) {
       link.append(media);
       item.classList.add('has-photo');
     }
-    const kicker = textNode('span',parent ? parent.name : '오운랩 클래스');
-    kicker.className = 'cls-card-kicker';
-    const heading = textNode('h3',group.length > 1 && parent ? parent.name : row.title.replace(' / ',' '));
-    const venue = textNode('p',row.venue || '');
-    venue.className = 'cls-card-venue';
-    const times = textNode('p',group.length > 1 ? group.map(shortTime).join(', ') + ' 중 선택' : facts.schedule);
-    times.className = 'cls-card-venue';
-    const factLine = textNode('p',[facts.start && facts.start + ' 첫 수업',facts.fee].filter(Boolean).join(', '));
-    factLine.className = 'cls-card-facts';
+    // Same three-part card as the home page: place and time, name with one line about it, how to start.
+    const heading = textNode('h3',parent ? parent.name : row.title.replace(' / ',' '));
+    const meta = textNode('p',[shortVenue(row.venue),weeklyPart(group)].filter(Boolean).join(', '));
+    meta.className = 'cls-card-kicker';
+    const short = parent?.short ? Object.assign(textNode('p',parent.short),{className:'cls-card-venue cls-card-short'}) : '';
     const trialRow = group.find(offersTrial);
-    const trialLine = trialRow ? Object.assign(textNode('p','첫 수업만 체험 ' + won(trialRow.trial_fee_krw)),{className:'cls-card-trial'}) : '';
-    const cta = textNode('span','자세히 보기 ');
-    cta.className = 'cls-card-cta';
-    const arrow = textNode('span','→');
-    arrow.setAttribute('aria-hidden','true');
-    cta.append(arrow);
-    const parts = [deadlineBadge(groupFacts(soonest))];
-    if (kicker.textContent !== heading.textContent) parts.push(kicker);
-    link.append(...parts,heading,parent?.short ? Object.assign(textNode('p',parent.short),{className:'cls-card-venue cls-card-short'}) : '',venue,times,factLine,trialLine,cta);
+    const next = textNode('p',[facts.start && facts.start + ' 시작',trialRow && '첫 수업 체험 ' + won(trialRow.trial_fee_krw)].filter(Boolean).join(', '));
+    next.className = 'cls-card-facts';
+    const badge = deadlineBadge(groupFacts(soonest));
+    const media = link.querySelector('.cls-card-media');
+    if (media) media.append(badge);
+    link.setAttribute('aria-label',heading.textContent + ' 수업 상세 보기, ' + badge.textContent);
+    link.append(...(media ? [] : [badge]),meta,heading,short,next);
     item.append(link);
     return item;
   }));
@@ -3147,7 +3151,7 @@ function renderHomeCenters(rows) {
     const name = document.createElement('strong');
     name.textContent = (programForListing(row)?.name || row.title.split(' / ')[0]) + ' ';
     name.append(Object.assign(textNode('span',row.venue || ''),{className:'home-center-venue'}));
-    const meta = textNode('span',[facts.schedule,facts.fee,facts.start && facts.start + ' 시작'].filter(Boolean).join(', '));
+    const meta = textNode('span',[weeklyPart([row]),facts.start && facts.start + ' 시작'].filter(Boolean).join(', '));
     meta.className = 'home-center-meta';
     link.append(name,meta,Object.assign(textNode('span','→'),{className:'home-center-arrow'}));
     link.querySelector('.home-center-arrow').setAttribute('aria-hidden','true');
@@ -3207,7 +3211,7 @@ async function showRecruitment(url, key) {
   }
   if (program) {
     const head = document.querySelector('#class-detail .cls-detail-head');
-    const src = programPhoto(program);
+    const src = programPhoto(program) || data.find(row => programForListing(row) === program && row.poster_url?.startsWith('https://'))?.poster_url;
     if (head && src && !head.querySelector('.cls-poster')) {
       const image = document.createElement('img');
       image.className = 'cls-poster';
@@ -3295,25 +3299,22 @@ async function showRecruitment(url, key) {
       item.classList.toggle('has-photo',Boolean(row.poster_url?.startsWith('https://')));
       deadline.classList.remove('ui-badge');
       if (daysLeft > 0 && daysLeft <= 3) deadline.textContent = '마감 임박, ' + listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00'));
-      const [name, group] = row.title.split(' / ');
-      heading.textContent = name;
-      const facts = groupFacts(row);
+      // Home card keeps three short lines: where and when, the name, how to start. Fee, times and capacity live on the class page.
       const siblings = homeGroups.get(row) || [row];
-      const when = siblings.length > 1
-        ? siblings.map(shortTime).join(', ') + ' 중 선택'
-        : (group ? facts.schedule || group : facts.schedule);
-      if (siblings.length > 1) link.setAttribute('aria-label',name + ' 수업 상세 보기, 시간 ' + siblings.length + '개 중 선택');
-      // The card keeps the place short; details in brackets stay on the class page.
-      const line = textNode('p',[when, (row.venue || '').replace(/\s*\([^)]*\)\s*$/,'')].filter(Boolean).join(', '));
-      line.className = 'home-class-line';
-      const factLine = document.createElement('p');
-      factLine.className = 'home-class-facts';
-      if (facts.fee) factLine.append(textNode('strong',facts.fee));
-      if (facts.start) factLine.append(textNode('span',facts.start + ' 시작'));
-      detail.append(deadline,heading,line,factLine);
-      // The first-class trial is the easiest yes for a newcomer: show it before they open the page.
+      heading.textContent = parent?.name || row.title.split(' / ')[0];
+      if (siblings.length > 1) link.setAttribute('aria-label',heading.textContent + ' 수업 상세 보기, 시간 ' + siblings.length + '개 중 선택');
+      const meta = textNode('p',[shortVenue(row.venue),weeklyPart(siblings)].filter(Boolean).join(', '));
+      meta.className = 'home-class-line';
+      const facts = groupFacts(row);
       const trialRow = siblings.find(offersTrial);
-      if (trialRow) detail.append(Object.assign(textNode('p','첫 수업만 체험 ' + won(trialRow.trial_fee_krw)),{className:'home-class-trial'}));
+      const next = textNode('p',[facts.start && facts.start + ' 시작',trialRow && '첫 수업 체험 ' + won(trialRow.trial_fee_krw)].filter(Boolean).join(', '));
+      next.className = 'home-class-facts';
+      deadline.textContent = (daysLeft === 0 ? '오늘 마감' : listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00')) + ' 마감');
+      if (!row.closes_on) deadline.textContent = '상시 모집';
+      detail.append(meta,heading,next);
+      // The deadline sits on the photo; without a photo it leads the text.
+      if (media.hidden) detail.prepend(deadline); else media.append(deadline);
+      link.setAttribute('aria-label',(link.getAttribute('aria-label') || heading.textContent + ' 수업 상세 보기') + ', ' + deadline.textContent);
     } else {
       action.append(deadline,textNode('span','상세 ›'));
       detail.append(heading,textNode('p',row.venue),textNode('p',schedule),action);
@@ -3336,14 +3337,17 @@ async function showRecruitment(url, key) {
       tag.className = 'recruitment-date-tag';
       const line = textNode('p',parent.short || '');
       line.className = 'home-class-line';
-      const cta = textNode('p',parent.waitlist ? '오픈 알림 받기 →' : '자세히 보기 →');
+      const cta = textNode('p',parent.waitlist ? '오픈 알림 받기' : '자세히 보기');
       cta.className = 'home-class-facts home-class-waitlist';
-      detail.append(tag,textNode('h3',parent.name),line,cta);
+      detail.append(textNode('h3',parent.name),line,cta);
       const src = programPhoto(parent);
+      if (!src) detail.prepend(tag);
       if (src) {
-        const media = photoMedia(src,'recruitment-media',() => item.classList.remove('has-photo'));
+        const media = photoMedia(src,'recruitment-media',() => { item.classList.remove('has-photo'); detail.prepend(tag); });
         media.setAttribute('aria-hidden','true');
         media.dataset.track = parent.level || 'other';
+        media.append(tag);
+        link.setAttribute('aria-label',parent.name + ', 다음 그룹 준비 중');
         link.append(media);
         item.classList.add('has-photo');
       }
