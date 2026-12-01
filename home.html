@@ -160,7 +160,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-35">
+<link rel="stylesheet" href="./shell.css?v=ds-34">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -235,17 +235,17 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <h2>수업이 끝나면, 코치의 편지가 와요</h2>
           <p>그날 짚은 기준을 글로 다시 정리해 보내드려요.</p>
         </div>
-        <div class="letter-env" data-letter-fold>
-          <div class="letter-env-body">
-            <div class="letter-env-back" aria-hidden="true"></div>
-            <div class="letter-env-paper" id="home-letter-inside">
-              <span class="letter-fold-label">코치가 보낸 편지 한 통</span>
+        <div class="letter-fold" data-letter-fold>
+          <div class="letter-fold-flap">
+            <div class="letter-fold-face letter-fold-inside" id="home-letter-inside">
               <span class="home-letter-to">처음 복싱을 시작한 당신에게</span>
-              <strong id="home-letter-heading" class="home-hook-quote">처음에는 잠깐 멈춰도 좋아요.</strong>
+              <strong id="home-letter-heading" class="home-hook-quote">처음에는 잠깐<br> 멈춰도 좋아요.</strong>
             </div>
-            <button type="button" class="letter-env-front" aria-expanded="false" aria-controls="home-letter-inside" aria-label="편지 꺼내기"><span class="letter-fold-to">처음 복싱을 시작한 당신에게</span></button>
-            <div class="letter-env-flap" aria-hidden="true"></div>
-            <span class="letter-env-seal" aria-hidden="true">O</span>
+            <button type="button" class="letter-fold-face letter-fold-cover" aria-expanded="false" aria-controls="home-letter-inside">
+              <span class="letter-fold-label">코치가 보낸 편지 한 통</span>
+              <span class="letter-fold-to">처음 복싱을 시작한 당신에게</span>
+              <span class="letter-fold-hint">눌러서 펼쳐보기</span>
+            </button>
           </div>
           <div class="letter-fold-bottom">
             <span class="home-letter-from">은서 코치, 1주차 복습 레터</span>
@@ -5784,22 +5784,17 @@ window.ownpaceTrack?.('page_view', new URLSearchParams(location.search).get('lis
 })();
 </script>
 <script>
-// Home hero letter: a sealed envelope; the letter slides out once when it scrolls into view (or on tap).
+// Home hero letter: folded until tapped, then it opens once.
 (() => {
   const fold = document.querySelector('[data-letter-fold]');
   if (!fold) return;
-  const front = fold.querySelector('.letter-env-front');
-  const open = () => {
-    if (fold.classList.contains('is-open')) return;
+  const cover = fold.querySelector('.letter-fold-cover');
+  cover.addEventListener('click', () => {
     fold.classList.add('is-open');
-    front.setAttribute('aria-expanded','true');
-  };
-  front.addEventListener('click',open);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { open(); return; }
-  const io = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) { io.disconnect(); setTimeout(open,350); }
-  },{threshold:.6});
-  io.observe(fold);
+    cover.setAttribute('aria-expanded','true');
+    cover.tabIndex = -1;
+    setTimeout(() => fold.querySelector('.home-letter-open').focus({preventScroll:true}), 700);
+  });
 })();
 </script>
 <script>
