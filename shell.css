@@ -2973,3 +2973,5 @@ body[data-view="member"] main #edit-reason:focus-visible{outline:2px solid var(-
 @keyframes reason-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 /* Hero clock ring: same weight as the /timer dial (about 6px on a 16rem dial) */
 body main #home-page .hero-round-track,body main #home-page .hero-round-arc{stroke-width:4.5}
+/* Home title: one size whether signed in or not (DESIGN.md --fs-display) */
+body[data-home-role] main #home-page #class-discovery-title{font-size:var(--fs-display);line-height:1.18;margin:.75rem 0 1.25rem}
