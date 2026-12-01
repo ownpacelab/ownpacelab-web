@@ -2901,16 +2901,18 @@ body[data-view="member"] main .rsvp-choices{display:grid;grid-template-columns:1
 body[data-view="member"] main :is(#going,#not-going){inline-size:100%;min-block-size:3rem;border-radius:var(--btn-radius);border:1px solid var(--color-border-strong);background:var(--color-surface);color:var(--color-text);font-weight:var(--fw-medium)}
 body[data-view="member"] main :is(#going,#not-going):hover{border-color:var(--color-text)}
 body[data-view="member"] main :is(#going,#not-going)[aria-pressed="true"]{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-on-accent)}
-body[data-view="member"] main #plan{margin:.75rem 0 0;font-size:var(--fs-meta);color:var(--color-text-muted)}
+/* the pressed button already says it; the sentence stays for screen readers only */
+body[data-view="member"] main #plan{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body[data-view="member"] main .reason-box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:end;margin-top:1.25rem}
 body[data-view="member"] main .reason-box label{grid-column:1/-1;font-size:var(--fs-meta);color:var(--color-text-muted)}
 body[data-view="member"] main .reason-box textarea{margin:0;min-block-size:2.875rem;block-size:2.875rem;padding:.6rem .75rem;resize:none;border:0;border-bottom:1px solid var(--color-border-strong);border-radius:0;background:transparent;font-size:var(--fs-body)}
 body[data-view="member"] main .reason-box textarea:focus{outline:0;border-bottom-color:var(--color-accent)}
 body[data-view="member"] main #save-reason{min-block-size:2.875rem;border:0;background:none;color:var(--color-accent);font-weight:var(--fw-medium);padding:0 .25rem}
-body[data-view="member"] main #attendance-status{margin:1.25rem 0 0;font-size:var(--fs-meta);color:var(--color-text-muted)}
+body[data-view="member"] main #attendance-status{margin:1rem 0 0;font-size:var(--fs-meta);color:var(--color-text-muted)}
 body[data-view="member"] main #check-in{inline-size:100%;min-block-size:3.25rem;margin-top:.75rem;border-radius:var(--btn-radius)}
-body[data-view="member"] main #letter-panel{padding:1.5rem 0 0}
-body[data-view="member"] main #letter{all:unset;cursor:pointer;color:var(--color-accent);font-weight:var(--fw-medium);text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+body[data-view="member"] main #letter-panel{padding:1.25rem 0 0}
+body[data-view="member"] main #letter#letter{padding:0 1rem;line-height:1.2;display:flex;align-items:center;justify-content:center;inline-size:100%;min-block-size:3rem;box-sizing:border-box;border:1px solid var(--color-accent);border-radius:var(--btn-radius);background:var(--color-surface);color:var(--color-accent);font-weight:var(--fw-medium);text-decoration:none}
+body[data-view="member"] main #letter#letter:hover{background:var(--color-accent-tint)}
 body[data-view="member"] main #notice:empty{display:none}
 body[data-view="member"] main #notice{font-size:var(--fs-meta);color:var(--color-text-muted)}
 body[data-view="member"] main .detail-heading{border-bottom:0;padding-bottom:0;margin-bottom:0}

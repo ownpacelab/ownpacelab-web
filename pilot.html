@@ -135,7 +135,7 @@ font:400 .75rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabul
     </table>
     <p id="roster-empty" class="empty-state" hidden>이 그룹에 등록된 수강생이 없어요.</p>
   </section>
-  <section id="letter-panel" hidden><a id="letter" class="ui-button ui-secondary">복습 레터 보기</a></section>
+  <section id="letter-panel" hidden><a id="letter" class="ui-button ui-secondary">이 수업 복습 레터 읽기</a></section>
   <p id="notice" role="status"></p>
   <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button></div>
   <dialog id="roster-drawer" class="admin-drawer" aria-labelledby="roster-drawer-title">
@@ -155,7 +155,11 @@ const page = new URL(location.href);
 const coachView = page.searchParams.get('view') === 'coach';
 const embedded = coachView && page.searchParams.get('embed') === 'attendance' && window.parent !== window;
 if (embedded) document.body.dataset.embedded = 'attendance';
-if (!coachView) document.body.dataset.view = 'member';
+if (!coachView) {
+  document.body.dataset.view = 'member';
+  // Member view: the review letter sits with the class it belongs to, above the attendance record.
+  get('stamp').before(get('letter-panel'));
+}
 const selectedSeason = page.searchParams.get('season_id');
 const invitedSeason = coachView ? null : selectedSeason;
 let inviteToken = new URLSearchParams(page.hash.slice(1)).get('invite');
@@ -666,7 +670,9 @@ async function showSession() {
     get('reason').value = record?.reason || '';
     get('check-in').hidden = !open || Boolean(record?.status);
     showStampCard(session,record);
-    get('attendance-status').textContent = record?.status === 'present' ? '출석했어요.' : record?.status === 'absent' ? '결석으로 기록됐어요. 변경이 필요하면 코치에게 알려주세요.' : open ? '지금 출석할 수 있어요.' : before ? '출석 버튼은 수업 시작 시간에 열려요.' : '출석 시간이 끝났어요.';
+    // Few words: nothing before class (the buttons say it), one short line after.
+    get('attendance-status').textContent = record?.status === 'present' ? '출석했어요.' : record?.status === 'absent' ? '결석으로 기록됐어요. 변경은 코치에게 알려주세요.' : open ? '' : before ? '' : '출석 기록이 없어요.';
+    get('attendance-status').hidden = !get('attendance-status').textContent;
   }
   get(coach ? 'coach-panel' : 'student-panel').hidden = false;
   showLetter(session.letter_path);
