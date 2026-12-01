@@ -2956,3 +2956,18 @@ body main #home-page a.hero-round:hover svg{transform:none}
 @media(min-width:48rem) and (prefers-reduced-motion:reduce){body main #home-page .home-hero-letter .letter-fold{transition:none}}
 
 body main #home-page .home-hero-letter .letter-fold-bottom{justify-content:flex-start;gap:.75rem}
+/* 내 수업 v2.5: class tabs when a member takes two or more classes; a sent note reads back in place */
+body[data-view="member"] main .class-tabs{display:flex;gap:1.25rem;margin:.75rem calc(-1 * var(--page-gutter)) 0;padding:0 var(--page-gutter);overflow-x:auto;scrollbar-width:none}
+body[data-view="member"] main .class-tabs::-webkit-scrollbar{display:none}
+body[data-view="member"] main .class-tabs button{all:unset;flex:0 0 auto;cursor:pointer;padding:.35rem 0;font:var(--fw-medium) var(--fs-item)/1.3 var(--font-ui);letter-spacing:-.01em;color:var(--color-text-subtle);white-space:nowrap}
+body[data-view="member"] main .class-tabs button:hover{color:var(--color-text-muted)}
+body[data-view="member"] main .class-tabs button[aria-current]{color:var(--color-text)}
+body[data-view="member"] main .class-tabs button:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+@media(min-width:48rem){body[data-view="member"] main .class-tabs{margin-inline:0;padding-inline:0}}
+body[data-view="member"] main .reason-saved{margin-top:1.25rem;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.35rem 1rem}
+body[data-view="member"] main .reason-saved-label{grid-column:1/-1;display:flex;align-items:center;gap:.35rem;margin:0;font-size:var(--fs-meta);font-weight:var(--fw-medium);color:var(--color-accent)}
+body[data-view="member"] main .reason-saved-text{margin:0;padding-left:.75rem;border-left:2px solid var(--color-accent-line);font-size:var(--fs-body);color:var(--color-text);overflow-wrap:anywhere}
+body[data-view="member"] main #edit-reason{all:unset;cursor:pointer;font-size:var(--fs-meta);color:var(--color-text-muted);text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+body[data-view="member"] main #edit-reason:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){body[data-view="member"] main .reason-saved:not([hidden]){animation:reason-in .35s var(--ease-out)}}
+@keyframes reason-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}

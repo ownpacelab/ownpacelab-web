@@ -61,7 +61,7 @@ font:400 .75rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabul
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ds-36">
+<link rel="stylesheet" href="./shell.css?v=ds-37">
 </head>
 <body>
 <!-- site-header -->
@@ -90,6 +90,7 @@ font:400 .75rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabul
     <nav id="today-choices" class="today-choices" aria-label="오늘 담당 회차" hidden></nav>
     <div class="session-summary">
       <h2 id="session-course"></h2>
+      <nav id="class-tabs" class="class-tabs" aria-label="수업" hidden></nav>
       <nav id="session-days" class="session-days" aria-label="수업 날짜" hidden></nav>
       <p id="session-when" class="session-when" hidden></p>
       <p id="session-info" class="muted" aria-live="polite"></p>
@@ -111,8 +112,13 @@ font:400 .75rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabul
       <div class="actions rsvp-choices"><button id="going">갈 예정이에요</button><button id="not-going">이번엔 못 가요</button></div>
       <p id="plan"></p>
       <div id="reason-box" class="reason-box" hidden>
-        <label for="reason">코치에게 남길 말 (선택)</label><textarea id="reason" maxlength="160" rows="2" placeholder="예: 야근이 있어요"></textarea>
-        <button id="save-reason" type="button">남기기</button>
+        <label for="reason">코치에게 한마디 (선택)</label><textarea id="reason" maxlength="160" rows="2" placeholder="예: 야근이 있어요"></textarea>
+        <button id="save-reason" type="button">보내기</button>
+      </div>
+      <div id="reason-saved" class="reason-saved" role="status" hidden>
+        <p class="reason-saved-label"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>코치에게 전했어요</p>
+        <p id="reason-saved-text" class="reason-saved-text"></p>
+        <button id="edit-reason" type="button">수정</button>
       </div>
     </div>
     <p id="attendance-status"></p><button class="primary" id="check-in" hidden>출석하기</button>
@@ -608,12 +614,36 @@ async function showPreview(session, upcoming) {
   line.hidden = false;
 }
 
+// Member view with two or more classes: one text tab per class, the dates below follow it.
+function showClassTabs() {
+  const tabs = get('class-tabs');
+  const courses = [...new Map(sessions.map(row => [row.course.id,row.course])).values()];
+  tabs.hidden = coachView || courses.length < 2;
+  get('session-course').hidden = !tabs.hidden && !coachView;
+  if (tabs.hidden) return;
+  tabs.replaceChildren(...courses.map(course => {
+    const tab = textNode('button',course.name);
+    tab.type = 'button';
+    if (course.id === active?.course.id) tab.setAttribute('aria-current','true');
+    tab.addEventListener('click',() => {
+      if (course.id === active?.course.id) return;
+      get('notice').textContent = '';
+      get('course').value = course.id;
+      showSeasons();
+      showSession().catch(() => {get('notice').textContent = '수업 정보를 불러오지 못했어요.';});
+    });
+    return tab;
+  }));
+}
+
 // Member view: every class date in one row, tap to switch. Replaces the month and session dropdowns (kept hidden as the state).
 function showSessionDays() {
   const nav = get('session-days');
   if (coachView || !active) { nav.hidden = true; return; }
   const now = Date.now();
-  nav.replaceChildren(...sessions.map(row => {
+  showClassTabs();
+  const rows = courseSessions();
+  nav.replaceChildren(...rows.map(row => {
     const button = document.createElement('button');
     button.type = 'button';
     const parts = Object.fromEntries(dayFormat.formatToParts(new Date(row.starts_at)).map(part => [part.type,part.value]));
@@ -632,7 +662,7 @@ function showSessionDays() {
     });
     return button;
   }));
-  nav.hidden = sessions.length < 2;
+  nav.hidden = rows.length < 2;
   const current = nav.querySelector('[aria-current]');
   if (current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
 }
@@ -660,7 +690,7 @@ async function showSession() {
   }
   get('session-info').textContent = (coach ? dateFormat : longDateFormat).format(new Date(session.starts_at));
   if (!coach) {
-    const upcoming = nearestSession(sessions);
+    const upcoming = nearestSession(sessions.filter(row => row.course.id === session.course.id));
     const ended = new Date(session.check_in_closes_at).getTime() <= Date.now();
     get('session-when').textContent = session.id === upcoming?.id && !ended ? '다음 수업' : ended ? '지난 수업' : '예정된 수업';
     get('session-when').hidden = false;
@@ -679,7 +709,11 @@ async function showSession() {
     get('plan').textContent = record?.rsvp === 'yes' ? '코치에게 참석한다고 알렸어요.' : record?.rsvp === 'no' ? '코치에게 못 간다고 알렸어요.' : '';
     get('plan').hidden = !record?.rsvp;
     // The reason is asked only after "이번엔 못 가요", not up front.
-    get('reason-box').hidden = record?.rsvp !== 'no';
+    // After 못 가요: an empty note asks for one line; a saved note reads back as sent, with 고치기.
+    const note = record?.rsvp === 'no' ? (record.reason || '').trim() : '';
+    get('reason-saved-text').textContent = note;
+    get('reason-saved').hidden = !note;
+    get('reason-box').hidden = record?.rsvp !== 'no' || Boolean(note);
     get('going').setAttribute('aria-pressed',String(record?.rsvp === 'yes'));
     get('not-going').setAttribute('aria-pressed',String(record?.rsvp === 'no'));
     get('reason').value = record?.reason || '';
@@ -703,7 +737,8 @@ async function action(write, button) {
   try {
     await write();
     await showSession();
-    get('notice').textContent = '저장했어요.';
+    // Members see the change on the screen itself (pressed button, sent note); no status line.
+    get('notice').textContent = coachView ? '저장했어요.' : '';
   } catch {
     get('notice').textContent = '변경을 저장하지 못했어요. 새로고침 후 다시 확인해주세요.';
   } finally {
@@ -798,6 +833,11 @@ if (demoRoster) {
     get(id).addEventListener('click', () => action(() => data(db.rpc('pilot_save_rsvp',{p_session:active.id,p_plan:plan,p_reason:plan === 'no' ? get('reason').value.trim() : null})),get(id)));
   }
   get('save-reason').addEventListener('click', () => action(() => data(db.rpc('pilot_save_rsvp',{p_session:active.id,p_plan:'no',p_reason:get('reason').value.trim()})),get('save-reason')));
+  get('edit-reason').addEventListener('click', () => {
+    get('reason-saved').hidden = true;
+    get('reason-box').hidden = false;
+    get('reason').focus();
+  });
   get('check-in').addEventListener('click', () => action(() => data(db.rpc('pilot_check_in',{p_session:active.id})),get('check-in')));
   await refresh();
   if (page.searchParams.get('login') === 'failed') get('notice').textContent = '로그인이 완료되지 않았어요. 다시 시도해주세요.';
