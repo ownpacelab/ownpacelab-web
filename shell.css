@@ -2845,3 +2845,46 @@ body main #home-page .home-hero.hero-graphic .hero-timer-link{display:none}
   body main #home-page .home-hero.hero-graphic .home-hero-photo.is-graphic{padding-top:.5rem}
   body main #home-page .home-hero.hero-graphic .hero-round{width:min(44vw,10.5rem)}
 }
+/* 내 수업 (member view of /my-classes), DESIGN v2.3: one reading column, dates as a tappable row,
+   no boxes. The month and session selects stay in the DOM as state but are not shown. */
+body[data-view="member"] main{max-inline-size:var(--layout-focus);margin-inline:auto}
+body[data-view="member"] main section{border-bottom:0}
+body[data-view="member"] main :is(.session-picker,#session-actions){display:none!important}
+body[data-view="member"] main .detail-heading h1{margin-bottom:.25rem}
+body[data-view="member"] main #session-panel{padding:0}
+body[data-view="member"] main .session-summary{background:none;border-radius:0;padding:0}
+body[data-view="member"] main .session-days{display:flex;gap:.25rem;margin:1.75rem 0 0;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;border-bottom:1px solid var(--color-border)}
+body[data-view="member"] main .session-days::-webkit-scrollbar{display:none}
+body[data-view="member"] main .session-days button{all:unset;box-sizing:border-box;flex:0 0 auto;display:grid;justify-items:center;gap:.2rem;min-inline-size:3.5rem;padding:.5rem .4rem .7rem;cursor:pointer;color:var(--color-text);font:var(--fw-medium) var(--fs-small)/1 var(--font-ui);font-variant-numeric:tabular-nums;border-bottom:2px solid transparent;margin-bottom:-1px;position:relative}
+body[data-view="member"] main .session-days button small{font-size:var(--fs-caption);font-weight:var(--fw-regular);color:var(--color-text-subtle)}
+body[data-view="member"] main .session-days button.is-past{color:var(--color-text-subtle)}
+body[data-view="member"] main .session-days button.is-attended::after{content:"";position:absolute;bottom:.3rem;left:50%;inline-size:4px;block-size:4px;margin-left:-2px;border-radius:50%;background:var(--color-accent)}
+body[data-view="member"] main .session-days button[aria-current]{color:var(--color-text);border-bottom-color:var(--color-accent)}
+body[data-view="member"] main .session-days button:focus-visible{outline:2px solid var(--color-accent);outline-offset:-2px}
+body[data-view="member"] main .session-when{margin:2rem 0 .35rem;font:var(--fw-medium) var(--fs-meta)/1 var(--font-ui);color:var(--color-accent)}
+body[data-view="member"] main #session-info{margin:0;font:var(--head-weight) var(--fs-section)/1.3 var(--font-head);letter-spacing:var(--head-track);color:var(--color-text)}
+body[data-view="member"] main #student-panel.ui-panel{background:none;border-radius:0;padding:1.5rem 0 0}
+body[data-view="member"] main #student-heading{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-view="member"] main .rsvp-choices{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:0}
+body[data-view="member"] main :is(#going,#not-going){inline-size:100%;min-block-size:3rem;border-radius:var(--btn-radius);border:1px solid var(--color-border-strong);background:var(--color-surface);color:var(--color-text);font-weight:var(--fw-medium)}
+body[data-view="member"] main :is(#going,#not-going):hover{border-color:var(--color-text)}
+body[data-view="member"] main :is(#going,#not-going)[aria-pressed="true"]{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-on-accent)}
+body[data-view="member"] main #plan{margin:.75rem 0 0;font-size:var(--fs-meta);color:var(--color-text-muted)}
+body[data-view="member"] main .reason-box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:end;margin-top:1.25rem}
+body[data-view="member"] main .reason-box label{grid-column:1/-1;font-size:var(--fs-meta);color:var(--color-text-muted)}
+body[data-view="member"] main .reason-box textarea{margin:0;min-block-size:2.875rem;block-size:2.875rem;padding:.6rem .75rem;resize:none;border:0;border-bottom:1px solid var(--color-border-strong);border-radius:0;background:transparent;font-size:var(--fs-body)}
+body[data-view="member"] main .reason-box textarea:focus{outline:0;border-bottom-color:var(--color-accent)}
+body[data-view="member"] main #save-reason{min-block-size:2.875rem;border:0;background:none;color:var(--color-accent);font-weight:var(--fw-medium);padding:0 .25rem}
+body[data-view="member"] main #attendance-status{margin:1.25rem 0 0;font-size:var(--fs-meta);color:var(--color-text-muted)}
+body[data-view="member"] main #check-in{inline-size:100%;min-block-size:3.25rem;margin-top:.75rem;border-radius:var(--btn-radius)}
+body[data-view="member"] main #letter-panel{padding:1.5rem 0 0}
+body[data-view="member"] main #letter{all:unset;cursor:pointer;color:var(--color-accent);font-weight:var(--fw-medium);text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
+body[data-view="member"] main #notice:empty{display:none}
+body[data-view="member"] main #notice{font-size:var(--fs-meta);color:var(--color-text-muted)}
+body[data-view="member"] main .detail-heading{border-bottom:0;padding-bottom:0;margin-bottom:0}
+/* #session-course#session-course: outranks the public heading rule whose :is() carries an id */
+body[data-view="member"] main #session-course#session-course{font:var(--fw-regular) var(--fs-small)/1.5 var(--font-ui);letter-spacing:0;color:var(--color-text-muted);margin:0}
+body[data-view="member"] main .session-summary{border-top:0}
+body[data-view="member"] main #letter::after{content:none;display:none}
+@media(max-width:47.999rem){body[data-view="member"] main .session-days{margin-inline:calc(-1 * var(--page-gutter));padding-inline:var(--page-gutter)}}
+@media(min-width:48rem){body[data-view="member"] main .session-days{gap:0}body[data-view="member"] main .session-days button{min-inline-size:3.4rem;padding-inline:.3rem}}
