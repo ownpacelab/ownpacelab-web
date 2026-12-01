@@ -8,13 +8,15 @@
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', 'G-HFFSDF2K3Q', {page_location: (() => {
+try { if (localStorage.getItem('ownpace-staff')) window['ga-disable-G-HFFSDF2K3Q'] = true; } catch {}
+gtag('config', 'G-HFFSDF2K3Q', {send_page_view:!/(^|\/)(manage|create)\.html$/.test(location.pathname), page_location: (() => {
   const u = new URL(location.href);
   for (const k of ['paymentKey','orderId','amount','code','state','token','invite','toss','error','error_description']) u.searchParams.delete(k);
   u.hash = '';
   return u.href;
 })()});
 </script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B4332'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23FAF9F6' stroke-width='7'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>
 // Public pages (/, classes, letters, policies) can be found in search. Member and coach screens,
@@ -1154,7 +1156,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 // Anonymous funnel events for the operations dashboard. No personal data, no cookies.
 // Writes to site_events in Supabase; any failure is ignored so pages never depend on it.
 (() => {
-  if (['localhost','127.0.0.1'].includes(location.hostname)) { window.ownpaceTrack = () => {}; return; }
+  let staffBrowser = false;
+  try { staffBrowser = Boolean(localStorage.getItem('ownpace-staff')); } catch {}
+  if (staffBrowser || ['localhost','127.0.0.1'].includes(location.hostname)) { window.ownpaceTrack = () => {}; return; }
   const endpoint = 'https://eaizxggeubggjzqidmcj.supabase.co/rest/v1/site_events';
   const key = 'sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm';
   const keep = (name, make) => {
@@ -1181,6 +1185,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     try {
       fetch(endpoint, {method:'POST', keepalive:true, headers:{apikey:key, 'Content-Type':'application/json', Prefer:'return=minimal'}, body:JSON.stringify(row)}).catch(() => {});
     } catch {}
+    // The same funnel events go to GA4 too (page_view is GA's own, so it is not repeated).
+    if (event !== 'page_view') try { window.gtag?.('event', event, target ? {target:String(target).slice(0, 100)} : {}); } catch {}
   };
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a,button');
@@ -3613,6 +3619,8 @@ function openOrder(row, item = {kind:'class', row}) {
       return;
     }
     if (isClass) window.ownpaceTrack?.(isTrial ? 'trial_click' : 'apply_click',row.season_id);
+    // GA4 conversion: an order was created (paid later, by bank transfer).
+    try { window.gtag?.('event','generate_lead',{currency:'KRW',value:data?.amount_krw || 0,lead_type:isTrial ? 'trial' : isClass ? 'class' : 'membership'}); } catch {}
     if (usingToss) {
       // Toss sends the member back to 마이페이지 with paymentKey; that page asks the server to confirm.
       const back = status => {
@@ -5218,6 +5226,13 @@ try {
   signedIn = Boolean(user);
   currentUserId = user?.id || null;
   currentUserProvider = user?.app_metadata?.provider || null;
+  // GA4 sign_up: once, right after a new account is created (no personal data sent).
+  if (user && Date.now() - Date.parse(user.created_at) < 15 * 60000) {
+    try {
+      const flag = 'ownpace-signup-sent';
+      if (!localStorage.getItem(flag)) { localStorage.setItem(flag,'1'); window.gtag?.('event','sign_up',{method:currentUserProvider || 'kakao'}); }
+    } catch {}
+  }
   if (route === 'letters') renderLetterIndex().catch(() => {});
   if (signedIn && applicationLink) applicationLink.href = applicationUrl;
   if (route === 'home' && !canonicalHome) {
@@ -5283,6 +5298,8 @@ try {
       }
       finishTossReturn().catch(() => {}).finally(() => showMyOrders().catch(() => {}));
     }
+    // Asked in parallel with the class data, so 운영/마이페이지 wait for one round trip instead of two.
+    const operatorCheck = db.rpc('am_operator').then(({data}) => data === true, () => false);
     const [classes, sessions, enrollments, seasons] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id,organization_name,description,default_poster_url'),
       db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'),
@@ -5294,7 +5311,9 @@ try {
     } else {
       const staff = classes.data.some(row => row.coach_id === user.id);
       // Operators (오운랩 운영진) see every member; the server checks this again on each call.
-      isOperator = await db.rpc('am_operator').then(({data}) => data === true, () => false);
+      isOperator = await operatorCheck;
+      // Staff browsers stop sending GA4 and funnel events, so our own visits do not inflate the numbers.
+      if (staff || isOperator) { try { localStorage.setItem('ownpace-staff','1'); } catch {} }
       canCreateClass = staff;
       if (staff && protectedPage) document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 
