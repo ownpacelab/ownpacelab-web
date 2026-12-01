@@ -1177,6 +1177,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     try {
       fetch(endpoint, {method:'POST', keepalive:true, headers:{apikey:key, 'Content-Type':'application/json', Prefer:'return=minimal'}, body:JSON.stringify(row)}).catch(() => {});
     } catch {}
+    // The same funnel events go to GA4 too (page_view is GA's own, so it is not repeated).
+    if (event !== 'page_view') try { window.gtag?.('event', event, target ? {target:String(target).slice(0, 100)} : {}); } catch {}
   };
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a,button');
@@ -3568,6 +3570,8 @@ function openOrder(row, item = {kind:'class', row}) {
       return;
     }
     if (isClass) window.ownpaceTrack?.(isTrial ? 'trial_click' : 'apply_click',row.season_id);
+    // GA4 conversion: an order was created (paid later, by bank transfer).
+    try { window.gtag?.('event','generate_lead',{currency:'KRW',value:data?.amount_krw || 0,lead_type:isTrial ? 'trial' : isClass ? 'class' : 'membership'}); } catch {}
     if (usingToss) {
       // Toss sends the member back to 마이페이지 with paymentKey; that page asks the server to confirm.
       const back = status => {
@@ -5159,6 +5163,13 @@ try {
   signedIn = Boolean(user);
   currentUserId = user?.id || null;
   currentUserProvider = user?.app_metadata?.provider || null;
+  // GA4 sign_up: once, right after a new account is created (no personal data sent).
+  if (user && Date.now() - Date.parse(user.created_at) < 15 * 60000) {
+    try {
+      const flag = 'ownpace-signup-sent';
+      if (!localStorage.getItem(flag)) { localStorage.setItem(flag,'1'); window.gtag?.('event','sign_up',{method:currentUserProvider || 'kakao'}); }
+    } catch {}
+  }
   if (route === 'letters') renderLetterIndex().catch(() => {});
   if (signedIn && applicationLink) applicationLink.href = applicationUrl;
   if (route === 'home' && !canonicalHome) {

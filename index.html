@@ -359,6 +359,8 @@ body.letter-page > main,body > main{padding-bottom:clamp(4rem,10vw,6rem)}
     try {
       fetch(endpoint, {method:'POST', keepalive:true, headers:{apikey:key, 'Content-Type':'application/json', Prefer:'return=minimal'}, body:JSON.stringify(row)}).catch(() => {});
     } catch {}
+    // The same funnel events go to GA4 too (page_view is GA's own, so it is not repeated).
+    if (event !== 'page_view') try { window.gtag?.('event', event, target ? {target:String(target).slice(0, 100)} : {}); } catch {}
   };
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a,button');
