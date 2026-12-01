@@ -93,6 +93,7 @@ font:400 .75rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabul
       <nav id="session-days" class="session-days" aria-label="수업 날짜" hidden></nav>
       <p id="session-when" class="session-when" hidden></p>
       <p id="session-info" class="muted" aria-live="polite"></p>
+      <p id="session-preview" class="session-preview" hidden></p>
       <button id="share-season" type="button" hidden>자동 등록 링크 복사</button>
     </div>
     <div class="session-picker" aria-label="회차 변경">
@@ -594,6 +595,19 @@ async function showStampCard(session, record) {
   card.hidden = false;
 }
 
+// One line about what the next class covers: the title of the letter it will open.
+// Review stays review-only; the body opens after class (db/next_letter_preview.sql).
+async function showPreview(session, upcoming) {
+  const line = get('session-preview');
+  line.hidden = true;
+  if (!upcoming) return;
+  let title = null;
+  try { title = await data(db.rpc('next_letter_preview',{p_session:session.id})); } catch { return; }
+  if (active !== session || !title) return;
+  line.textContent = '이번 시간: ' + title;
+  line.hidden = false;
+}
+
 // Member view: every class date in one row, tap to switch. Replaces the month and session dropdowns (kept hidden as the state).
 function showSessionDays() {
   const nav = get('session-days');
@@ -651,6 +665,7 @@ async function showSession() {
     get('session-when').textContent = session.id === upcoming?.id && !ended ? '다음 수업' : ended ? '지난 수업' : '예정된 수업';
     get('session-when').hidden = false;
     showSessionDays();
+    showPreview(session, Date.now() < new Date(session.starts_at).getTime());
   }
   if (coach) {
     showCoachRoster(session,records,roster,request);

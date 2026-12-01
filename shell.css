@@ -2922,3 +2922,4 @@ body[data-view="member"] main .session-summary{border-top:0}
 body[data-view="member"] main #letter::after{content:none;display:none}
 @media(max-width:47.999rem){body[data-view="member"] main .session-days{margin-inline:calc(-1 * var(--page-gutter));padding-inline:var(--page-gutter)}}
 @media(min-width:48rem){body[data-view="member"] main .session-days{gap:0}body[data-view="member"] main .session-days button{min-inline-size:3.4rem;padding-inline:.3rem}}
+body[data-view="member"] main .session-preview{margin:.5rem 0 0;font-size:var(--fs-small);color:var(--color-text-muted)}
