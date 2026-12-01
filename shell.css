@@ -2899,23 +2899,23 @@ body main #home-page .hero-round-ticks line{stroke-linecap:round}
 body main #home-page a.hero-round:hover svg{transform:none}
 
 /* Home letter: a sealed white envelope; the letter rises out once on scroll */
-body main #home-page .letter-env{position:relative;width:100%;max-width:24rem;justify-self:center;padding-top:36%;border:0;background:none;box-shadow:none}
-body main #home-page .letter-env-body{position:relative;aspect-ratio:16/10;perspective:900px;filter:drop-shadow(0 1px 1px rgba(23,23,23,.08)) drop-shadow(0 14px 22px rgba(23,23,23,.12))}
-body main #home-page .letter-env-back{position:absolute;inset:0;border-radius:3px;background:repeating-linear-gradient(135deg,#E3ECE6 0 3px,#EEF3EF 3px 6px)}
-body main #home-page .letter-env-paper{position:absolute;left:5%;right:5%;bottom:4%;height:90%;z-index:1;display:flex;flex-direction:column;gap:.4rem;padding:1.1rem 1.25rem;background:#fff;border-radius:2px;box-shadow:0 0 0 1px rgba(23,23,23,.06),0 2px 6px rgba(23,23,23,.06);text-align:left;transition:transform 1s var(--ease-out) .35s}
-body main #home-page .letter-env.is-open .letter-env-paper{transform:translateY(-60%)}
+body main #home-page .letter-env{position:relative;width:100%;max-width:24rem;justify-self:center;padding-top:30%;border:0;background:none;box-shadow:none}
+body main #home-page .letter-env-body{position:relative;aspect-ratio:16/10;perspective:900px}
+body main #home-page .letter-env-back{position:absolute;inset:0;background:#ECE9E1;border-radius:3px}
+body main #home-page .letter-env-paper{position:absolute;left:6%;right:6%;bottom:5%;height:88%;z-index:1;display:flex;flex-direction:column;gap:.35rem;padding:1rem 1.25rem;background:#fff;border:1px solid var(--color-border);border-radius:2px;box-shadow:0 1px 0 rgba(23,23,23,.04);text-align:left;transition:transform 1s var(--ease-out) .35s}
+body main #home-page .letter-env.is-open .letter-env-paper{transform:translateY(-52%)}
 body main #home-page .letter-env-paper .letter-fold-label{position:static;font-size:var(--fs-caption);color:var(--color-text-subtle);letter-spacing:0}
-body main #home-page .letter-env-paper .home-hook-quote{font-family:var(--font-head);font-weight:var(--head-weight);letter-spacing:var(--head-track);font-size:clamp(1.125rem,1rem + .5vw,1.375rem);line-height:1.35;color:var(--color-text)}
-body main #home-page .letter-env-paper .letter-fold-bottom{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:.75rem;margin:.35rem 0 0;padding:0;border:0;min-height:0;background:none;box-shadow:none;border-radius:0;font-size:var(--fs-caption);color:var(--color-text-muted)}
-body main #home-page .letter-env-paper .letter-fold-bottom > *{visibility:visible}
-body main #home-page .letter-env-paper .home-letter-open{margin:0;padding:0;border:0;font-size:var(--fs-meta);font-weight:600;color:var(--color-accent);text-decoration:underline;text-underline-offset:.3em;text-decoration-thickness:1px;white-space:nowrap}
-body main #home-page .letter-env-front{position:absolute;inset:0;z-index:2;margin:0;padding:0;border:0;border-radius:3px;background:#fff;cursor:pointer;clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%)}
-body main #home-page .letter-env-front::before{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - .6px),rgba(23,23,23,.09) 50%,transparent calc(50% + .6px)) left/50% 100% no-repeat,linear-gradient(to top left,transparent calc(50% - .6px),rgba(23,23,23,.09) 50%,transparent calc(50% + .6px)) right/50% 100% no-repeat}
-body main #home-page .letter-env-flap{position:absolute;left:0;right:0;top:0;height:56%;z-index:3;transform-origin:50% 0;transition:transform .7s var(--ease-out),z-index 0s .35s;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(23,23,23,.1))}
-body main #home-page .letter-env-flap > span{position:absolute;inset:0;background:#fff;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:3px 3px 0 0}
-body main #home-page .letter-env.is-open .letter-env-flap{transform:rotateX(180deg);z-index:0;filter:none}
-body main #home-page .letter-env.is-open .letter-env-flap > span{background:repeating-linear-gradient(135deg,#E3ECE6 0 3px,#EEF3EF 3px 6px)}
-body main #home-page .letter-env-seal{position:absolute;left:50%;top:56%;z-index:4;width:2.25rem;height:2.25rem;margin:-1.125rem 0 0 -1.125rem;border-radius:47% 53% 50% 48% / 52% 46% 54% 48%;background:radial-gradient(circle at 50% 50%,transparent 0 38%,rgba(0,0,0,.18) 40%,transparent 44%),radial-gradient(circle at 38% 32%,#3B6E57,#1B4332 58%,#10291F);box-shadow:0 1px 2px rgba(0,0,0,.25),inset 0 -1px 2px rgba(0,0,0,.25),inset 0 1px 1px rgba(255,255,255,.18);pointer-events:none;transition:opacity .3s,transform .3s}
+body main #home-page .letter-env-paper .home-letter-to{font-size:var(--fs-meta);color:var(--color-text-muted)}
+body main #home-page .letter-env-paper .home-hook-quote{font-family:var(--font-head);font-weight:var(--head-weight);letter-spacing:var(--head-track);font-size:clamp(1.125rem,1rem + .5vw,1.375rem);line-height:1.35;color:var(--color-text);margin-top:.25rem}
+body main #home-page .letter-env-front{position:absolute;inset:0;z-index:2;margin:0;padding:0 0 9%;border:0;border-radius:3px;background:#fff;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);filter:drop-shadow(0 1px 0 rgba(23,23,23,.06))}
+body main #home-page .letter-env-front::before{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - .5px),rgba(23,23,23,.07) 50%,transparent calc(50% + .5px)) left/50% 100% no-repeat,linear-gradient(to top left,transparent calc(50% - .5px),rgba(23,23,23,.07) 50%,transparent calc(50% + .5px)) right/50% 100% no-repeat}
+body main #home-page .letter-env-front .letter-fold-to{position:relative;font-size:var(--fs-caption);color:var(--color-text-muted);letter-spacing:0}
+body main #home-page .letter-env-body{box-shadow:0 18px 40px -26px rgba(23,23,23,.35)}
+body main #home-page .letter-env-flap{position:absolute;left:0;right:0;top:0;height:54%;z-index:3;background:#F7F6F2;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .7s var(--ease-out),z-index 0s .35s;pointer-events:none}
+body main #home-page .letter-env.is-open .letter-env-flap{transform:rotateX(180deg);z-index:0;background:#E4E0D6}
+body main #home-page .letter-env-seal{position:absolute;left:50%;top:54%;z-index:4;width:2.6rem;height:2.6rem;margin:-1.3rem 0 0 -1.3rem;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#2D6A4F,#1B4332 60%,#123024);box-shadow:0 0 0 3px rgba(27,67,50,.25),0 2px 4px rgba(0,0,0,.2);color:rgba(250,249,246,.85);font:600 1rem/1 var(--font-head);pointer-events:none;transition:opacity .3s,transform .3s}
 body main #home-page .letter-env.is-open .letter-env-seal{opacity:0;transform:scale(.8)}
+body main #home-page .letter-env .letter-fold-bottom{display:flex;flex-direction:row;justify-content:space-between;align-items:baseline;gap:1rem;margin-top:1.25rem;padding:0;border:0;min-height:0;background:none;box-shadow:none;border-radius:0;font-size:var(--fs-meta);color:var(--color-text-muted)}
+body main #home-page .letter-env .home-letter-open{margin:0;padding:0;border:0;font-weight:600;color:var(--color-text);text-decoration:underline;text-underline-offset:.35em;text-decoration-thickness:1px}
 @media(min-width:48rem){body main #home-page .home-hero-letter{align-items:center}}
 @media(prefers-reduced-motion:reduce){body main #home-page :is(.letter-env-paper,.letter-env-flap,.letter-env-seal){transition:none}}
