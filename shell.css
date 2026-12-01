@@ -2597,3 +2597,8 @@ body:has(:is(#manage-page,#create-page):not([hidden])) main{padding-bottom:3rem}
 #manage-page .member-note-form button{min-height:2.75rem;padding:0 1rem;border-radius:8px;white-space:nowrap}
 #manage-page .member-notes li > span{flex-basis:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 #manage-page .member-notes small .order-text-action{margin-left:.5rem;font-size:inherit}
+
+/* First-class trial line on class cards (home and class list) */
+main #home-page .home-class-card .home-class-trial{margin:.2rem 0 0!important;color:var(--color-accent);font-size:var(--fs-meta);font-weight:var(--fw-bold)}
+#classes-page .cls-card-trial{margin:.25rem 0 0;color:var(--color-accent);font-size:var(--fs-small);font-weight:var(--fw-bold)}
+#account-page .account-signed-out{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.25rem;margin-top:1.25rem}

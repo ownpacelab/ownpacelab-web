@@ -342,6 +342,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
     <dl id="account-stats" class="account-stats" hidden></dl>
     <p id="account-status" class="section-note">카카오로 로그인하면 내 계정과 수업을 확인할 수 있어요.</p>
+    <div id="account-signed-out" class="account-signed-out" hidden>
+      <button id="account-login" class="ui-button ui-primary" type="button">카카오로 로그인</button>
+      <a class="ui-text-link" href="./classes.html">수업 먼저 둘러보기</a>
+    </div>
     <p id="account-invite-status" class="account-notice" role="status" hidden></p>
     <section id="account-classes" class="account-section" aria-labelledby="account-classes-title" hidden>
       <h2 id="account-classes-title">내 수업</h2>
@@ -1227,7 +1231,10 @@ if (route === 'letters') {
   get('intermediate-letters').hidden = selected !== 'intermediate';
   get(selected + '-level').setAttribute('aria-current','page');
 }
-if (new URLSearchParams(location.search).get('login') === 'failed') notice.textContent = '로그인이 완료되지 않았어요. 카카오 로그인을 다시 눌러주세요.';
+if (new URLSearchParams(location.search).get('login') === 'failed') {
+  notice.textContent = '로그인이 완료되지 않았어요. 카카오 로그인을 다시 눌러주세요.';
+  try { sessionStorage.removeItem('ownpace-apply-intent'); } catch {}
+}
 const protectedPage = route === 'create' || route === 'manage';
 if (route !== 'home') document.title = protectedPage ? '오운랩' : get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 let db;
@@ -2297,7 +2304,7 @@ function applyLink(row, label, className, trial = false) {
     // A first application asks for class reference details before the order.
     if (paysHere) {
       event.preventDefault();
-      if (!signedIn) openLogin('apply',row.season_id);
+      if (!signedIn) openLogin('apply',row.season_id,trial ? 'trial' : 'class');
       else if (!askMemberDetails(() => openOrder(row,{kind:trial ? 'trial' : 'class',row}))) openOrder(row,{kind:trial ? 'trial' : 'class',row});
       return;
     }
@@ -2307,9 +2314,25 @@ function applyLink(row, label, className, trial = false) {
     }
     if ((signedIn || direct) && link.getAttribute('href') !== '#') return;
     event.preventDefault();
-    if (!signedIn) openLogin('apply',row.season_id);
+    if (!signedIn) openLogin('apply',row.season_id,trial ? 'trial' : 'class');
   });
   return link;
+}
+
+// After Kakao login the member comes back to the same class page; continue the application
+// they started (class or trial) instead of making them find the button again.
+function resumeApplyIntent() {
+  try {
+    if (!signedIn) return;
+    const saved = JSON.parse(sessionStorage.getItem('ownpace-apply-intent') || 'null');
+    if (!saved) return;
+    if (!saved.listing || Date.now() - saved.at > 30 * 60 * 1000) { sessionStorage.removeItem('ownpace-apply-intent'); return; }
+    const buttons = [...document.querySelectorAll('.cls-apply .cls-apply-button')].filter(button => button.dataset.listing === saved.listing);
+    const button = buttons.find(button => button.classList.contains('cls-trial-button') === (saved.kind === 'trial'));
+    if (!button) return;
+    sessionStorage.removeItem('ownpace-apply-intent');
+    Promise.resolve(memberDetailsLoad).finally(() => button.click());
+  } catch {}
 }
 
 const activeFilter = () => programs.find(item => item.id === new URLSearchParams(location.search).get('category'));
@@ -2456,6 +2479,8 @@ function renderClassList(rows) {
     times.className = 'cls-card-venue';
     const factLine = textNode('p',[facts.start && facts.start + ' 첫 수업',facts.fee].filter(Boolean).join(', '));
     factLine.className = 'cls-card-facts';
+    const trialRow = group.find(offersTrial);
+    const trialLine = trialRow ? Object.assign(textNode('p','첫 수업만 체험 ' + won(trialRow.trial_fee_krw)),{className:'cls-card-trial'}) : '';
     const cta = textNode('span','자세히 보기 ');
     cta.className = 'cls-card-cta';
     const arrow = textNode('span','→');
@@ -2463,7 +2488,7 @@ function renderClassList(rows) {
     cta.append(arrow);
     const parts = [deadlineBadge(groupFacts(soonest))];
     if (kicker.textContent !== heading.textContent) parts.push(kicker);
-    link.append(...parts,heading,parent?.short ? Object.assign(textNode('p',parent.short),{className:'cls-card-venue cls-card-short'}) : '',venue,times,factLine,cta);
+    link.append(...parts,heading,parent?.short ? Object.assign(textNode('p',parent.short),{className:'cls-card-venue cls-card-short'}) : '',venue,times,factLine,trialLine,cta);
     item.append(link);
     return item;
   }));
@@ -2828,6 +2853,7 @@ function fillClassSchedule(item, rows, selected) {
     } else {
       bar.replaceChildren(info,barApply);
     }
+    setTimeout(resumeApplyIntent);
   }
   render();
 }
@@ -3242,6 +3268,9 @@ async function showRecruitment(url, key) {
       if (facts.fee) factLine.append(textNode('strong',facts.fee));
       if (facts.start) factLine.append(textNode('span',facts.start + ' 시작'));
       detail.append(deadline,heading,line,factLine);
+      // The first-class trial is the easiest yes for a newcomer: show it before they open the page.
+      const trialRow = siblings.find(offersTrial);
+      if (trialRow) detail.append(Object.assign(textNode('p','첫 수업만 체험 ' + won(trialRow.trial_fee_krw)),{className:'home-class-trial'}));
     } else {
       action.append(deadline,textNode('span','상세 ›'));
       detail.append(heading,textNode('p',row.venue),textNode('p',schedule),action);
@@ -3586,8 +3615,13 @@ function openOrder(row, item = {kind:'class', row}) {
     }
     get('order-dialog-title').textContent = '입금하면 신청이 끝나요';
     const done = depositGuide(data);
+    // Bank transfer is confirmed by hand: say what happens next so nobody wonders if it went through.
+    const next = textNode('p',!isClass ? '입금이 확인되면 마이페이지에 입금 확인됨으로 바뀌고, 모든 복습 레터가 열려요.' : '입금이 확인되면 마이페이지에 입금 확인됨으로 바뀌어요. 수업 장소와 준비물은 코치가 따로 알려드려요.');
+    next.className = 'section-note';
+    const ask = arrowLink('궁금한 점은 카카오톡으로 물어보기',kakaoInquiry,'ui-text-link');
+    done.append(next);
     const account = arrowLink('마이페이지에서 다시 보기','./account.html','ui-text-link');
-    body.replaceChildren(done,account);
+    body.replaceChildren(done,account,ask);
   });
   body.replaceChildren(form);
   if (!dialog.open) dialog.showModal();
@@ -4166,6 +4200,7 @@ async function showSiteStats() {
 
 // Class reference details: asked once before the first application, editable on 마이페이지.
 let memberDetailsReady = false;
+let memberDetailsLoad = null;
 let memberDetailsSaved = true;
 let pendingApplication;
 // next: the application URL to open, or a function to run, once the details are saved.
@@ -5044,6 +5079,7 @@ let currentUserProvider = null;
 let applicationLink;
 let applicationUrl;
 let requestedListing;
+let requestedKind;
 const loginDialog = get('login-dialog');
 const kakaoContinue = get('kakao-continue');
 const loginStatus = get('login-dialog-status');
@@ -5057,7 +5093,7 @@ function showLoginDialog(message) {
   if (!loginDialog.open) loginDialog.showModal();
 }
 function clearLoginReturn() {
-  for (const key of ['ownpace-login-return','ownpace-waitlist-return','ownpace-listing-return','ownpace-root-return','ownpace-page-return']) {
+  for (const key of ['ownpace-login-return','ownpace-waitlist-return','ownpace-listing-return','ownpace-root-return','ownpace-page-return','ownpace-apply-intent']) {
     try { sessionStorage.removeItem(key); } catch {}
   }
 }
@@ -5069,7 +5105,12 @@ async function startKakaoLogin() {
   try {
     if (!db) throw new Error('Supabase client unavailable');
     clearLoginReturn();
-    if (requestedListing) sessionStorage.setItem('ownpace-listing-return',requestedListing);
+    // Applying on a class page: come back to that same page and continue the application there.
+    if (requestedListing && requestedKind && route === 'classes') {
+      sessionStorage.setItem('ownpace-apply-intent',JSON.stringify({listing:requestedListing,kind:requestedKind,at:Date.now()}));
+      sessionStorage.setItem('ownpace-page-return',location.pathname + location.search + location.hash);
+    }
+    else if (requestedListing) sessionStorage.setItem('ownpace-listing-return',requestedListing);
     else if (program?.waitlist) sessionStorage.setItem('ownpace-waitlist-return',program.id);
     else if (!canonicalHome && !['home','create','manage','account'].includes(route)) {
       // Letters, class pages, refund: come back to the exact page after login.
@@ -5090,12 +5131,14 @@ async function startKakaoLogin() {
     showLoginDialog('카카오 로그인을 시작하지 못했어요. 다시 시도해주세요.');
   }
 }
-function openLogin(reason, listing) {
+function openLogin(reason, listing, kind) {
   requestedListing = listing;
+  requestedKind = kind;
   startKakaoLogin();
 }
 
 login.addEventListener('click', () => openLogin('account'));
+get('account-login').addEventListener('click', () => openLogin('account'));
 kakaoContinue.addEventListener('click',() => startKakaoLogin());
 if (params.get('login') === 'email') showLoginDialog();
 // Email and password: for accounts a coach created in Supabase (e.g. the payment review account).
@@ -5195,6 +5238,7 @@ try {
   if (!user && route === 'account' && pendingCoachInvite()) get('account-status').textContent = '코치 계정 연결을 마치려면 카카오로 로그인해주세요.';
   login.disabled = false;
   get('account').hidden = !user;
+  get('account-signed-out').hidden = Boolean(user) || route !== 'account' || Boolean(pendingCoachInvite());
   get('logout').hidden = !user;
   setupWaitlist(user).catch(() => { get('waitlist-status').textContent = '대기 신청을 불러오지 못했어요.'; });
   if (user) {
@@ -5213,7 +5257,8 @@ try {
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
     get('account-name').textContent = nickname;
     setupProfile(user,nickname).catch(() => {});
-    setupMemberDetails(user).catch(() => {});
+    memberDetailsLoad = setupMemberDetails(user).catch(() => {});
+    setTimeout(resumeApplyIntent);
     if (route === 'account') {
       // Paying from a locked letter lands here: open the membership checkout.
       if (params.get('buy') === 'membership') {
