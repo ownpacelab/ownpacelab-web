@@ -2076,7 +2076,7 @@ async function showMemberTask(rows, courses, id) {
     let status = before ? '' : '지금 출석할 수 있어요.';
     if (before && ['yes','no'].includes(record.rsvp)) {
       status = record.rsvp === 'yes' ? '참석 예정' : '불참 예정';
-      task.textContent = '응답 확인과 변경';
+      task.textContent = '응답 바꾸기';
     } else if (record.status === 'present' || record.status === 'absent') {
       status = record.status === 'present' ? '출석 완료' : '결석으로 기록됨';
       task.textContent = '출석 기록 보기';

@@ -2629,3 +2629,6 @@ main #home-page .home-class-card .home-class-trial{margin:.2rem 0 0!important;co
   #classes-page .cls-bar-change{display:none}
   #classes-page .cls-bar .ui-button{min-width:7rem}
 }
+/* Home 'next class' row: the action label stays on one line instead of stacking in a pill. */
+main #home-page #task-action{white-space:nowrap}
+#home-page #member-home .task-actions{flex:none;max-width:none}
