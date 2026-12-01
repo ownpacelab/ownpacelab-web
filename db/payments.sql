@@ -68,6 +68,7 @@ alter table public.orders enable row level security;
 revoke all on public.memberships, public.orders from anon, authenticated;
 grant select on public.memberships, public.orders to authenticated;
 
+-- Narrowed to operators by db/audit_fixes_2026_12.sql (run after operator_members.sql).
 create or replace function payments_private.is_coach()
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.pilot_classes c where c.coach_id = (select auth.uid()));
