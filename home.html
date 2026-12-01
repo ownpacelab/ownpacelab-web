@@ -2043,7 +2043,7 @@ async function showMemberTask(rows, courses, id) {
   memberTaskTimer = setTimeout(() => showMemberTask(rows,courses,id),Math.min(2147483647,Math.max(0,boundary - Date.now())));
   get('member-home').classList.toggle('is-check-in',!before);
   if (!before) get('task-status').textContent = '지금 출석할 수 있어요.';
-  task.textContent = before ? '참석 여부 답하기' : '출석 화면 열기';
+  task.textContent = before ? '참석 여부 알리기' : '출석 화면 열기';
   if (!before) {
     checkIn.hidden = false;
     task.hidden = true;
@@ -2076,7 +2076,7 @@ async function showMemberTask(rows, courses, id) {
     let status = before ? '' : '지금 출석할 수 있어요.';
     if (before && ['yes','no'].includes(record.rsvp)) {
       status = record.rsvp === 'yes' ? '참석 예정' : '불참 예정';
-      task.textContent = '응답 바꾸기';
+      task.textContent = '참석 여부 바꾸기';
     } else if (record.status === 'present' || record.status === 'absent') {
       status = record.status === 'present' ? '출석 완료' : '결석으로 기록됨';
       task.textContent = '출석 기록 보기';
