@@ -42,29 +42,26 @@ a{color:var(--green)}
 #notice{min-height:1.55em;margin-top:.65rem}
 .actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
 .person{padding:.75rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-.stamp-card{position:relative;max-inline-size:30rem;margin:.5rem 0 1.5rem;padding:1.4rem 1.25rem 1.25rem;border-radius:.25rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),#FBF7EE;
-box-shadow:0 1px 1px rgba(60,48,30,.08),0 10px 24px -14px rgba(60,48,30,.35);color:#3B342A}
-.stamp-card::before{content:"";position:absolute;inset:.45rem;border:1px solid rgba(59,52,42,.18);border-radius:.15rem;pointer-events:none}
-.stamp-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0;padding-bottom:.55rem;border-bottom:3px double rgba(59,52,42,.3);font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
-.stamp-card-head strong{font-size:1.0625rem;letter-spacing:.08em}
-.stamp-card-head span{color:#7A7064;font-size:.875rem;font-variant-numeric:tabular-nums}
-.stamp-card-note{margin:.6rem 0 1.1rem;color:#7A7064;font-size:.8125rem}
-.stamp-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.9rem .5rem;margin:0;padding:0;list-style:none;justify-items:center}
-.stamp-list li{inline-size:100%;display:grid;justify-items:center}
-.stamp-slot{position:relative;inline-size:3.5rem;block-size:3.5rem;max-inline-size:100%;box-sizing:border-box;border-radius:50%;display:grid;place-content:center;text-align:center;line-height:1.15;
-font:400 .8125rem/1 "Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif;color:rgba(59,52,42,.35);border:1px solid rgba(59,52,42,.2)}
+/* Attendance record: a quiet row of circles, no paper texture. Count + distance to the next milestone (10/30/50/100), no rewards. */
+.stamp-card{margin:var(--space-6,2rem) 0 0;padding-top:var(--space-5,1.5rem);border-top:1px solid var(--line)}
+.stamp-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 1rem}
+.stamp-card-head strong{font-size:var(--fs-item);font-weight:600}
+.stamp-card-head span{color:var(--color-text-muted,#666);font-size:var(--fs-meta);font-variant-numeric:tabular-nums}
+.stamp-list{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.5rem;margin:0;padding:0;list-style:none}
+@media(max-width:29.999rem){.stamp-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem .5rem}}
+.stamp-list li{display:grid;justify-items:center}
+.stamp-slot{position:relative;inline-size:100%;max-inline-size:3.25rem;aspect-ratio:1;box-sizing:border-box;border-radius:50%;display:grid;place-content:center;
+font:400 .75rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabular-nums;color:var(--color-text-subtle,#767676);border:1px dashed var(--color-border-strong,#D7D3C8)}
 .stamp-slot.is-stamped{border:0;color:transparent}
-.stamp-ink{position:absolute;inset:-.1rem;border-radius:50%;display:grid;place-content:center;gap:.15rem;
-border:2px solid #1F4D3A;box-shadow:inset 0 0 0 3px #FBF7EE,inset 0 0 0 4.5px #1F4D3A;color:#1F4D3A;opacity:.86;mix-blend-mode:multiply;
-transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--tilt,0deg));-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23i)'/%3E%3C/svg%3E") center/7rem;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='i'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='1'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23i)'/%3E%3C/svg%3E") center/7rem}
-.stamp-ink b{font:800 .75rem/1 system-ui,sans-serif;letter-spacing:.06em}
-.stamp-ink small{font:600 .5625rem/1 system-ui,sans-serif}
-@media(prefers-reduced-motion:no-preference){.stamp-slot.is-new .stamp-ink{animation:stamp-in .4s cubic-bezier(.2,1.4,.4,1)}}
-@keyframes stamp-in{from{transform:translate(var(--dx,0),var(--dy,0)) scale(1.7) rotate(0);opacity:0}60%{opacity:.95}to{transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--tilt,0deg));opacity:.86}}
+.stamp-ink{position:absolute;inset:0;border-radius:50%;display:grid;place-content:center;background:var(--color-accent,#1B4332);color:#fff}
+.stamp-ink b{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.stamp-ink small{font:600 .6875rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+@media(prefers-reduced-motion:no-preference){.stamp-slot.is-new .stamp-ink{animation:stamp-in .45s cubic-bezier(.2,1.3,.4,1)}}
+@keyframes stamp-in{from{transform:scale(1.5);opacity:0}to{transform:none;opacity:1}}
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ds-33">
+<link rel="stylesheet" href="./shell.css?v=ds-34">
 </head>
 <body>
 <!-- site-header -->
@@ -93,7 +90,10 @@ transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--tilt,0deg));-webkit-ma
     <nav id="today-choices" class="today-choices" aria-label="오늘 담당 회차" hidden></nav>
     <div class="session-summary">
       <h2 id="session-course"></h2>
+      <nav id="session-days" class="session-days" aria-label="수업 날짜" hidden></nav>
+      <p id="session-when" class="session-when" hidden></p>
       <p id="session-info" class="muted" aria-live="polite"></p>
+      <p id="session-preview" class="session-preview" hidden></p>
       <button id="share-season" type="button" hidden>자동 등록 링크 복사</button>
     </div>
     <div class="session-picker" aria-label="회차 변경">
@@ -108,16 +108,18 @@ transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--tilt,0deg));-webkit-ma
   <section id="student-panel" class="ui-panel" hidden>
     <h2 id="student-heading">수업에 오시나요?</h2>
     <div id="rsvp" hidden>
+      <div class="actions rsvp-choices"><button id="going">갈 예정이에요</button><button id="not-going">이번엔 못 가요</button></div>
       <p id="plan"></p>
-      <label for="reason">불참 사유 (선택)</label><textarea id="reason" maxlength="160" rows="2"></textarea>
-      <div class="actions"><button id="going">갈 예정이에요</button><button id="not-going">이번엔 못 가요</button></div>
-    </div>
-    <div id="stamp" class="stamp-card" hidden>
-      <p class="stamp-card-head"><strong>출석 카드</strong><span id="stamp-count"></span></p>
-      <p class="stamp-card-note" id="stamp-note"></p>
-      <ol id="stamp-list" class="stamp-list"></ol>
+      <div id="reason-box" class="reason-box" hidden>
+        <label for="reason">코치에게 남길 말 (선택)</label><textarea id="reason" maxlength="160" rows="2" placeholder="예: 야근이 있어요"></textarea>
+        <button id="save-reason" type="button">남기기</button>
+      </div>
     </div>
     <p id="attendance-status"></p><button class="primary" id="check-in" hidden>출석하기</button>
+    <div id="stamp" class="stamp-card" hidden>
+      <p class="stamp-card-head"><strong id="stamp-total"></strong><span id="stamp-count"></span></p>
+      <ol id="stamp-list" class="stamp-list"></ol>
+    </div>
   </section>
   <section id="coach-panel" hidden>
     <h2 id="roster-heading">수강생 출석</h2>
@@ -134,7 +136,7 @@ transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--tilt,0deg));-webkit-ma
     </table>
     <p id="roster-empty" class="empty-state" hidden>이 그룹에 등록된 수강생이 없어요.</p>
   </section>
-  <section id="letter-panel" hidden><a id="letter" class="ui-button ui-secondary">복습 레터 보기</a></section>
+  <section id="letter-panel" hidden><a id="letter" class="ui-button ui-secondary">이 수업 복습 레터 읽기</a></section>
   <p id="notice" role="status"></p>
   <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button></div>
   <dialog id="roster-drawer" class="admin-drawer" aria-labelledby="roster-drawer-title">
@@ -154,6 +156,11 @@ const page = new URL(location.href);
 const coachView = page.searchParams.get('view') === 'coach';
 const embedded = coachView && page.searchParams.get('embed') === 'attendance' && window.parent !== window;
 if (embedded) document.body.dataset.embedded = 'attendance';
+if (!coachView) {
+  document.body.dataset.view = 'member';
+  // Member view: the review letter sits with the class it belongs to, above the attendance record.
+  get('stamp').before(get('letter-panel'));
+}
 const selectedSeason = page.searchParams.get('season_id');
 const invitedSeason = coachView ? null : selectedSeason;
 let inviteToken = new URLSearchParams(page.hash.slice(1)).get('invite');
@@ -164,6 +171,9 @@ for (const menu of document.querySelectorAll('header details')) {
   menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
 }
 const dateFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'});
+const longDateFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', weekday:'long', hour:'numeric', minute:'2-digit'});
+const dayFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'numeric', day:'numeric', weekday:'short'});
+let attendedIds = new Set();
 const monthFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', year:'numeric', month:'long'});
 const previewRoot = new URL('./', page);
 let db, user, sessions = [], active;
@@ -549,8 +559,12 @@ async function showStampCard(session, record) {
   const showFull = fresh && filled === 0 && total > 0;
   const onCard = showFull ? STAMPS_PER_CARD : filled;
   const current = stamps.slice(total - onCard);
-  get('stamp-count').textContent = onCard + ' / ' + STAMPS_PER_CARD;
-  get('stamp-note').textContent = total ? '지금까지 ' + total + '번 출석했어요.' : '출석하면 도장이 하나씩 찍혀요.';
+  attendedIds = new Set(rows.map(row => row.session_id));
+  showSessionDays();
+  // Records, not rewards: the count so far and the distance to the next milestone (10, 30, 50, 100), same as the home card.
+  const next = [10,30,50,100].find(step => step > total) || Math.ceil((total + 1) / 50) * 50;
+  get('stamp-total').textContent = total ? '출석 ' + total + '번' : '출석 기록';
+  get('stamp-count').textContent = total ? next + '번까지 ' + (next - total) + '번' : '출석하면 하나씩 채워져요';
   get('stamp-list').replaceChildren(...Array.from({length:STAMPS_PER_CARD},(_,index) => {
     const item = document.createElement('li');
     const slot = document.createElement('span');
@@ -581,6 +595,48 @@ async function showStampCard(session, record) {
   card.hidden = false;
 }
 
+// One line about what the next class covers: the title of the letter it will open.
+// Review stays review-only; the body opens after class (db/next_letter_preview.sql).
+async function showPreview(session, upcoming) {
+  const line = get('session-preview');
+  line.hidden = true;
+  if (!upcoming) return;
+  let title = null;
+  try { title = await data(db.rpc('next_letter_preview',{p_session:session.id})); } catch { return; }
+  if (active !== session || !title) return;
+  line.textContent = '이번 시간: ' + title;
+  line.hidden = false;
+}
+
+// Member view: every class date in one row, tap to switch. Replaces the month and session dropdowns (kept hidden as the state).
+function showSessionDays() {
+  const nav = get('session-days');
+  if (coachView || !active) { nav.hidden = true; return; }
+  const now = Date.now();
+  nav.replaceChildren(...sessions.map(row => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const parts = Object.fromEntries(dayFormat.formatToParts(new Date(row.starts_at)).map(part => [part.type,part.value]));
+    button.append(textNode('small',parts.weekday),textNode('span',parts.month + '.' + parts.day));
+    const past = new Date(row.check_in_closes_at).getTime() <= now;
+    if (past) button.classList.add('is-past');
+    if (attendedIds.has(row.id)) button.classList.add('is-attended');
+    button.setAttribute('aria-label',longDateFormat.format(new Date(row.starts_at)) + (attendedIds.has(row.id) ? ', 출석' : ''));
+    if (row.id === active.id) button.setAttribute('aria-current','date');
+    button.addEventListener('click',() => {
+      if (row.id === active?.id) return;
+      get('notice').textContent = '';
+      get('course').value = row.course.id;
+      showSeasons(row);
+      showSession().catch(() => {get('notice').textContent = '회차 정보를 불러오지 못했어요.';});
+    });
+    return button;
+  }));
+  nav.hidden = sessions.length < 2;
+  const current = nav.querySelector('[aria-current]');
+  if (current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+}
+
 async function showSession() {
   clearTimeout(rosterTransition);
   const request = ++revision;
@@ -602,7 +658,15 @@ async function showSession() {
     if (link.dataset.session === session.id) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
-  get('session-info').textContent = dateFormat.format(new Date(session.starts_at));
+  get('session-info').textContent = (coach ? dateFormat : longDateFormat).format(new Date(session.starts_at));
+  if (!coach) {
+    const upcoming = nearestSession(sessions);
+    const ended = new Date(session.check_in_closes_at).getTime() <= Date.now();
+    get('session-when').textContent = session.id === upcoming?.id && !ended ? '다음 수업' : ended ? '지난 수업' : '예정된 수업';
+    get('session-when').hidden = false;
+    showSessionDays();
+    showPreview(session, Date.now() < new Date(session.starts_at).getTime());
+  }
   if (coach) {
     showCoachRoster(session,records,roster,request);
   } else {
@@ -612,13 +676,18 @@ async function showSession() {
     const open = !before && now < new Date(session.check_in_closes_at).getTime();
     get('student-heading').textContent = before ? '수업에 오시나요?' : '내 출석';
     get('rsvp').hidden = !before;
-    get('plan').textContent = record?.rsvp === 'yes' ? '참석 예정이에요.' : record?.rsvp === 'no' ? '불참 예정이에요.' : '아직 답변하지 않았어요.';
+    get('plan').textContent = record?.rsvp === 'yes' ? '코치에게 참석한다고 알렸어요.' : record?.rsvp === 'no' ? '코치에게 못 간다고 알렸어요.' : '';
+    get('plan').hidden = !record?.rsvp;
+    // The reason is asked only after "이번엔 못 가요", not up front.
+    get('reason-box').hidden = record?.rsvp !== 'no';
     get('going').setAttribute('aria-pressed',String(record?.rsvp === 'yes'));
     get('not-going').setAttribute('aria-pressed',String(record?.rsvp === 'no'));
     get('reason').value = record?.reason || '';
     get('check-in').hidden = !open || Boolean(record?.status);
     showStampCard(session,record);
-    get('attendance-status').textContent = record?.status === 'present' ? '출석했어요.' : record?.status === 'absent' ? '결석으로 기록됐어요. 변경이 필요하면 강사에게 알려주세요.' : open ? '지금 출석할 수 있어요.' : before ? '출석은 수업 시작 시간에 열려요.' : '출석 시간이 끝났어요.';
+    // Few words: nothing before class (the buttons say it), one short line after.
+    get('attendance-status').textContent = record?.status === 'present' ? '출석했어요.' : record?.status === 'absent' ? '결석으로 기록됐어요. 변경은 코치에게 알려주세요.' : open ? '' : before ? '' : '출석 기록이 없어요.';
+    get('attendance-status').hidden = !get('attendance-status').textContent;
   }
   get(coach ? 'coach-panel' : 'student-panel').hidden = false;
   showLetter(session.letter_path);
@@ -728,6 +797,7 @@ if (demoRoster) {
   for (const [id,plan] of [['going','yes'],['not-going','no']]) {
     get(id).addEventListener('click', () => action(() => data(db.rpc('pilot_save_rsvp',{p_session:active.id,p_plan:plan,p_reason:plan === 'no' ? get('reason').value.trim() : null})),get(id)));
   }
+  get('save-reason').addEventListener('click', () => action(() => data(db.rpc('pilot_save_rsvp',{p_session:active.id,p_plan:'no',p_reason:get('reason').value.trim()})),get('save-reason')));
   get('check-in').addEventListener('click', () => action(() => data(db.rpc('pilot_check_in',{p_session:active.id})),get('check-in')));
   await refresh();
   if (page.searchParams.get('login') === 'failed') get('notice').textContent = '로그인이 완료되지 않았어요. 다시 시도해주세요.';
