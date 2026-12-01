@@ -2166,7 +2166,7 @@ const beginnerFaq = [
 const programs = [
   {id:'self-defense',name:'호신 복싱',tab:'호신복싱',english:'hosin boxing',venue:'오운랩 양재',kind:'own',level:'basics',
     description:'스탠스와 풋워크, 기본 펀치와 방어를 단계적으로 익혀요.', match:/호신복싱/,
-    waitlist:true, short:'복싱이 처음이라면 여기서 시작해요.',
+    waitlist:true, monthly:true, short:'복싱이 처음이라면 여기서 시작해요.',
     lead:'주먹을 뻗는 기본부터 스텝과 피하기까지. 처음이어도 내 페이스로 배우고 반복해요.',
     learn:[['펀치','원투와 앞뒤 스텝으로 주먹을 바르게 뻗어요.'],['힘','몸통을 써서 훅에 힘을 실어요.'],['피하기','피하고 바로 반격하는 감각을 익혀요.']],
     learnNote:'4주차에는 배운 동작을 이어서 패드를 쳐요.',
@@ -2255,8 +2255,24 @@ function arrowLink(label, href, className) {
 }
 
 // Facts about one group, shared by list cards, the apply card and the bottom bar.
+// Monthly classes: how many class days fall in the first session's month (e.g. 12월 월요일 = 4회).
+const seoulMonthDay = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric',weekday:'short'});
+function monthlySessions(row, first) {
+  if (!programForListing(row)?.monthly || !row.weekly_days?.length || Number.isNaN(first.getTime())) return 0;
+  const names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const days = new Set(row.weekly_days.map(day => names[day % 7]));
+  const month = part => seoulMonthDay.formatToParts(part).find(item => item.type === 'month').value;
+  const weekday = part => seoulMonthDay.formatToParts(part).find(item => item.type === 'weekday').value;
+  let count = 0;
+  for (let day = new Date(first); month(day) === month(first); day = new Date(day.getTime() + 86400000)) {
+    if (days.has(weekday(day))) count++;
+  }
+  return count;
+}
+
 function groupFacts(row) {
   const first = new Date(row.first_session);
+  const sessions = monthlySessions(row, first);
   const valid = !Number.isNaN(first.getTime());
   const closes = row.closes_on ? new Date(row.closes_on + 'T00:00:00+09:00') : null;
   const today = koreaDate.format(new Date());
@@ -2264,7 +2280,7 @@ function groupFacts(row) {
   return {
     start: valid ? dayDate.format(first) : '',
     schedule: valid && row.weekly_days?.length ? '매주 ' + row.weekly_days.map(day => weekdayNames[day % 7]).join(', ') + ' ' + clockTime.format(first) : (valid ? clockTime.format(first) : ''),
-    fee: Number.isFinite(row.fee_krw) ? (row.fee_krw === 0 ? '무료' : row.fee_krw.toLocaleString('ko-KR') + '원') : '',
+    fee: Number.isFinite(row.fee_krw) ? (row.fee_krw === 0 ? '무료' : (sessions ? sessions + '회 ' : '') + row.fee_krw.toLocaleString('ko-KR') + '원') : '',
     capacity: Number.isFinite(row.capacity) ? row.capacity + '명' : '',
     minimum: Number.isFinite(row.min_headcount) ? row.min_headcount + '명 이상 모이면 개강' : '',
     deadline: closes ? (daysLeft === 0 ? '오늘 마감' : listingDate.format(closes) + ' 마감') : '상시 모집',
