@@ -3010,3 +3010,27 @@ body[data-home-role] main #home-page #class-discovery-title{font-size:var(--fs-d
 #account-page .account-settings:not(:has(> :not([hidden]))){display:none}
 #account-page:has(#account-signed-out:not([hidden])) #account-status{text-align:center}
 #account-page .account-signed-out{justify-content:center}
+/* 수업 후기 (DESIGN v2.9): one-time sheet on 내 수업, ops list, class-page quotes */
+#review-line{margin:var(--space-3) 0 0}
+#review-line #review-open{padding:0;border:0;background:none;color:var(--color-accent);font:inherit;cursor:pointer;min-height:2.75rem}
+#review-dialog h2{margin:0 0 .25rem;font-size:var(--fs-h3,1.25rem)}
+#review-dialog .review-class{margin:0 0 var(--space-3);color:var(--muted);font-size:var(--fs-small)}
+#review-dialog .review-stars{margin:0 0 var(--space-3);padding:0;border:0}
+#review-dialog .review-stars legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#review-dialog .review-star{min-width:2.75rem;min-height:2.75rem;padding:0;border:0;background:none;color:var(--line);font-size:1.9rem;line-height:1;cursor:pointer}
+#review-dialog .review-star.is-on{color:var(--color-accent)}
+#review-dialog .review-label{display:block;margin-bottom:.35rem;font-weight:var(--fw-bold)}
+#review-dialog textarea{width:100%;box-sizing:border-box;font:inherit}
+#review-dialog .review-check{display:flex;gap:.5rem;align-items:center;margin:var(--space-3) 0;color:var(--muted);font-size:var(--fs-small)}
+#review-dialog .review-actions{display:flex;gap:.75rem;align-items:center}
+#review-dialog .review-status{min-height:1.2em;margin:.5rem 0 0;color:var(--muted);font-size:var(--fs-meta)}
+.cls-reviews{display:grid;gap:var(--space-4);margin:0;padding:0;list-style:none}
+.cls-reviews blockquote{margin:0;font-size:var(--fs-body);line-height:1.7}
+.cls-reviews .cls-review-meta{margin:.35rem 0 0;color:var(--muted);font-size:var(--fs-meta)}
+.ops-reviews{display:grid;margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.ops-reviews li{display:grid;gap:.35rem;padding:var(--space-3) 0;border-bottom:1px solid var(--line)}
+.ops-reviews .ops-review-meta{color:var(--muted);font-size:var(--fs-meta)}
+.ops-reviews .ops-review-actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.ops-reviews .ops-review-state{font-size:var(--fs-meta);font-weight:var(--fw-bold)}
+.ops-reviews .ops-review-state.is-shown{color:var(--color-accent)}
+#review-dialog .review-check input{display:inline-block;inline-size:auto;flex:none}

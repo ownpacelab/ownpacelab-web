@@ -164,7 +164,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-42">
+<link rel="stylesheet" href="./shell.css?v=ds-43">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -691,6 +691,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a id="operations-waitlist-link" href="./manage?tab=recruitment">모집</a>
       <a id="operations-members-link" href="./manage?tab=members" hidden>회원</a>
       <a id="operations-letters-link" href="./manage?tab=letters" hidden>레터</a>
+      <a id="operations-reviews-link" href="./manage?tab=reviews" hidden>후기</a>
     </nav>
     <div class="admin-page-header">
       <h1 id="manage-heading" hidden>운영</h1>
@@ -840,6 +841,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <p class="section-note">같은 레터가 있으면 사이트에서 고친 내용을 파일 내용으로 덮어써요.</p>
             <input id="letter-import-file" class="program-photo-input" type="file" accept="application/json,.json"><label class="program-photo-button" for="letter-import-file">JSON 파일 고르기</label>
           </details>
+        </section>
+        <section id="class-reviews" aria-label="후기" hidden>
+          <p class="section-note">공개에 동의한 후기만 공개할 수 있어요. 공개한 후기는 수업 페이지에 보여요.</p>
+          <ul id="review-rows" class="ops-reviews"></ul>
+          <p id="review-ops-status" class="section-note" role="status"></p>
         </section>
         <section id="class-plans" class="class-plans" aria-label="수업안" hidden>
           <div id="plan-list-view">
@@ -1253,6 +1259,7 @@ const viewingMembers = managingClasses && params.get('tab') === 'members';
 const viewingLetters = managingClasses && params.get('tab') === 'letters';
 const viewingPayments = managingClasses && params.get('tab') === 'payments';
 const viewingPlans = managingClasses && params.get('tab') === 'plans';
+const viewingReviews = managingClasses && params.get('tab') === 'reviews';
 const scheduleWorkspace = classWorkspace && params.get('panel') === 'schedule';
 const viewingSeason = Boolean(selectedSeasonId && params.get('view') === 'season');
 const publicListing = route === 'classes' ? params.get('listing') : null;
@@ -1515,6 +1522,46 @@ const planDay = value => value ? planDate.format(new Date(value + 'T00:00:00Z'))
 const planToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0,10);
 // 준비 중 → (수업일이 지나면) 피드백 남기기 → 끝난 수업. Saving feedback marks the plan done.
 const planState = plan => plan.status === 'done' ? '끝난 수업' : plan.run_on && plan.run_on < planToday() ? '피드백 남기기' : '준비 중';
+
+// 운영 > 후기: every review, newest first. Operators show or hide; coaches read.
+async function setupReviews() {
+  get('class-reviews').hidden = false;
+  const list = get('review-rows');
+  const status = get('review-ops-status');
+  const {data,error} = await db.rpc('ops_class_reviews');
+  if (error) { status.textContent = '후기를 불러오지 못했어요. db/class_reviews.sql이 적용됐는지 확인해주세요.'; return; }
+  if (!data.length) { status.textContent = '아직 받은 후기가 없어요.'; return; }
+  const stageNames = {first:'첫 수업 후', fourth:'4회 후'};
+  const stateNames = {new:'새 후기', shown:'공개 중', hidden:'숨김'};
+  list.replaceChildren(...data.map(row => {
+    const item = document.createElement('li');
+    const meta = textNode('p',[row.nickname, row.title, stageNames[row.stage], '★'.repeat(row.rating), new Date(row.created_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})].filter(Boolean).join('   '));
+    meta.className = 'ops-review-meta';
+    const actions = document.createElement('div');
+    actions.className = 'ops-review-actions';
+    const state = textNode('span',row.share_ok ? stateNames[row.status] : '나만 보기 (공개 동의 안 함)');
+    state.className = 'ops-review-state' + (row.status === 'shown' ? ' is-shown' : '');
+    actions.append(state);
+    if (isOperator) {
+      const next = row.status === 'shown' ? 'hidden' : 'shown';
+      if (next === 'hidden' || row.share_ok) {
+        const button = textNode('button',next === 'shown' ? '공개' : '숨김');
+        button.type = 'button';
+        button.className = 'secondary-action';
+        button.addEventListener('click',async () => {
+          button.disabled = true;
+          const result = await db.rpc('ops_set_review_status',{p_id:row.id,p_status:next});
+          if (result.error) { status.textContent = '바꾸지 못했어요. 다시 시도해주세요.'; button.disabled = false; return; }
+          status.textContent = '';
+          setupReviews();
+        });
+        actions.append(button);
+      }
+    }
+    item.append(meta,textNode('p',row.body),actions);
+    return item;
+  }));
+}
 
 async function setupClassPlans() {
   get('class-plans').hidden = false;
@@ -2757,6 +2804,27 @@ function fillCoachProfiles(root) {
   });
 }
 
+var publicReviews;
+var pendingReviewSections = [];
+async function fillClassReviews(section, item) {
+  if (!db) { pendingReviewSections.push([section,item]); return; }
+  publicReviews ||= db.rpc('class_reviews_public').then(({data}) => data || [], () => []);
+  const rows = (await publicReviews).filter(row => programForListing(row) === item).slice(0,3);
+  if (!rows.length) return;
+  const stageNames = {first:'첫 수업 후', fourth:'4회 수강 후'};
+  const list = document.createElement('ul');
+  list.className = 'cls-reviews';
+  list.append(...rows.map(row => {
+    const entry = document.createElement('li');
+    const meta = textNode('p',row.nickname + ', ' + stageNames[row.stage]);
+    meta.className = 'cls-review-meta';
+    entry.append(textNode('blockquote',row.body),meta);
+    return entry;
+  }));
+  section.append(list);
+  section.hidden = false;
+}
+
 // Builds the detail page once. Schedule parts (group list, apply card, bottom bar) are filled by fillClassSchedule.
 function buildClassDetail(item, {listing = false, row = null} = {}) {
   const article = get('class-detail');
@@ -2847,6 +2915,11 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
     body.append(coach);
     fillCoachList(people,item.coaches);
   }
+  // 수강생 후기: only reviews the member agreed to share and an operator set to 공개. Hidden when none.
+  const reviews = detailSection('class-reviews-public','수강생 후기');
+  reviews.hidden = true;
+  body.append(reviews);
+  fillClassReviews(reviews,item);
   if (item.level) {
     const letter = detailSection('','수업이 끝나도 이어가요');
     letter.append(textNode('p','수업이 끝나면 그날 짚은 기준을 코치가 복습 레터로 보내드려요. 혼자서도, 함께 모여서도 이어갈 수 있게요.'),
@@ -5139,14 +5212,15 @@ async function setupRecruitmentEditor(classes) {
   }
   if (!classWorkspace && !selectedSeasonId) {
     get('operations-navigation').hidden = false;
-    get('admin-create-class').hidden = viewingRecruitment || viewingLetters || viewingPayments || viewingPlans || params.get('tab') === 'tests';
-    get(viewingPlans ? 'operations-plans-link' : viewingPayments ? 'operations-payments-link' : viewingLetters ? 'operations-letters-link' : viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
+    get('admin-create-class').hidden = viewingRecruitment || viewingLetters || viewingPayments || viewingPlans || viewingReviews || params.get('tab') === 'tests';
+    get(viewingReviews ? 'operations-reviews-link' : viewingPlans ? 'operations-plans-link' : viewingPayments ? 'operations-payments-link' : viewingLetters ? 'operations-letters-link' : viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
     get('operations-members-link').hidden = !isOperator;
-    get('manage-heading').textContent = viewingPlans ? '수업안' : viewingPayments ? '결제' : viewingLetters ? '레터' : viewingRecruitment ? '모집' : '수업';
+    get('manage-heading').textContent = viewingReviews ? '후기' : viewingPlans ? '수업안' : viewingPayments ? '결제' : viewingLetters ? '레터' : viewingRecruitment ? '모집' : '수업';
     if (viewingRecruitment) document.title = '모집 현황 | 오운랩';
     if (viewingLetters) document.title = '레터 관리 | 오운랩';
     if (viewingPayments) document.title = '결제 | 오운랩';
     if (viewingPlans) document.title = '수업안 | 오운랩';
+    if (viewingReviews) document.title = '후기 | 오운랩';
   }
   const editor = get('recruitment-editor');
   const form = get('recruitment-form');
@@ -5207,7 +5281,7 @@ async function setupRecruitmentEditor(classes) {
   }
   if (!selectedSeasonId) {
     editor.hidden = true;
-    if (viewingLetters || viewingPayments || viewingPlans) return;
+    if (viewingLetters || viewingPayments || viewingPlans || viewingReviews) return;
     if (viewingRecruitment) {
       // Less frequent: how recruitment is going. Kept off the daily screen.
       showOperationsSummary(classes,seasons.data,saved,koreaDate.format(new Date()),sessions.data).catch(() => {});
@@ -5525,6 +5599,7 @@ function createClient(url, key) {
 try {
   db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm');
   fillCoachProfiles();
+  pendingReviewSections.splice(0).forEach(([section,item]) => fillClassReviews(section,item));
   if (['manage','create'].includes(route)) renderCoachPicks();
   const {data:{session}} = await db.auth.getSession();
   const user = session ? (await db.auth.getUser()).data.user : null;
@@ -5632,7 +5707,7 @@ try {
       if (route === 'account') setupAccountHome(user,{classes:classes.data,seasons:seasons.data,sessions:sessions.data,enrolledSeasons}).catch(() => {});
       get('manage-heading').hidden = get('create-heading').hidden = get('create-back').hidden = !staff;
       get('profile-manage').hidden = get('staff-link').hidden = !(staff || isOperator);
-      get('operations-letters-link').hidden = get('operations-payments-link').hidden = get('operations-plans-link').hidden = !staff;
+      get('operations-letters-link').hidden = get('operations-payments-link').hidden = get('operations-plans-link').hidden = get('operations-reviews-link').hidden = !staff;
       get('manage').hidden = viewingMembers ? !isOperator : !staff;
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
       get('manage-status').hidden = viewingMembers ? isOperator : staff;
@@ -5645,6 +5720,7 @@ try {
         const listView = !selectedSeasonId && !classWorkspace && !editingClass;
         if (listView && viewingLetters) setupLetterImport();
         else if (listView && viewingPlans) setupClassPlans();
+        else if (listView && viewingReviews) setupReviews();
         else if (listView && viewingPayments) { showDepositOrders().catch(() => {}); showPaidOrders().catch(() => {}); }
         else if (listView && !viewingRecruitment) showDepositAlert().catch(() => {});
       }
