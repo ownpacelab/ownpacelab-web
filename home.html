@@ -154,7 +154,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-27">
+<link rel="stylesheet" href="./shell.css?v=ds-28">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -204,7 +204,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       </div>
       <a id="member-review-link" class="ui-button ui-secondary">레터 열기</a>
     </section>
-    <section class="class-discovery reference-hero home-hero" aria-labelledby="class-discovery-title">
+    <section class="class-discovery reference-hero home-hero hero-graphic" aria-labelledby="class-discovery-title">
       <div class="reference-hero-copy">
         <div class="home-dateline">
           <p class="home-masthead ui-eyebrow" lang="en">BOXING AT YOUR OWN PACE</p>
@@ -3232,6 +3232,7 @@ async function showRecruitment(url, key) {
       if (!src) return;
       heroPhoto.src = src;
       heroPhoto.closest('.home-hero-photo').classList.remove('is-graphic');
+      heroPhoto.closest('.home-hero')?.classList.remove('hero-graphic');
       stopRound();
     });
   }

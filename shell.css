@@ -2697,17 +2697,17 @@ body main #home-page .hero-timer-link{margin-top:1.5rem;font-size:var(--fs-meta)
 
 /* Desktop: full-bleed photo, type on the image */
 @media(min-width:48rem){
-  body[data-page] main #home-page .home-hero.reference-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "letter";padding-top:0}
+  body[data-page] main #home-page .home-hero.reference-hero:not(.hero-graphic){grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "letter";padding-top:0}
   body main #home-page{padding-top:0}
-  body main #home-page .home-hero-photo,body main #home-page .reference-hero-copy{grid-area:stage}
-  body main #home-page .home-hero-photo{aspect-ratio:auto;height:min(78vh,44rem);margin-inline:calc(50% - 50vw);position:relative}
-  body main #home-page .home-hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,17,17,.72) 0%,rgba(17,17,17,.35) 45%,rgba(17,17,17,0) 75%)}
-  body main #home-page .reference-hero-copy{position:relative;z-index:1;align-self:end;padding-bottom:clamp(2.5rem,6vw,4.5rem);color:#fff}
-  body main #home-page :is(#class-discovery-title,.hero-timer-link a){color:#fff}
-  body main #home-page .reference-hero-copy :is(.hero-description,.home-masthead,.hero-timer-link){color:rgba(255,255,255,.8)}
-  body[data-page] main #home-page .home-hero.reference-hero .ui-outline{border-color:rgba(255,255,255,.7);color:#fff}
-  body[data-page] main #home-page .home-hero.reference-hero .ui-outline:hover{background:#fff;color:var(--color-text)}
-  body[data-page] main #home-page .home-hero.reference-hero .ui-primary{background:#fff;border-color:#fff;color:var(--color-text)}
+  body main #home-page .home-hero:not(.hero-graphic) .home-hero-photo,body main #home-page .home-hero:not(.hero-graphic) .reference-hero-copy{grid-area:stage}
+  body main #home-page .home-hero:not(.hero-graphic) .home-hero-photo{aspect-ratio:auto;height:min(78vh,44rem);margin-inline:calc(50% - 50vw);position:relative}
+  body main #home-page .home-hero:not(.hero-graphic) .home-hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,17,17,.72) 0%,rgba(17,17,17,.35) 45%,rgba(17,17,17,0) 75%)}
+  body main #home-page .home-hero:not(.hero-graphic) .reference-hero-copy{position:relative;z-index:1;align-self:end;padding-bottom:clamp(2.5rem,6vw,4.5rem);color:#fff}
+  body main #home-page .home-hero:not(.hero-graphic) :is(#class-discovery-title,.hero-timer-link a){color:#fff}
+  body main #home-page .home-hero:not(.hero-graphic) .reference-hero-copy :is(.hero-description,.home-masthead,.hero-timer-link){color:rgba(255,255,255,.8)}
+  body[data-page] main #home-page .home-hero.reference-hero:not(.hero-graphic) .ui-outline{border-color:rgba(255,255,255,.7);color:#fff}
+  body[data-page] main #home-page .home-hero.reference-hero:not(.hero-graphic) .ui-outline:hover{background:#fff;color:var(--color-text)}
+  body[data-page] main #home-page .home-hero.reference-hero:not(.hero-graphic) .ui-primary{background:#fff;border-color:#fff;color:var(--color-text)}
 }
 
 /* Coach letter: a quiet editorial strip instead of a floating card */
@@ -2796,32 +2796,33 @@ body #classes-page .cls-card .cls-card-facts{margin:0;font-weight:500;color:var(
 body #classes-page .cls-card .cls-card-waitlist{color:var(--color-accent);font-weight:600}
 @media(min-width:48rem){body #classes-page .cls-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem clamp(1.5rem,3vw,2.5rem)}}
 
-/* Home hero graphic: a slow round clock on deep green, shown until a hero photo is uploaded */
-body main #home-page .home-hero-photo.is-graphic{background:var(--color-accent);position:relative;display:grid;place-items:center}
+/* Home hero graphic: a quiet round clock on the paper background, shown until a hero photo is uploaded */
+body main #home-page .home-hero-photo.is-graphic{background:none;display:grid;place-items:center;aspect-ratio:auto;overflow:visible}
 body main #home-page .home-hero-photo.is-graphic img{display:none}
 body main #home-page .home-hero-photo:not(.is-graphic) .hero-round{display:none}
-body main #home-page .hero-round{position:relative;width:min(78%,17rem);aspect-ratio:1;color:#FAF9F6}
+body main #home-page .hero-round{position:relative;width:min(100%,22rem);aspect-ratio:1;color:var(--color-text)}
 body main #home-page .hero-round svg{display:block;width:100%;height:100%;overflow:visible}
-body main #home-page .hero-round-ticks line{stroke:rgba(250,249,246,.22);stroke-width:1}
-body main #home-page .hero-round-ticks line.is-long{stroke:rgba(250,249,246,.45);stroke-width:1.5}
-body main #home-page .hero-round-ticks line.is-now{stroke:#FAF9F6;stroke-width:2}
-body main #home-page .hero-round-track{fill:none;stroke:rgba(250,249,246,.12);stroke-width:2.5}
-body main #home-page .hero-round-arc{fill:none;stroke:#FAF9F6;stroke-width:2.5;stroke-dasharray:1000;transform:rotate(-90deg);transform-origin:120px 120px;transition:stroke-dashoffset 1s linear,stroke .6s}
+body main #home-page .hero-round-ticks line{stroke:var(--color-border-strong);stroke-width:1}
+body main #home-page .hero-round-ticks line.is-long{stroke:#A8A49B;stroke-width:1.25}
+body main #home-page .hero-round-ticks line.is-now{stroke:var(--color-accent);stroke-width:2}
+body main #home-page .hero-round-track{fill:none;stroke:var(--color-border);stroke-width:1.5}
+body main #home-page .hero-round-arc{fill:none;stroke:var(--color-accent);stroke-width:1.5;stroke-dasharray:1000;transform:rotate(-90deg);transform-origin:120px 120px;transition:stroke-dashoffset 1s linear,stroke .6s}
 body main #home-page .hero-round.is-rest .hero-round-arc{stroke:var(--color-accent-line)}
-body main #home-page .hero-round-read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem}
-body main #home-page .hero-round-label{font:600 .6875rem/1 var(--font-ui);letter-spacing:.24em;color:rgba(250,249,246,.7)}
-body main #home-page .hero-round-time{font:300 clamp(2.75rem,2rem + 4vw,5rem)/1 var(--font-ui);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+body main #home-page .hero-round-read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem}
+body main #home-page .hero-round-label{font:600 .6875rem/1 var(--font-ui);letter-spacing:.24em;color:var(--color-text-subtle)}
+body main #home-page .hero-round.is-rest .hero-round-label{color:var(--color-accent)}
+body main #home-page .hero-round-time{font:300 clamp(2.5rem,1.75rem + 3.5vw,4.25rem)/1 var(--font-ui);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--color-text)}
 @media(max-width:47.999rem){
-  body main #home-page .home-hero-photo.is-graphic{aspect-ratio:auto;padding:2.5rem 0}
-  body main #home-page .hero-round{width:min(62vw,15rem)}
+  body main #home-page .home-hero-photo.is-graphic{margin-inline:0;padding-top:2rem}
+  body main #home-page .hero-round{width:min(56vw,13.5rem)}
 }
 @media(min-width:48rem){
-  body main #home-page .home-hero-photo.is-graphic::after{display:none}
-  body main #home-page .home-hero-photo.is-graphic{place-items:center end;padding-inline:max(var(--page-gutter,1.5rem),calc(50% - 32rem))}
-  body main #home-page .hero-round{width:min(36vw,58vh,26rem);margin-right:clamp(0rem,3vw,3rem)}
+  body[data-page] main #home-page .home-hero.reference-hero.hero-graphic{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"copy photo" "letter letter";padding-top:clamp(3.5rem,8vw,6.5rem)}
+  body main #home-page .home-hero.hero-graphic .home-hero-photo{justify-items:end}
+  body main #home-page .home-hero.hero-graphic .reference-hero-copy{padding-bottom:clamp(1rem,3vw,2rem)}
 }
 @media(prefers-reduced-motion:reduce){body main #home-page .hero-round-arc{transition:none}}
 @media(min-width:48rem){
-  body[data-page] main #home-page#home-page .home-hero.reference-hero .reference-hero-actions .ui-button.ui-primary.ui-primary{background:#FAF9F6;border-color:#FAF9F6;color:var(--color-text)}
-  body[data-page] main #home-page#home-page .home-hero.reference-hero .reference-hero-actions .ui-button.ui-primary.ui-primary:hover{background:#fff;border-color:#fff}
+  body[data-page] main #home-page#home-page .home-hero.reference-hero:not(.hero-graphic) .reference-hero-actions .ui-button.ui-primary.ui-primary{background:#FAF9F6;border-color:#FAF9F6;color:var(--color-text)}
+  body[data-page] main #home-page#home-page .home-hero.reference-hero:not(.hero-graphic) .reference-hero-actions .ui-button.ui-primary.ui-primary:hover{background:#fff;border-color:#fff}
 }
