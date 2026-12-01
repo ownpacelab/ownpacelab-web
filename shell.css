@@ -2971,3 +2971,5 @@ body[data-view="member"] main #edit-reason{all:unset;cursor:pointer;font-size:va
 body[data-view="member"] main #edit-reason:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){body[data-view="member"] main .reason-saved:not([hidden]){animation:reason-in .35s var(--ease-out)}}
 @keyframes reason-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* Hero clock ring: same weight as the /timer dial (about 6px on a 16rem dial) */
+body main #home-page .hero-round-track,body main #home-page .hero-round-arc{stroke-width:4.5}
