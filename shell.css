@@ -2621,3 +2621,11 @@ main #home-page .home-class-card .home-class-trial{margin:.2rem 0 0!important;co
 .site-header button.login{border-color:transparent;background:transparent;color:var(--color-text-muted);font-weight:var(--fw-medium);text-decoration:underline;text-underline-offset:.22em}
 .site-header button.login:hover{border-color:transparent;background:transparent;color:var(--color-text)}
 #classes-page .cls-bar-info small{white-space:nowrap}
+/* Bottom apply bar on narrow phones: text never squeezes into a column. */
+#classes-page .cls-bar-info{flex:1 1 auto}
+#classes-page .cls-bar-info :is(strong,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#classes-page .cls-bar > .ui-button:only-child{flex:1;min-width:0}
+@media(max-width:22.49rem){
+  #classes-page .cls-bar-change{display:none}
+  #classes-page .cls-bar .ui-button{min-width:7rem}
+}
