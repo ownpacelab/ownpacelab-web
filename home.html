@@ -154,7 +154,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-26">
+<link rel="stylesheet" href="./shell.css?v=ds-30">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -204,7 +204,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       </div>
       <a id="member-review-link" class="ui-button ui-secondary">레터 열기</a>
     </section>
-    <section class="class-discovery reference-hero home-hero" aria-labelledby="class-discovery-title">
+    <section class="class-discovery reference-hero home-hero hero-graphic" aria-labelledby="class-discovery-title">
       <div class="reference-hero-copy">
         <div class="home-dateline">
           <p class="home-masthead ui-eyebrow" lang="en">BOXING AT YOUR OWN PACE</p>
@@ -217,7 +217,13 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </div>
         <p class="hero-timer-link">집에서 혼자 연습할 때는, <a href="./timer">라운드 타이머</a></p>
       </div>
-      <figure class="home-hero-photo"><img id="home-hero-photo" data-fallback="https://eaizxggeubggjzqidmcj.supabase.co/storage/v1/object/public/class-posters/36d4bd65-0b31-4dad-819c-3367d22c4b59/1b5134f4-e711-4c8b-98d1-4e22bb30a7f5.png" alt="코치와 패드 훈련을 하는 회원" width="1554" height="1124" fetchpriority="high"></figure>
+      <figure class="home-hero-photo is-graphic"><img id="home-hero-photo" alt="오운랩 수업 장면" width="1554" height="1124" fetchpriority="high">
+        <a class="hero-round" id="hero-round" href="./timer" aria-label="라운드 타이머 열기">
+          <svg viewBox="0 0 240 240" aria-hidden="true"><g class="hero-round-ticks"></g><circle class="hero-round-track" cx="120" cy="120" r="96"/><circle class="hero-round-arc" cx="120" cy="120" r="96" pathLength="1000"/></svg>
+          <span class="hero-round-read" aria-hidden="true"><span class="hero-round-label" lang="en">ROUND 1</span><span class="hero-round-time">3:00</span></span>
+          <span class="hero-round-cta">라운드 타이머 열기</span>
+        </a>
+      </figure>
       <aside class="home-hero-letter home-letter-hook" aria-labelledby="home-letter-heading">
         <div class="home-letter-intro">
           <h2>수업이 끝나면, 코치의 편지가 와요</h2>
@@ -774,7 +780,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </section>
         <section id="program-photos" aria-labelledby="program-photos-title" hidden>
           <h2 id="program-photos-title" class="ops-heading">사진</h2>
-          <p class="section-note">홈 첫 화면 사진과, 모집 중인 그룹이 없을 때 보이는 클래스 사진이에요. 가로 사진이 잘 어울려요.</p>
+          <p class="section-note">홈 첫 화면 사진은 올리지 않으면 라운드 시계 그래픽이 보여요. 모집 중인 그룹이 없을 때는 클래스 사진이 보여요.</p>
           <ul id="program-photo-list" class="program-photo-list"></ul>
           <p id="program-photo-status" class="section-note" role="status"></p>
         </section>
@@ -2402,6 +2408,55 @@ function classCards(rows) {
   return [...cards.values()];
 }
 
+// "오운랩 양재역 (예약 확정 후 안내)" -> "양재역" for cards.
+const shortVenue = venue => (venue || '').replace(/\s*\([^)]*\)\s*$/,'').replace(/^오운랩\s*/,'');
+// "월요일 저녁" style summary of one or more groups' weekly slots.
+const weeklyPart = rows => {
+  const part = date => { const hour = Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(date)); return hour < 12 ? '오전' : hour < 18 ? '오후' : '저녁'; };
+  const days = [...new Set(rows.flatMap(row => row.weekly_days || []))].sort((a,b) => (a || 7) - (b || 7));
+  const parts = [...new Set(rows.map(row => new Date(row.first_session)).filter(date => !Number.isNaN(date.getTime())).map(part))];
+  if (!days.length) return parts.join(', ');
+  return days.map(day => weekdayNames[day % 7]).join(', ') + (days.length === 1 ? '요일' : '') + (parts.length ? ' ' + parts.join(', ') : '');
+};
+// Home hero round clock: 3:00 work, 0:30 rest, like the class timer. Static under reduced motion.
+function startHeroRound() {
+  const root = document.getElementById('hero-round');
+  if (!root) return () => {};
+  const ticks = root.querySelector('.hero-round-ticks');
+  const ns = 'http://www.w3.org/2000/svg';
+  const marks = [];
+  for (let i = 0; i < 60; i++) {
+    const a = i * 6 * Math.PI / 180, long = i % 5 === 0, r1 = long ? 106 : 109, r2 = 114;
+    const line = document.createElementNS(ns,'line');
+    line.setAttribute('x1',120 + r1 * Math.sin(a)); line.setAttribute('y1',120 - r1 * Math.cos(a));
+    line.setAttribute('x2',120 + r2 * Math.sin(a)); line.setAttribute('y2',120 - r2 * Math.cos(a));
+    if (long) line.classList.add('is-long');
+    ticks.append(line); marks.push(line);
+  }
+  const arc = root.querySelector('.hero-round-arc');
+  const label = root.querySelector('.hero-round-label');
+  const time = root.querySelector('.hero-round-time');
+  const WORK = 180, REST = 30;
+  let round = 1, rest = false, left = 167;
+  const draw = () => {
+    const total = rest ? REST : WORK;
+    root.classList.toggle('is-rest',rest);
+    label.textContent = rest ? 'REST' : 'ROUND ' + round;
+    time.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2,'0');
+    arc.style.strokeDashoffset = String(1000 - 1000 * left / total);
+    const on = (60 - left % 60) % 60;
+    marks.forEach((m,i) => m.classList.toggle('is-now',i === on));
+  };
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { left = WORK; draw(); return () => {}; }
+  draw();
+  const timer = setInterval(() => {
+    left -= 1;
+    if (left < 0) { if (rest) round = round % 12 + 1; rest = !rest; left = rest ? REST : WORK; }
+    draw();
+  },1000);
+  return () => clearInterval(timer);
+}
+
 const shortTime = row => {
   const first = new Date(row.first_session);
   if (Number.isNaN(first.getTime())) return row.title;
@@ -2467,17 +2522,17 @@ function renderClassList(rows) {
       badge.className = 'ui-badge is-quiet';
       const line = textNode('p',parent.short || parent.description);
       line.className = 'cls-card-venue';
-      const cta = textNode('span',(parent.waitlist ? '오픈 대기 신청' : '자세히 보기') + ' ');
-      cta.className = 'cls-card-cta';
-      const arrow = textNode('span','→');
-      arrow.setAttribute('aria-hidden','true');
-      cta.append(arrow);
+      const cta = textNode('p',parent.waitlist ? '오픈 알림 받기' : '자세히 보기');
+      cta.className = 'cls-card-facts cls-card-waitlist';
       const src = programPhoto(parent);
       if (src) {
-        link.append(photoMedia(src,'cls-card-media',() => item.classList.remove('has-photo')));
+        const media = photoMedia(src,'cls-card-media',() => { item.classList.remove('has-photo'); link.prepend(badge); });
+        media.append(badge);
+        link.append(media);
         item.classList.add('has-photo');
-      }
-      link.append(badge,textNode('h3',parent.name),line,cta);
+      } else link.append(badge);
+      link.setAttribute('aria-label',parent.name + ', 다음 그룹 준비 중');
+      link.append(textNode('h3',parent.name),line,cta);
       item.append(link);
       return item;
     }
@@ -2502,25 +2557,19 @@ function renderClassList(rows) {
       link.append(media);
       item.classList.add('has-photo');
     }
-    const kicker = textNode('span',parent ? parent.name : '오운랩 클래스');
-    kicker.className = 'cls-card-kicker';
-    const heading = textNode('h3',group.length > 1 && parent ? parent.name : row.title.replace(' / ',' '));
-    const venue = textNode('p',row.venue || '');
-    venue.className = 'cls-card-venue';
-    const times = textNode('p',group.length > 1 ? group.map(shortTime).join(', ') + ' 중 선택' : facts.schedule);
-    times.className = 'cls-card-venue';
-    const factLine = textNode('p',[facts.start && facts.start + ' 첫 수업',facts.fee].filter(Boolean).join(', '));
-    factLine.className = 'cls-card-facts';
+    // Same three-part card as the home page: place and time, name with one line about it, how to start.
+    const heading = textNode('h3',parent ? parent.name : row.title.replace(' / ',' '));
+    const meta = textNode('p',[shortVenue(row.venue),weeklyPart(group)].filter(Boolean).join(', '));
+    meta.className = 'cls-card-kicker';
+    const short = parent?.short ? Object.assign(textNode('p',parent.short),{className:'cls-card-venue cls-card-short'}) : '';
     const trialRow = group.find(offersTrial);
-    const trialLine = trialRow ? Object.assign(textNode('p','첫 수업만 체험 ' + won(trialRow.trial_fee_krw)),{className:'cls-card-trial'}) : '';
-    const cta = textNode('span','자세히 보기 ');
-    cta.className = 'cls-card-cta';
-    const arrow = textNode('span','→');
-    arrow.setAttribute('aria-hidden','true');
-    cta.append(arrow);
-    const parts = [deadlineBadge(groupFacts(soonest))];
-    if (kicker.textContent !== heading.textContent) parts.push(kicker);
-    link.append(...parts,heading,parent?.short ? Object.assign(textNode('p',parent.short),{className:'cls-card-venue cls-card-short'}) : '',venue,times,factLine,trialLine,cta);
+    const next = textNode('p',[facts.start && facts.start + ' 시작',trialRow && '첫 수업 체험 ' + won(trialRow.trial_fee_krw)].filter(Boolean).join(', '));
+    next.className = 'cls-card-facts';
+    const badge = deadlineBadge(groupFacts(soonest));
+    const media = link.querySelector('.cls-card-media');
+    if (media) media.append(badge);
+    link.setAttribute('aria-label',heading.textContent + ' 수업 상세 보기, ' + badge.textContent);
+    link.append(...(media ? [] : [badge]),meta,heading,short,next);
     item.append(link);
     return item;
   }));
@@ -3149,7 +3198,7 @@ function renderHomeCenters(rows) {
     const name = document.createElement('strong');
     name.textContent = (programForListing(row)?.name || row.title.split(' / ')[0]) + ' ';
     name.append(Object.assign(textNode('span',row.venue || ''),{className:'home-center-venue'}));
-    const meta = textNode('span',[facts.schedule,facts.fee,facts.start && facts.start + ' 시작'].filter(Boolean).join(', '));
+    const meta = textNode('span',[weeklyPart([row]),facts.start && facts.start + ' 시작'].filter(Boolean).join(', '));
     meta.className = 'home-center-meta';
     link.append(name,meta,Object.assign(textNode('span','→'),{className:'home-center-arrow'}));
     link.querySelector('.home-center-arrow').setAttribute('aria-hidden','true');
@@ -3176,12 +3225,19 @@ async function showRecruitment(url, key) {
   query.set('limit','100');
   const listingId = route === 'classes' ? params.get('listing') : null;
   const photosReady = loadProgramPhotos(url,key);
-  // Home hero photo: 운영 > 모집 > 사진 > 홈 첫 화면 (program_photos 'home-hero'), else the default class photo.
+  // Home hero: a slow round clock by default; a photo uploaded in 운영 > 모집 > 사진 > 홈 첫 화면 (program_photos 'home-hero') replaces it.
   const heroPhoto = get('home-hero-photo');
-  if (heroPhoto && !heroPhoto.src) {
-    const showHero = () => { if (!heroPhoto.getAttribute('src')) heroPhoto.src = programPhoto({id:'home-hero'}) || heroPhoto.dataset.fallback; };
-    const heroTimer = setTimeout(showHero,1500);
-    photosReady.finally(() => { clearTimeout(heroTimer); showHero(); });
+  if (heroPhoto && !heroPhoto.dataset.ready) {
+    heroPhoto.dataset.ready = '1';
+    const stopRound = startHeroRound();
+    photosReady.finally(() => {
+      const src = programPhoto({id:'home-hero'});
+      if (!src) return;
+      heroPhoto.src = src;
+      heroPhoto.closest('.home-hero-photo').classList.remove('is-graphic');
+      heroPhoto.closest('.home-hero')?.classList.remove('hero-graphic');
+      stopRound();
+    });
   }
 
   const controller = new AbortController();
@@ -3209,7 +3265,7 @@ async function showRecruitment(url, key) {
   }
   if (program) {
     const head = document.querySelector('#class-detail .cls-detail-head');
-    const src = programPhoto(program);
+    const src = programPhoto(program) || data.find(row => programForListing(row) === program && row.poster_url?.startsWith('https://'))?.poster_url;
     if (head && src && !head.querySelector('.cls-poster')) {
       const image = document.createElement('img');
       image.className = 'cls-poster';
@@ -3297,25 +3353,22 @@ async function showRecruitment(url, key) {
       item.classList.toggle('has-photo',Boolean(row.poster_url?.startsWith('https://')));
       deadline.classList.remove('ui-badge');
       if (daysLeft > 0 && daysLeft <= 3) deadline.textContent = '마감 임박, ' + listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00'));
-      const [name, group] = row.title.split(' / ');
-      heading.textContent = name;
-      const facts = groupFacts(row);
+      // Home card keeps three short lines: where and when, the name, how to start. Fee, times and capacity live on the class page.
       const siblings = homeGroups.get(row) || [row];
-      const when = siblings.length > 1
-        ? siblings.map(shortTime).join(', ') + ' 중 선택'
-        : (group ? facts.schedule || group : facts.schedule);
-      if (siblings.length > 1) link.setAttribute('aria-label',name + ' 수업 상세 보기, 시간 ' + siblings.length + '개 중 선택');
-      // The card keeps the place short; details in brackets stay on the class page.
-      const line = textNode('p',[when, (row.venue || '').replace(/\s*\([^)]*\)\s*$/,'')].filter(Boolean).join(', '));
-      line.className = 'home-class-line';
-      const factLine = document.createElement('p');
-      factLine.className = 'home-class-facts';
-      if (facts.fee) factLine.append(textNode('strong',facts.fee));
-      if (facts.start) factLine.append(textNode('span',facts.start + ' 시작'));
-      detail.append(deadline,heading,line,factLine);
-      // The first-class trial is the easiest yes for a newcomer: show it before they open the page.
+      heading.textContent = parent?.name || row.title.split(' / ')[0];
+      if (siblings.length > 1) link.setAttribute('aria-label',heading.textContent + ' 수업 상세 보기, 시간 ' + siblings.length + '개 중 선택');
+      const meta = textNode('p',[shortVenue(row.venue),weeklyPart(siblings)].filter(Boolean).join(', '));
+      meta.className = 'home-class-line';
+      const facts = groupFacts(row);
       const trialRow = siblings.find(offersTrial);
-      if (trialRow) detail.append(Object.assign(textNode('p','첫 수업만 체험 ' + won(trialRow.trial_fee_krw)),{className:'home-class-trial'}));
+      const next = textNode('p',[facts.start && facts.start + ' 시작',trialRow && '첫 수업 체험 ' + won(trialRow.trial_fee_krw)].filter(Boolean).join(', '));
+      next.className = 'home-class-facts';
+      deadline.textContent = (daysLeft === 0 ? '오늘 마감' : listingDate.format(new Date(row.closes_on + 'T00:00:00+09:00')) + ' 마감');
+      if (!row.closes_on) deadline.textContent = '상시 모집';
+      detail.append(meta,heading,next);
+      // The deadline sits on the photo; without a photo it leads the text.
+      if (media.hidden) detail.prepend(deadline); else media.append(deadline);
+      link.setAttribute('aria-label',(link.getAttribute('aria-label') || heading.textContent + ' 수업 상세 보기') + ', ' + deadline.textContent);
     } else {
       action.append(deadline,textNode('span','상세 ›'));
       detail.append(heading,textNode('p',row.venue),textNode('p',schedule),action);
@@ -3338,14 +3391,17 @@ async function showRecruitment(url, key) {
       tag.className = 'recruitment-date-tag';
       const line = textNode('p',parent.short || '');
       line.className = 'home-class-line';
-      const cta = textNode('p',parent.waitlist ? '오픈 알림 받기 →' : '자세히 보기 →');
+      const cta = textNode('p',parent.waitlist ? '오픈 알림 받기' : '자세히 보기');
       cta.className = 'home-class-facts home-class-waitlist';
-      detail.append(tag,textNode('h3',parent.name),line,cta);
+      detail.append(textNode('h3',parent.name),line,cta);
       const src = programPhoto(parent);
+      if (!src) detail.prepend(tag);
       if (src) {
-        const media = photoMedia(src,'recruitment-media',() => item.classList.remove('has-photo'));
+        const media = photoMedia(src,'recruitment-media',() => { item.classList.remove('has-photo'); detail.prepend(tag); });
         media.setAttribute('aria-hidden','true');
         media.dataset.track = parent.level || 'other';
+        media.append(tag);
+        link.setAttribute('aria-label',parent.name + ', 다음 그룹 준비 중');
         link.append(media);
         item.classList.add('has-photo');
       }

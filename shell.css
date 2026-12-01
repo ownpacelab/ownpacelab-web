@@ -2700,17 +2700,17 @@ body main #home-page .hero-timer-link{margin-top:1.5rem;font-size:var(--fs-meta)
 
 /* Desktop: full-bleed photo, type on the image */
 @media(min-width:48rem){
-  body[data-page] main #home-page .home-hero.reference-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "letter";padding-top:0}
+  body[data-page] main #home-page .home-hero.reference-hero:not(.hero-graphic){grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "letter";padding-top:0}
   body main #home-page{padding-top:0}
-  body main #home-page .home-hero-photo,body main #home-page .reference-hero-copy{grid-area:stage}
-  body main #home-page .home-hero-photo{aspect-ratio:auto;height:min(78vh,44rem);margin-inline:calc(50% - 50vw);position:relative}
-  body main #home-page .home-hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,17,17,.72) 0%,rgba(17,17,17,.35) 45%,rgba(17,17,17,0) 75%)}
-  body main #home-page .reference-hero-copy{position:relative;z-index:1;align-self:end;padding-bottom:clamp(2.5rem,6vw,4.5rem);color:#fff}
-  body main #home-page :is(#class-discovery-title,.hero-timer-link a){color:#fff}
-  body main #home-page .reference-hero-copy :is(.hero-description,.home-masthead,.hero-timer-link){color:rgba(255,255,255,.8)}
-  body[data-page] main #home-page .home-hero.reference-hero .ui-outline{border-color:rgba(255,255,255,.7);color:#fff}
-  body[data-page] main #home-page .home-hero.reference-hero .ui-outline:hover{background:#fff;color:var(--color-text)}
-  body[data-page] main #home-page .home-hero.reference-hero .ui-primary{background:#fff;border-color:#fff;color:var(--color-text)}
+  body main #home-page .home-hero:not(.hero-graphic) .home-hero-photo,body main #home-page .home-hero:not(.hero-graphic) .reference-hero-copy{grid-area:stage}
+  body main #home-page .home-hero:not(.hero-graphic) .home-hero-photo{aspect-ratio:auto;height:min(78vh,44rem);margin-inline:calc(50% - 50vw);position:relative}
+  body main #home-page .home-hero:not(.hero-graphic) .home-hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(17,17,17,.72) 0%,rgba(17,17,17,.35) 45%,rgba(17,17,17,0) 75%)}
+  body main #home-page .home-hero:not(.hero-graphic) .reference-hero-copy{position:relative;z-index:1;align-self:end;padding-bottom:clamp(2.5rem,6vw,4.5rem);color:#fff}
+  body main #home-page .home-hero:not(.hero-graphic) :is(#class-discovery-title,.hero-timer-link a){color:#fff}
+  body main #home-page .home-hero:not(.hero-graphic) .reference-hero-copy :is(.hero-description,.home-masthead,.hero-timer-link){color:rgba(255,255,255,.8)}
+  body[data-page] main #home-page .home-hero.reference-hero:not(.hero-graphic) .ui-outline{border-color:rgba(255,255,255,.7);color:#fff}
+  body[data-page] main #home-page .home-hero.reference-hero:not(.hero-graphic) .ui-outline:hover{background:#fff;color:var(--color-text)}
+  body[data-page] main #home-page .home-hero.reference-hero:not(.hero-graphic) .ui-primary{background:#fff;border-color:#fff;color:var(--color-text)}
 }
 
 /* Coach letter: a quiet editorial strip instead of a floating card */
@@ -2771,3 +2771,77 @@ body .site-footer address{color:var(--color-text-subtle);font-size:var(--fs-capt
 
 /* Signed-in home: smaller title, same rhythm */
 body[data-home-role] main #home-page #class-discovery-title{margin:.5rem 0 1rem}
+
+/* Home class cards: photo with the deadline on it, then place and time, name, how to start. */
+body main #home-page .recruitment-media{position:relative}
+body main #home-page .recruitment-list .home-class-card .recruitment-media .recruitment-date-tag.recruitment-date-tag{position:absolute;z-index:2;top:.875rem;left:.875rem;right:auto;bottom:auto;transform:none;margin:0;padding:.3rem .6rem;border-radius:2px;background:rgba(17,17,17,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:var(--fs-caption);font-weight:600;line-height:1.3;letter-spacing:0}
+body main #home-page .recruitment-card-info > .recruitment-date-tag{display:block;margin:0 0 .5rem;padding:0;background:none;color:var(--color-accent);font-size:var(--fs-meta);font-weight:600}
+body main #home-page .recruitment-card-info .home-class-line{margin:0;color:var(--color-text-muted);font-size:var(--fs-meta);font-weight:500}
+body main #home-page .recruitment-card-info h3{margin:.3rem 0 .45rem}
+body main #home-page .recruitment-card-info .home-class-facts{margin:0;color:var(--color-text);font-size:var(--fs-small);font-weight:500}
+body main #home-page .recruitment-card-info .home-class-waitlist{color:var(--color-accent);font-weight:600}
+
+/* Class page: the class photo runs wide under the title. */
+body #classes-page .cls-poster{max-width:none;aspect-ratio:3/2;object-position:50% 100%;border-radius:0;margin-top:2rem}
+
+/* Class list cards match the home cards: photo on top with the deadline on it, then short lines. */
+body #classes-page .cls-grid > li a.cls-card,body #classes-page .cls-grid > li.has-photo a.cls-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0 0 1rem;border:0}
+body #classes-page .cls-grid > li .cls-card-media,body #classes-page .cls-grid > li.has-photo .cls-card-media{position:relative;width:100%;height:auto;min-height:0;aspect-ratio:3/2;margin:0 0 1.1rem;border-radius:0;grid-row:auto}
+body #classes-page .cls-card-media img{object-position:50% 100%;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+body #classes-page a.cls-card:hover .cls-card-media img{transform:scale(1.035)}
+body #classes-page a.cls-card:hover h3{text-decoration:none}
+body #classes-page .cls-card-media .ui-badge{position:absolute;z-index:2;top:.875rem;left:.875rem;margin:0;padding:.3rem .6rem;border-radius:2px;background:rgba(17,17,17,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:var(--fs-caption);font-weight:600}
+body #classes-page .cls-card > .ui-badge{align-self:flex-start;margin-bottom:.6rem}
+body #classes-page .cls-card .cls-card-kicker{margin:0;font-size:var(--fs-meta);font-weight:500}
+body #classes-page .cls-card h3{margin:.3rem 0 .35rem;font-family:var(--font-head);font-weight:var(--head-weight);letter-spacing:var(--head-track);font-size:clamp(1.25rem,1.1rem + .6vw,1.5rem)}
+body #classes-page .cls-grid > li.has-photo .cls-card-short{display:block;margin:0 0 .5rem}
+body #classes-page .cls-card .cls-card-facts{margin:0;font-weight:500;color:var(--color-text)}
+body #classes-page .cls-card .cls-card-waitlist{color:var(--color-accent);font-weight:600}
+@media(min-width:48rem){body #classes-page .cls-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.5rem clamp(1.5rem,3vw,2.5rem)}}
+
+/* Home hero graphic: a quiet round clock on the paper background, shown until a hero photo is uploaded */
+body main #home-page .home-hero-photo.is-graphic{background:none;display:grid;place-items:center;aspect-ratio:auto;overflow:visible}
+body main #home-page .home-hero-photo.is-graphic img{display:none}
+body main #home-page .home-hero-photo:not(.is-graphic) .hero-round{display:none}
+body main #home-page .hero-round{position:relative;width:min(100%,22rem);aspect-ratio:1;color:var(--color-text)}
+body main #home-page .hero-round svg{display:block;width:100%;height:100%;overflow:visible}
+body main #home-page .hero-round-ticks line{stroke:var(--color-border-strong);stroke-width:1}
+body main #home-page .hero-round-ticks line.is-long{stroke:#A8A49B;stroke-width:1.25}
+body main #home-page .hero-round-ticks line.is-now{stroke:var(--color-accent);stroke-width:2}
+body main #home-page .hero-round-track{fill:none;stroke:var(--color-border);stroke-width:1.5}
+body main #home-page .hero-round-arc{fill:none;stroke:var(--color-accent);stroke-width:1.5;stroke-dasharray:1000;transform:rotate(-90deg);transform-origin:120px 120px;transition:stroke-dashoffset 1s linear,stroke .6s}
+body main #home-page .hero-round.is-rest .hero-round-arc{stroke:var(--color-accent-line)}
+body main #home-page .hero-round-read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem}
+body main #home-page .hero-round-label{font:600 .6875rem/1 var(--font-ui);letter-spacing:.24em;color:var(--color-text-subtle)}
+body main #home-page .hero-round.is-rest .hero-round-label{color:var(--color-accent)}
+body main #home-page .hero-round-time{font:300 clamp(2.5rem,1.75rem + 3.5vw,4.25rem)/1 var(--font-ui);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--color-text)}
+@media(max-width:47.999rem){
+  body main #home-page .home-hero-photo.is-graphic{margin-inline:0;padding-top:2rem}
+  body main #home-page .hero-round{width:min(56vw,13.5rem)}
+}
+@media(min-width:48rem){
+  body[data-page] main #home-page .home-hero.reference-hero.hero-graphic{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"copy photo" "letter letter";padding-top:clamp(3.5rem,8vw,6.5rem)}
+  body main #home-page .home-hero.hero-graphic .home-hero-photo{justify-items:end}
+  body main #home-page .home-hero.hero-graphic .reference-hero-copy{padding-bottom:clamp(1rem,3vw,2rem)}
+}
+@media(prefers-reduced-motion:reduce){body main #home-page .hero-round-arc{transition:none}}
+@media(min-width:48rem){
+  body[data-page] main #home-page#home-page .home-hero.reference-hero:not(.hero-graphic) .reference-hero-actions .ui-button.ui-primary.ui-primary{background:#FAF9F6;border-color:#FAF9F6;color:var(--color-text)}
+  body[data-page] main #home-page#home-page .home-hero.reference-hero:not(.hero-graphic) .reference-hero-actions .ui-button.ui-primary.ui-primary:hover{background:#fff;border-color:#fff}
+}
+/* The hero clock opens the round timer */
+body main #home-page a.hero-round{display:block;text-decoration:none;color:var(--color-text);border-radius:50%}
+body main #home-page a.hero-round:focus-visible{outline:2px solid var(--color-accent);outline-offset:.75rem}
+body main #home-page .hero-round-cta{position:absolute;left:50%;top:calc(100% + 1.75rem);transform:translateX(-50%);white-space:nowrap;font-size:var(--fs-meta);color:var(--color-text-muted);text-decoration:underline;text-decoration-color:var(--color-border-strong);text-underline-offset:.35em;transition:color .2s,text-decoration-color .2s}
+body main #home-page a.hero-round:hover .hero-round-cta{color:var(--color-accent);text-decoration-color:currentColor}
+body main #home-page a.hero-round svg{transition:transform .6s var(--ease-out)}
+body main #home-page a.hero-round:hover svg{transform:scale(1.02)}
+@media(max-width:47.999rem){body main #home-page .home-hero-photo.is-graphic{padding-bottom:2.5rem}}
+body main #home-page .home-hero.hero-graphic .hero-timer-link{display:none}
+@media(max-width:47.999rem){body main #home-page .home-hero-photo.is-graphic{padding-bottom:3.75rem}body main #home-page .hero-round-cta{top:calc(100% + 1.25rem)}}
+/* Mobile: words first, the clock follows quietly */
+@media(max-width:47.999rem){
+  body[data-page] main #home-page .home-hero.reference-hero.hero-graphic{grid-template-areas:"copy" "photo" "letter";padding-top:clamp(2rem,8vw,3rem)}
+  body main #home-page .home-hero.hero-graphic .home-hero-photo.is-graphic{padding-top:.5rem}
+  body main #home-page .home-hero.hero-graphic .hero-round{width:min(44vw,10.5rem)}
+}
