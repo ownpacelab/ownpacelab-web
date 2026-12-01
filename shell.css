@@ -2956,3 +2956,25 @@ body main #home-page a.hero-round:hover svg{transform:none}
 @media(min-width:48rem) and (prefers-reduced-motion:reduce){body main #home-page .home-hero-letter .letter-fold{transition:none}}
 
 body main #home-page .home-hero-letter .letter-fold-bottom{justify-content:flex-start;gap:.75rem}
+/* Waitlist form (v2.4): tap chips for place and time, phone on file reused, one consent line */
+#classes-page .cls-waitlist-form{display:grid;gap:1.75rem;margin-top:1.5rem;max-width:34rem}
+#classes-page .wl-group{margin:0;padding:0;border:0;display:grid;gap:.75rem}
+#classes-page .wl-group legend{margin-bottom:.75rem;padding:0;font-size:var(--fs-body);font-weight:600;color:var(--color-text)}
+#classes-page .wl-chips{display:flex;flex-wrap:wrap;gap:.5rem}
+#classes-page .wl-chips label{position:relative;display:block}
+#classes-page .wl-chips input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+#classes-page .wl-chips span{display:grid;place-items:center;min-width:3rem;min-height:2.75rem;padding:0 1rem;border:1px solid var(--color-border);border-radius:var(--btn-radius);background:var(--color-surface);font-size:var(--fs-small);font-weight:500;color:var(--color-text);transition:background-color .15s,border-color .15s,color .15s}
+#classes-page .wl-chips label:hover span{border-color:var(--color-text)}
+#classes-page .wl-chips input:checked + span{border-color:var(--color-accent);background:var(--color-accent);color:#fff}
+#classes-page .wl-chips input:focus-visible + span{outline:2px solid var(--color-accent);outline-offset:2px}
+#classes-page :is(.wl-other,.wl-phone input){width:100%;min-height:2.75rem;padding:0 .9rem;border:1px solid var(--color-border);border-radius:var(--btn-radius);background:var(--color-surface);font:inherit;font-size:var(--fs-small)}
+#classes-page .wl-other{max-width:16rem}
+#classes-page .wl-phone{display:grid;gap:.5rem;font-size:var(--fs-body);font-weight:600}
+#classes-page .wl-phone input{max-width:16rem;font-weight:400}
+#classes-page .wl-saved{margin:0;font-size:var(--fs-small);color:var(--color-text)}
+#classes-page .wl-change{margin-left:.25rem;padding:0;border:0;background:none;font:inherit;color:var(--color-text-muted);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+#classes-page .wl-consent{display:flex;align-items:flex-start;gap:.6rem;font-size:var(--fs-small);line-height:1.6;color:var(--color-text-muted);cursor:pointer}
+#classes-page .wl-consent input{flex:none;width:1.1rem;height:1.1rem;margin:.2rem 0 0;accent-color:var(--color-accent)}
+#classes-page .wl-consent a{color:inherit;text-decoration:underline;text-underline-offset:.2em}
+#classes-page .cls-waitlist-form .ui-button{justify-self:start;min-height:3.25rem;padding:0 1.75rem;border-radius:var(--btn-radius)}
+@media(max-width:47.999rem){#classes-page .cls-waitlist-form .ui-button{justify-self:stretch}}
