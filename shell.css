@@ -2877,6 +2877,21 @@ main #letter a.letter-class-card:focus-visible{outline:2px solid var(--color-acc
   main #letter a.letter-class-card{grid-template-columns:minmax(0,1fr);gap:1rem}
 }
 @media(prefers-reduced-motion:reduce){main #letter a.letter-class-card:hover .letter-class-photo img{transform:none}}
+/* v2.3 (2026-12-01): culture-center block reads as its own sub-section, not another card title */
+body main #home-page .home-center{margin-top:clamp(3.5rem,8vw,5rem)}
+body main #home-page .home-center-title{font-family:var(--font-head);font-weight:var(--head-weight);letter-spacing:var(--head-track);font-size:clamp(1.375rem,1.2rem + .7vw,1.625rem);line-height:1.3}
+body main #home-page .home-center-note{margin:.5rem 0 1rem}
+/* Culture-center rows (home and classes): meta + name on the left, start and fee on the right. Names match card names. */
+body main :is(#home-page,#classes-page) a.center-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem 2rem;padding:1.25rem 0}
+body main :is(#home-page,#classes-page) .center-row-main{display:grid;gap:.3rem;min-width:0}
+body main :is(#home-page,#classes-page) .center-row-meta{font-size:var(--fs-meta);font-weight:500;color:var(--color-text-muted)}
+body main :is(#home-page,#classes-page) a.center-row .center-row-name{margin:0;font-family:var(--font-head);font-weight:var(--head-weight);letter-spacing:var(--head-track);font-size:clamp(1.25rem,1.1rem + .6vw,1.5rem);line-height:1.35;color:var(--color-text);text-decoration:none}
+body main :is(#home-page,#classes-page) .center-row-facts{grid-column:2;grid-row:1;justify-self:end;text-align:right;font-size:var(--fs-small);font-weight:500;color:var(--color-text)}
+body main :is(#home-page,#classes-page) a.center-row:hover .center-row-name{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
+@media(max-width:47.999rem){
+  body main :is(#home-page,#classes-page) a.center-row{grid-template-columns:minmax(0,1fr)}
+  body main :is(#home-page,#classes-page) .center-row-facts{grid-column:1;grid-row:auto;justify-self:start;text-align:left}
+}
 /* 내 수업 (member view of /my-classes), DESIGN v2.3: one reading column, dates as a tappable row,
    no boxes. The month and session selects stay in the DOM as state but are not shown. */
 body[data-view="member"] main{max-inline-size:var(--layout-focus);margin-inline:auto}
