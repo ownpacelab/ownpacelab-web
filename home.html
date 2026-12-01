@@ -19,7 +19,7 @@ gtag('config', 'G-HFFSDF2K3Q', {page_location: (() => {
 <script>
 // Public pages (/, classes, letters, policies) can be found in search. Member and coach screens,
 // and /home.html (the same page as /), stay out of search results.
-if (/(^|\/)(home|account|manage|create)\.html$/.test(location.pathname) || location.pathname.includes('/preview/')) {
+if (/(^|\/)(home|account|manage|create)(\.html)?$/.test(location.pathname) || location.pathname.includes('/preview/')) {
   document.write('<meta name="robots" content="noindex">');
 }
 </script>
@@ -33,19 +33,19 @@ if (/(^|\/)(home|account|manage|create)\.html$/.test(location.pathname) || locat
 <meta name="twitter:card" content="summary_large_image">
 <meta name="naver-site-verification" content="cb5c6a81846cdfc4b13950727ba4d16f18d230fb">
 <style>
-:root{--paper:#faf9f6;--ink:#171717;--green:#1B4332;--line:#E5E2DC;--muted:#666666}
+:root{--paper:var(--color-bg);--ink:var(--color-text);--green:var(--color-accent);--line:var(--color-border);--muted:var(--color-text-muted)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.65 system-ui,sans-serif;word-break:keep-all}
 header,main,footer{margin-inline:auto}
 header{position:relative;display:flex;align-items:center;gap:.7rem;padding:1rem 0;border-bottom:1px solid var(--line)}
-.brand{margin-right:auto;font-weight:900;letter-spacing:.08em;text-decoration:none;color:var(--ink)}
+.brand{margin-right:auto;font-weight:var(--fw-bold);letter-spacing:.08em;text-decoration:none;color:var(--ink)}
 a{color:var(--green);text-underline-offset:.2em}
 button{font:inherit;cursor:pointer}
 button:disabled{opacity:.65}
 .login,.menu summary{display:inline-flex;align-items:center;min-height:2.75rem;padding:.35rem .6rem;background:none;border:0;color:var(--green);font-weight:var(--fw-bold)}
 .menu summary{cursor:pointer;list-style:none;gap:.4rem}
 .menu summary::-webkit-details-marker{display:none}
-.menu nav{position:absolute;right:0;top:calc(100% + .25rem);z-index:1;min-width:12rem;padding:.45rem;background:#FFFFFF;border:1px solid var(--line);border-radius:.45rem}
+.menu nav{position:absolute;right:0;top:calc(100% + .25rem);z-index:1;min-width:12rem;padding:.45rem;background:var(--color-surface);border:1px solid var(--line);border-radius:var(--radius-sm)}
 .menu nav a{display:block;padding:.5rem .7rem;text-decoration:none}
 .menu nav a:hover{background:var(--paper)}
 
@@ -55,7 +55,7 @@ h2{font-size:var(--fs-section);letter-spacing:var(--ls-tight)}
 h3{font-size:var(--fs-item)}
 
 
-.cta{display:inline-flex;min-height:2.75rem;align-items:center;padding:.45rem .8rem;background:var(--green);color:#fff;border-radius:.35rem;text-decoration:none;font-weight:var(--fw-bold)}
+.cta{display:inline-flex;min-height:2.75rem;align-items:center;padding:.45rem .8rem;background:var(--green);color:var(--color-on-accent);border-radius:var(--radius-sm);text-decoration:none;font-weight:var(--fw-bold)}
 .section{padding:1.45rem 0;border-top:1px solid var(--line)}
 .locations,.manage{display:grid;gap:.8rem;margin-top:1rem}
 .locations article,.manage article{padding:.85rem 0;border-bottom:1px solid var(--line)}
@@ -76,56 +76,56 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:var(--fs-small)}
 .site-footer {border-top:1px solid var(--line);display:grid;gap:.8rem;padding-top:1.2rem}
 .site-footer nav,.site-footer address {display:flex;gap:.5rem 1rem;flex-wrap:wrap;font-style:normal}
 .ops-class-timer {margin:.85rem 0 0;font-size:var(--fs-small)}
-.ops-class-timer a {color:#1B4332;font-weight:var(--fw-bold);text-underline-offset:.25em}
+.ops-class-timer a {color:var(--color-accent);font-weight:var(--fw-bold);text-underline-offset:.25em}
 .ops-class-timer {display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
 /* 수업안 (운영 > 수업안): list, reading view, editor. */
-.plan-meta {color:#666;font-size:var(--fs-meta)}
-#manage-page .ops-table-plans [role=rowgroup] > p {margin:0;padding:1rem 1.15rem;color:#666;font-size:var(--fs-small)}
+.plan-meta {color:var(--color-text-muted);font-size:var(--fs-meta)}
+#manage-page .ops-table-plans [role=rowgroup] > p {margin:0;padding:1rem 1.15rem;color:var(--color-text-muted);font-size:var(--fs-small)}
 #manage-page .ops-table-plans .ops-row {grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,.7fr) 6.5rem}
 .plan-detail {max-width:40rem}
 .plan-detail h2 {margin:.25rem 0 .35rem;font-size:var(--fs-section);letter-spacing:-.03em;line-height:1.35}
 .plan-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;margin:1.25rem 0 .5rem}
 @media(max-width:40rem){.plan-actions .ui-button {flex:1 1 100%;margin-bottom:.25rem}}
 .plan-section-title {margin:2.25rem 0 .6rem;font-size:var(--fs-body);font-weight:var(--fw-bold)}
-.plan-section-title span {margin-left:.4rem;color:#666;font-weight:var(--fw-regular,400);font-size:var(--fs-meta)}
-.plan-blocks {list-style:none;margin:0;padding:0;border-top:1px solid #E5E2DC;counter-reset:block}
-.plan-blocks li {display:grid;grid-template-columns:1.75rem minmax(0,1fr) auto;gap:.15rem .5rem;padding:.8rem 0;border-bottom:1px solid #E5E2DC;counter-increment:block}
-.plan-blocks li::before {content:counter(block);color:#999;font-size:var(--fs-meta);font-variant-numeric:tabular-nums;padding-top:.15rem}
+.plan-section-title span {margin-left:.4rem;color:var(--color-text-muted);font-weight:var(--fw-regular,400);font-size:var(--fs-meta)}
+.plan-blocks {list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border);counter-reset:block}
+.plan-blocks li {display:grid;grid-template-columns:1.75rem minmax(0,1fr) auto;gap:.15rem .5rem;padding:.8rem 0;border-bottom:1px solid var(--color-border);counter-increment:block}
+.plan-blocks li::before {content:counter(block);color:var(--color-text-subtle);font-size:var(--fs-meta);font-variant-numeric:tabular-nums;padding-top:.15rem}
 .plan-blocks strong {font-weight:var(--fw-bold)}
-.plan-blocks .plan-block-time {color:#666;font-size:var(--fs-meta);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:.15rem}
-.plan-blocks p {grid-column:2/-1;margin:0;color:#666;font-size:var(--fs-meta);line-height:1.6;white-space:pre-line}
-.plan-after-form textarea,.plan-form :is(input,select,textarea) {width:100%;min-width:0;padding:.55rem .7rem;border:1px solid #E5E2DC;border-radius:8px;background:#fff;color:#171717;font:inherit;line-height:1.6}
+.plan-blocks .plan-block-time {color:var(--color-text-muted);font-size:var(--fs-meta);font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:.15rem}
+.plan-blocks p {grid-column:2/-1;margin:0;color:var(--color-text-muted);font-size:var(--fs-meta);line-height:1.6;white-space:pre-line}
+.plan-after-form textarea,.plan-form :is(input,select,textarea) {width:100%;min-width:0;padding:.55rem .7rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font:inherit;line-height:1.6}
 .plan-form :is(input,select) {min-height:2.75rem}
 .plan-after-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;margin-top:.6rem}
 .plan-done-check {display:inline-flex;align-items:center;gap:.4rem;font-size:var(--fs-small)}
-.plan-done-check input {width:1.1rem;height:1.1rem;accent-color:#1B4332}
+.plan-done-check input {width:1.1rem;height:1.1rem;accent-color:var(--color-accent)}
 .plan-form {display:grid;gap:1rem}
 .plan-form h2 {margin-bottom:0}
 .plan-form > label,.plan-form-row label,.plan-transition {display:grid;gap:.3rem;font-weight:var(--fw-bold);font-size:var(--fs-small)}
-.plan-form small {color:#666;font-weight:var(--fw-regular,400)}
+.plan-form small {color:var(--color-text-muted);font-weight:var(--fw-regular,400)}
 .plan-form-row {display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:.75rem}
 .plan-block-editor {margin:0;padding:0;border:0;min-width:0}
 .plan-block-editor legend {padding:0;font-weight:var(--fw-bold);font-size:var(--fs-small)}
-.plan-block-editor legend span {margin-left:.35rem;color:#666;font-weight:var(--fw-regular,400)}
+.plan-block-editor legend span {margin-left:.35rem;color:var(--color-text-muted);font-weight:var(--fw-regular,400)}
 .plan-block-editor > .plan-meta {margin:.2rem 0 .6rem}
-.plan-block-fields {list-style:none;margin:0;padding:0;border-top:1px solid #E5E2DC}
-.plan-block-fields li {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:.5rem;padding:.85rem 0;border-bottom:1px solid #E5E2DC}
-.plan-block-fields label {display:grid;gap:.2rem;color:#666;font-size:var(--fs-caption);font-weight:var(--fw-bold)}
+.plan-block-fields {list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border)}
+.plan-block-fields li {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:.5rem;padding:.85rem 0;border-bottom:1px solid var(--color-border)}
+.plan-block-fields label {display:grid;gap:.2rem;color:var(--color-text-muted);font-size:var(--fs-caption);font-weight:var(--fw-bold)}
 .plan-block-fields .plan-block-name,.plan-block-fields .plan-block-memo,.plan-block-tools {grid-column:1/-1}
 .plan-block-fields textarea {min-height:2.75rem}
 .plan-block-tools {display:flex;justify-content:flex-end;gap:.25rem}
-.plan-block-tools button {min-width:2.75rem;min-height:2.25rem;padding:0 .6rem;border:0;border-radius:6px;background:none;color:#666;font:inherit;font-size:var(--fs-meta);cursor:pointer}
-.plan-block-tools button:hover {background:#F3F1EC;color:#171717}
+.plan-block-tools button {min-width:2.75rem;min-height:2.25rem;padding:0 .6rem;border:0;border-radius:var(--radius-sm);background:none;color:var(--color-text-muted);font:inherit;font-size:var(--fs-meta);cursor:pointer}
+.plan-block-tools button:hover {background:var(--color-panel);color:var(--color-text)}
 .plan-block-add {display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 1rem}
 .plan-transition {max-width:12rem}
 .plan-form-actions {display:flex;flex-wrap:wrap;gap:.5rem}
-.plan-form-actions .plan-delete {margin-left:auto;color:#8a2c2c}
+.plan-form-actions .plan-delete {margin-left:auto;color:var(--color-danger)}
 @media(min-width:40rem){.plan-block-fields li {grid-template-columns:minmax(0,2.2fr) repeat(3,minmax(0,1fr))}.plan-block-fields .plan-block-name {grid-column:auto}}
 .plan-body {margin-top:1rem;line-height:1.75;word-break:keep-all}
 .plan-body :is(h2,h3,h4) {margin:1.75rem 0 .5rem;font-size:var(--fs-body);line-height:1.5}
 .plan-body h2 {font-size:1.15rem}
 .plan-body p,.plan-body ul,.plan-body ol {margin:.6rem 0}
-.plan-body blockquote {margin:.6rem 0;padding-left:.9rem;border-left:2px solid var(--line);color:#444}
+.plan-body blockquote {margin:.6rem 0;padding-left:.9rem;border-left:2px solid var(--line);color:var(--color-text-muted)}
 .plan-table {overflow-x:auto;margin:.8rem 0}
 .plan-body table {border-collapse:collapse;font-size:var(--fs-meta);min-width:100%}
 .plan-body :is(th,td) {padding:.45rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -134,7 +134,7 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:var(--fs-small)}
 #creation summary {font-size:var(--fs-item);font-weight:var(--fw-bold);cursor:pointer;color:var(--green)}
 #class-form {display:grid;gap:.8rem;max-width:32rem;margin-top:1rem}
 #class-form label {display:grid;gap:.25rem;font-weight:var(--fw-bold);min-width:0}
-#class-form input {min-height:2.8rem;inline-size:100%;min-width:0;font:inherit;color:var(--ink);background:#FFFFFF;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem}
+#class-form input {min-height:2.8rem;inline-size:100%;min-width:0;font:inherit;color:var(--ink);background:var(--color-surface);padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm)}
 .schedule-fields {display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
 #class-form button {justify-self:start;border:0}
 
@@ -147,12 +147,12 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem}
 #class-form .weekdays label{position:relative;display:block}
 #class-form .weekdays input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.weekdays span{display:grid;place-items:center;min-height:2.75rem;border:1px solid var(--line);border-radius:.35rem}
-.weekdays input:checked + span{background:var(--green);color:#fff;border-color:var(--green)}
+.weekdays span{display:grid;place-items:center;min-height:2.75rem;border:1px solid var(--line);border-radius:var(--radius-sm)}
+.weekdays input:checked + span{background:var(--green);color:var(--color-on-accent);border-color:var(--green)}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
-#class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#fff}
+#class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-24">
+<link rel="stylesheet" href="./shell.css?v=ds-25">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -160,20 +160,20 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <details class="menu" id="menu">
     <summary aria-label="메뉴 열기"><span class="menu-icon" aria-hidden="true"></span></summary>
     <nav aria-label="주 메뉴">
-      <a href="../../">홈</a>
+      <a href="./">홈</a>
       <a href="./classes.html">클래스</a>
       <a href="./letters.html?level=basics">복습 레터</a>
-      <a href="../../timer">라운드 타이머</a>
+      <a href="./timer">라운드 타이머</a>
       <a id="my-class-link" href="./pilot.html" hidden>내 수업</a>
       <a id="staff-link" href="./manage.html" hidden>운영</a>
     </nav>
   </details>
-  <a class="brand" href="../../" aria-label="오운랩 홈" lang="en">Own <b>Pace</b> LAB</a>
+  <a class="brand" href="./" aria-label="오운랩 홈" lang="en">Own <b>Pace</b> LAB</a>
   <nav class="desktop-navigation" aria-label="주 메뉴">
-    <a data-desktop-nav="home" href="../../">홈</a>
+    <a data-desktop-nav="home" href="./">홈</a>
     <a data-desktop-nav="classes" href="./classes.html">클래스</a>
     <a data-desktop-nav="letters" href="./letters.html?level=basics">복습 레터</a>
-    <a data-desktop-nav="timer" href="../../timer">타이머</a>
+    <a data-desktop-nav="timer" href="./timer">타이머</a>
   </nav>
   <button id="login" class="login" type="button">로그인</button>
   <details id="account" class="menu account-menu" hidden>
@@ -213,7 +213,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <a class="ui-button ui-primary hero-action" href="./classes.html">수업 일정 보기 <span aria-hidden="true">→</span></a>
           <a class="ui-button ui-outline" href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a>
         </div>
-        <p class="hero-timer-link">집에서 혼자 연습할 때는, <a href="../../timer">라운드 타이머</a></p>
+        <p class="hero-timer-link">집에서 혼자 연습할 때는, <a href="./timer">라운드 타이머</a></p>
       </div>
       <aside class="home-hero-letter home-letter-hook" aria-labelledby="home-letter-heading">
         <div class="letter-fold" data-letter-fold>
@@ -726,7 +726,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <h2 id="operations-queue-title">오늘 수업</h2>
           <p id="operations-queue-note" class="section-note" hidden></p>
           <ul id="operations-sessions" class="ops-sessions"></ul>
-          <p class="ops-class-timer"><a href="https://ownpacelab.github.io/ownpace-timer/" target="_blank" rel="noopener">수업 타이머 열기</a><a id="class-plans-open" href="./manage.html?tab=plans">수업안</a></p>
+          <p class="ops-class-timer"><a href="./timer" target="_blank" rel="noopener">수업 타이머 열기</a><a id="class-plans-open" href="./manage.html?tab=plans">수업안</a></p>
           <p id="operations-share-status" class="section-note" role="status"></p>
           <textarea id="operations-share-fallback" class="ops-share-fallback" aria-label="수강생 초대 링크" rows="3" readonly hidden></textarea>
           <section id="operations-deadlines" hidden>
@@ -1139,7 +1139,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="./home.html?page=terms">이용약관</a><a href="./home.html?page=privacy"><strong>개인정보처리방침</strong></a><a href="./home.html?page=refund">환불 규정</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
   <address class="business-info"><span>오운랩(Own Pace LAB)</span><span>대표 김은서</span><span>사업자등록번호 292-28-01882</span><span>서울 서초구</span><span>개인정보 보호책임자 김은서</span></address>
   <nav class="mobile-nav" aria-label="하단 메뉴">
-    <a href="../../" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
+    <a href="./" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
     <a href="./classes.html" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
     <a href="./letters.html?level=basics" data-nav="letters"><span class="shortcut-icon shortcut-letter" aria-hidden="true"></span><span>복습 레터</span></a>
     <a href="./account.html" data-nav="account"><span class="shortcut-icon shortcut-account" aria-hidden="true"></span><span>마이</span></a>
@@ -1196,9 +1196,10 @@ const notice = get('notice');
 const login = get('login');
 const menu = get('menu');
 menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
-const file = location.pathname.split('/').pop();
+// GitHub Pages serves /classes and /classes.html from the same file, so read the route without the extension.
+const file = location.pathname.split('/').pop().replace(/\.html$/,'');
 const params = new URLSearchParams(location.search);
-const fileRoute = {'classes.html':'classes','letters.html':'letters','account.html':'account','manage.html':'manage','create.html':'create'}[file] || 'home';
+const fileRoute = {classes:'classes',letters:'letters',account:'account',manage:'manage',create:'create'}[file] || 'home';
 // Policy pages ride on the home shell (?page=refund|privacy|terms) so the deploy needs no new file.
 const policyRoute = ['refund','privacy','terms'].includes(params.get('page')) ? params.get('page') : null;
 const route = fileRoute === 'home' && policyRoute ? policyRoute : fileRoute;

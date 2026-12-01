@@ -1,0 +1,11 @@
+# Member and coach screens carry noindex too; this keeps crawlers from spending time on them.
+User-agent: *
+Disallow: /manage
+Disallow: /create
+Disallow: /account
+Disallow: /pilot
+Disallow: /attendance
+Disallow: /kakao/
+Disallow: /preview/
+
+Sitemap: https://ownpacelab.com/sitemap.xml
