@@ -3006,3 +3006,7 @@ body[data-home-role] main #home-page #class-discovery-title{font-size:var(--fs-d
 #classes-page .wl-detail{width:100%;max-width:22rem;min-height:2.75rem;padding:0 .9rem;border:1px solid var(--color-border);border-radius:var(--btn-radius);background:var(--color-surface);font:inherit;font-size:var(--fs-small)}
 #classes-page .wl-chips input[type=radio]{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 #classes-page .wl-chips input[type=radio]:checked + span{border-color:var(--color-accent);background:var(--color-accent);color:#fff}
+/* Signed-out 마이페이지: no empty settings box, centered like the profile hero */
+#account-page .account-settings:not(:has(> :not([hidden]))){display:none}
+#account-page:has(#account-signed-out:not([hidden])) #account-status{text-align:center}
+#account-page .account-signed-out{justify-content:center}
