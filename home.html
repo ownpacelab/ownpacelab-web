@@ -465,7 +465,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <h3>마이페이지 프로필</h3>
     <p>닉네임, 프로필 사진, 한 줄 소개, 같은 수업 회원에게 보여줄지 여부를 받아요. 회원이 직접 입력해요.</p>
     <h3>첫 클래스 신청</h3>
-    <p>필수 항목은 이름, 휴대전화 번호, 운동 경험이에요. 이름은 출석부와 입금 확인에 쓰고 운영진과 담당 코치만 봐요. 휴대전화 번호는 수업 연락에 쓰고, 레터 알림을 받겠다고 체크한 경우 레터 공개 알림(카카오 알림톡)에도 써요. 선택 항목은 이메일, 출생연도, 성별, 부상이나 몸 상태예요. 신청할 때 회원이 직접 입력하거나, 카카오 로그인 때 동의한 경우 카카오에서 받은 이름, 휴대전화 번호, 성별, 출생연도를 미리 채워요. 선택 항목은 비워둬도 신청할 수 있어요.</p>
+    <p>필수 항목은 이름, 휴대전화 번호, 운동 경험이에요. 이름은 출석부와 입금 확인에 쓰고 운영진과 담당 코치만 봐요. 휴대전화 번호는 수업 연락에 쓰고, 레터 알림을 받겠다고 체크한 경우 레터 공개 알림(카카오 알림톡)에도 써요. 선택 항목은 이메일, 출생연도, 성별, 부상이나 몸 상태예요. 신청할 때 회원이 직접 입력해요. 선택 항목은 비워둬도 신청할 수 있어요.</p>
     <p>부상이나 몸 상태는 건강에 관한 민감정보예요. 따로 동의를 받은 경우에만 저장하고, 담당 코치와 운영진이 수업 강도를 조절하는 데만 써요.</p>
     <h3>오픈 대기 신청</h3>
     <p>회원이 고른 연락처 하나(이메일 또는 휴대전화 번호)를 받아요.</p>
@@ -4493,7 +4493,7 @@ async function setupMemberDetails(user) {
     letterNotifyAt = row?.letter_notify_at || null;
     field('letter_notify').checked = notifySetting.checked = Boolean(letterNotifyAt);
     get('letter-notify-setting').hidden = !(notifyColumn && row && route === 'account');
-    field('real_name').value = row?.real_name || (user.user_metadata?.full_name || user.user_metadata?.name || '').trim();
+    field('real_name').value = row?.real_name || '';
     field('phone').value = row?.phone || '';
     field('email').value = row?.email || user.email || '';
     field('birth_year').value = row?.birth_year || '';
