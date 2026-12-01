@@ -217,7 +217,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </div>
         <p class="hero-timer-link">집에서 혼자 연습할 때는, <a href="./timer">라운드 타이머</a></p>
       </div>
-      <figure class="home-hero-photo"><img id="home-hero-photo" src="https://eaizxggeubggjzqidmcj.supabase.co/storage/v1/object/public/class-posters/36d4bd65-0b31-4dad-819c-3367d22c4b59/1b5134f4-e711-4c8b-98d1-4e22bb30a7f5.png" alt="코치와 패드 훈련을 하는 회원" width="1554" height="1124" fetchpriority="high"></figure>
+      <figure class="home-hero-photo"><img id="home-hero-photo" data-fallback="https://eaizxggeubggjzqidmcj.supabase.co/storage/v1/object/public/class-posters/36d4bd65-0b31-4dad-819c-3367d22c4b59/1b5134f4-e711-4c8b-98d1-4e22bb30a7f5.png" alt="코치와 패드 훈련을 하는 회원" width="1554" height="1124" fetchpriority="high"></figure>
       <aside class="home-hero-letter home-letter-hook" aria-labelledby="home-letter-heading">
         <div class="home-letter-intro">
           <h2>수업이 끝나면, 코치의 편지가 와요</h2>
@@ -771,7 +771,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           </div>
         </section>
         <section id="program-photos" aria-labelledby="program-photos-title" hidden>
-          <h2 id="program-photos-title" class="ops-heading">오픈 대기 사진</h2>
+          <h2 id="program-photos-title" class="ops-heading">사진</h2>
+          <p class="section-note">홈 첫 화면 사진과, 모집 중인 그룹이 없을 때 보이는 클래스 사진이에요. 가로 사진이 잘 어울려요.</p>
           <ul id="program-photo-list" class="program-photo-list"></ul>
           <p id="program-photo-status" class="section-note" role="status"></p>
         </section>
@@ -3014,7 +3015,7 @@ async function showProgramPhotos() {
   if (error) return; // table not created yet (db/program_photos.sql)
   programPhotos = new Map(data.map(row => [row.program_id,row.photo_url]));
   section.hidden = false;
-  const render = () => list.replaceChildren(...programs.filter(item => item.kind === 'own').map(item => {
+  const render = () => list.replaceChildren(...[{id:'home-hero',name:'홈 첫 화면'},...programs.filter(item => item.kind === 'own')].map(item => {
     const row = document.createElement('li');
     const thumb = document.createElement('div');
     thumb.className = 'program-photo-thumb';
@@ -3173,6 +3174,13 @@ async function showRecruitment(url, key) {
   query.set('limit','100');
   const listingId = route === 'classes' ? params.get('listing') : null;
   const photosReady = loadProgramPhotos(url,key);
+  // Home hero photo: 운영 > 모집 > 사진 > 홈 첫 화면 (program_photos 'home-hero'), else the default class photo.
+  const heroPhoto = get('home-hero-photo');
+  if (heroPhoto && !heroPhoto.src) {
+    const showHero = () => { if (!heroPhoto.getAttribute('src')) heroPhoto.src = programPhoto({id:'home-hero'}) || heroPhoto.dataset.fallback; };
+    const heroTimer = setTimeout(showHero,1500);
+    photosReady.finally(() => { clearTimeout(heroTimer); showHero(); });
+  }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
