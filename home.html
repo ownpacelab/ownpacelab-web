@@ -154,7 +154,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-28">
+<link rel="stylesheet" href="./shell.css?v=ds-29">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -218,10 +218,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <p class="hero-timer-link">집에서 혼자 연습할 때는, <a href="./timer">라운드 타이머</a></p>
       </div>
       <figure class="home-hero-photo is-graphic"><img id="home-hero-photo" alt="오운랩 수업 장면" width="1554" height="1124" fetchpriority="high">
-        <div class="hero-round" id="hero-round" aria-hidden="true">
-          <svg viewBox="0 0 240 240"><g class="hero-round-ticks"></g><circle class="hero-round-track" cx="120" cy="120" r="96"/><circle class="hero-round-arc" cx="120" cy="120" r="96" pathLength="1000"/></svg>
-          <div class="hero-round-read"><span class="hero-round-label" lang="en">ROUND 1</span><span class="hero-round-time">3:00</span></div>
-        </div>
+        <a class="hero-round" id="hero-round" href="./timer" aria-label="라운드 타이머 열기">
+          <svg viewBox="0 0 240 240" aria-hidden="true"><g class="hero-round-ticks"></g><circle class="hero-round-track" cx="120" cy="120" r="96"/><circle class="hero-round-arc" cx="120" cy="120" r="96" pathLength="1000"/></svg>
+          <span class="hero-round-read" aria-hidden="true"><span class="hero-round-label" lang="en">ROUND 1</span><span class="hero-round-time">3:00</span></span>
+          <span class="hero-round-cta">라운드 타이머 열기</span>
+        </a>
       </figure>
       <aside class="home-hero-letter home-letter-hook" aria-labelledby="home-letter-heading">
         <div class="home-letter-intro">

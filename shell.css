@@ -2826,3 +2826,13 @@ body main #home-page .hero-round-time{font:300 clamp(2.5rem,1.75rem + 3.5vw,4.25
   body[data-page] main #home-page#home-page .home-hero.reference-hero:not(.hero-graphic) .reference-hero-actions .ui-button.ui-primary.ui-primary{background:#FAF9F6;border-color:#FAF9F6;color:var(--color-text)}
   body[data-page] main #home-page#home-page .home-hero.reference-hero:not(.hero-graphic) .reference-hero-actions .ui-button.ui-primary.ui-primary:hover{background:#fff;border-color:#fff}
 }
+/* The hero clock opens the round timer */
+body main #home-page a.hero-round{display:block;text-decoration:none;color:var(--color-text);border-radius:50%}
+body main #home-page a.hero-round:focus-visible{outline:2px solid var(--color-accent);outline-offset:.75rem}
+body main #home-page .hero-round-cta{position:absolute;left:50%;top:calc(100% + 1.75rem);transform:translateX(-50%);white-space:nowrap;font-size:var(--fs-meta);color:var(--color-text-muted);text-decoration:underline;text-decoration-color:var(--color-border-strong);text-underline-offset:.35em;transition:color .2s,text-decoration-color .2s}
+body main #home-page a.hero-round:hover .hero-round-cta{color:var(--color-accent);text-decoration-color:currentColor}
+body main #home-page a.hero-round svg{transition:transform .6s var(--ease-out)}
+body main #home-page a.hero-round:hover svg{transform:scale(1.02)}
+@media(max-width:47.999rem){body main #home-page .home-hero-photo.is-graphic{padding-bottom:2.5rem}}
+body main #home-page .home-hero.hero-graphic .hero-timer-link{display:none}
+@media(max-width:47.999rem){body main #home-page .home-hero-photo.is-graphic{padding-bottom:3.75rem}body main #home-page .hero-round-cta{top:calc(100% + 1.25rem)}}
