@@ -22,8 +22,8 @@ gtag('config', 'G-HFFSDF2K3Q', {page_location: (() => {
 <meta name="description" content="오운랩 복싱. 수업에서 배운 움직임을 내 페이스로 다시 연습해요.">
 <title>오운랩 | OWN PACE LAB</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-:root { --paper:#faf9f6; --ink:#171717; --green:#1B4332; --dark-green:#1B4332; --line:#E5E2DC; --muted:#666666 }
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;600;700&display=swap');
+:root { --paper:var(--color-bg); --ink:var(--color-text); --green:var(--color-accent); --dark-green:var(--color-accent); --line:var(--color-border); --muted:var(--color-text-muted) }
 * { box-sizing:border-box }
 body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.75 "Noto Sans KR",sans-serif; word-break:keep-all }
 a { color:inherit }
@@ -40,7 +40,7 @@ h2 { font-size:var(--fs-section); letter-spacing:var(--ls-tight); line-height:1.
 .eyebrow { font-size:var(--fs-meta); color:var(--dark-green); margin-bottom:1rem }
 .hero { padding:clamp(3rem,9vw,7rem) 0 clamp(3rem,7vw,5rem); }
 .hero p:not(.eyebrow) { margin-top:1.3rem; color:var(--muted) }
-.button { display:inline-flex; justify-content:center; align-items:center; background:#171717; color:#FFFFFF; text-decoration:none; font:inherit; font-weight:var(--fw-bold); border:1px solid transparent; padding:.65rem 1.3rem; min-height:3rem; border-radius:99rem; cursor:pointer }
+.button { display:inline-flex; justify-content:center; align-items:center; background:var(--color-text); color:var(--color-on-accent); text-decoration:none; font:inherit; font-weight:var(--fw-bold); border:1px solid transparent; padding:.65rem 1.3rem; min-height:3rem; border-radius:var(--radius-pill); cursor:pointer }
 .button:hover { background:#303030 }
 .hero .button { margin-top:1.7rem }
 .feature { border-block:1px solid var(--line); padding:1.65rem 0; display:flex; justify-content:space-between; gap:1rem; align-items:center }
@@ -76,22 +76,22 @@ footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); co
 .demo iframe { display:block; width:min(100%, 15rem); height:auto; aspect-ratio:9/16; margin:.85rem 0; border:0 }
 .demo ul { list-style:none; padding:0; margin:0 }
 .letter-figure { margin:1.75rem 0 }
-.letter-figure img { display:block; width:100%; height:auto; border-radius:.5rem; background:#F3F1EC }
-.letter-figure figcaption { margin-top:.5rem; font-size:var(--fs-meta); color:var(--color-text-muted,#666) }
+.letter-figure img { display:block; width:100%; height:auto; border-radius:var(--radius-md); background:var(--color-panel) }
+.letter-figure figcaption { margin-top:.5rem; font-size:var(--fs-meta); color:var(--color-text-muted,var(--color-text-muted)) }
 .letter-figure figcaption small { display:block; margin-top:.15rem; font-size:var(--fs-caption) }
 .letter-video { margin:1.75rem 0 }
-.letter-video iframe { display:block; width:100%; height:auto; aspect-ratio:16/9; border:0; border-radius:.5rem; background:#F3F1EC }
+.letter-video iframe { display:block; width:100%; height:auto; aspect-ratio:16/9; border:0; border-radius:var(--radius-md); background:var(--color-panel) }
 .letter-video iframe.is-short { width:min(100%, 15rem); aspect-ratio:9/16 }
-.letter-video figcaption { margin-top:.5rem; font-size:var(--fs-meta); color:var(--color-text-muted,#666) }
-.reading-copy a { color:#1B4332; text-underline-offset:.2em }
+.letter-video figcaption { margin-top:.5rem; font-size:var(--fs-meta); color:var(--color-text-muted,var(--color-text-muted)) }
+.reading-copy a { color:var(--color-accent); text-underline-offset:.2em }
 .demo .demo-label { margin:1rem 0 0; font-weight:var(--fw-medium) }
-.demo iframe.is-wide { width:100%; aspect-ratio:16/9; border-radius:.5rem }
-.demo iframe.is-short { border-radius:.5rem }
+.demo iframe.is-wide { width:100%; aspect-ratio:16/9; border-radius:var(--radius-md) }
+.demo iframe.is-short { border-radius:var(--radius-md) }
 .demo a { text-underline-offset:.25em }
 .timer-panel { margin-top:1.25rem; padding:clamp(1.3rem,5vw,2.5rem); background:transparent; color:var(--ink) }
 .timer-panel .eyebrow { color:var(--muted) }
 .clock { font:700 clamp(3.3rem,14vw,6rem)/1.2 Montserrat,sans-serif; font-variant-numeric:tabular-nums; margin:.45rem 0 }
-progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
+progress { width:100%; height:.45rem; accent-color:var(--color-accent); margin:1rem 0 }
 .controls { display:flex; gap:.6rem; flex-wrap:wrap }
 .secondary { background:transparent; border-color:var(--line); color:var(--ink) }
 .secondary:hover { background:var(--surface-warm) }
@@ -99,7 +99,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
 .sound input { width:1.1rem; height:1.1rem; accent-color:var(--green) }
 .account { margin:2rem 0; display:grid; justify-items:start; gap:.75rem }
 .account p { color:var(--muted) }
-.kakao { background:#171717; color:#FFFFFF }
+.kakao { background:var(--color-text); color:var(--color-on-accent) }
 .kakao:hover { background:#303030 }
 .kakao:disabled { opacity:.65; cursor:wait }
 [hidden] { display:none !important }
@@ -131,7 +131,7 @@ progress { width:100%; height:.45rem; accent-color:#1B4332; margin:1rem 0 }
 .drills li + li {margin-top:.85rem}
 .drills p {margin:.2rem 0 0}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-24">
+<link rel="stylesheet" href="./shell.css?v=ds-25">
 <style>
 /* Round timer. Loaded after shell.css so these rules win without touching the shared sheet. */
 main .letter-timer .eyebrow{font-variant-numeric:tabular-nums}
@@ -152,20 +152,20 @@ main #timer .letter-timer .controls #toggle{min-width:9rem}
 .timer-options{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25rem 1.5rem;margin-top:1rem}
 .timer-options .sound{margin:0}
 .timer-select{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;color:var(--color-inverse-muted)}
-.timer-select select{min-height:2.25rem;padding:.2rem .5rem;border:1px solid #ffffff40;border-radius:.5rem;background:transparent;color:var(--color-inverse-text);font:inherit}
+.timer-select select{min-height:2.25rem;padding:.2rem .5rem;border:1px solid #ffffff40;border-radius:var(--radius-md);background:transparent;color:var(--color-inverse-text);font:inherit}
 .timer-select select option{color:var(--ink)}
 .timer-select select:disabled{opacity:.5}
-.timer-restore{display:block;margin:1rem auto 0;padding:.6rem 1rem;border:1px solid #ffffff40;border-radius:99rem;background:transparent;color:var(--color-inverse-text);font:inherit;font-weight:var(--fw-bold);cursor:pointer}
+.timer-restore{display:block;margin:1rem auto 0;padding:.6rem 1rem;border:1px solid #ffffff40;border-radius:var(--radius-pill);background:transparent;color:var(--color-inverse-text);font:inherit;font-weight:var(--fw-bold);cursor:pointer}
 .timer-hint{margin:1rem auto 0!important;max-width:22rem;color:var(--color-inverse-muted);font-size:var(--fs-meta);line-height:1.6}
 .timer-letter-link{margin-top:1.5rem;text-align:center}
 /* Class plan mode (?plan=): the coach runs a 수업안 block by block. */
 .plan-cue{max-width:24rem;margin:.75rem auto 0!important;color:var(--color-inverse-muted);font-size:var(--fs-small);line-height:1.6;white-space:pre-line}
 .plan-skip{display:flex;justify-content:center;gap:.5rem;margin-top:.9rem}
-.plan-skip button{min-height:2.75rem;padding:0 1rem;border:0;border-radius:99rem;background:transparent;color:var(--color-inverse-muted);font:inherit;font-size:var(--fs-small);cursor:pointer}
+.plan-skip button{min-height:2.75rem;padding:0 1rem;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--color-inverse-muted);font:inherit;font-size:var(--fs-small);cursor:pointer}
 .plan-skip button:hover:not(:disabled){color:var(--color-inverse-text);background:#ffffff14}
 .plan-skip button:disabled{opacity:.35;cursor:default}
 .timer-letter-link a{color:var(--color-accent);font-weight:var(--fw-bold)}
-.timer-letter-link span{color:var(--color-text-muted,#666)}
+.timer-letter-link span{color:var(--color-text-muted,var(--color-text-muted))}
 @media(max-width:35rem){.timer-letter-link span{display:block}}
 /* The shared footer's layout rule lives inline in home.html; repeat it so the business info does not run together here. */
 .site-footer nav,.site-footer address{display:flex;gap:.5rem 1rem;flex-wrap:wrap;font-style:normal}
@@ -184,21 +184,21 @@ main #timer .letter-timer .controls #toggle{min-width:9rem}
 .letter-timer-detail{font-weight:var(--fw-medium);opacity:.8}
 main .letter-timer-actions .ui-secondary::after{content:none}
 @media(max-width:35rem){.letter-timer-actions .ui-button{width:100%}}
-.letter-coach{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0;padding:.85rem 0;border-bottom:1px solid #E5E2DC}
-.letter-coach-state{font-size:var(--fs-meta);color:var(--color-text-muted,#666)}
+.letter-coach{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0;padding:.85rem 0;border-bottom:1px solid var(--color-border)}
+.letter-coach-state{font-size:var(--fs-meta);color:var(--color-text-muted,var(--color-text-muted))}
 .letter-coach-actions{display:flex;flex-wrap:wrap;gap:.5rem}
 .letter-coach-schedule{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
-.letter-coach-schedule input{font:inherit;font-size:var(--fs-small);padding:.55rem .7rem;border:1px solid #E5E2DC;border-radius:.5rem;background:#fff;min-height:2.75rem}
-.letter-coach-note{margin:0;font-size:var(--fs-meta);color:var(--color-text-muted,#666)}
+.letter-coach-schedule input{font:inherit;font-size:var(--fs-small);padding:.55rem .7rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);min-height:2.75rem}
+.letter-coach-note{margin:0;font-size:var(--fs-meta);color:var(--color-text-muted,var(--color-text-muted))}
 .letter-coach-note:empty{display:none}
-.letter-coach-link{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-meta);color:#1B4332;text-decoration:underline;text-underline-offset:.25em;cursor:pointer;justify-self:start}
+.letter-coach-link{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-meta);color:var(--color-accent);text-decoration:underline;text-underline-offset:.25em;cursor:pointer;justify-self:start}
 .letter-editor{display:grid;gap:1.1rem;margin-top:1.5rem}
 .letter-editor label{display:grid;gap:.35rem;font-weight:var(--fw-bold,700);font-size:var(--fs-small)}
-.letter-editor :is(input,textarea){font:inherit;font-size:var(--fs-body);font-weight:var(--fw-regular,400);padding:.65rem .75rem;border:1px solid #E5E2DC;border-radius:.5rem;background:#fff;width:100%;box-sizing:border-box}
+.letter-editor :is(input,textarea){font:inherit;font-size:var(--fs-body);font-weight:var(--fw-regular,400);padding:.65rem .75rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);width:100%;box-sizing:border-box}
 .letter-editor textarea[name=body_md]{line-height:1.7}
 .letter-editor-image{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .75rem;margin-top:-.5rem}
 .letter-editor-numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:.75rem}
-.letter-editor select{font:inherit;font-size:var(--fs-body);padding:.65rem .75rem;border:1px solid #E5E2DC;border-radius:.5rem;background:#fff;width:100%}
+.letter-editor select{font:inherit;font-size:var(--fs-body);padding:.65rem .75rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);width:100%}
 body.letter-page > main,body > main{padding-bottom:clamp(4rem,10vw,6rem)}
 .letter-editor fieldset{display:grid;gap:.6rem;margin:0;padding:0;border:0}
 .letter-editor legend{font-weight:var(--fw-bold,700);font-size:var(--fs-small);margin-bottom:.35rem}
@@ -212,27 +212,27 @@ main .letter-editor .letter-editor-preview > *{opacity:1!important;transform:non
 main .letter-editor .letter-editor-preview > p:first-child::first-letter{float:none;font:inherit;color:inherit;margin:0}
 .letter-editor-pairs{display:grid;gap:.75rem}
 .letter-editor-pair{display:grid;gap:.4rem}
-.letter-sub-badge{display:flex;width:fit-content;align-items:center;gap:.3rem;margin:0 0 .75rem;padding:.2rem .6rem;border-radius:99rem;background:#E8F0EC;color:#1B4332;font-size:.85rem;font-weight:var(--fw-bold,700)}
+.letter-sub-badge{display:flex;width:fit-content;align-items:center;gap:.3rem;margin:0 0 .75rem;padding:.2rem .6rem;border-radius:var(--radius-pill);background:var(--color-accent-tint);color:var(--color-accent);font-size:.85rem;font-weight:var(--fw-bold,700)}
 .letter-sub-badge svg{width:.85rem;height:.85rem;fill:none;stroke:currentColor;stroke-width:1.5}
 .letter-sub-badge + h1{margin-top:0}
 .letter-fade{display:grid;gap:.85rem;margin-top:.4rem;filter:blur(3px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
-.letter-fade span{display:block;height:.8rem;border-radius:.4rem;background:#E5E2DC}
+.letter-fade span{display:block;height:.8rem;border-radius:var(--radius-sm);background:var(--color-border)}
 .letter-fade .is-gap{height:.2rem;background:transparent}
 .letter-lock{margin:1.5rem 0 2rem;text-align:center}
 .letter-lock h2{margin:0 0 .6rem}
-.letter-lock p{color:var(--color-text-muted,#666)}
+.letter-lock p{color:var(--color-text-muted,var(--color-text-muted))}
 .letter-lock .letter-lock-note{font-size:.95rem;margin-top:.9rem}
 .letter-lock-actions{display:flex;flex-direction:column;align-items:center;gap:.9rem;margin-top:1.5rem}
 .letter-lock .letter-lock-cta{min-width:min(100%,18rem);min-height:3.25rem;font-size:1.05rem;justify-content:center}
-.letter-lock .letter-lock-login{background:none;border:0;padding:0;font:inherit;font-size:.95rem;color:var(--color-text-muted,#666);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.letter-lock .letter-lock-login{background:none;border:0;padding:0;font:inherit;font-size:.95rem;color:var(--color-text-muted,var(--color-text-muted));text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
 .letter-membership-form{display:grid;gap:.75rem;max-width:22rem;margin-top:1rem}
-.letter-membership-form label{display:grid;gap:.3rem;font-size:.95rem;font-weight:600}
-.letter-membership-form .letter-membership-agree{display:flex;gap:.5rem;align-items:flex-start;font-weight:400;color:var(--color-text-muted,#666)}
-.letter-membership-form input,.letter-membership-form select{font:inherit;padding:.65rem .75rem;border:1px solid var(--color-border,#E5E2DC);border-radius:.5rem;background:#fff}
+.letter-membership-form label{display:grid;gap:.3rem;font-size:.95rem;font-weight:var(--fw-medium)}
+.letter-membership-form .letter-membership-agree{display:flex;gap:.5rem;align-items:flex-start;font-weight:var(--fw-regular);color:var(--color-text-muted,var(--color-text-muted))}
+.letter-membership-form input,.letter-membership-form select{font:inherit;padding:.65rem .75rem;border:1px solid var(--color-border,var(--color-border));border-radius:var(--radius-md);background:var(--color-surface)}
 .letter-deposit-guide{display:grid;gap:.4rem;margin:0}
 .letter-deposit-guide div{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.75rem}
-.letter-deposit-guide dt{color:var(--color-text-muted,#666)}
-.letter-deposit-guide dd{margin:0;font-weight:600}
+.letter-deposit-guide dt{color:var(--color-text-muted,var(--color-text-muted))}
+.letter-deposit-guide dd{margin:0;font-weight:var(--fw-medium)}
 @media(max-width:35rem){.letter-lock .letter-lock-cta{width:100%}.letter-lock-actions .ui-button,.letter-membership-form .ui-button{width:100%}}
 </style>
 </head>
@@ -386,7 +386,8 @@ main .letter-editor .letter-editor-preview > p:first-child::first-letter{float:n
 <script>
 const query = new URLSearchParams(location.search);
 // ownpacelab.com/timer serves this page as timer.html (see the Pages workflow on main).
-const page = query.get('page') || (/\/timer(\.html)?$/.test(location.pathname) ? 'timer' : null);
+// /letter.html opens the letter without ?page=letter (older links with it keep working).
+const page = query.get('page') || (/\/timer(\.html)?$/.test(location.pathname) ? 'timer' : /\/letter(\.html)?$/.test(location.pathname) ? 'letter' : null);
 const letterId = query.get('letter') || 'straight-week-1';
 const staticLetter = letterId === 'straight-week-1';
 // Other letters live in the database (public.letters); the server decides whether the body comes back.
@@ -469,7 +470,7 @@ function finishLetter({ author, course, no, took, db }) {
       small.textContent = (side === 'prev' ? '이전 레터' : '다음 레터') + ' ' + n + unit;
       const title = document.createElement('span');
       if (row) {
-        box.href = '?page=letter&letter=' + encodeURIComponent(row.slug);
+        box.href = '?letter=' + encodeURIComponent(row.slug);
         title.textContent = row.title;
       } else title.textContent = '다음 수업을 마치면 열려요';
       box.append(small, title);
@@ -1013,7 +1014,7 @@ if (page === 'timer') {
   const drills = !fromLetter ? [] : staticLetter ? [...document.querySelectorAll('#letter .drills > li > strong')].map(el => el.textContent.trim()) : savedDrills.map(String);
   const back = $('timer-return').querySelector('a');
   if (fromLetter) {
-    back.href = '?page=letter&letter=' + encodeURIComponent(letterId) + '#practice';
+    back.href = '?letter=' + encodeURIComponent(letterId) + '#practice';
     back.textContent = '복습 레터로 돌아가기';
     back.previousElementSibling?.remove();
   }
