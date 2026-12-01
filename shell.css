@@ -2075,7 +2075,7 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 .member-details-form{display:grid;gap:.9rem;margin-top:var(--space-4)}
 .member-details-form label{display:grid;gap:.3rem;font-weight:var(--fw-bold);min-width:0}
 .member-details-form small{color:var(--muted);font-weight:var(--fw-regular)}
-.member-details-form :is(input[type=tel],input[type=email],input[type=number],select,textarea){min-height:var(--control-height);width:100%;box-sizing:border-box;font:inherit;font-weight:var(--fw-regular);color:var(--ink);background:var(--surface);padding:.45rem .7rem;border:1px solid var(--line);border-radius:var(--radius-sm)}
+.member-details-form :is(input[type=text],input[type=tel],input[type=email],input[type=number],select,textarea){min-height:var(--control-height);width:100%;box-sizing:border-box;font:inherit;font-weight:var(--fw-regular);color:var(--ink);background:var(--surface);padding:.45rem .7rem;border:1px solid var(--line);border-radius:var(--radius-sm)}
 .member-details-form textarea{resize:vertical;min-height:5rem}
 .member-details-pair{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
 .member-details-choice{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
