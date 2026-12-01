@@ -375,6 +375,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <nav class="account-settings" aria-label="계정 설정">
       <a id="open-class" class="account-open-class" href="./my-classes" hidden>내 수업 열기<span aria-hidden="true">›</span></a>
       <button id="member-details-open" type="button" hidden>수업 참고 정보<span aria-hidden="true">›</span></button>
+      <label id="letter-notify-setting" class="account-notify" hidden>레터 알림톡 받기<input type="checkbox"></label>
       <a id="account-refund-link" href="./refund" hidden>환불 규정<span aria-hidden="true">›</span></a>
       <button id="logout" class="account-logout" type="button" hidden>로그아웃</button>
     </nav>
@@ -395,7 +396,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </fieldset>
         <label><span>코치가 알아야 할 부상이나 몸 상태 <small>(선택)</small></span><textarea name="health_note" rows="3" maxlength="300" placeholder="예: 오른쪽 어깨 수술 이력, 허리 디스크"></textarea></label>
         <label class="member-details-consent" id="health-consent" hidden><input name="health_consent" type="checkbox"> 적어 준 몸 상태를 담당 코치와 오운랩 운영진이 수업 강도 조절에 참고하는 데 동의해요.</label>
-        <label class="member-details-consent" id="letter-notify-consent"><input name="letter_notify" type="checkbox"> 내가 들은 수업의 복습 레터가 열리면 카카오톡 알림톡으로 받을게요. <small>(선택)</small></label>
+        <label class="member-details-consent" id="letter-notify-consent" hidden><input name="letter_notify" type="checkbox"> 내가 들은 수업의 복습 레터가 열리면 카카오톡 알림톡으로 받을게요. <small>(선택)</small></label>
         <label class="member-details-consent"><input name="consent" type="checkbox" required> 위 정보를 오운랩 수업 안내와 회원 관리에 쓰는 데 동의해요. <a href="./terms" target="_blank">이용약관</a>과 <a href="./privacy" target="_blank">개인정보처리방침</a>에도 동의하고, 만 14세 이상이에요.</label>
         <p class="profile-note member-details-fineprint">수강이 끝나고 1년이 지나면 지워요. 동의하지 않으면 수업을 신청할 수 없어요.</p>
         <div class="member-details-actions">
@@ -489,7 +490,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <li>맡기는 항목: 휴대전화 번호, 닉네임, 레터 제목</li>
       <li>보유 기간: 발송을 마친 뒤 솔라피의 발송 기록 보관 기준에 따라 지워요</li>
     </ol>
-    <p>알림톡은 레터 알림을 받겠다고 체크한 회원에게만 카카오톡으로 전달돼요. 마이페이지의 수업 참고 정보에서 체크를 풀면 바로 멈춰요.</p>
+    <p>알림톡은 레터 알림을 받겠다고 체크한 회원에게만 카카오톡으로 전달돼요. 마이페이지에서 "레터 알림톡 받기" 체크를 풀면 바로 멈춰요.</p>
     <p>아래 업체들은 해외 회사이거나 해외에 서버가 있어서, 맡긴 정보가 국외로 옮겨져요.</p>
     <h3>Supabase Inc.</h3>
     <ol>
@@ -4261,6 +4262,8 @@ let pendingApplication;
 function openMemberDetails(applying) {
   get('details-dialog-title').textContent = applying ? '신청 전에 알려주세요' : '수업 참고 정보';
   get('details-dialog-note').hidden = !applying;
+  // Letter alerts are asked here only on the first application; afterwards they live on 마이페이지.
+  get('letter-notify-consent').hidden = !applying || !get('letter-notify-consent').dataset.ready;
   get('details-dialog-body').append(get('member-details-form'));
   get('details-dialog').showModal();
 }
@@ -4278,16 +4281,27 @@ async function setupMemberDetails(user) {
   const notifyColumn = !error;
   if (error) ({data,error} = await db.from('member_details').select(base).eq('user_id',user.id).maybeSingle());
   if (error) return;
-  get('letter-notify-consent').hidden = !notifyColumn;
+  if (notifyColumn) get('letter-notify-consent').dataset.ready = '1';
   const form = get('member-details-form');
   const status = get('member-details-status');
   const field = name => form.elements.namedItem(name);
   const healthConsent = get('health-consent');
   const deleteButton = get('member-details-delete');
   let letterNotifyAt = null;
+  const notifySetting = get('letter-notify-setting').querySelector('input');
+  notifySetting.addEventListener('change',async () => {
+    const at = notifySetting.checked ? new Date().toISOString() : null;
+    notifySetting.disabled = true;
+    const {error} = await db.from('member_details').update({letter_notify_at:at}).eq('user_id',user.id);
+    notifySetting.disabled = false;
+    if (error) { notifySetting.checked = !notifySetting.checked; return; }
+    letterNotifyAt = at;
+    field('letter_notify').checked = Boolean(at);
+  });
   function fill(row) {
     letterNotifyAt = row?.letter_notify_at || null;
-    field('letter_notify').checked = Boolean(letterNotifyAt);
+    field('letter_notify').checked = notifySetting.checked = Boolean(letterNotifyAt);
+    get('letter-notify-setting').hidden = !(notifyColumn && row && route === 'account');
     field('phone').value = row?.phone || '';
     field('email').value = row?.email || user.email || '';
     field('birth_year').value = row?.birth_year || '';
@@ -4339,6 +4353,8 @@ async function setupMemberDetails(user) {
       if (error) throw error;
       memberDetailsSaved = true;
       letterNotifyAt = row.letter_notify_at || null;
+      get('letter-notify-setting').hidden = !(notifyColumn && route === 'account');
+      notifySetting.checked = Boolean(letterNotifyAt);
       deleteButton.hidden = false;
       status.textContent = '저장했어요.';
       if (pendingApplication) {
