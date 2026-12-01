@@ -1,11 +1,14 @@
 -- Kakao 알림톡 when a review letter opens.
 -- Run after letters_schedule.sql. Safe to run again.
--- Who gets it: the same people who can read the letter when it opens, minus coaches:
+-- Who gets it: members who asked for letter alerts (member_details.letter_notify_at, see
+-- letters_notify_consent.sql) and can read the letter when it opens, minus coaches:
 --   members with an active 4,900 membership, and
 --   class takers who are active (class within 30 days) and have had that lesson.
 -- Only letters that opened in the last 24 hours are picked up, so turning this on never
 -- messages people about old letters. Each person gets one message per letter (log below).
 begin;
+
+alter table public.member_details add column if not exists letter_notify_at timestamptz;
 
 create table if not exists letters_private.letter_notifications (
   slug text not null references public.letters(slug) on delete cascade on update cascade,
@@ -57,7 +60,8 @@ language sql stable security definer set search_path = '' as $$
       and l.published_at > now() - interval '24 hours'
   ), people as (
     select d.user_id, d.phone from public.member_details d
-    where not exists (select 1 from public.pilot_classes c where c.coach_id = d.user_id)
+    where d.letter_notify_at is not null
+      and not exists (select 1 from public.pilot_classes c where c.coach_id = d.user_id)
       and not exists (select 1 from letters_private.letter_notify_optout o where o.user_id = d.user_id)
   )
   select l.slug, p.user_id,
