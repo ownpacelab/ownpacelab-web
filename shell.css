@@ -1816,7 +1816,9 @@ body:has(#class-bar){padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
   #classes-page .cls-grid,main #public-class-list #class-catalog.cls-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:55.999rem){
-  #classes-page .cls-apply .cls-apply-button:not(.cls-trial-button){display:none}
+  /* The bottom bar carries the main button on phones: hide its twin in the card. */
+  #classes-page .cls-apply .cls-trial-button,
+  #classes-page .cls-apply .cls-apply-button.ui-primary{display:none}
 }
 @media(min-width:56rem){
   #classes-page .cls-grid{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:2rem}
@@ -2613,3 +2615,9 @@ body:has(:is(#manage-page,#create-page):not([hidden])) main{padding-bottom:3rem}
 main #home-page .home-class-card .home-class-trial{margin:.2rem 0 0!important;color:var(--color-accent);font-size:var(--fs-meta);font-weight:var(--fw-bold)}
 #classes-page .cls-card-trial{margin:.25rem 0 0;color:var(--color-accent);font-size:var(--fs-small);font-weight:var(--fw-bold)}
 #account-page .account-signed-out{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.25rem;margin-top:1.25rem}
+.deposit-guide .deposit-number{white-space:nowrap}
+.member-details-form .member-details-fineprint{margin:-.35rem 0 0 1.75rem;color:var(--color-text-muted);font-size:var(--fs-meta)}
+/* Header sign-in: a quiet text link, so first-time visitors see the class buttons first. */
+.site-header button.login{border-color:transparent;background:transparent;color:var(--color-text-muted);font-weight:var(--fw-medium);text-decoration:underline;text-underline-offset:.22em}
+.site-header button.login:hover{border-color:transparent;background:transparent;color:var(--color-text)}
+#classes-page .cls-bar-info small{white-space:nowrap}

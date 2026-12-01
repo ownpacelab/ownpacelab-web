@@ -212,7 +212,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <h1 id="class-discovery-title">내 페이스대로 쌓아가는,<br>나를 지키는 <span class="hero-accent">자신감</span></h1>
         <p class="hero-description">처음이어도 괜찮아요. 내 속도로 배우고, 수업이 끝나도 혼자 또 함께 이어갈 수 있게.</p>
         <div class="reference-hero-actions">
-          <a class="ui-button ui-primary hero-action" href="./classes.html">수업 일정 보기 <span aria-hidden="true">→</span></a>
+          <a class="ui-button ui-primary hero-action" href="./classes.html?class=self-defense">첫 수업 체험하기 <span aria-hidden="true">→</span></a>
           <a class="ui-button ui-outline" href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a>
         </div>
         <p class="hero-timer-link">집에서 혼자 연습할 때는, <a href="./timer">라운드 타이머</a></p>
@@ -231,7 +231,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             </button>
           </div>
           <div class="letter-fold-bottom">
-            <span class="home-letter-from">오운랩 코치, 1주차 복습 레터</span>
+            <span class="home-letter-from">은서 코치, 1주차 복습 레터</span>
             <a class="home-letter-open" href="./letter.html?letter=straight-week-1">편지 전체 읽기 <span aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -390,7 +390,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </fieldset>
         <label><span>코치가 알아야 할 부상이나 몸 상태 <small>(선택)</small></span><textarea name="health_note" rows="3" maxlength="300" placeholder="예: 오른쪽 어깨 수술 이력, 허리 디스크"></textarea></label>
         <label class="member-details-consent" id="health-consent" hidden><input name="health_consent" type="checkbox"> 적어 준 몸 상태를 담당 코치와 오운랩 운영진이 수업 강도 조절에 참고하는 데 동의해요.</label>
-        <label class="member-details-consent"><input name="consent" type="checkbox" required> 위 정보를 오운랩 수업 안내와 회원 관리에 쓰는 데 동의해요. 수강이 끝나고 1년이 지나면 지워요. 동의하지 않으면 수업을 신청할 수 없어요. <a href="./terms" target="_blank">이용약관</a>과 <a href="./privacy" target="_blank">개인정보처리방침</a>에도 동의해요. 만 14세 이상이에요.</label>
+        <label class="member-details-consent"><input name="consent" type="checkbox" required> 위 정보를 오운랩 수업 안내와 회원 관리에 쓰는 데 동의해요. <a href="./terms" target="_blank">이용약관</a>과 <a href="./privacy" target="_blank">개인정보처리방침</a>에도 동의하고, 만 14세 이상이에요.</label>
+        <p class="profile-note member-details-fineprint">수강이 끝나고 1년이 지나면 지워요. 동의하지 않으면 수업을 신청할 수 없어요.</p>
         <div class="member-details-actions">
           <button class="ui-button ui-primary" type="submit">저장</button>
           <button id="member-details-delete" class="profile-link-button is-quiet" type="button" hidden>정보 지우기</button>
@@ -2855,18 +2856,23 @@ function fillClassSchedule(item, rows, selected) {
     links.append(share,programLink('카카오톡 문의',kakaoInquiry,''));
     aside.replaceChildren(deadlineBadge(facts),heading,start);
     if (rows.length > 1) aside.append(timePicker());
-    aside.append(meta,applyLink(selected,'클래스 신청하기','ui-button ui-primary is-block'));
-    if (offersTrial(selected)) {
-      aside.append(applyLink(selected,'첫 수업만 체험하기 ' + won(selected.trial_fee_krw),'ui-button ui-outline is-block cls-trial-button',true));
+    // Newcomers decide on the first class more easily than on the whole month: the trial leads.
+    const trial = offersTrial(selected);
+    aside.append(meta);
+    if (trial) {
+      aside.append(applyLink(selected,'첫 수업 체험하기 ' + won(selected.trial_fee_krw),'ui-button ui-primary is-block cls-trial-button',true));
+      aside.append(applyLink(selected,'정규반 바로 신청하기','ui-button ui-outline is-block'));
       aside.append(Object.assign(textNode('p','체험 후 이 그룹에 등록하면 체험비만큼 빼 드려요.'),{className:'cls-note'}));
+    } else {
+      aside.append(applyLink(selected,'클래스 신청하기','ui-button ui-primary is-block'));
     }
     aside.append(links);
     if (center) aside.append(Object.assign(textNode('p','신청과 결제는 센터에서 하고, 출석과 복습 레터는 오운랩에서 이어가요.'),{className:'cls-note'}));
 
     const info = document.createElement('span');
     info.className = 'cls-bar-info';
-    info.append(textNode('strong',rows.length > 1 ? shortTime(selected) : (facts.start ? facts.start + ' 시작' : selected.title)),textNode('small',facts.fee || facts.deadline));
-    const barApply = applyLink(selected,'신청하기','ui-button ui-primary');
+    info.append(textNode('strong',rows.length > 1 ? shortTime(selected) : (facts.start ? facts.start + ' 시작' : selected.title)),textNode('small',trial ? '첫 수업 ' + won(selected.trial_fee_krw) : (facts.fee || facts.deadline)));
+    const barApply = trial ? applyLink(selected,'체험 신청','ui-button ui-primary',true) : applyLink(selected,'신청하기','ui-button ui-primary');
     if (rows.length > 1) {
       const change = textNode('button','시간 변경');
       change.type = 'button';
@@ -3420,9 +3426,13 @@ function depositGuide(order) {
   copy.type = 'button';
   copy.className = 'secondary-action deposit-copy';
   copy.addEventListener('click',() => navigator.clipboard?.writeText(bankAccount.number.replace(/-/g,'')).then(() => { copy.textContent = '복사했어요'; }).catch(() => {}));
-  for (const [label,value,extra] of [['입금 계좌',bankAccount.bank + ' ' + bankAccount.number + ' (' + bankAccount.holder + ')',copy],['금액',won(order.amount_krw)],['입금자명',order.depositor_name],['입금 기한',deadlineFormat.format(new Date(order.expires_at))]]) {
+  // The account number stays on one line so it is easy to copy by eye on a phone.
+  const accountValue = document.createElement('span');
+  accountValue.append(bankAccount.bank + ' ',Object.assign(textNode('span',bankAccount.number),{className:'deposit-number'}),' (' + bankAccount.holder + ')');
+  for (const [label,value,extra] of [['입금 계좌',accountValue,copy],['금액',won(order.amount_krw)],['입금자명',order.depositor_name],['입금 기한',deadlineFormat.format(new Date(order.expires_at))]]) {
     const entry = document.createElement('div');
-    const dd = textNode('dd',value);
+    const dd = document.createElement('dd');
+    dd.append(value);
     if (extra) dd.append(' ',extra);
     entry.append(textNode('dt',label),dd);
     rows.append(entry);
@@ -3601,8 +3611,12 @@ function openOrder(row, item = {kind:'class', row}) {
     event.preventDefault();
     const usingToss = method() === 'toss';
     if (usingToss && !widgets) { status.textContent = '결제창을 불러오는 중이에요. 잠시 후 다시 눌러주세요.'; return; }
+    const label = submit.textContent;
     submit.disabled = true;
+    submit.textContent = '신청하는 중이에요';
+    submit.setAttribute('aria-busy','true');
     status.textContent = '';
+    const restore = () => { submit.disabled = false; submit.textContent = label; submit.removeAttribute('aria-busy'); };
     // p_method only for Toss, so bank transfer keeps working before db/payments_toss.sql is run.
     const args = usingToss ? {p_depositor:null,p_cash_receipt:null,p_method:'toss'} : {p_depositor:depositor.value.trim(),p_cash_receipt:receipt.value.trim()};
     const {data,error} = isTrial
@@ -3611,7 +3625,7 @@ function openOrder(row, item = {kind:'class', row}) {
       ? await db.rpc('create_class_order',{p_season:row.season_id,...args})
       : await db.rpc('create_membership_order',{p_months:months,...args});
     if (error) {
-      submit.disabled = false;
+      restore();
       status.textContent = /full/i.test(error.message) ? '방금 자리가 모두 찼어요. 오픈 대기를 남겨주시면 다음 그룹을 열 때 먼저 알려드려요.'
         : /enrolled/i.test(error.message) ? '이미 등록된 수업이에요. 마이페이지에서 확인할 수 있어요.'
         : /trial already/i.test(error.message) ? '이미 체험한 그룹이에요. 클래스 신청을 하면 체험비만큼 빼 드려요.'
@@ -3633,7 +3647,7 @@ function openOrder(row, item = {kind:'class', row}) {
         await widgets.setAmount({currency:'KRW',value:data.amount_krw});
         await widgets.requestPayment({orderId:data.order_code,orderName:data.item_name,successUrl:back('success'),failUrl:back('fail')});
       } catch (problem) {
-        submit.disabled = false;
+        restore();
         status.textContent = problem?.code === 'USER_CANCEL' ? '결제를 취소했어요.' : '결제를 시작하지 못했어요. 다시 눌러주세요.';
       }
       return;

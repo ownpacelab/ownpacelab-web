@@ -260,8 +260,8 @@ main .letter-editor .letter-editor-preview > p:first-child::first-letter{float:n
     <h1>원투를 하고도 다시 움직일 수 있나요?</h1>
     <p class="lead letter-subtitle">한 걸음 옮긴 뒤에도 편하게 설 수 있으면, 원투를 하고도 다시 움직일 수 있어요. 이번 수업은 그 자세를 찾는 풋워크부터 시작했어요.</p>
     <div class="letter-meta">
-      <span class="letter-avatar" aria-hidden="true">O</span>
-      <span><strong>오운랩 코치</strong><span>호신복싱 1주차 복습 레터, 3분 분량</span></span>
+      <span class="letter-avatar" aria-hidden="true">은</span>
+      <span><strong>은서 코치</strong><span>호신복싱 1주차 복습 레터, 3분 분량</span></span>
     </div>
     <div class="reading-copy">
       <p>워밍업이 끝나고 풋워크부터 시작했어요. 먼저 편하게 선 뒤 한 발을 뒤로 뺐어요. 두 발은 일자로 모으지 않고, 무릎은 살짝 풀었어요. 이렇게 움직이기 전에 잡는 기본 자세가 스탠스예요.</p>
@@ -485,8 +485,8 @@ function finishLetter({ author, course, no, took, db }) {
 }
 if (!letterMissing && page === 'letter' && staticLetter) {
   addPracticeLinks();
-  const begin = db => finishLetter({ author: '오운랩 코치', course: 'basics', no: 1, took: false, db });
-  if (window.ownpaceDb) begin(window.ownpaceDb); else { finishLetter({ author: '오운랩 코치', course: 'basics', no: 1, took: false }); document.addEventListener('ownpace:db', event => begin(event.detail), { once: true }); }
+  const begin = db => finishLetter({ author: '은서', course: 'basics', no: 1, took: false, db });
+  if (window.ownpaceDb) begin(window.ownpaceDb); else { finishLetter({ author: '은서', course: 'basics', no: 1, took: false }); document.addEventListener('ownpace:db', event => begin(event.detail), { once: true }); }
 }
 if (page === 'letter' && dbLetter) {
   const article = document.getElementById('letter');
