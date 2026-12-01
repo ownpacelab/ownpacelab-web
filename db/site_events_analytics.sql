@@ -3,7 +3,7 @@
 create table if not exists public.site_events (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),
-  event text not null check (event in ('page_view','class_card_click','apply_click','waitlist_submit','letter_view','timer_start','kakao_click')),
+  event text not null check (event in ('page_view','class_card_click','apply_click','trial_click','waitlist_submit','letter_view','timer_start','kakao_click')),
   page text check (char_length(page) <= 40),
   target text check (char_length(target) <= 120),
   session_id uuid,
@@ -52,7 +52,7 @@ returns table (source text, sessions bigint, applies bigint)
 language sql stable security invoker set search_path = public as $$
   select coalesce(nullif(e.utm_source,''), nullif(e.referrer_host,''), '직접 방문') as source,
          count(distinct e.session_id),
-         count(distinct e.session_id) filter (where e.event = 'apply_click')
+         count(distinct e.session_id) filter (where e.event in ('apply_click','trial_click'))
   from public.site_events e
   where e.created_at >= now() - make_interval(days => least(greatest(p_days,1),90))
   group by 1 order by 2 desc limit 8

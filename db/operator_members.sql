@@ -176,12 +176,9 @@ $$;
 revoke all on function public.operator_member(uuid) from public, anon;
 grant execute on function public.operator_member(uuid) to authenticated;
 
--- Seed: the account that runs the classes today, plus the accounts linked as 은서 and 준.
-insert into admin_private.operators (user_id)
-select distinct coach_id from public.pilot_classes where coach_id is not null
-union
-select user_id from public.profiles where coach_name in ('은서', '준')
-on conflict do nothing;
+-- No automatic seed: re-running this file must never grant operator by name or class ownership.
+-- Operators are added by account in 운영 > 회원 (operator_set_operator), or by uuid:
+--   insert into admin_private.operators (user_id) values ('<auth user uuid>'::uuid) on conflict do nothing;
 
 notify pgrst, 'reload schema';
 
@@ -189,8 +186,6 @@ notify pgrst, 'reload schema';
 -- Check who is an operator:
 --   select o.user_id, p.nickname, p.coach_name, u.raw_user_meta_data->>'full_name' as kakao_name
 --   from admin_private.operators o join auth.users u on u.id = o.user_id left join public.profiles p on p.user_id = o.user_id;
--- After 준 (or 은서) links a new account with a coach invite link, add it:
---   insert into admin_private.operators (user_id) select user_id from public.profiles where coach_name in ('은서','준') on conflict do nothing;
 -- Remove an operator:
 --   delete from admin_private.operators where user_id = '<user_id>';
 -- Who opened which member (last 30 days):

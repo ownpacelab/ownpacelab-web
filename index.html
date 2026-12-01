@@ -8,7 +8,12 @@
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', 'G-HFFSDF2K3Q');
+gtag('config', 'G-HFFSDF2K3Q', {page_location: (() => {
+  const u = new URL(location.href);
+  for (const k of ['paymentKey','orderId','amount','code','state','token','invite','toss','error','error_description']) u.searchParams.delete(k);
+  u.hash = '';
+  return u.href;
+})()});
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#FAF9F6">

@@ -8,7 +8,12 @@
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', 'G-HFFSDF2K3Q');
+gtag('config', 'G-HFFSDF2K3Q', {page_location: (() => {
+  const u = new URL(location.href);
+  for (const k of ['paymentKey','orderId','amount','code','state','token','invite','toss','error','error_description']) u.searchParams.delete(k);
+  u.hash = '';
+  return u.href;
+})()});
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
@@ -211,8 +216,12 @@ const started = () => Date.now() >= saveOpensAt();
 // Every tap saves by itself shortly after, so there is no save button to forget.
 let flushTimer;
 let failedIds = [];
+// Values being sent right now. A tap during a save compares against what is on its way,
+// so 출석 then 미체크 before the first save returns is not dropped.
+const inFlight = new Map();
 function mark(id, value) {
-  if (value === (saved.get(id) ?? null)) draft.delete(id);
+  const base = inFlight.has(id) ? inFlight.get(id) : (saved.get(id) ?? null);
+  if (value === base) draft.delete(id);
   else draft.set(id,value);
   storeDraft();
   say('');
@@ -345,14 +354,19 @@ async function save() {
   failedIds = [];
   render();
   const changes = [...draft];
+  for (const [id,value] of changes) inFlight.set(id,value);
   const failed = [];
   for (let index = 0; index < changes.length; index += 5) {
     await Promise.all(changes.slice(index,index + 5).map(async ([id,value]) => {
       try {
         if (!demo) await data(db.rpc('pilot_correct_attendance',{p_session:session.id,p_student:id,p_status:value || 'unknown'}));
         if (value) saved.set(id,value); else saved.delete(id);
+        inFlight.delete(id);
         if (draft.get(id) === value) draft.delete(id);
       } catch {
+        inFlight.delete(id);
+        // A tap back to the sent value cleared the draft; keep the unsaved value so it is retried.
+        if (!draft.has(id) && value !== (saved.get(id) ?? null)) draft.set(id,value);
         failed.push(id);
       }
     }));
