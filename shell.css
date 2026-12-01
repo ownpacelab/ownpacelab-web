@@ -2809,7 +2809,7 @@ body main #home-page .hero-round-ticks line{stroke:var(--color-border-strong);st
 body main #home-page .hero-round-ticks line.is-long{stroke:#A8A49B;stroke-width:1.25}
 body main #home-page .hero-round-ticks line.is-now{stroke:var(--color-accent);stroke-width:2}
 body main #home-page .hero-round-track{fill:none;stroke:var(--color-border);stroke-width:1.5}
-body main #home-page .hero-round-arc{fill:none;stroke:var(--color-accent);stroke-width:1.5;stroke-dasharray:1000;transform:rotate(-90deg);transform-origin:120px 120px;transition:stroke-dashoffset 1s linear,stroke .6s}
+body main #home-page .hero-round-arc{fill:none;stroke:var(--color-accent);stroke-width:1.5;transition:stroke-dashoffset 1s linear,stroke .6s}
 body main #home-page .hero-round.is-rest .hero-round-arc{stroke:var(--color-accent-line)}
 body main #home-page .hero-round-read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem}
 body main #home-page .hero-round-label{font:600 .6875rem/1 var(--font-ui);letter-spacing:.24em;color:var(--color-text-subtle)}
@@ -2892,3 +2892,8 @@ body main :is(#home-page,#classes-page) a.center-row:hover .center-row-name{text
   body main :is(#home-page,#classes-page) a.center-row{grid-template-columns:minmax(0,1fr)}
   body main :is(#home-page,#classes-page) .center-row-facts{grid-column:1;grid-row:auto;justify-self:start;text-align:left}
 }
+
+/* Hero clock: smooth strokes (real circumference instead of pathLength, SVG rotate attribute) */
+body main #home-page .hero-round svg{shape-rendering:geometricPrecision}
+body main #home-page .hero-round-ticks line{stroke-linecap:round}
+body main #home-page a.hero-round:hover svg{transform:none}

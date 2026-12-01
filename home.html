@@ -160,7 +160,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-33">
+<link rel="stylesheet" href="./shell.css?v=ds-34">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -225,7 +225,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       </div>
       <figure class="home-hero-photo is-graphic"><img id="home-hero-photo" alt="오운랩 수업 장면" width="1554" height="1124" fetchpriority="high">
         <a class="hero-round" id="hero-round" href="./timer" aria-label="라운드 타이머 열기">
-          <svg viewBox="0 0 240 240" aria-hidden="true"><g class="hero-round-ticks"></g><circle class="hero-round-track" cx="120" cy="120" r="96"/><circle class="hero-round-arc" cx="120" cy="120" r="96" pathLength="1000"/></svg>
+          <svg viewBox="0 0 240 240" aria-hidden="true"><g class="hero-round-ticks"></g><circle class="hero-round-track" cx="120" cy="120" r="96"/><circle class="hero-round-arc" cx="120" cy="120" r="96" transform="rotate(-90 120 120)"/></svg>
           <span class="hero-round-read" aria-hidden="true"><span class="hero-round-label" lang="en">ROUND 1</span><span class="hero-round-time">3:00</span></span>
           <span class="hero-round-cta">라운드 타이머 열기</span>
         </a>
@@ -2519,14 +2519,15 @@ function startHeroRound() {
   const arc = root.querySelector('.hero-round-arc');
   const label = root.querySelector('.hero-round-label');
   const time = root.querySelector('.hero-round-time');
-  const WORK = 180, REST = 30;
+  const WORK = 180, REST = 30, ROUND_C = 2 * Math.PI * 96;
+  arc.style.strokeDasharray = String(ROUND_C);
   let round = 1, rest = false, left = 167;
   const draw = () => {
     const total = rest ? REST : WORK;
     root.classList.toggle('is-rest',rest);
     label.textContent = rest ? 'REST' : 'ROUND ' + round;
     time.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2,'0');
-    arc.style.strokeDashoffset = String(1000 - 1000 * left / total);
+    arc.style.strokeDashoffset = String(ROUND_C * (1 - left / total));
     const on = (60 - left % 60) % 60;
     marks.forEach((m,i) => m.classList.toggle('is-now',i === on));
   };
