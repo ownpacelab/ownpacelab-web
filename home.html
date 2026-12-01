@@ -154,7 +154,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-32">
+<link rel="stylesheet" href="./shell.css?v=ds-33">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -2469,15 +2469,10 @@ function renderCenters(rows) {
     const row = open[0];
     const entry = document.createElement('li');
     const link = programLink('',row && open.length === 1 ? listingPage(row) : classPage(item),'cls-center-link');
-    const text = document.createElement('div');
-    text.append(textNode('h3',item.name),textNode('p',row ? [row.venue || item.venue,weeklyPart(open)].filter(Boolean).join(', ') : item.venue));
     const facts = row ? groupFacts(row) : null;
-    const side = textNode('span',row ? [facts.start && facts.start + ' 시작',facts.fee].filter(Boolean).join(', ') : '다음 일정 준비 중');
-    side.className = 'cls-center-facts';
-    const arrow = textNode('span','→');
-    arrow.className = 'cls-center-arrow';
-    arrow.setAttribute('aria-hidden','true');
-    link.append(text,side,arrow);
+    centerRow(link,'h3',item.name,
+      row ? [shortVenue(row.venue) || item.venue,weeklyPart(open)].filter(Boolean).join(', ') : item.venue,
+      row ? [facts.start && facts.start + ' 시작',facts.fee].filter(Boolean).join(', ') : '다음 일정 준비 중');
     entry.append(link);
     return entry;
   }));
@@ -3170,6 +3165,23 @@ async function showWaitlistOperations() {
 
 renderClassCatalog();
 
+// One culture-center class as a row: where and when, then the name (same size as an own-class card name) on the left;
+// start and fee on the right, so the row reads in the same order as the cards above it.
+function centerRow(link, tag, name, meta, facts) {
+  const main = document.createElement('span');
+  main.className = 'center-row-main';
+  const metaLine = textNode('span',meta);
+  metaLine.className = 'center-row-meta';
+  const title = textNode(tag,name);
+  title.className = 'center-row-name';
+  main.append(metaLine,title);
+  const side = textNode('span',facts);
+  side.className = 'center-row-facts';
+  link.classList.add('center-row');
+  link.append(main,side);
+  return link;
+}
+
 function renderHomeCenters(rows) {
   const block = document.querySelector('[data-center-block]');
   if (!block) return;
@@ -3181,13 +3193,9 @@ function renderHomeCenters(rows) {
     const link = document.createElement('a');
     link.className = 'home-center-entry';
     link.href = listingPage(row);
-    const name = document.createElement('strong');
-    name.textContent = (programForListing(row)?.name || row.title.split(' / ')[0]) + ' ';
-    name.append(Object.assign(textNode('span',row.venue || ''),{className:'home-center-venue'}));
-    const meta = textNode('span',[weeklyPart([row]),facts.start && facts.start + ' 시작'].filter(Boolean).join(', '));
-    meta.className = 'home-center-meta';
-    link.append(name,meta,Object.assign(textNode('span','→'),{className:'home-center-arrow'}));
-    link.querySelector('.home-center-arrow').setAttribute('aria-hidden','true');
+    centerRow(link,'h4',programForListing(row)?.name || row.title.split(' / ')[0],
+      [shortVenue(row.venue),weeklyPart([row])].filter(Boolean).join(', '),
+      [facts.start && facts.start + ' 시작',facts.fee].filter(Boolean).join(', '));
     item.append(link);
     list.append(item);
   }
