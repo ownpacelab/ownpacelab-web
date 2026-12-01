@@ -4117,7 +4117,9 @@ function setupLetterImport() {
       status.textContent = 'JSON 파일을 읽지 못했어요. 레터 배열이 담긴 파일인지 확인해주세요.';
       return;
     }
-    const keys = ['slug','course','issue_no','week_no','stage','title','subtitle','read_minutes','author','status','published_at','is_free_preview','source','source_ref'];
+    // Importing never publishes: status and published_at in the file are ignored. New letters come in as drafts,
+    // existing ones keep their current state. Coaches open letters one by one from the letter page.
+    const keys = ['slug','course','issue_no','week_no','stage','title','subtitle','read_minutes','author','is_free_preview','source','source_ref'];
     const meta = [], bodies = [];
     for (const row of rows) {
       if (!row?.slug || !row.title || !row.course || !row.contents?.body_md) continue;
@@ -4134,8 +4136,7 @@ function setupLetterImport() {
     if (saved.error) { status.textContent = '목록을 저장하지 못했어요: ' + saved.error.message; return; }
     const body = await db.from('letter_contents').upsert(bodies,{onConflict:'slug'});
     if (body.error) { status.textContent = '본문을 저장하지 못했어요: ' + body.error.message; return; }
-    const drafts = meta.filter(row => row.status !== 'published').length;
-    status.textContent = meta.length + '편을 저장했어요.' + (drafts ? ' 그중 ' + drafts + '편은 초안이라 코치에게만 보여요.' : '');
+    status.textContent = meta.length + '편을 저장했어요. 공개 상태는 바뀌지 않아요. 새 레터는 초안으로 들어가요.';
     input.value = '';
   });
 }
