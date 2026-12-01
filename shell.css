@@ -2217,6 +2217,9 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 #account-page .account-settings{display:grid;margin-top:var(--space-6);border-top:1px solid var(--line)}
 #account-page .account-settings > :is(a,button){display:flex;align-items:center;justify-content:space-between;min-height:3.25rem;padding:0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:var(--fs-body);text-align:left;text-decoration:none;cursor:pointer}
 #account-page .account-settings > :is(a,button) span{color:var(--muted);font-size:1.3rem}
+#account-page .account-settings > .account-notify{display:flex;align-items:center;justify-content:space-between;min-height:3.25rem;border-bottom:1px solid var(--line);color:var(--ink);font-size:var(--fs-body);cursor:pointer}
+#account-page .account-settings > .account-notify[hidden]{display:none}
+#account-page .account-settings > .account-notify input{width:1.15rem;height:1.15rem;margin:0;accent-color:var(--color-accent)}
 #account-page .account-settings .account-logout{color:var(--muted);border-bottom:0}
 #account-page .account-actions{display:none}
 .sheet-dialog{width:min(32rem,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--paper);color:var(--ink);padding:1.25rem}
