@@ -81,6 +81,10 @@ footer{padding:1.1rem 0 2rem;color:var(--muted);font-size:var(--fs-small)}
 .ops-class-timer a {color:var(--color-accent);font-weight:var(--fw-bold);text-underline-offset:.25em}
 .ops-class-timer {display:flex;flex-wrap:wrap;gap:.5rem 1.25rem}
 .ops-class-timer span {color:var(--color-text-muted)}
+.next-plan {margin:.4rem 0 0;align-items:center}
+.next-plan a.is-primary {text-decoration:underline}
+.next-plan button {padding:0;border:0;background:none;color:var(--color-text-muted);font:inherit;text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.next-plan select {min-height:2.25rem;max-width:100%;padding:.2rem .5rem;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);font:inherit}
 /* 수업안 (운영 > 수업안): list, reading view, editor. */
 .plan-meta {color:var(--color-text-muted);font-size:var(--fs-meta)}
 #manage-page .ops-table-plans [role=rowgroup] > p {margin:0;padding:1rem 1.15rem;color:var(--color-text-muted);font-size:var(--fs-small)}
@@ -160,7 +164,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-41">
+<link rel="stylesheet" href="./shell.css?v=ds-42">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -1319,7 +1323,6 @@ function showOperationsQueue(classes, seasons, sessions, listings) {
   note.textContent = '예정된 수업이 없어요.';
   note.hidden = rows.length > 0;
   renderNextSessions(rows,todayRows.length > 0,courses,bySeason,listings);
-  if (rows.length) showDayPlan(koreaDate.format(new Date(rows[0].starts_at)),Date.parse(rows[0].starts_at) <= now).catch(() => {});
   const deadlines = [...listings.values()].filter(listing => {
     const season = bySeason.get(listing.season_id);
     const course = courses.get(season?.class_id);
@@ -1340,31 +1343,66 @@ function showOperationsQueue(classes, seasons, sessions, listings) {
   get('operations-queue').hidden = false;
 }
 
-// 오늘 수업 card: the plan whose 수업일 matches the class day. Before class it starts the timer, after class it asks for feedback.
-async function showDayPlan(day, started) {
-  const line = get('ops-class-plan');
-  const {data,error} = await db.from('class_plans').select('id,title,status,blocks').eq('run_on',day).order('updated_at',{ascending:false}).limit(1);
-  if (error) return;
+// 오늘 수업 card: each session row shows its own 수업안 (public.class_plan_sessions, db/class_plan_sessions.sql).
+// Not linked yet: a select of plans to pick from. Picking also sets the plan's 수업일 when it has none, so feedback still asks after class.
+// Before the SQL is run, it falls back to the plan whose 수업일 matches the class day.
+async function showSessionPlan(row, started, box) {
+  const day = koreaDate.format(new Date(row.starts_at));
   const link = (text, href, primary) => {
     const a = textNode('a',text);
     a.href = href;
     if (primary) a.className = 'is-primary';
     return a;
   };
-  const plan = data[0];
-  if (!plan) {
-    line.replaceChildren(textNode('span','이 날 수업안이 없어요.'),link('수업안 고르기','./manage?tab=plans'),link('수업 타이머 열기','./timer'));
-    line.lastChild.target = '_blank';
+  const linked = await db.from('class_plan_sessions').select('plan_id').eq('session_id',row.id).maybeSingle();
+  let plan = null;
+  if (linked.error) {
+    const {data} = await db.from('class_plans').select('id,title,status,blocks').eq('run_on',day).order('updated_at',{ascending:false}).limit(1);
+    plan = data?.[0] || null;
+  } else if (linked.data) {
+    const {data} = await db.from('class_plans').select('id,title,status,blocks').eq('id',linked.data.plan_id).maybeSingle();
+    plan = data;
+  }
+  if (plan) {
+    const page = './manage?' + new URLSearchParams({tab:'plans',plan:plan.id});
+    const parts = [link('수업안: ' + plan.title,page)];
+    if (started && plan.status !== 'done') parts.push(link('피드백 남기기',page + '#after',true));
+    else if (!started && Array.isArray(plan.blocks) && plan.blocks.length) {
+      parts.push(link('타이머 시작',planTimerLink(plan.id),true));
+      parts.at(-1).target = '_blank';
+    }
+    if (!linked.error) {
+      const change = textNode('button','변경');
+      change.type = 'button';
+      change.addEventListener('click',() => pickSessionPlan(row,box,started));
+      parts.push(change);
+    }
+    box.replaceChildren(...parts);
     return;
   }
-  const page = './manage?' + new URLSearchParams({tab:'plans',plan:plan.id});
-  const parts = [link('수업안: ' + plan.title,page)];
-  if (started && plan.status !== 'done') parts.push(link('피드백 남기기',page + '#after',true));
-  else if (!started && Array.isArray(plan.blocks) && plan.blocks.length) {
-    parts.push(link('수업안으로 타이머 시작',planTimerLink(plan.id),true));
-    parts.at(-1).target = '_blank';
-  }
-  line.replaceChildren(...parts);
+  if (linked.error) { box.replaceChildren(textNode('span','수업안 없음'),link('수업안 고르기','./manage?tab=plans')); return; }
+  pickSessionPlan(row,box,started);
+}
+
+async function pickSessionPlan(row, box, started) {
+  const {data,error} = await db.from('class_plans').select('id,title,course,week_label,status,run_on').neq('status','done').order('updated_at',{ascending:false});
+  if (error) return;
+  const select = document.createElement('select');
+  select.setAttribute('aria-label','이 회차 수업안');
+  select.append(new Option('수업안 고르기',''),...data.map(plan => new Option([plan.title,plan.week_label].filter(Boolean).join(' '),plan.id)));
+  select.addEventListener('change',async () => {
+    if (!select.value) return;
+    select.disabled = true;
+    const {error:saveError} = await db.from('class_plan_sessions').upsert({session_id:row.id,plan_id:select.value,updated_at:new Date().toISOString()});
+    if (saveError) { select.disabled = false; return; }
+    const plan = data.find(item => item.id === select.value);
+    if (plan && !plan.run_on) await db.from('class_plans').update({run_on:koreaDate.format(new Date(row.starts_at))}).eq('id',plan.id);
+    showSessionPlan(row,started,box);
+  });
+  const parts = [select];
+  if (!data.length) parts.splice(0,1,textNode('span','준비 중인 수업안이 없어요.'));
+  parts.push(Object.assign(textNode('a','새 수업안'),{href:'./manage?tab=plans'}));
+  box.replaceChildren(...parts);
 }
 
 // 수업안 (public.class_plans): coaches and operators only. Managed on 운영 > 수업안.
@@ -1773,6 +1811,10 @@ function renderNextSessions(rows, isToday, courses, bySeason, listings) {
     count.className = 'next-meta';
     main.append(title,count);
     item.append(when,main);
+    const planLine = document.createElement('p');
+    planLine.className = 'ops-class-timer next-plan';
+    main.append(planLine);
+    showSessionPlan(row,started,planLine).catch(() => {});
     if (isToday) {
       const check = textNode('a','출석 체크');
       check.className = 'ui-button ui-primary next-action';
