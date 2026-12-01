@@ -160,7 +160,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-39">
+<link rel="stylesheet" href="./shell.css?v=ds-40">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -397,6 +397,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <div id="member-details" hidden>
       <p id="member-details-intro" class="profile-note member-details-scope">오운랩 운영진과 담당 코치만 볼 수 있어요. 수업 안내와 회원 관리에만 써요.</p>
       <form id="member-details-form" class="member-details-form">
+        <label id="real-name-field" hidden><span>이름</span><input name="real_name" type="text" autocomplete="name" maxlength="40" placeholder="실명, 입금자명과 같게"></label>
         <label><span>휴대전화 번호</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
         <label><span>이메일 <small>(선택)</small></span><input name="email" type="email" autocomplete="email" maxlength="254"></label>
         <div class="member-details-pair">
@@ -464,7 +465,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <h3>마이페이지 프로필</h3>
     <p>닉네임, 프로필 사진, 한 줄 소개, 같은 수업 회원에게 보여줄지 여부를 받아요. 회원이 직접 입력해요.</p>
     <h3>첫 클래스 신청</h3>
-    <p>필수 항목은 휴대전화 번호와 운동 경험이에요. 휴대전화 번호는 수업 연락에 쓰고, 레터 알림을 받겠다고 체크한 경우 레터 공개 알림(카카오 알림톡)에도 써요. 선택 항목은 이메일, 출생연도, 성별, 부상이나 몸 상태예요. 신청할 때 회원이 직접 입력하고, 선택 항목은 비워둬도 신청할 수 있어요.</p>
+    <p>필수 항목은 이름, 휴대전화 번호, 운동 경험이에요. 이름은 출석부와 입금 확인에 쓰고 운영진과 담당 코치만 봐요. 휴대전화 번호는 수업 연락에 쓰고, 레터 알림을 받겠다고 체크한 경우 레터 공개 알림(카카오 알림톡)에도 써요. 선택 항목은 이메일, 출생연도, 성별, 부상이나 몸 상태예요. 신청할 때 회원이 직접 입력해요. 선택 항목은 비워둬도 신청할 수 있어요.</p>
     <p>부상이나 몸 상태는 건강에 관한 민감정보예요. 따로 동의를 받은 경우에만 저장하고, 담당 코치와 운영진이 수업 강도를 조절하는 데만 써요.</p>
     <h3>오픈 대기 신청</h3>
     <p>회원이 고른 연락처 하나(이메일 또는 휴대전화 번호)를 받아요.</p>
@@ -476,7 +477,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <h2>3. 보유 기간</h2>
     <ol>
       <li>회원 계정과 프로필은 탈퇴할 때까지 두고, 탈퇴하면 바로 지워요.</li>
-      <li>클래스 신청 정보(휴대전화, 운동 경험, 선택 항목)는 마지막 수강이 끝나고 1년이 지나면 지워요. 마이페이지에서 언제든 직접 지울 수도 있어요.</li>
+      <li>클래스 신청 정보(이름, 휴대전화, 운동 경험, 선택 항목)는 마지막 수강이 끝나고 1년이 지나면 지워요. 마이페이지에서 언제든 직접 지울 수도 있어요.</li>
       <li>출석 기록은 수강 정보와 함께 마지막 수강이 끝나고 1년 동안 두고 지워요.</li>
       <li>오픈 대기 연락처는 신청한 날부터 1년이 지나거나 회원이 취소하면 지워요.</li>
       <li>익명 방문 기록은 180일이 지나면 주 단위 합계만 남기고 지워요.</li>
@@ -2825,13 +2826,23 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
       waitlist.insertAdjacentHTML('beforeend', `
       <p>희망 지역과 시간대를 남기면 새 그룹을 열 때 먼저 알려드려요.</p>
       <button type="button" id="waitlist-login" class="ui-button ui-outline" disabled>카카오로 로그인하고 신청</button>
-      <form id="waitlist-form" class="recruitment-form cls-waitlist-form" hidden>
-        <label>희망 지역<input name="region" placeholder="예: 양재, 송파" maxlength="80" required></label>
-        <label>희망 요일과 시간대<input name="time" placeholder="예: 월, 수 저녁 7시 이후" maxlength="120" required></label>
-        <label>안내받을 방법<select name="contact_method"><option value="email">이메일</option><option value="phone">휴대전화 문자</option></select></label>
-        <label><span id="waitlist-contact-label">이메일 주소</span><input name="contact" type="email" autocomplete="email" maxlength="254" required></label>
-        <label class="evergreen-option"><input name="contact_consent" type="checkbox" required> 입력한 연락처를 이 클래스의 오픈 안내에 사용하는 데 동의해요. 신청한 날부터 1년 동안 보관해요. <a href="./privacy" target="_blank">개인정보처리방침</a></label>
-        <button type="submit" class="cta">대기 신청 저장</button>
+      <form id="waitlist-form" class="cls-waitlist-form" hidden novalidate>
+        <fieldset class="wl-group"><legend>어디가 편해요?</legend>
+          <div class="wl-chips" data-wl="region">${['양재','강남','서초','송파','잠실'].map(v => `<label><input type="checkbox" value="${v}"><span>${v}</span></label>`).join('')}<input class="wl-other" name="region_other" placeholder="다른 곳" maxlength="40" aria-label="다른 지역"></div>
+        </fieldset>
+        <fieldset class="wl-group"><legend>언제가 좋아요?</legend>
+          <div class="wl-chips" data-wl="time">${['평일 오전','평일 오후','평일 저녁','주말 오전','주말 오후'].map(v => `<label><input type="checkbox" value="${v}"><span>${v}</span></label>`).join('')}</div>
+          <input class="wl-detail" name="time_detail" placeholder="(선택) 예: 화, 목 19시 이후" maxlength="60" aria-label="원하는 요일이나 시간, 선택">
+        </fieldset>
+        <fieldset class="wl-group"><legend>어떻게 알려드릴까요?</legend>
+          <div class="wl-chips" data-wl="channel">${[['kakao','카카오톡'],['phone','문자']].map(([v,t],i) => `<label><input type="radio" name="channel" value="${v}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}</div>
+        </fieldset>
+        <div class="wl-group wl-contact">
+          <p class="wl-saved" hidden></p>
+          <label class="wl-phone">연락받을 휴대전화<input name="contact" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000"></label>
+        </div>
+        <label class="wl-consent"><input name="contact_consent" type="checkbox"> <span>이 번호로 오픈 소식을 받을게요. 1년 동안 보관해요. <a href="./privacy" target="_blank">개인정보처리방침</a></span></label>
+        <button type="submit" class="ui-button ui-primary">대기 신청하기</button>
       </form>
       <p id="waitlist-status" class="section-note" role="status"></p>`);
     }
@@ -3073,54 +3084,85 @@ async function setupWaitlist(user) {
     status.textContent = '대기 신청을 불러오지 못했어요. 페이지를 다시 열어주세요.';
     return;
   }
+  // Kakao members: pick places and times with taps; the phone on file is reused, asked for only when missing.
   const contact = form.elements.contact;
-  const method = form.elements.contact_method;
-  function showContactField() {
-    const phone = method.value === 'phone';
-    get('waitlist-contact-label').textContent = phone ? '휴대전화 번호' : '이메일 주소';
-    contact.type = phone ? 'tel' : 'email';
-    contact.autocomplete = phone ? 'tel' : 'email';
-    contact.maxLength = phone ? 30 : 254;
-  }
-  method.addEventListener('change', () => {
-    contact.value = '';
-    showContactField();
-  });
+  const chips = name => [...form.querySelectorAll('[data-wl="' + name + '"] input:is([type=checkbox],[type=radio])')];
+  const picked = name => chips(name).filter(input => input.checked).map(input => input.value);
+  const setPicked = (name, text) => {
+    const words = String(text || '').split(/\s*,\s*/).filter(Boolean);
+    const known = chips(name).map(input => input.value);
+    chips(name).forEach(input => { input.checked = words.includes(input.value); });
+    return words.filter(word => !known.includes(word));
+  };
+  const saved = form.querySelector('.wl-saved');
+  const phoneField = form.querySelector('.wl-phone');
+  let savedPhone = '';
+  const showPhone = phone => {
+    savedPhone = phone;
+    saved.hidden = !phone;
+    phoneField.hidden = !!phone;
+    if (!phone) return;
+    const masked = phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-****-$3');
+    saved.replaceChildren('받을 번호 ' + masked + ' ');
+    const change = textNode('button','번호 바꾸기');
+    change.type = 'button';
+    change.className = 'wl-change';
+    change.addEventListener('click',() => { showPhone(''); contact.value = phone; contact.focus(); });
+    saved.append(change);
+  };
+  const profile = await Promise.resolve(db.from('member_details').select('phone').eq('user_id',user.id).maybeSingle()).catch(() => ({}));
+  const onFile = String(profile?.data?.phone || '').replace(/\D/g,'');
   if (data) {
-    method.value = data.contact_method || 'email';
-    showContactField();
-    contact.value = data.contact_value || '';
-    form.elements.region.value = data.region;
-    form.elements.time.value = data.time_preference;
-    status.textContent = data.contact_value ? '대기 중이에요. 희망 조건이나 연락처를 바꿀 수 있어요.' : '기존 신청에 연락처를 추가해주세요.';
+    const other = setPicked('region',data.region);
+    form.elements.region_other.value = other.join(', ');
+    const wantsKakao = data.contact_method === 'kakao' || /\(카카오톡 희망\)$/.test(data.time_preference || '');
+    const [slots,detail] = String(data.time_preference || '').replace(/\s*\(카카오톡 희망\)$/,'').split(' / ');
+    form.elements.time_detail.value = [...setPicked('time',slots), detail].filter(Boolean).join(', ');
+    form.elements.channel.value = wantsKakao ? 'kakao' : 'phone';
+    form.elements.contact_consent.checked = !!data.contact_value;
+    status.textContent = '대기 중이에요. 바꿀 게 있으면 고르고 다시 저장해요.';
   }
+  const previous = ['phone','kakao'].includes(data?.contact_method) ? String(data.contact_value || '').replace(/\D/g,'') : '';
+  showPhone(previous || onFile);
   form.hidden = false;
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    const submit = form.querySelector('button');
+    const submit = form.querySelector('button[type=submit]');
     if (submit.disabled) return;
-    const region = form.elements.region.value.trim();
-    const time = form.elements.time.value.trim();
+    const region = [...picked('region'),form.elements.region_other.value.trim()].filter(Boolean).join(', ');
+    const detail = form.elements.time_detail.value.trim();
+    const time = [picked('time').join(', '),detail].filter(Boolean).join(' / ');
     if (!region || !time) {
-      status.textContent = '지역과 시간대를 모두 입력해주세요.';
+      status.textContent = region ? '편한 시간대를 하나 이상 골라주세요.' : '편한 지역을 하나 이상 골라주세요.';
       return;
     }
-    const address = contact.value.trim();
-    const value = method.value === 'phone' ? address.replace(/[\s().-]/g,'') : address;
-    const valid = method.value === 'phone' ? /^\+?[0-9]{8,15}$/.test(value) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-    if (!valid) {
-      status.textContent = '안내받을 연락처를 확인해주세요.';
+    const value = (savedPhone || contact.value).replace(/[^0-9+]/g,'');
+    if (!/^\+?[0-9]{9,15}$/.test(value)) {
+      status.textContent = '연락받을 휴대전화 번호를 확인해주세요.';
       contact.focus();
+      return;
+    }
+    if (!form.elements.contact_consent.checked) {
+      status.textContent = '오픈 소식을 받으려면 동의에 체크해주세요.';
       return;
     }
     submit.disabled = true;
     try {
       const name = (user.user_metadata?.full_name || user.user_metadata?.name || '카카오 회원').trim().slice(0,100);
-      const {error:saveError} = await db.from('class_waitlist').upsert(
-        {program:program.id,region,time_preference:time,display_name:name || '카카오 회원',contact_method:method.value,contact_value:value},
+      const save = method => db.from('class_waitlist').upsert(
+        {program:program.id,region,time_preference:time,display_name:name || '카카오 회원',contact_method:method,contact_value:value},
         {onConflict:'member_id,program'});
+      let {error:saveError} = await save(form.elements.channel.value);
+      // Before db/class_waitlist_kakao.sql runs, 'kakao' is refused: keep the wish in the text and save as phone.
+      if (saveError && form.elements.channel.value === 'kakao') {
+        const retry = await db.from('class_waitlist').upsert(
+          {program:program.id,region,time_preference:(time + ' (카카오톡 희망)').slice(0,120),display_name:name || '카카오 회원',contact_method:'phone',contact_value:value},
+          {onConflict:'member_id,program'});
+        saveError = retry.error;
+      }
       if (saveError) throw saveError;
-      status.textContent = '대기 신청을 저장했어요.';
+      showPhone(value);
+      status.textContent = '대기 신청했어요. 새 그룹이 열리면 먼저 알려드릴게요.';
       window.ownpaceTrack?.('waitlist_submit', program?.id);
     } catch {
       status.textContent = '저장하지 못했어요. 다시 시도해주세요.';
@@ -3240,7 +3282,7 @@ async function showWaitlistOperations() {
     status.textContent = rows.length ? '신청 ' + (start + 1) + '–' + (start + rows.length) + '건' : '아직 대기 신청이 없어요.';
     body.replaceChildren(...rows.map(row => {
       const tr = document.createElement('tr');
-      const label = row.contact_method === 'phone' ? '문자' : '이메일';
+      const label = row.contact_method === 'kakao' ? '카카오톡' : row.contact_method === 'phone' ? '문자' : '이메일';
       const contact = row.contact_value ? label + ' ' + row.contact_value : '미입력';
       for (const value of [date.format(new Date(row.created_at)),programs.find(item => item.id === row.program)?.name || row.program,
         row.region,row.time_preference,row.display_name,contact]) {
@@ -4418,7 +4460,13 @@ function askMemberDetails(next) {
 }
 
 async function setupMemberDetails(user) {
-  const base = 'email,phone,birth_year,gender,experience,health_note';
+  // real_name needs db/member_details_name.sql; until it runs, the name field stays hidden.
+  let base = 'email,phone,birth_year,gender,experience,health_note,real_name';
+  const probe = await db.from('member_details').select('real_name').eq('user_id',user.id).maybeSingle();
+  const nameColumn = !probe.error;
+  if (!nameColumn) base = base.replace(',real_name','');
+  get('real-name-field').hidden = !nameColumn;
+  get('real-name-field').querySelector('input').required = nameColumn;
   let {data,error} = await db.from('member_details').select(base + ',letter_notify_at').eq('user_id',user.id).maybeSingle();
   // Before letters_notify_consent.sql runs the column is missing: keep the form working without it.
   const notifyColumn = !error;
@@ -4445,6 +4493,7 @@ async function setupMemberDetails(user) {
     letterNotifyAt = row?.letter_notify_at || null;
     field('letter_notify').checked = notifySetting.checked = Boolean(letterNotifyAt);
     get('letter-notify-setting').hidden = !(notifyColumn && row && route === 'account');
+    field('real_name').value = row?.real_name || '';
     field('phone').value = row?.phone || '';
     field('email').value = row?.email || user.email || '';
     field('birth_year').value = row?.birth_year || '';
@@ -4478,6 +4527,12 @@ async function setupMemberDetails(user) {
     const phone = field('phone').value.replace(/[\s().-]/g,'');
     const email = field('email').value.trim();
     const note = field('health_note').value.trim();
+    const realName = field('real_name').value.trim();
+    if (nameColumn && !realName) {
+      status.textContent = '이름을 적어주세요.';
+      field('real_name').focus();
+      return;
+    }
     if (!/^\+?[0-9]{8,15}$/.test(phone)) {
       status.textContent = '휴대전화 번호를 확인해주세요.';
       field('phone').focus();
@@ -4490,6 +4545,7 @@ async function setupMemberDetails(user) {
     const row = {user_id:user.id,phone,email:email || null,birth_year:field('birth_year').value ? Number(field('birth_year').value) : null,
       gender:field('gender').value || null,experience:form.querySelector('[name=experience]:checked').value,
       health_note:note || null,health_consented_at:note ? now : null,consented_at:now,updated_at:now,
+      ...(nameColumn ? {real_name:realName.slice(0,40)} : {}),
       ...(notifyColumn ? {letter_notify_at:field('letter_notify').checked ? (letterNotifyAt || now) : null} : {})};
     try {
       const {error} = await db.from('member_details').upsert(row);
@@ -4532,12 +4588,13 @@ async function setupMemberDetails(user) {
 const experienceLabels = {none:'처음',some:'조금 해봄',regular:'꾸준히 해옴'};
 async function showMemberDetails(ids) {
   if (!ids.length) return;
-  const {data,error} = await db.from('member_details').select('user_id,phone,birth_year,gender,experience,health_note').in('user_id',ids);
+  let {data,error} = await db.from('member_details').select('user_id,real_name,phone,birth_year,gender,experience,health_note').in('user_id',ids);
+  if (error) ({data,error} = await db.from('member_details').select('user_id,phone,birth_year,gender,experience,health_note').in('user_id',ids));
   if (error) return;
   for (const row of data) {
     const item = get('ws-roster-list').querySelector('[data-member="' + row.user_id + '"]');
     if (!item) continue;
-    const facts = [row.birth_year && row.birth_year + '년생',{female:'여',male:'남'}[row.gender],'경험 ' + experienceLabels[row.experience],row.phone].filter(Boolean);
+    const facts = [row.real_name,row.birth_year && row.birth_year + '년생',{female:'여',male:'남'}[row.gender],'경험 ' + experienceLabels[row.experience],row.phone].filter(Boolean);
     item.append(textNode('small',facts.join(', ')));
     if (row.health_note) item.append(textNode('small','몸 상태: ' + row.health_note));
   }
