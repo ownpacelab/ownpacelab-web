@@ -2809,7 +2809,7 @@ body main #home-page .hero-round-ticks line{stroke:var(--color-border-strong);st
 body main #home-page .hero-round-ticks line.is-long{stroke:#A8A49B;stroke-width:1.25}
 body main #home-page .hero-round-ticks line.is-now{stroke:var(--color-accent);stroke-width:2}
 body main #home-page .hero-round-track{fill:none;stroke:var(--color-border);stroke-width:1.5}
-body main #home-page .hero-round-arc{fill:none;stroke:var(--color-accent);stroke-width:1.5;stroke-dasharray:1000;transform:rotate(-90deg);transform-origin:120px 120px;transition:stroke-dashoffset 1s linear,stroke .6s}
+body main #home-page .hero-round-arc{fill:none;stroke:var(--color-accent);stroke-width:1.5;transition:stroke-dashoffset 1s linear,stroke .6s}
 body main #home-page .hero-round.is-rest .hero-round-arc{stroke:var(--color-accent-line)}
 body main #home-page .hero-round-read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem}
 body main #home-page .hero-round-label{font:600 .6875rem/1 var(--font-ui);letter-spacing:.24em;color:var(--color-text-subtle)}
@@ -2941,3 +2941,18 @@ body[data-view="member"] main .session-preview{margin:.5rem 0 0;font-size:var(--
 /* Home waitlist: one button per class, so 준코너 is not sent to 호신 복싱 */
 body main #home-page .reference-waitlist-actions{display:flex;flex-wrap:wrap;gap:.75rem}
 @media(max-width:47.999rem){body main #home-page .reference-waitlist-actions{width:100%}body main #home-page .reference-waitlist-actions .ui-button{flex:1 1 0;width:auto}}
+
+/* Hero clock: smooth strokes (real circumference instead of pathLength, SVG rotate attribute) */
+body main #home-page .hero-round svg{shape-rendering:geometricPrecision}
+body main #home-page .hero-round-ticks line{stroke-linecap:round}
+body main #home-page a.hero-round:hover svg{transform:none}
+/* Coach letter strip: the closed letter shows only its lower half (it opens upward).
+   On desktop pull the empty upper half away while closed, and let it grow back as it opens. */
+@media(min-width:48rem){
+  body main #home-page .home-hero-letter{align-items:center}
+  body main #home-page .home-hero-letter .letter-fold{transition:margin-top .8s cubic-bezier(.3,.7,.2,1)}
+  body main #home-page .home-hero-letter .letter-fold:not(.is-open){margin-top:-10.5rem}
+}
+@media(min-width:48rem) and (prefers-reduced-motion:reduce){body main #home-page .home-hero-letter .letter-fold{transition:none}}
+
+body main #home-page .home-hero-letter .letter-fold-bottom{justify-content:flex-start;gap:.75rem}
