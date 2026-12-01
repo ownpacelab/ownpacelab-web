@@ -160,7 +160,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-34">
+<link rel="stylesheet" href="./shell.css?v=ds-35">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -238,17 +238,17 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <div class="letter-fold" data-letter-fold>
           <div class="letter-fold-flap">
             <div class="letter-fold-face letter-fold-inside" id="home-letter-inside">
-              <span class="home-letter-to">처음 복싱을 시작한 당신에게</span>
+              <span class="home-letter-to">호신복싱 1주차 복습 레터</span>
               <strong id="home-letter-heading" class="home-hook-quote">처음에는 잠깐<br> 멈춰도 좋아요.</strong>
             </div>
             <button type="button" class="letter-fold-face letter-fold-cover" aria-expanded="false" aria-controls="home-letter-inside">
               <span class="letter-fold-label">코치가 보낸 편지 한 통</span>
-              <span class="letter-fold-to">처음 복싱을 시작한 당신에게</span>
+              <span class="letter-fold-to">호신복싱 1주차 복습 레터</span>
               <span class="letter-fold-hint">눌러서 펼쳐보기</span>
             </button>
           </div>
           <div class="letter-fold-bottom">
-            <span class="home-letter-from">은서 코치, 1주차 복습 레터</span>
+            <span class="home-letter-from">오운랩 코치</span>
             <a class="home-letter-open" href="./letter?letter=straight-week-1">편지 전체 읽기 <span aria-hidden="true">→</span></a>
           </div>
         </div>
@@ -2098,7 +2098,7 @@ function showRecentReview(rows, courses, now) {
       // Written like a letter: who it is for up front, the date only in the signature.
       const course = courses.get(row.season_id).name;
       const weekday = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',weekday:'long'}).format(new Date(row.starts_at));
-      const to = weekday + ' ' + course + ', 땀 흘린 당신에게';
+      const to = weekday + ' ' + course + ' 복습 레터';
       fold.querySelector('.letter-fold-label').textContent = '코치가 보낸 편지 한 통';
       fold.querySelector('.letter-fold-to').textContent = to;
       fold.querySelector('.home-letter-to').textContent = to;
