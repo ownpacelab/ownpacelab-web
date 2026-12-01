@@ -294,7 +294,15 @@ main .letter-editor .letter-editor-preview > p:first-child::first-letter{float:n
       <nav class="letter-pager" aria-label="이전 다음 레터" hidden></nav>
       <div class="letter-class">
         <p class="letter-next-copy">혼자 하다 막히는 동작은, 수업에서 코치와 함께 바로잡아요.</p>
-        <a class="letter-next-cta" href="./classes.html?class=self-defense">기본기 수업 일정 보기</a>
+        <a class="letter-class-card letter-next-cta" href="./classes.html?class=self-defense">
+          <span class="letter-class-photo" hidden><img alt="" loading="lazy" referrerpolicy="no-referrer"></span>
+          <span class="letter-class-text">
+            <span class="letter-class-meta" hidden></span>
+            <strong class="letter-class-name">호신 복싱</strong>
+            <span class="letter-class-facts">처음이라면 여기서 시작해요.</span>
+            <span class="letter-class-go">수업 일정 보기</span>
+          </span>
+        </a>
       </div>
       <a class="letter-list-link" href="./letters.html?level=basics">복습 레터 목록</a>
     </aside>
@@ -432,30 +440,17 @@ function addPracticeLinks() {
     practice.append(block);
   });
 }
-// The end of a letter: the coach's sign-off, then where to go next.
+// The end of a letter: where to go next.
 function finishLetter({ author, course, no, took, db }) {
   const article = document.getElementById('letter');
+  // The coach is named once, under the title; no second sign-off block at the end.
   article.querySelector('.letter-sign')?.remove();
-  const sign = document.createElement('div');
-  sign.className = 'letter-sign';
-  const name = String(author || '오운랩 코치').trim();
-  const avatar = document.createElement('span');
-  avatar.className = 'letter-avatar';
-  avatar.setAttribute('aria-hidden', 'true');
-  avatar.textContent = name.slice(0, 1);
-  const words = document.createElement('p');
-  const who = document.createElement('strong');
-  who.textContent = /코치$/.test(name) ? name : name + ' 코치';
-  words.append(who, document.createElement('br'), '다음 수업에서 봐요.');
-  sign.append(avatar, words);
-  // Letters that already end with their own sign-off (e.g. "– JUN") keep it instead.
-  const last = article.querySelector('.reading-copy > p:last-of-type');
-  if (!(last && /[–—-]\s*\S{1,12}$/.test(last.textContent.trim()))) article.querySelector('.reading-copy').after(sign);
   const next = article.querySelector('.letter-next');
   const level = course === 'juns-corner' ? 'juns-corner' : 'basics';
   next.querySelector('.letter-list-link').href = './letters.html?level=' + level;
   // Class takers already have a class; the invitation is for everyone else.
   next.querySelector('.letter-class').hidden = !!took;
+  if (!took) fillClassCard(next.querySelector('.letter-class'), level, db);
   const pager = next.querySelector('.letter-pager');
   if (!db || !no) return;
   const unit = course === 'basics' ? '주차' : '호';
@@ -481,6 +476,64 @@ function finishLetter({ author, course, no, took, db }) {
     if (after || took) parts.push(item(after, 'next', no + 1));
     pager.replaceChildren(...parts);
     pager.hidden = !parts.length;
+  }, () => {});
+}
+// Letter ending class card: the class this letter belongs to, with its open group's place, times and trial fee.
+const letterClasses = {
+  basics: { id: 'self-defense', name: '호신 복싱', match: /호신복싱/, href: './classes.html?class=self-defense', short: '처음이라면 여기서 시작해요.' },
+  'juns-corner': { id: 'juns-corner', name: '준코너', match: /준코너|jun[’']?scorner/i, href: './classes.html?class=juns-corner', short: '스파링과 대회 준비까지, 배운 기본기를 실전에서 써봐요.' }
+};
+const seoulDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' });
+const seoulClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const seoulStart = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short' });
+const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+function fillClassCard(box, level, db) {
+  const target = letterClasses[level] || letterClasses.basics;
+  const card = box.querySelector('.letter-class-card');
+  const meta = card.querySelector('.letter-class-meta');
+  const facts = card.querySelector('.letter-class-facts');
+  const go = card.querySelector('.letter-class-go');
+  const photo = card.querySelector('.letter-class-photo');
+  card.href = target.href;
+  card.querySelector('.letter-class-name').textContent = target.name;
+  facts.textContent = target.short;
+  if (!db || box.dataset.filled === level) return;
+  box.dataset.filled = level;
+  const today = seoulDay.format(new Date());
+  Promise.all([
+    db.from('pilot_recruitment').select('title,venue,first_session,weekly_days,poster_url,pay_on_site,trial_fee_krw')
+      .lte('opens_on', today).or('closes_on.is.null,closes_on.gte.' + today),
+    db.from('program_photos').select('photo_url').eq('program_id', target.id)
+  ]).then(([groups, photos]) => {
+    if (box.dataset.filled !== level) return;
+    const rows = (groups.error ? [] : groups.data || []).filter(row => target.match.test((row.title || '').replace(/\s/g, '')));
+    const starts = rows.map(row => new Date(row.first_session)).filter(date => !Number.isNaN(date.getTime()));
+    const src = rows.find(row => /^https:\/\//.test(row.poster_url || ''))?.poster_url
+      || (photos.error ? '' : (photos.data || []).map(row => row.photo_url).find(url => /^https:\/\//.test(url || '')));
+    if (src) {
+      const img = photo.querySelector('img');
+      img.addEventListener('error', () => { photo.hidden = true; }, { once: true });
+      img.src = src;
+      photo.hidden = false;
+    }
+    if (!rows.length) {
+      if (groups.error) return;
+      facts.textContent = '다음 그룹을 준비하고 있어요.';
+      go.textContent = '오픈 알림 받기';
+      card.href = target.href + '#waitlist';
+      return;
+    }
+    // "양재역, 월요일 18:00, 20:00"
+    const days = [...new Set(rows.flatMap(row => row.weekly_days || []))].sort((a, b) => (a || 7) - (b || 7)).map(day => dayNames[day % 7]);
+    if (!days.length) days.push(...new Set(starts.map(date => seoulStart.formatToParts(date).find(part => part.type === 'weekday')?.value)));
+    const times = [...new Set(starts.map(date => seoulClock.format(date)))].sort();
+    const place = (rows[0].venue || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/^오운랩\s*/, '');
+    meta.textContent = [place, days.join(', ') + (days.length === 1 ? '요일' : '') + ' ' + times.join(', ')].filter(text => text.trim()).join(', ');
+    meta.hidden = false;
+    const first = starts.filter(date => date > new Date()).sort((a, b) => a - b)[0];
+    const trial = Math.min(...rows.filter(row => row.pay_on_site === true && row.trial_fee_krw > 0).map(row => row.trial_fee_krw));
+    const parts = [first && seoulStart.format(first) + ' 시작', Number.isFinite(trial) && '첫 수업 체험 ' + trial.toLocaleString('ko-KR') + '원'].filter(Boolean);
+    if (parts.length) facts.textContent = parts.join(', ');
   }, () => {});
 }
 if (!letterMissing && page === 'letter' && staticLetter) {
@@ -601,7 +654,6 @@ if (page === 'letter' && dbLetter) {
     meta.querySelector('strong').textContent = row.author;
     meta.querySelector('strong + span').textContent = info.name + ' ' + (row.week_no || row.issue_no) + info.unit + ' 복습 레터' + (row.read_minutes ? ', ' + row.read_minutes + '분 분량' : '');
     meta.hidden = false;
-    next.querySelector('.letter-next-cta').textContent = info.cta[0];
     next.querySelector('.letter-next-cta').href = info.cta[1];
   };
   const showBody = (row, content, me = {}, db) => {
