@@ -2984,3 +2984,6 @@ body main #home-page .home-hero-letter .letter-fold-bottom{justify-content:flex-
 #classes-page .wl-chips .wl-other{position:static;opacity:1;margin:0;padding:0 .9rem;cursor:text;flex:0 1 7.5rem;width:7.5rem;max-width:none;min-height:2.75rem}
 #classes-page .cls-waitlist-form{gap:1.5rem}
 #classes-page .wl-group legend{margin-bottom:.6rem}
+#classes-page .wl-detail{width:100%;max-width:22rem;min-height:2.75rem;padding:0 .9rem;border:1px solid var(--color-border);border-radius:var(--btn-radius);background:var(--color-surface);font:inherit;font-size:var(--fs-small)}
+#classes-page .wl-chips input[type=radio]{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+#classes-page .wl-chips input[type=radio]:checked + span{border-color:var(--color-accent);background:var(--color-accent);color:#fff}

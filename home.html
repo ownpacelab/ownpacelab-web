@@ -2830,7 +2830,11 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
           <div class="wl-chips" data-wl="region">${['양재','강남','서초','송파','잠실'].map(v => `<label><input type="checkbox" value="${v}"><span>${v}</span></label>`).join('')}<input class="wl-other" name="region_other" placeholder="다른 곳" maxlength="40" aria-label="다른 지역"></div>
         </fieldset>
         <fieldset class="wl-group"><legend>언제가 좋아요?</legend>
-          <div class="wl-chips" data-wl="time">${['평일 낮','평일 저녁','주말 오전','주말 오후'].map(v => `<label><input type="checkbox" value="${v}"><span>${v}</span></label>`).join('')}</div>
+          <div class="wl-chips" data-wl="time">${['평일 오전','평일 오후','평일 저녁','주말 오전','주말 오후'].map(v => `<label><input type="checkbox" value="${v}"><span>${v}</span></label>`).join('')}</div>
+          <input class="wl-detail" name="time_detail" placeholder="(선택) 예: 화, 목 19시 이후" maxlength="60" aria-label="원하는 요일이나 시간, 선택">
+        </fieldset>
+        <fieldset class="wl-group"><legend>어떻게 알려드릴까요?</legend>
+          <div class="wl-chips" data-wl="channel">${[['kakao','카카오톡'],['phone','문자']].map(([v,t],i) => `<label><input type="radio" name="channel" value="${v}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}</div>
         </fieldset>
         <div class="wl-group wl-contact">
           <p class="wl-saved" hidden></p>
@@ -3081,7 +3085,7 @@ async function setupWaitlist(user) {
   }
   // Kakao members: pick places and times with taps; the phone on file is reused, asked for only when missing.
   const contact = form.elements.contact;
-  const chips = name => [...form.querySelectorAll('[data-wl="' + name + '"] input[type=checkbox]')];
+  const chips = name => [...form.querySelectorAll('[data-wl="' + name + '"] input:is([type=checkbox],[type=radio])')];
   const picked = name => chips(name).filter(input => input.checked).map(input => input.value);
   const setPicked = (name, text) => {
     const words = String(text || '').split(/\s*,\s*/).filter(Boolean);
@@ -3098,7 +3102,7 @@ async function setupWaitlist(user) {
     phoneField.hidden = !!phone;
     if (!phone) return;
     const masked = phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-****-$3');
-    saved.replaceChildren('오픈 소식은 ' + masked + '로 카카오톡이나 문자로 보내드려요. ');
+    saved.replaceChildren('받을 번호 ' + masked + ' ');
     const change = textNode('button','번호 바꾸기');
     change.type = 'button';
     change.className = 'wl-change';
@@ -3110,11 +3114,14 @@ async function setupWaitlist(user) {
   if (data) {
     const other = setPicked('region',data.region);
     form.elements.region_other.value = other.join(', ');
-    setPicked('time',data.time_preference);
+    const wantsKakao = data.contact_method === 'kakao' || /\(카카오톡 희망\)$/.test(data.time_preference || '');
+    const [slots,detail] = String(data.time_preference || '').replace(/\s*\(카카오톡 희망\)$/,'').split(' / ');
+    form.elements.time_detail.value = [...setPicked('time',slots), detail].filter(Boolean).join(', ');
+    form.elements.channel.value = wantsKakao ? 'kakao' : 'phone';
     form.elements.contact_consent.checked = !!data.contact_value;
     status.textContent = '대기 중이에요. 바꿀 게 있으면 고르고 다시 저장해요.';
   }
-  const previous = data?.contact_method === 'phone' ? String(data.contact_value || '').replace(/\D/g,'') : '';
+  const previous = ['phone','kakao'].includes(data?.contact_method) ? String(data.contact_value || '').replace(/\D/g,'') : '';
   showPhone(previous || onFile);
   form.hidden = false;
   form.addEventListener('submit', async event => {
@@ -3122,7 +3129,8 @@ async function setupWaitlist(user) {
     const submit = form.querySelector('button[type=submit]');
     if (submit.disabled) return;
     const region = [...picked('region'),form.elements.region_other.value.trim()].filter(Boolean).join(', ');
-    const time = picked('time').join(', ');
+    const detail = form.elements.time_detail.value.trim();
+    const time = [picked('time').join(', '),detail].filter(Boolean).join(' / ');
     if (!region || !time) {
       status.textContent = region ? '편한 시간대를 하나 이상 골라주세요.' : '편한 지역을 하나 이상 골라주세요.';
       return;
@@ -3140,9 +3148,17 @@ async function setupWaitlist(user) {
     submit.disabled = true;
     try {
       const name = (user.user_metadata?.full_name || user.user_metadata?.name || '카카오 회원').trim().slice(0,100);
-      const {error:saveError} = await db.from('class_waitlist').upsert(
-        {program:program.id,region,time_preference:time,display_name:name || '카카오 회원',contact_method:'phone',contact_value:value},
+      const save = method => db.from('class_waitlist').upsert(
+        {program:program.id,region,time_preference:time,display_name:name || '카카오 회원',contact_method:method,contact_value:value},
         {onConflict:'member_id,program'});
+      let {error:saveError} = await save(form.elements.channel.value);
+      // Before db/class_waitlist_kakao.sql runs, 'kakao' is refused: keep the wish in the text and save as phone.
+      if (saveError && form.elements.channel.value === 'kakao') {
+        const retry = await db.from('class_waitlist').upsert(
+          {program:program.id,region,time_preference:(time + ' (카카오톡 희망)').slice(0,120),display_name:name || '카카오 회원',contact_method:'phone',contact_value:value},
+          {onConflict:'member_id,program'});
+        saveError = retry.error;
+      }
       if (saveError) throw saveError;
       showPhone(value);
       status.textContent = '대기 신청했어요. 새 그룹이 열리면 먼저 알려드릴게요.';
@@ -3265,7 +3281,7 @@ async function showWaitlistOperations() {
     status.textContent = rows.length ? '신청 ' + (start + 1) + '–' + (start + rows.length) + '건' : '아직 대기 신청이 없어요.';
     body.replaceChildren(...rows.map(row => {
       const tr = document.createElement('tr');
-      const label = row.contact_method === 'phone' ? '문자' : '이메일';
+      const label = row.contact_method === 'kakao' ? '카카오톡' : row.contact_method === 'phone' ? '문자' : '이메일';
       const contact = row.contact_value ? label + ' ' + row.contact_value : '미입력';
       for (const value of [date.format(new Date(row.created_at)),programs.find(item => item.id === row.program)?.name || row.program,
         row.region,row.time_preference,row.display_name,contact]) {
