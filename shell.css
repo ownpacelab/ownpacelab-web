@@ -2630,6 +2630,9 @@ main #home-page .home-class-card .home-class-trial{margin:.2rem 0 0!important;co
   #classes-page .cls-bar-change{display:none}
   #classes-page .cls-bar .ui-button{min-width:7rem}
 }
+/* Home 'next class' row: the action label stays on one line instead of stacking in a pill. */
+main #home-page #task-action{white-space:nowrap}
+#home-page #member-home .task-actions{flex:none;max-width:none}
 
 /* Design refresh (2026-12): Pretendard for text, Hahmlet for headings, full-bleed photo hero,
    rectangular buttons without arrows, space instead of rules. Keep this block last. */
@@ -2765,4 +2768,3 @@ body .site-footer address{color:var(--color-text-subtle);font-size:var(--fs-capt
 
 /* Signed-in home: smaller title, same rhythm */
 body[data-home-role] main #home-page #class-discovery-title{margin:.5rem 0 1rem}
-body main #home-page #task-action{white-space:nowrap}
