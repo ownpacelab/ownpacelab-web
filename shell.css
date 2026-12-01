@@ -2956,3 +2956,5 @@ body main #home-page a.hero-round:hover svg{transform:none}
 @media(min-width:48rem) and (prefers-reduced-motion:reduce){body main #home-page .home-hero-letter .letter-fold{transition:none}}
 
 body main #home-page .home-hero-letter .letter-fold-bottom{justify-content:flex-start;gap:.75rem}
+/* Hero clock ring: same weight as the /timer dial (about 6px on a 16rem dial) */
+body main #home-page .hero-round-track,body main #home-page .hero-round-arc{stroke-width:4.5}
