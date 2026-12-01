@@ -2845,3 +2845,35 @@ body main #home-page .home-hero.hero-graphic .hero-timer-link{display:none}
   body main #home-page .home-hero.hero-graphic .home-hero-photo.is-graphic{padding-top:.5rem}
   body main #home-page .home-hero.hero-graphic .hero-round{width:min(44vw,10.5rem)}
 }
+
+/* v2.2 (2026-12-01): header alignment, line breaks, letter ending class card */
+/* Header: menu links and 로그인 share one centre line */
+@media(min-width:48rem){
+  body .site-header .desktop-navigation{align-items:center}
+  body .site-header .desktop-navigation a,body .site-header .desktop-navigation a:hover{display:inline-flex;align-items:center;min-height:2.75rem;padding-block:0;line-height:1.35}
+}
+body .site-header .login{min-height:2.75rem;padding-block:0;line-height:1.35}
+/* Line breaks: no lonely last words. Short lines under titles are balanced. */
+main :is(p,li,dd,figcaption){text-wrap:pretty}
+main :is(h1,h2,h3,h4){text-wrap:balance}
+main :is(h1,h2,h3):not(.reading-copy *) + p:not(.reading-copy *),
+main :is(.lead,.letters-dek,.letters-next,.section-note,.timer-hint,.hero-description,.letter-practice-intro,.letter-next-copy,.cls-card-short,.cls-head p){text-wrap:balance}
+/* Letter ending: a class card (photo, place and time, how to start) instead of text links */
+main #letter .letter-class{margin-top:3rem}
+main #letter .letter-class .letter-next-copy{margin:0 0 1.5rem;font-family:var(--font-head);font-weight:var(--head-weight);letter-spacing:var(--head-track);font-size:clamp(1.25rem,1.1rem + .6vw,1.5rem);line-height:1.45;color:var(--color-text)}
+main #letter a.letter-class-card{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr);align-items:center;gap:1.5rem;color:var(--color-text);text-decoration:none}
+main #letter a.letter-class-card:not(:has(.letter-class-photo:not([hidden]))){grid-template-columns:minmax(0,1fr)}
+main #letter .letter-class-photo{display:block;aspect-ratio:16/10;overflow:hidden;background:var(--color-panel)}
+main #letter .letter-class-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 80%;transition:transform .6s var(--ease-out)}
+main #letter a.letter-class-card:hover .letter-class-photo img{transform:scale(1.03)}
+main #letter .letter-class-text{display:grid;align-content:center;justify-items:start;gap:.3rem}
+main #letter .letter-class-meta{font-size:var(--fs-meta);font-weight:500;color:var(--color-text-muted)}
+main #letter .letter-class-name{font-family:var(--font-head);font-weight:var(--head-weight);letter-spacing:var(--head-track);font-size:var(--fs-item);line-height:1.35}
+main #letter .letter-class-facts{font-size:var(--fs-small);line-height:1.6;color:var(--color-text-muted)}
+main #letter .letter-class-go{display:inline-flex;align-items:center;min-height:2.75rem;margin-top:.6rem;padding:0 1.25rem;border:1px solid var(--color-text);border-radius:var(--btn-radius);font-size:var(--fs-small);font-weight:600;transition:background-color .2s,color .2s}
+main #letter a.letter-class-card:hover .letter-class-go{background:var(--color-text);color:var(--color-bg)}
+main #letter a.letter-class-card:focus-visible{outline:2px solid var(--color-accent);outline-offset:.5rem}
+@media(max-width:35rem){
+  main #letter a.letter-class-card{grid-template-columns:minmax(0,1fr);gap:1rem}
+}
+@media(prefers-reduced-motion:reduce){main #letter a.letter-class-card:hover .letter-class-photo img{transform:none}}

@@ -154,7 +154,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-30">
+<link rel="stylesheet" href="./shell.css?v=ds-31">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -295,7 +295,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <h1>클래스</h1>
         <p class="cls-dek">처음이라면 기본기부터 시작해요. 장소와 시간을 보고 내 페이스에 맞는 그룹을 골라보세요.</p>
       </div>
-      <nav id="class-filter" class="cls-filter" aria-label="클래스 카테고리"></nav>
+      <nav id="class-filter" class="cls-filter" aria-label="클래스 카테고리" hidden></nav>
       <section id="class-recruitment" class="cls-groups" aria-labelledby="class-recruitment-title">
         <h2 id="class-recruitment-title" class="cls-section-title">오운랩 클래스 <span class="cls-count" data-recruitment-count hidden></span></h2>
         <p data-recruitment-status class="section-note" role="status">모집 일정을 불러오는 중이에요.</p>
@@ -335,8 +335,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           </a>
         </li>
       </ol>
-      <p class="letters-next">레터로 감을 잡았다면, 다음은 코치 앞에서 직접 해볼 차례예요.</p>
-      <a class="ui-button ui-primary letters-class-cta" href="./classes.html?class=self-defense">호신복싱 수업 보기</a>
+      <p class="letters-next">읽은 동작은 수업에서 코치와 직접 맞춰봐요.</p>
+      <a class="ui-button ui-primary letters-class-cta" href="./classes.html?class=self-defense">호신 복싱 수업 보기</a>
     </section>
     <section id="intermediate-letters" class="letter-level" aria-labelledby="intermediate-level" hidden>
       <p class="empty-state">아직 공개된 실전 레터가 없어요. 준코너 수업에서 다룬 내용이 이곳에 실려요.</p>
@@ -2375,24 +2375,17 @@ function resumeApplyIntent() {
 
 const activeFilter = () => programs.find(item => item.id === new URLSearchParams(location.search).get('category'));
 
+// No per-class tabs: with a handful of classes, the two sections (오운랩 클래스, 문화센터 수업) are the whole map.
+// An old ?category= link still filters, with one way back to every class. Bring filters back (by level or area, not
+// by class name) once the list no longer fits a screen or two.
 function renderClassFilter(rows) {
   const nav = get('class-filter');
   const current = activeFilter();
-  // A center class shows only while its center is recruiting (e.g. 언남 stopped for lack of sign-ups).
-  const shown = programs.filter(item => item.kind !== 'center' || !rows || item === current || rows.some(row => programForListing(row) === item));
-  const tabs = [{id:'',tab:'전체'},...shown].map(item => {
-    const link = textNode('a',item.tab);
-    link.href = './classes.html' + (item.id ? '?' + new URLSearchParams({category:item.id}) : '');
-    if ((current?.id || '') === item.id) link.setAttribute('aria-current','page');
-    link.addEventListener('click',event => {
-      event.preventDefault();
-      history.replaceState(null,'',link.href);
-      renderClassFilter(rows);
-      if (rows) renderClassList(rows);
-    });
-    return link;
-  });
-  nav.replaceChildren(...tabs);
+  nav.hidden = !current;
+  if (!current) { nav.replaceChildren(); return; }
+  const all = textNode('a','모든 클래스 보기');
+  all.href = './classes.html';
+  nav.replaceChildren(all);
 }
 
 // One card per class and place: groups that differ only by time (e.g. 양재 호신 복싱 18시, 20시) share a card,
@@ -2410,13 +2403,15 @@ function classCards(rows) {
 
 // "오운랩 양재역 (예약 확정 후 안내)" -> "양재역" for cards.
 const shortVenue = venue => (venue || '').replace(/\s*\([^)]*\)\s*$/,'').replace(/^오운랩\s*/,'');
-// "월요일 저녁" style summary of one or more groups' weekly slots.
+// "월요일 18:00, 20:00": the days and start times of one or more groups, so the card says when the class actually runs.
+const weeklyClock = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const weeklyPart = rows => {
-  const part = date => { const hour = Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hour12:false}).format(date)); return hour < 12 ? '오전' : hour < 18 ? '오후' : '저녁'; };
-  const days = [...new Set(rows.flatMap(row => row.weekly_days || []))].sort((a,b) => (a || 7) - (b || 7));
-  const parts = [...new Set(rows.map(row => new Date(row.first_session)).filter(date => !Number.isNaN(date.getTime())).map(part))];
-  if (!days.length) return parts.join(', ');
-  return days.map(day => weekdayNames[day % 7]).join(', ') + (days.length === 1 ? '요일' : '') + (parts.length ? ' ' + parts.join(', ') : '');
+  const starts = rows.map(row => new Date(row.first_session)).filter(date => !Number.isNaN(date.getTime()));
+  let days = [...new Set(rows.flatMap(row => row.weekly_days || []))].sort((a,b) => (a || 7) - (b || 7));
+  if (!days.length) days = [...new Set(starts.map(date => new Date(koreaDate.format(date) + 'T12:00Z').getUTCDay()))];
+  const times = [...new Set(starts.map(date => weeklyClock.format(date)))].sort();
+  if (!days.length) return times.join(', ');
+  return days.map(day => weekdayNames[day % 7]).join(', ') + (days.length === 1 ? '요일' : '') + (times.length ? ' ' + times.join(', ') : '');
 };
 // Home hero round clock: 3:00 work, 0:30 rest, like the class timer. Static under reduced motion.
 function startHeroRound() {
@@ -2475,7 +2470,7 @@ function renderCenters(rows) {
     const entry = document.createElement('li');
     const link = programLink('',row && open.length === 1 ? listingPage(row) : classPage(item),'cls-center-link');
     const text = document.createElement('div');
-    text.append(textNode('h3',item.name),textNode('p',row ? [row.venue || item.venue,groupFacts(row).schedule].filter(Boolean).join(', ') : item.venue));
+    text.append(textNode('h3',item.name),textNode('p',row ? [row.venue || item.venue,weeklyPart(open)].filter(Boolean).join(', ') : item.venue));
     const facts = row ? groupFacts(row) : null;
     const side = textNode('span',row ? [facts.start && facts.start + ' 시작',facts.fee].filter(Boolean).join(', ') : '다음 일정 준비 중');
     side.className = 'cls-center-facts';
