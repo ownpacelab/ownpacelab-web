@@ -2836,3 +2836,9 @@ body main #home-page a.hero-round:hover svg{transform:scale(1.02)}
 @media(max-width:47.999rem){body main #home-page .home-hero-photo.is-graphic{padding-bottom:2.5rem}}
 body main #home-page .home-hero.hero-graphic .hero-timer-link{display:none}
 @media(max-width:47.999rem){body main #home-page .home-hero-photo.is-graphic{padding-bottom:3.75rem}body main #home-page .hero-round-cta{top:calc(100% + 1.25rem)}}
+/* Mobile: words first, the clock follows quietly */
+@media(max-width:47.999rem){
+  body[data-page] main #home-page .home-hero.reference-hero.hero-graphic{grid-template-areas:"copy" "photo" "letter";padding-top:clamp(2rem,8vw,3rem)}
+  body main #home-page .home-hero.hero-graphic .home-hero-photo.is-graphic{padding-top:.5rem}
+  body main #home-page .home-hero.hero-graphic .hero-round{width:min(44vw,10.5rem)}
+}
