@@ -4,6 +4,7 @@ Disallow: /manage
 Disallow: /create
 Disallow: /account
 Disallow: /pilot
+Disallow: /my-classes
 Disallow: /attendance
 Disallow: /kakao/
 Disallow: /preview/

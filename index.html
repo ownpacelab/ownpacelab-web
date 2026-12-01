@@ -372,7 +372,8 @@ body.letter-page > main,body > main{padding-bottom:clamp(4rem,10vw,6rem)}
 <script>
 const query = new URLSearchParams(location.search);
 // ownpacelab.com/timer serves this page as timer.html (see the Pages workflow on main).
-const page = query.get('page') || (/\/timer(\.html)?$/.test(location.pathname) ? 'timer' : null);
+// /letter.html opens the letter without ?page=letter (older links with it keep working).
+const page = query.get('page') || (/\/timer(\.html)?$/.test(location.pathname) ? 'timer' : /\/letter(\.html)?$/.test(location.pathname) ? 'letter' : null);
 const letterId = query.get('letter') || 'straight-week-1';
 const staticLetter = letterId === 'straight-week-1';
 // Other letters live in the database (public.letters); the server decides whether the body comes back.
@@ -455,7 +456,7 @@ function finishLetter({ author, course, no, took, db }) {
       small.textContent = (side === 'prev' ? '이전 레터' : '다음 레터') + ' ' + n + unit;
       const title = document.createElement('span');
       if (row) {
-        box.href = '?page=letter&letter=' + encodeURIComponent(row.slug);
+        box.href = '?letter=' + encodeURIComponent(row.slug);
         title.textContent = row.title;
       } else title.textContent = '다음 수업을 마치면 열려요';
       box.append(small, title);
@@ -964,7 +965,7 @@ if (page === 'timer') {
   const drills = !fromLetter ? [] : staticLetter ? [...document.querySelectorAll('#letter .drills > li > strong')].map(el => el.textContent.trim()) : savedDrills.map(String);
   const back = $('timer-return').querySelector('a');
   if (fromLetter) {
-    back.href = '?page=letter&letter=' + encodeURIComponent(letterId) + '#practice';
+    back.href = '?letter=' + encodeURIComponent(letterId) + '#practice';
     back.textContent = '복습 레터로 돌아가기';
     back.previousElementSibling?.remove();
   }

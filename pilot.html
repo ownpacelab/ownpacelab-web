@@ -84,7 +84,7 @@ transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--tilt,0deg));-webkit-ma
     <textarea id="copy-fallback" aria-label="복사할 정보" rows="3" readonly hidden></textarea>
   </section>
   <nav id="coach-tabs" class="letter-levels coach-tabs" aria-label="수업 운영" hidden>
-    <a href="./pilot.html?view=coach" aria-current="page">출석 관리</a>
+    <a href="./my-classes?view=coach" aria-current="page">출석 관리</a>
     <a href="./manage.html?tab=classes">클래스 관리</a>
   </nav>
   <section id="session-panel" hidden>
@@ -274,7 +274,7 @@ async function showAccount() {
   const sessionId = page.searchParams.get('session_id');
   const exact = sessions.find(row => row.id === sessionId);
   if (sessionId && !exact) {
-    get('notice').replaceChildren('이 회차를 열 수 없어요. ', Object.assign(element('a','수업 목록으로'),{href:coachView ? './manage.html' : './pilot.html'}));
+    get('notice').replaceChildren('이 회차를 열 수 없어요. ', Object.assign(element('a','수업 목록으로'),{href:coachView ? './manage.html' : './my-classes'}));
     return;
   }
   const dateInSeoul = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'});
@@ -696,7 +696,7 @@ if (demoRoster) {
     button.disabled = true;
     try {
       const token = await data(db.rpc('pilot_season_invite',{p_season:season}));
-      const url = new URL('./pilot.html',page);
+      const url = new URL('./my-classes',page);
       url.searchParams.set('season_id',season);
       url.hash = new URLSearchParams({invite:token}).toString();
       await copyText(url.href,'7일 동안 쓸 수 있는 자동 등록 링크를 복사했어요.');

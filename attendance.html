@@ -387,7 +387,7 @@ async function copyInvite() {
   fallback.hidden = true;
   try {
     const token = await data(db.rpc('pilot_season_invite',{p_season:session.season_id}));
-    const url = new URL('./pilot.html',page);
+    const url = new URL('./my-classes',page);
     url.searchParams.set('season_id',session.season_id);
     url.hash = new URLSearchParams({invite:token}).toString();
     try {

@@ -164,7 +164,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a href="./classes.html">클래스</a>
       <a href="./letters.html?level=basics">복습 레터</a>
       <a href="./timer">라운드 타이머</a>
-      <a id="my-class-link" href="./pilot.html" hidden>내 수업</a>
+      <a id="my-class-link" href="./my-classes" hidden>내 수업</a>
       <a id="staff-link" href="./manage.html" hidden>운영</a>
     </nav>
   </details>
@@ -180,7 +180,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <summary aria-label="내 계정"><span class="profile-initial" id="profile-initial" aria-hidden="true">O</span></summary>
     <nav aria-label="계정 메뉴">
       <a class="profile-overview" href="./account.html"><strong id="profile-name">오운랩 회원</strong><span>마이페이지</span></a>
-      <a id="profile-classes" href="./pilot.html" hidden>내 수업</a>
+      <a id="profile-classes" href="./my-classes" hidden>내 수업</a>
       <a id="profile-manage" href="./manage.html" hidden>운영</a>
       <button id="header-logout" type="button">로그아웃</button>
     </nav>
@@ -191,7 +191,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <section class="next-class" id="member-home" aria-label="내 수업" hidden>
       <div><p id="task-context" hidden></p><strong id="task-title">내 수업</strong><p id="task-detail"></p><p id="task-status" role="status"></p></div>
       <div class="task-actions">
-        <a id="task-action" class="ui-button ui-secondary" href="./pilot.html">내 수업 열기</a>
+        <a id="task-action" class="ui-button ui-secondary" href="./my-classes">내 수업 열기</a>
         <button id="task-check-in" class="cta" type="button" hidden>출석하기</button>
       </div>
     </section>
@@ -230,7 +230,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           </div>
           <div class="letter-fold-bottom">
             <span class="home-letter-from">오운랩 코치, 1주차 복습 레터</span>
-            <a class="home-letter-open" href="./?page=letter&amp;letter=straight-week-1">편지 전체 읽기 <span aria-hidden="true">→</span></a>
+            <a class="home-letter-open" href="./letter.html?letter=straight-week-1">편지 전체 읽기 <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </aside>
@@ -310,7 +310,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <!-- Each entry carries data-access="free" or "locked"; the access code only flips that attribute. -->
       <ol class="letter-index">
         <li>
-          <a class="letter-issue" data-access="free" href="./?page=letter&amp;letter=straight-week-1">
+          <a class="letter-issue" data-access="free" href="./letter.html?letter=straight-week-1">
             <span class="letter-issue-meta">호신복싱 1주차</span>
             <h3>원투를 하고도 다시 움직일 수 있나요?</h3>
             <p>풋워크에서 원투, 백스텝까지. 한 걸음 뒤에도 균형을 유지하는 법을 복습해요.</p>
@@ -362,9 +362,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <ul id="my-order-list" class="my-order-list"></ul>
     </section>
     <nav class="account-settings" aria-label="계정 설정">
-      <a id="open-class" class="account-open-class" href="./pilot.html" hidden>내 수업 열기<span aria-hidden="true">›</span></a>
+      <a id="open-class" class="account-open-class" href="./my-classes" hidden>내 수업 열기<span aria-hidden="true">›</span></a>
       <button id="member-details-open" type="button" hidden>수업 참고 정보<span aria-hidden="true">›</span></button>
-      <a id="account-refund-link" href="./home.html?page=refund" hidden>환불 규정<span aria-hidden="true">›</span></a>
+      <a id="account-refund-link" href="./refund" hidden>환불 규정<span aria-hidden="true">›</span></a>
       <button id="logout" class="account-logout" type="button" hidden>로그아웃</button>
     </nav>
     <div id="member-details" hidden>
@@ -384,7 +384,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         </fieldset>
         <label><span>코치가 알아야 할 부상이나 몸 상태 <small>(선택)</small></span><textarea name="health_note" rows="3" maxlength="300" placeholder="예: 오른쪽 어깨 수술 이력, 허리 디스크"></textarea></label>
         <label class="member-details-consent" id="health-consent" hidden><input name="health_consent" type="checkbox"> 적어 준 몸 상태를 담당 코치와 오운랩 운영진이 수업 강도 조절에 참고하는 데 동의해요.</label>
-        <label class="member-details-consent"><input name="consent" type="checkbox" required> 위 정보를 오운랩 수업 안내와 회원 관리에 쓰는 데 동의해요. 수강이 끝나고 1년이 지나면 지워요. 동의하지 않으면 수업을 신청할 수 없어요. <a href="./home.html?page=terms" target="_blank">이용약관</a>과 <a href="./home.html?page=privacy" target="_blank">개인정보처리방침</a>에도 동의해요. 만 14세 이상이에요.</label>
+        <label class="member-details-consent"><input name="consent" type="checkbox" required> 위 정보를 오운랩 수업 안내와 회원 관리에 쓰는 데 동의해요. 수강이 끝나고 1년이 지나면 지워요. 동의하지 않으면 수업을 신청할 수 없어요. <a href="./terms" target="_blank">이용약관</a>과 <a href="./privacy" target="_blank">개인정보처리방침</a>에도 동의해요. 만 14세 이상이에요.</label>
         <div class="member-details-actions">
           <button class="ui-button ui-primary" type="submit">저장</button>
           <button id="member-details-delete" class="profile-link-button is-quiet" type="button" hidden>정보 지우기</button>
@@ -575,7 +575,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <ol>
       <li>카카오 계정으로 로그인하면 가입이 돼요. 만 14세 이상만 가입할 수 있어요.</li>
       <li>다른 사람의 정보로 가입하거나 신청 정보를 거짓으로 적으면 이용이 제한될 수 있어요.</li>
-      <li>탈퇴는 카카오톡 채널이나 이메일로 요청하면 바로 처리해요. 남은 멤버십이나 수업료는 <a href="./home.html?page=refund">환불 규정</a>에 따라 정산해요.</li>
+      <li>탈퇴는 카카오톡 채널이나 이메일로 요청하면 바로 처리해요. 남은 멤버십이나 수업료는 <a href="./refund">환불 규정</a>에 따라 정산해요.</li>
     </ol>
 
     <h2>제5조 클래스 신청과 결제</h2>
@@ -595,7 +595,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </ol>
 
     <h2>제7조 청약철회와 환불</h2>
-    <p>취소와 환불은 <a href="./home.html?page=refund">환불 규정</a>을 따라요. 환불 규정은 「전자상거래 등에서의 소비자보호에 관한 법률」 등 관련 법령보다 회원에게 불리하게 적용하지 않아요.</p>
+    <p>취소와 환불은 <a href="./refund">환불 규정</a>을 따라요. 환불 규정은 「전자상거래 등에서의 소비자보호에 관한 법률」 등 관련 법령보다 회원에게 불리하게 적용하지 않아요.</p>
 
     <h2>제8조 수업 중 안전</h2>
     <ol>
@@ -1123,7 +1123,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
   </div>
   <p id="login-dialog-description">카카오 계정으로 오운랩에 로그인할 수 있어요.</p>
   <button id="kakao-continue" class="cta" type="button">카카오로 로그인</button>
-  <p class="login-dialog-terms">로그인하면 <a href="./home.html?page=terms">이용약관</a>에 동의하고 <a href="./home.html?page=privacy">개인정보처리방침</a>을 확인한 것으로 봐요. 만 14세 이상만 가입할 수 있어요.</p>
+  <p class="login-dialog-terms">로그인하면 <a href="./terms">이용약관</a>에 동의하고 <a href="./privacy">개인정보처리방침</a>을 확인한 것으로 봐요. 만 14세 이상만 가입할 수 있어요.</p>
   <details class="email-login">
     <summary>이메일로 로그인</summary>
     <form id="email-login-form" class="recruitment-form">
@@ -1136,14 +1136,14 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 </dialog>
 <footer class="site-footer">
   <strong>OWN PACE LAB</strong>
-  <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="./home.html?page=terms">이용약관</a><a href="./home.html?page=privacy"><strong>개인정보처리방침</strong></a><a href="./home.html?page=refund">환불 규정</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
+  <nav aria-label="오운랩 정보"><a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a><a href="mailto:ownpacelab@gmail.com">이메일</a><a href="./terms">이용약관</a><a href="./privacy"><strong>개인정보처리방침</strong></a><a href="./refund">환불 규정</a><a href="https://www.instagram.com/ownpacelab/" target="_blank" rel="noopener noreferrer">인스타그램</a></nav>
   <address class="business-info"><span>오운랩(Own Pace LAB)</span><span>대표 김은서</span><span>사업자등록번호 292-28-01882</span><span>서울 서초구</span><span>개인정보 보호책임자 김은서</span></address>
   <nav class="mobile-nav" aria-label="하단 메뉴">
     <a href="./" data-nav="home"><span class="shortcut-icon shortcut-home" aria-hidden="true"></span><span>홈</span></a>
     <a href="./classes.html" data-nav="classes"><span class="shortcut-icon shortcut-calendar" aria-hidden="true"></span><span>클래스</span></a>
     <a href="./letters.html?level=basics" data-nav="letters"><span class="shortcut-icon shortcut-letter" aria-hidden="true"></span><span>복습 레터</span></a>
     <a href="./account.html" data-nav="account"><span class="shortcut-icon shortcut-account" aria-hidden="true"></span><span>마이</span></a>
-    <a id="mobile-my-classes" href="./pilot.html" data-nav="pilot" hidden><span class="shortcut-icon shortcut-check" aria-hidden="true"></span><span>내 수업</span></a>
+    <a id="mobile-my-classes" href="./my-classes" data-nav="pilot" hidden><span class="shortcut-icon shortcut-check" aria-hidden="true"></span><span>내 수업</span></a>
   </nav>
 </footer>
 <script>
@@ -1200,8 +1200,8 @@ menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => 
 const file = location.pathname.split('/').pop().replace(/\.html$/,'');
 const params = new URLSearchParams(location.search);
 const fileRoute = {classes:'classes',letters:'letters',account:'account',manage:'manage',create:'create'}[file] || 'home';
-// Policy pages ride on the home shell (?page=refund|privacy|terms) so the deploy needs no new file.
-const policyRoute = ['refund','privacy','terms'].includes(params.get('page')) ? params.get('page') : null;
+// Policy pages ride on the home shell: /privacy, /terms, /refund (copies of this file), and the older ?page=privacy form.
+const policyRoute = ['refund','privacy','terms'].includes(file) ? file : ['refund','privacy','terms'].includes(params.get('page')) ? params.get('page') : null;
 const route = fileRoute === 'home' && policyRoute ? policyRoute : fileRoute;
 const level = params.get('level');
 const managingClasses = route === 'manage';
@@ -1602,7 +1602,7 @@ async function copyInviteLink(seasonId, button, status, fallback) {
   try {
     const {data:token,error} = await db.rpc('pilot_season_invite',{p_season:seasonId});
     if (error || !token) throw error || new Error('No invitation returned');
-    const url = new URL('./pilot.html',location.href);
+    const url = new URL('./my-classes',location.href);
     url.searchParams.set('season_id',seasonId);
     url.hash = new URLSearchParams({invite:token}).toString();
     try {
@@ -1824,7 +1824,7 @@ function showSeasonDetail(course, season, rows, listing) {
   attendance.hidden = recruitment.hidden = !rows.length;
   const query = new URLSearchParams({view:'coach',season_id:season.id});
   if (next) query.set('session_id',next.id);
-  attendance.href = './pilot.html?' + query;
+  attendance.href = './my-classes?' + query;
   if (classWorkspace) {
     // One page per class, ordered by how often a coach needs each part: sessions, students, then rare settings.
     get('workspace-panels').hidden = true;
@@ -1860,7 +1860,7 @@ function showSeasonDetail(course, season, rows, listing) {
     try {
       const {data:token,error} = await db.rpc('pilot_season_invite',{p_season:season.id});
       if (error || !token) throw error || new Error('No invitation returned');
-      const url = new URL('./pilot.html',location.href);
+      const url = new URL('./my-classes',location.href);
       url.searchParams.set('season_id',season.id);
       url.hash = new URLSearchParams({invite:token}).toString();
       try {
@@ -1958,7 +1958,7 @@ function sessionLink(session, coach = false) {
   const query = new URLSearchParams();
   if (coach) query.set('view','coach');
   if (session) query.set('session_id',session.id);
-  return './pilot.html' + (query.size ? '?' + query : '');
+  return './my-classes' + (query.size ? '?' + query : '');
 }
 
 function showRecentReview(rows, courses, now) {
@@ -2643,7 +2643,7 @@ function buildClassDetail(item, {listing = false, row = null} = {}) {
         <label>희망 요일과 시간대<input name="time" placeholder="예: 월, 수 저녁 7시 이후" maxlength="120" required></label>
         <label>안내받을 방법<select name="contact_method"><option value="email">이메일</option><option value="phone">휴대전화 문자</option></select></label>
         <label><span id="waitlist-contact-label">이메일 주소</span><input name="contact" type="email" autocomplete="email" maxlength="254" required></label>
-        <label class="evergreen-option"><input name="contact_consent" type="checkbox" required> 입력한 연락처를 이 클래스의 오픈 안내에 사용하는 데 동의해요. 신청한 날부터 1년 동안 보관해요. <a href="./home.html?page=privacy" target="_blank">개인정보처리방침</a></label>
+        <label class="evergreen-option"><input name="contact_consent" type="checkbox" required> 입력한 연락처를 이 클래스의 오픈 안내에 사용하는 데 동의해요. 신청한 날부터 1년 동안 보관해요. <a href="./privacy" target="_blank">개인정보처리방침</a></label>
         <button type="submit" class="cta">대기 신청 저장</button>
       </form>
       <p id="waitlist-status" class="section-note" role="status"></p>`);
@@ -3335,7 +3335,7 @@ async function renderLetterIndex() {
       const link = document.createElement('a');
       link.className = 'letter-issue';
       link.dataset.access = free ? 'free' : 'locked';
-      link.href = './?page=letter&letter=' + encodeURIComponent(row.slug) + (asGuest ? '&view=guest' : '');
+      link.href = './letter.html?letter=' + encodeURIComponent(row.slug) + (asGuest ? '&view=guest' : '');
       const meta = textNode('span',label + (row.stage ? ' ' + row.stage + '단계' : '') + ' ' + (row.week_no || row.issue_no) + (course === 'basics' ? '주차' : '호') + (row.status !== 'published' ? ' (초안)' : live(row) ? '' : ' (' + new Date(row.published_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'}) + ' 공개 예정)'));
       meta.className = 'letter-issue-meta';
       link.append(meta,textNode('h3',row.title));
@@ -4394,7 +4394,7 @@ async function setupAccountHome(user, {classes, seasons, sessions, enrolledSeaso
     get('account-class-list').replaceChildren(...classRows.map(({season,course,next}) => {
       const item = document.createElement('li');
       const link = document.createElement('a');
-      link.href = './pilot.html';
+      link.href = './my-classes';
       const text = document.createElement('span');
       const title = programForListing(course)?.name || course.name;
       text.append(textNode('strong',title),textNode('small',[course.organization_name,season.name].filter(Boolean).join(', ')));
