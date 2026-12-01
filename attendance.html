@@ -8,18 +8,20 @@
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-gtag('config', 'G-HFFSDF2K3Q', {page_location: (() => {
+try { if (localStorage.getItem('ownpace-staff')) window['ga-disable-G-HFFSDF2K3Q'] = true; } catch {}
+gtag('config', 'G-HFFSDF2K3Q', {send_page_view:false, page_location: (() => {
   const u = new URL(location.href);
   for (const k of ['paymentKey','orderId','amount','code','state','token','invite','toss','error','error_description']) u.searchParams.delete(k);
   u.hash = '';
   return u.href;
 })()});
 </script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B4332'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23FAF9F6' stroke-width='7'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>출석 체크 | 오운랩</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ds-24">
+<link rel="stylesheet" href="./shell.css?v=ds-25">
 <style>
 /* Coach attendance check. One column at the 40rem focus width, built for one thumb on a phone. */
 body.att-page{margin:0;background:var(--color-bg);color:var(--color-text);font:1rem/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
@@ -387,7 +389,7 @@ async function copyInvite() {
   fallback.hidden = true;
   try {
     const token = await data(db.rpc('pilot_season_invite',{p_season:session.season_id}));
-    const url = new URL('./pilot.html',page);
+    const url = new URL('./my-classes',page);
     url.searchParams.set('season_id',session.season_id);
     url.hash = new URLSearchParams({invite:token}).toString();
     try {

@@ -17,7 +17,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.89.0";
 
 // The template's button is https://ownpacelab.com/#{링크}; only the path is sent, so the site
 // can move pages later without a new template review.
-const LETTER_PATH = (slug: string) => `letter.html?page=letter&letter=${encodeURIComponent(slug)}`;
+const LETTER_PATH = (slug: string) => `letter.html?letter=${encodeURIComponent(slug)}`;
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
