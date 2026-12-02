@@ -7,6 +7,13 @@ on:
     branches: [feat/first-review-letter]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      app_sha:
+        description: App commit SHA for a reproducible manual deployment
+        type: string
+      kakao_sha:
+        description: Kakao callback commit SHA
+        type: string
 permissions:
   contents: read
   actions: read
@@ -25,14 +32,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
+      - name: Resolve immutable deployment sources
+        id: sources
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_SHA: ${{ github.event.workflow_run.head_sha }}
+          REQUESTED_APP_SHA: ${{ inputs.app_sha }}
+          KAKAO_SHA: ${{ inputs.kakao_sha || '3ef466b9b73bf7180c4f6355fd38e190cb140e20' }}
+        run: |
+          set -euo pipefail
+          app_sha="${PREVIEW_SHA:-${REQUESTED_APP_SHA:-}}"
+          if [[ -z "$app_sha" ]]; then
+            app_sha="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/review-preview.yml/runs" \
+              -f branch=feat/first-review-letter -f status=success -F per_page=1 \
+              --jq '.workflow_runs[0].head_sha // empty')"
+          fi
+          if [[ ! "$app_sha" =~ ^[0-9a-f]{40}$ || ! "$KAKAO_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo 'Both source references must be full Git commit SHAs.' >&2
+            exit 1
+          fi
+          printf 'app=%s\nkakao=%s\n' "$app_sha" "$KAKAO_SHA" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
         with:
-          ref: feat/kakao-login
+          ref: ${{ steps.sources.outputs.kakao }}
           path: kakao-preview-source
       - uses: actions/checkout@v4
         with:
-          ref: feat/first-review-letter
+          ref: ${{ steps.sources.outputs.app }}
           path: review-letter-source
       - name: Build the site at the domain root
         run: |
@@ -40,6 +67,7 @@ jobs:
           S=review-letter-source
           mkdir -p site/kakao
           cp legacy-letter.html site/
+          python3 -c 'import json,sys; print(json.dumps(dict(zip(("main","app","kakao"),sys.argv[1:],strict=True))))' "$(git rev-parse HEAD)" "$(git -C review-letter-source rev-parse HEAD)" "$(git -C kakao-preview-source rev-parse HEAD)" > site/release.json
           for f in home.html pilot.html attendance.html shell.css letter-header.js; do cp "$S/$f" "site/$f"; done
           # Policy pages (/privacy, /terms, /refund) are the same shell; it picks the screen from the file name.
           for page in classes letters account manage create privacy terms refund; do cp "$S/home.html" "site/${page}.html"; done
@@ -158,3 +186,4 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
       - run: printf '%s\n' '[Open the site](https://ownpacelab.com/)' >> "$GITHUB_STEP_SUMMARY"
+      - run: printf '\n[Deployed source revisions](https://ownpacelab.com/release.json)\n\n`%s`\n' "$(cat site/release.json)" >> "$GITHUB_STEP_SUMMARY"
