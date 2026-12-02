@@ -389,6 +389,8 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
     <section id="my-orders" class="my-orders" aria-labelledby="my-orders-title" hidden>
       <h2 id="my-orders-title">신청과 결제</h2>
+      <button type="button" class="secondary-action" id="my-orders-refresh">신청 상태를 다시 확인해요</button>
+      <p class="section-note" id="my-orders-status" role="status"></p>
       <ul id="my-order-list" class="my-order-list"></ul>
     </section>
     <nav class="account-settings" aria-label="계정 설정">
@@ -718,6 +720,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       </section>
       <section id="deposit-orders" class="deposit-orders" aria-labelledby="deposit-orders-title" hidden>
         <h2 id="deposit-orders-title" class="ops-heading">입금 확인</h2>
+        <button type="button" class="secondary-action" id="refresh-operation-payments">결제 상태를 다시 확인해요</button>
         <p class="section-note">통장에서 입금자명과 금액을 확인한 뒤 눌러 주세요. 현금영수증은 신청에 적힌 번호로 따로 발급해 주세요.</p>
         <ul id="deposit-order-list" class="deposit-order-list"></ul>
         <p id="deposit-order-status" class="section-note" role="status"></p>
@@ -2526,15 +2529,19 @@ async function showWorkspaceOverview(course, season, rows) {
         details.append(textNode('summary',member.first_week <= 12 ? member.first_week+'주차부터 참여해요' : '참여할 회차를 골라 주세요'));
         const week = document.createElement('select');
         week.setAttribute('aria-label','합류 회차');
-        week.replaceChildren(...Array.from({length:12},(_,i)=>new Option((i+1)+'주차',i+1)));
-        week.value = String(Math.min(member.first_week,12));
-        details.append(week,operationButton('합류 회차 저장해요',async event=>{
+        const mappedWeeks = [...new Set(rows.map(session => session.curriculum_week).filter(Boolean))].sort((a,b)=>a-b);
+        week.replaceChildren(new Option('회차를 골라 주세요',''),...mappedWeeks.map(n=>new Option(n+'주차',n)));
+        week.value = mappedWeeks.includes(member.first_week) ? String(member.first_week) : '';
+        const saveWeek = operationButton('합류 회차 저장해요',async event=>{
           const button = event.currentTarget;
           button.disabled=true;
           const {error} = await db.rpc('operation_set_join_week',{p_group:season.id,p_student:member.student_id,p_week:Number(week.value)});
           if (error) {button.disabled=false;get('ws-roster-status').textContent='합류 회차를 저장하지 못했어요. 이전 출석을 확인해 주세요.';return;}
           await showWorkspaceOverview(course,season,rows);
-        }));
+        });
+        saveWeek.disabled = !week.value;
+        week.addEventListener('change',() => { saveWeek.disabled = !week.value; });
+        details.append(week,saveWeek);
         if (isOperator && member.first_week>1) {
           const earlier = document.createElement('select');
           earlier.setAttribute('aria-label','합류 전 레터 주차');
@@ -4464,9 +4471,19 @@ async function finishTossReturn() {
   note.textContent = data.kind === 'membership' ? '결제가 끝났어요. 이제 모든 복습 레터를 읽을 수 있어요.' : '결제가 끝났어요. 수업에 등록됐어요.';
 }
 
-async function showMyOrders() {
+get('my-orders-refresh').addEventListener('click',async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try { await showMyOrders(false); } finally { button.disabled = false; }
+});
+
+async function showMyOrders(scroll = true) {
   const {data,error} = await db.from('orders').select('id,kind,is_trial,season_id,item_name,amount_krw,status,method,depositor_name,expires_at,created_at').eq('user_id',currentUserId).order('created_at',{ascending:false}).limit(10);
-  if (error || !data.length) return;
+  const status = get('my-orders-status');
+  const orderSection = get('my-orders');
+  orderSection.hidden = false;
+  if (error) { status.textContent = '신청 상태를 불러오지 못했어요. 다시 확인해 주세요.'; return; }
+  status.textContent = data.length ? '' : '아직 신청이나 결제 내역이 없어요.';
   const labels = {paid:'입금 확인됨',canceled:'취소됨',refunded:'환불됨'};
   get('my-order-list').replaceChildren(...data.map(order => {
     const item = document.createElement('li');
@@ -4512,15 +4529,16 @@ async function showMyOrders() {
     }
     return item;
   }).filter(Boolean));
-  const orderSection = get('my-orders');
-  orderSection.hidden = !get('my-order-list').children.length;
-  if (!orderSection.hidden && location.hash === '#my-orders') orderSection.scrollIntoView();
+  if (!get('my-order-list').children.length) status.textContent = '아직 신청이나 결제 내역이 없어요.';
+  if (scroll && location.hash === '#my-orders') orderSection.scrollIntoView();
 }
 
 async function showPaidOrders() {
   const {data, error} = await db.rpc('operation_paid_orders');
-  if (error || !data.length) return;
   const status = get('paid-order-status');
+  get('paid-orders').hidden = false;
+  if (error) { status.textContent = '최근 결제를 불러오지 못했어요. 결제 메뉴를 다시 열어 주세요.'; return false; }
+  status.textContent = data.length ? '' : '최근 결제나 취소를 확인할 영수증이 없어요.';
   get('paid-order-list').replaceChildren(...data.map(row => {
     const item = document.createElement('li');
     const text = textNode('p','');
@@ -4544,7 +4562,8 @@ async function showPaidOrders() {
       const {error} = await db.rpc('close_order',{p_order:row.id,p_status:'refunded'});
       if (error) { refund.disabled = false; status.textContent = error.code === '23514' ? error.message : '환불을 기록하지 못했어요. 다시 눌러 주세요.'; return; }
       item.remove();
-      status.textContent = (row.depositor_name || '회원') + ' 님 환불을 기록했어요. ' + (row.is_trial ? '정규반 등록은 유지돼요.' : row.kind === 'class' ? '이 주문으로 생긴 수강 자격을 정리했어요.' : '멤버십 기간을 조정했어요.');
+      const refreshed = await showPaidOrders();
+      status.textContent = (row.depositor_name || '회원') + ' 님 환불을 기록했어요. ' + (row.is_trial ? '정규반 등록은 유지돼요.' : row.kind === 'class' ? '이 주문으로 생긴 수강 자격을 정리했어요.' : '멤버십 기간을 조정했어요.') + (refreshed ? '' : ' 결제 메뉴를 다시 열어 영수증 상태를 확인해 주세요.');
     });
     item.append(text);
     if (isOperator && row.method === 'bank-transfer' && ['pending','cancel_required'].includes(row.cash_receipt_status)) {
@@ -4556,15 +4575,27 @@ async function showPaidOrders() {
         receipt.disabled = true;
         const {error} = await db.rpc('operation_set_receipt',{p_order:row.id,p_status:next});
         if (error) { receipt.disabled = false; status.textContent = '영수증 상태를 저장하지 못했어요.'; return; }
-        await showPaidOrders();
-        status.textContent = '영수증 상태를 기록했어요.';
+        const refreshed = await showPaidOrders();
+        status.textContent = refreshed ? '영수증 상태를 기록했어요.' : '영수증 상태는 기록했어요. 결제 메뉴를 다시 열어 주세요.';
       });
+      if (next === 'issued') {
+        const details = document.createElement('details');
+        const number = textNode('p','');
+        details.append(textNode('summary','발급 번호를 확인해요'),number);
+        details.addEventListener('toggle',async () => {
+          if (!details.open) { number.textContent = ''; return; }
+          number.textContent = '발급 번호를 불러오는 중이에요.';
+          const {data,error} = await db.rpc('operation_receipt_number',{p_order:row.id});
+          if (details.open) number.textContent = error ? '발급 번호를 확인하지 못했어요.' : data || '신청에 적은 발급 번호가 없어요.';
+        });
+        item.append(details);
+      }
       item.append(receipt);
     }
     if (row.status === 'paid') item.append(refund);
     return item;
   }));
-  get('paid-orders').hidden = false;
+  return true;
 }
 
 // 회원 tab: one search across every center and class. Operators only (checked again on the server).
@@ -4903,10 +4934,13 @@ async function showDepositOrders() {
   const {data, error} = await db.rpc('coach_orders');
   get('deposit-orders').hidden = false;
   if (error || !data.length) {
+    get('deposit-order-list').replaceChildren();
+    get('deposit-orders-title').textContent = '입금 확인';
     get('deposit-order-status').textContent = error ? '입금 대기 목록을 불러오지 못했어요.' : '입금을 기다리는 신청이 없어요.';
     return;
   }
   const status = get('deposit-order-status');
+  status.textContent = '';
   get('deposit-order-list').replaceChildren(...data.map(row => {
     const item = document.createElement('li');
     if (row.expired) item.className = 'is-expired';
@@ -4924,7 +4958,7 @@ async function showDepositOrders() {
     const drop = textNode('button','취소');
     drop.type = 'button';
     drop.className = 'order-text-action';
-    const decide = async (call, done) => {
+    const decide = async (call, done, reloadPaid = false) => {
       confirm.disabled = drop.disabled = true;
       const {error} = await call();
       if (error) {
@@ -4935,9 +4969,11 @@ async function showDepositOrders() {
       item.remove();
       const left = get('deposit-order-list').children.length;
       get('deposit-orders-title').textContent = left ? '입금 확인 ' + left + '건' : '입금 확인';
-      status.textContent = row.depositor_name + ' 님 ' + done;
+      const refreshed = !reloadPaid || await showPaidOrders();
+      status.textContent = row.depositor_name + ' 님 ' + done
+        + (refreshed ? '' : ' 결제 메뉴를 다시 열어 최근 결제를 확인해 주세요.');
     };
-    confirm.addEventListener('click',() => decide(() => db.rpc('confirm_order',{p_order:row.id}),row.kind === 'class' ? '수업에 등록했어요.' : '멤버십을 열었어요.'));
+    confirm.addEventListener('click',() => decide(() => db.rpc('confirm_order',{p_order:row.id}),row.kind === 'class' ? '수업 입금을 확인했어요.' : '멤버십을 열었어요.',true));
     drop.addEventListener('click',() => decide(() => db.rpc('close_order',{p_order:row.id,p_status:'canceled'}),'신청을 취소했어요.'));
     actions.append(confirm,drop);
     item.append(text,actions);
@@ -5763,14 +5799,20 @@ function setupClassEditor(course) {
 
 async function setupRecruitmentEditor(classes) {
   if (editingClass) {
-    setupClassEditor(classes.find(row => row.id === params.get('class_id')));
+    setupClassEditor(classes.find(row => row.id === params.get('class_id') && row.coach_id === currentUserId));
     return;
   }
   if (!classWorkspace && !selectedSeasonId) {
     get('operations-navigation').hidden = false;
-    get('admin-create-class').hidden = viewingRecruitment || viewingNotifications || viewingLetters || viewingPayments || viewingPlans || viewingReviews || params.get('tab') === 'tests';
+    get('admin-create-class').hidden = !canCreateClass || viewingRecruitment || viewingNotifications || viewingLetters || viewingPayments || viewingPlans || viewingReviews || params.get('tab') === 'tests';
     get(viewingNotifications ? 'operations-notifications-link' : viewingReviews ? 'operations-reviews-link' : viewingPlans ? 'operations-plans-link' : viewingPayments ? 'operations-payments-link' : viewingLetters ? 'operations-letters-link' : viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
     get('operations-members-link').hidden = !isOperator;
+    const nav = get('operations-navigation');
+    const active = nav.querySelector('[aria-current=page]');
+    if (active && !active.hidden) {
+      const right = active.getBoundingClientRect().right - nav.getBoundingClientRect().right;
+      if (right > 0) nav.scrollLeft += right;
+    }
     get('manage-heading').textContent = viewingNotifications ? '알림톡' : viewingReviews ? '후기' : viewingPlans ? '수업안' : viewingPayments ? '결제' : viewingLetters ? '레터' : viewingRecruitment ? '모집' : '수업';
     if (viewingRecruitment) document.title = '모집 현황 | 오운랩';
     if (viewingNotifications) document.title = '알림톡 발송 현황 | 오운랩';
@@ -5815,6 +5857,7 @@ async function setupRecruitmentEditor(classes) {
       get('season-empty-note').hidden = false;
       get('season-share').hidden = true;
       get('workspace-class-edit').href = './manage?' + new URLSearchParams({view:'edit-class',class_id:course.id});
+      get('workspace-class-edit').hidden = get('workspace-new-season').hidden = course.coach_id !== currentUserId;
       get('workspace-new-season').href = './create?class_id=' + encodeURIComponent(course.id);
       return;
     }
@@ -6280,8 +6323,8 @@ try {
     const [classes, sessions, enrollments, seasons] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id,organization_name,description,default_poster_url'),
       db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path,curriculum_week').order('starts_at'),
-      db.from('pilot_enrollments').select('season_id').eq('student_id',user.id),
-      db.from('pilot_seasons').select('id,class_id,name,schedule_months,schedule_weekdays,curriculum_id')
+      db.from('pilot_enrollments').select('season_id,first_curriculum_week').eq('student_id',user.id),
+      db.from('pilot_seasons').select('id,class_id,name,schedule_months,schedule_weekdays,curriculum_id,canceled_at')
     ]);
     if (classes.error || sessions.error || enrollments.error || seasons.error) {
       notice.textContent = '연결된 수업 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
@@ -6295,33 +6338,23 @@ try {
       if (staff && protectedPage) document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 
       if (!staff && !isOperator) get('manage-status').textContent = '이 계정에는 수업 운영 권한이 없어요.';
-      if (route === 'manage' && !staff && isOperator && !viewingMembers && !viewingPlans && !viewingReviews && !viewingPayments && !viewingNotifications && !classWorkspace) {
-        location.replace('./manage?tab=members');
-        return;
-      }
-      const enrolledSeasons = new Set(enrollments.data.map(row => row.season_id));
+      const firstWeeks = new Map(enrollments.data.map(row => [row.season_id,row.first_curriculum_week || 1]));
+      const enrolledSeasons = new Set(seasons.data.filter(row => firstWeeks.has(row.id) && !isCanceled(row)).map(row => row.id));
+      const memberSessions = sessions.data.filter(row => enrolledSeasons.has(row.season_id)
+        && (!row.curriculum_week || row.curriculum_week >= firstWeeks.get(row.season_id)));
       const registered = enrolledSeasons.size > 0;
-      if (route === 'account') setupAccountHome(user,{classes:classes.data,seasons:seasons.data,sessions:sessions.data,enrolledSeasons}).catch(() => {});
-      get('manage-heading').hidden = get('create-heading').hidden = get('create-back').hidden = !staff;
+      if (route === 'account') setupAccountHome(user,{classes:classes.data,seasons:seasons.data,sessions:memberSessions,enrolledSeasons}).catch(() => {});
+      get('manage-heading').hidden = !(staff || isOperator);
+      get('create-heading').hidden = get('create-back').hidden = !staff;
       get('profile-manage').hidden = get('staff-link').hidden = !(staff || isOperator);
       get('operations-letters-link').hidden = !staff;
       get('operations-notifications-link').hidden = !isOperator;
       get('operations-payments-link').hidden = !(staff || isOperator);
       get('operations-reviews-link').hidden = !(staff || isOperator);
-      if (!staff && isOperator && route === 'manage') {
-        get('operations-classes-link').hidden = get('operations-waitlist-link').hidden = true;
-      }
-      if (!staff && isOperator && route === 'manage' && (viewingNotifications || viewingPlans || viewingReviews || viewingPayments)) {
-        get('operations-navigation').hidden = false;
-        get('operations-members-link').hidden = false;
-        get('manage-heading').hidden = false;
-        get('manage-heading').textContent = viewingNotifications ? '알림톡' : viewingReviews ? '후기' : viewingPayments ? '결제' : '수업안';
-        get(viewingNotifications ? 'operations-notifications-link' : viewingReviews ? 'operations-reviews-link' : viewingPayments ? 'operations-payments-link' : 'operations-plans-link').setAttribute('aria-current','page');
-      }
       get('operations-plans-link').hidden = !(staff || isOperator);
-      get('manage').hidden = viewingMembers ? !isOperator : !(staff || (isOperator && (viewingNotifications || viewingPlans || viewingReviews || viewingPayments || classWorkspace)));
+      get('manage').hidden = viewingMembers ? !isOperator : !(staff || isOperator);
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
-      get('manage-status').hidden = viewingMembers ? isOperator : (staff || (isOperator && (viewingNotifications || viewingPlans || viewingReviews || viewingPayments || classWorkspace)));
+      get('manage-status').hidden = viewingMembers ? isOperator : (staff || isOperator);
       if (viewingNotifications && !isOperator) {
         get('manage-status').hidden = false;
         get('manage-status').textContent = '운영자만 알림톡 발송 현황을 볼 수 있어요.';
@@ -6330,17 +6363,26 @@ try {
         if (isOperator) setupMemberDirectory();
         else get('manage-status').textContent = '이 계정에는 회원 관리 권한이 없어요.';
       }
-      if ((staff || (isOperator && (viewingNotifications || viewingPlans || viewingReviews || viewingPayments || classWorkspace))) && route === 'manage' && !viewingMembers) {
+      if ((staff || isOperator) && route === 'manage' && !viewingMembers) {
         // Money lives on its own tab. The daily screen only gets a one-line nudge while deposits wait.
         const listView = !selectedSeasonId && !classWorkspace && !editingClass;
         if (listView && viewingNotifications) { if (isOperator) setupLetterNotifications(); }
         else if (listView && viewingLetters) setupLetterImport();
         else if (listView && viewingPlans) setupClassPlans();
         else if (listView && viewingReviews) setupReviews();
-        else if (listView && viewingPayments) { showDepositOrders().catch(() => {}); showPaidOrders().catch(() => {}); }
+        else if (listView && viewingPayments) {
+          const refresh = get('refresh-operation-payments');
+          const refreshPayments = async () => {
+            refresh.disabled = true;
+            try { await Promise.all([showDepositOrders(),showPaidOrders()]); }
+            finally { refresh.disabled = false; }
+          };
+          refresh.addEventListener('click',() => refreshPayments().catch(() => {}));
+          refreshPayments().catch(() => {});
+        }
         else if (listView && !viewingRecruitment) showDepositAlert().catch(() => {});
       }
-      if ((staff || (isOperator && classWorkspace)) && route === 'manage' && managingClasses && !viewingMembers) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id || isOperator));
+      if ((staff || isOperator) && route === 'manage' && managingClasses && !viewingMembers) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id || isOperator));
       get('creation').hidden = get('save-class').hidden = !staff;
       get('creation-status').hidden = staff;
       if (!staff) get('creation-status').textContent = '이 계정에는 클래스 개설 권한이 없어요. 담당 강사 계정인지 확인해주세요.';
@@ -6381,7 +6423,7 @@ try {
       if (route === 'home' && registered) {
         document.body.dataset.homeRole = 'member';
         const studentCourses = new Map(seasonCourses.filter(([id]) => enrolledSeasons.has(id)));
-        await showMemberTask(sessions.data,studentCourses,user.id);
+        await showMemberTask(memberSessions,studentCourses,user.id);
       } else if (route === 'home' && staff) {
         document.body.dataset.homeRole = 'coach';
         get('member-home').hidden = false;
