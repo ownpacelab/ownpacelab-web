@@ -164,7 +164,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-46">
+<link rel="stylesheet" href="./shell.css?v=ds-47">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -186,7 +186,9 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     <a data-desktop-nav="classes" href="./classes">클래스</a>
     <a data-desktop-nav="letters" href="./letters?level=basics">복습 레터</a>
     <a data-desktop-nav="timer" href="./timer">타이머</a>
+    <a id="desktop-staff-link" data-desktop-nav="manage" href="./manage" hidden>운영</a>
   </nav>
+  <a class="mobile-staff-link" id="mobile-staff-link" href="./manage" hidden>운영</a>
   <button id="login" class="login" type="button">로그인</button>
   <details id="account" class="menu account-menu" hidden>
     <summary aria-label="내 계정"><span class="profile-initial" id="profile-initial" aria-hidden="true">O</span></summary>
@@ -373,6 +375,11 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a class="ui-text-link" href="./classes">수업 먼저 둘러보기</a>
     </div>
     <p id="account-invite-status" class="account-notice" role="status" hidden></p>
+    <section id="account-coach" class="account-section" aria-labelledby="account-coach-title" hidden>
+      <h2 id="account-coach-title">코치 운영</h2>
+      <p>담당 반의 명단과 수업 일정을 보고 출석을 관리할 수 있어요.</p>
+      <a class="ui-button ui-outline" id="account-coach-link" href="./manage">담당 수업과 출석을 관리해요 <span aria-hidden="true">→</span></a>
+    </section>
     <section id="account-classes" class="account-section" aria-labelledby="account-classes-title" hidden>
       <h2 id="account-classes-title">내 수업</h2>
       <ul id="account-class-list" class="account-class-list"></ul>
@@ -389,7 +396,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </section>
     <section id="my-orders" class="my-orders" aria-labelledby="my-orders-title" hidden>
       <h2 id="my-orders-title">신청과 결제</h2>
-      <button type="button" class="secondary-action" id="my-orders-refresh">신청 상태를 다시 확인해요</button>
+      <button type="button" class="secondary-action" id="my-orders-refresh" hidden>신청 상태를 다시 확인해요</button>
       <p class="section-note" id="my-orders-status" role="status"></p>
       <ul id="my-order-list" class="my-order-list"></ul>
     </section>
@@ -3200,7 +3207,7 @@ function fillCoachProfiles(root) {
         if (nickname) {
           entry.querySelector('.cls-coach-name strong').textContent = nickname;
           const avatar = entry.querySelector('.cls-coach-avatar');
-          if (!avatar.querySelector('img')) avatar.textContent = Array.from(nickname)[0];
+          if (!avatar.querySelector('img')) avatar.textContent = avatarInitial(nickname);
         }
         const intro = profile.bio?.trim();
         if (intro) entry.querySelector('.cls-coach-intro').textContent = intro;
@@ -4483,6 +4490,8 @@ async function showMyOrders(scroll = true) {
   const orderSection = get('my-orders');
   orderSection.hidden = false;
   if (error) { status.textContent = '신청 상태를 불러오지 못했어요. 다시 확인해 주세요.'; return; }
+  get('my-orders-refresh').hidden = !data.some(order => order.method === 'bank-transfer'
+    && order.status === 'pending' && Date.parse(order.expires_at) > Date.now());
   status.textContent = data.length ? '' : '아직 신청이나 결제 내역이 없어요.';
   const labels = {paid:'입금 확인됨',canceled:'취소됨',refunded:'환불됨'};
   get('my-order-list').replaceChildren(...data.map(order => {
@@ -4512,7 +4521,8 @@ async function showMyOrders(scroll = true) {
         cancel.disabled = true;
         const {error} = await db.rpc('cancel_my_order',{p_order:order.id});
         if (error) { cancel.disabled = false; warning.textContent = '이미 입금했거나 상태가 바뀌었어요. 주문을 다시 확인해 주세요.'; return; }
-        item.replaceChildren(textNode('p',order.item_name + ' 신청을 취소했어요.'));
+        await showMyOrders(false);
+        status.textContent = order.item_name + ' 신청을 취소했어요.';
       });
       item.append(warning,cancel);
     } else if (order.status === 'paid' && order.is_trial && order.season_id) {
@@ -5366,16 +5376,21 @@ async function setupCoachInvites() {
   });
 }
 
+function avatarInitial(name) {
+  return (String(name ?? '').normalize('NFC').match(/[가-힣ㄱ-ㅎㅏ-ㅣa-z]/iu)?.[0] || 'O').toUpperCase();
+}
+
 function showAvatar(target, nickname, url) {
+  const initial = avatarInitial(nickname);
   if (url) {
     const image = new Image();
     image.alt = '';
     image.decoding = 'async';
     image.addEventListener('load',() => target.replaceChildren(image));
-    image.addEventListener('error',() => target.replaceChildren(Array.from(nickname.trim())[0] || 'O'));
+    image.addEventListener('error',() => target.replaceChildren(initial));
     image.src = url;
   } else {
-    target.replaceChildren(Array.from(nickname.trim())[0] || 'O');
+    target.replaceChildren(initial);
   }
 }
 
@@ -5427,6 +5442,7 @@ async function setupAccountHome(user, {classes, seasons, sessions, enrolledSeaso
       const item = document.createElement('li');
       const link = document.createElement('a');
       link.href = './my-classes';
+      link.className = 'account-class-link';
       const text = document.createElement('span');
       const title = programForListing(course)?.name || course.name;
       text.append(textNode('strong',title),textNode('small',[course.organization_name,season.name].filter(Boolean).join(', ')));
@@ -5440,7 +5456,8 @@ async function setupAccountHome(user, {classes, seasons, sessions, enrolledSeaso
   } else {
     const empty = document.createElement('li');
     empty.className = 'account-empty';
-    empty.append(textNode('p','아직 듣고 있는 수업이 없어요.'),arrowLink('클래스 둘러보기','./classes','ui-text-link'));
+    empty.append(textNode('p','아직 듣고 있는 수업이 없어요.'),Object.assign(
+      textNode('a','클래스 둘러보기 →'),{href:'./classes',className:'ui-text-link'}));
     get('account-class-list').replaceChildren(empty);
   }
   get('account-classes').hidden = false;
@@ -5641,6 +5658,7 @@ async function setupProfile(user, kakaoName) {
       removeButton.disabled = false;
     }
   });
+  return isCoach;
 }
 
 // Phone photos (HEIC, often 5MB+) become a JPEG of at most 1600px in the browser, so any photo uploads.
@@ -6302,10 +6320,19 @@ try {
     }
     const nickname = user.user_metadata?.full_name || user.user_metadata?.name || '오운랩 회원';
     get('profile-name').textContent = nickname;
-    get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
+    get('profile-initial').textContent = avatarInitial(nickname);
     get('account-status').textContent = '오운랩 계정으로 로그인했어요.';
     get('account-name').textContent = nickname;
-    setupProfile(user,nickname).catch(() => {});
+    const coachCheck = setupProfile(user,nickname).catch(() => false);
+    const operatorCheck = db.rpc('am_operator').then(({data}) => data === true, () => false);
+    const rolesReady = Promise.all([coachCheck,operatorCheck]).then(([coach,operator]) => {
+      isOperator = operator;
+      for (const id of ['profile-manage','staff-link','desktop-staff-link','mobile-staff-link']) {
+        get(id).hidden = !(coach || operator);
+      }
+      get('account-coach').hidden = !coach;
+      return coach;
+    });
     memberDetailsLoad = setupMemberDetails(user).catch(() => {});
     setTimeout(resumeApplyIntent);
     if (route === 'account') {
@@ -6319,34 +6346,43 @@ try {
       finishTossReturn().catch(() => {}).finally(() => showMyOrders().catch(() => {}));
     }
     // Asked in parallel with the class data, so 운영/마이페이지 wait for one round trip instead of two.
-    const operatorCheck = db.rpc('am_operator').then(({data}) => data === true, () => false);
-    const [classes, sessions, enrollments, seasons] = await Promise.all([
+    const [classes, sessions, enrollments, seasons, designatedCoach] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id,organization_name,description,default_poster_url'),
       db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path,curriculum_week').order('starts_at'),
       db.from('pilot_enrollments').select('season_id,first_curriculum_week').eq('student_id',user.id),
-      db.from('pilot_seasons').select('id,class_id,name,schedule_months,schedule_weekdays,curriculum_id,canceled_at')
+      db.from('pilot_seasons').select('id,class_id,name,schedule_months,schedule_weekdays,curriculum_id,canceled_at'),
+      rolesReady
     ]);
     if (classes.error || sessions.error || enrollments.error || seasons.error) {
       notice.textContent = '연결된 수업 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
     } else {
       const staff = classes.data.some(row => row.coach_id === user.id);
       // Operators (오운랩 운영진) see every member; the server checks this again on each call.
-      isOperator = await operatorCheck;
+      const canOpenOperations = staff || designatedCoach || isOperator;
+      const assigned = classes.data.filter(row => row.coach_id === user.id);
+      const testOnly = !isOperator && assigned.length > 0 && assigned.every(isTestClass);
+      const operationsUrl = testOnly ? './manage?tab=tests' : './manage';
+      for (const id of ['profile-manage','staff-link','desktop-staff-link','mobile-staff-link','account-coach-link']) {
+        const link = get(id);
+        link.href = operationsUrl;
+        if (id !== 'account-coach-link') link.hidden = !canOpenOperations;
+      }
       // Staff browsers stop sending GA4 and funnel events, so our own visits do not inflate the numbers.
       if (staff || isOperator) { try { localStorage.setItem('ownpace-staff','1'); } catch {} }
       canCreateClass = staff;
       if (staff && protectedPage) document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 
-      if (!staff && !isOperator) get('manage-status').textContent = '이 계정에는 수업 운영 권한이 없어요.';
+      if (!staff && !isOperator) get('manage-status').textContent = designatedCoach
+        ? '아직 담당 반이 없어요. 운영진이 반을 배정하면 이곳에서 수업과 출석을 관리할 수 있어요.'
+        : '이 계정에는 수업 운영 권한이 없어요.';
       const firstWeeks = new Map(enrollments.data.map(row => [row.season_id,row.first_curriculum_week || 1]));
       const enrolledSeasons = new Set(seasons.data.filter(row => firstWeeks.has(row.id) && !isCanceled(row)).map(row => row.id));
       const memberSessions = sessions.data.filter(row => enrolledSeasons.has(row.season_id)
         && (!row.curriculum_week || row.curriculum_week >= firstWeeks.get(row.season_id)));
       const registered = enrolledSeasons.size > 0;
       if (route === 'account') setupAccountHome(user,{classes:classes.data,seasons:seasons.data,sessions:memberSessions,enrolledSeasons}).catch(() => {});
-      get('manage-heading').hidden = !(staff || isOperator);
+      get('manage-heading').hidden = !canOpenOperations;
       get('create-heading').hidden = get('create-back').hidden = !staff;
-      get('profile-manage').hidden = get('staff-link').hidden = !(staff || isOperator);
       get('operations-letters-link').hidden = !staff;
       get('operations-notifications-link').hidden = !isOperator;
       get('operations-payments-link').hidden = !(staff || isOperator);

@@ -2194,14 +2194,14 @@ main #home-page .home-carousel .home-class-card p.home-class-waitlist{color:var(
 #account-page .account-section{margin-top:var(--space-6);padding-top:var(--space-4);border-top:1px solid var(--line)}
 #account-page .account-section h2,#account-page .my-orders h2{margin:0 0 .5rem;font-size:var(--fs-section);letter-spacing:var(--ls-tight)}
 #account-page .account-class-list,#account-page .account-people-list{list-style:none;margin:0;padding:0}
-#account-page .account-class-list a{display:grid;grid-template-columns:1fr auto;grid-template-areas:"text chev" "next chev";gap:.15rem .75rem;align-items:center;padding:.85rem 0;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
-#account-page .account-class-list a > span:first-child{grid-area:text;display:grid;gap:.1rem}
+#account-page .account-class-list .account-class-link{display:grid;grid-template-columns:1fr auto;grid-template-areas:"text chev" "next chev";gap:.15rem .75rem;align-items:center;padding:.85rem 0;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+#account-page .account-class-list .account-class-link > span:first-child{grid-area:text;display:grid;gap:.1rem}
 #account-page .account-class-list strong{font-size:var(--fs-item);font-weight:var(--fw-bold)}
 #account-page .account-class-list small{color:var(--muted);font-size:var(--fs-meta)}
 #account-page .account-class-next{grid-area:next;color:var(--color-accent);font-size:var(--fs-small);font-weight:var(--fw-medium)}
 #account-page .account-class-next.is-done{color:var(--muted);font-weight:var(--fw-regular)}
 #account-page .account-chevron{grid-area:chev;color:var(--muted);font-size:1.4rem}
-#account-page .account-class-list a:hover strong{text-decoration:underline;text-underline-offset:3px}
+#account-page .account-class-list .account-class-link:hover strong{text-decoration:underline;text-underline-offset:3px}
 #account-page .account-empty{padding:.5rem 0}
 #account-page .account-empty p{margin:0 0 .35rem;color:var(--muted)}
 #account-page .account-record-summary{margin:0 0 .9rem;color:var(--muted)}
@@ -2281,7 +2281,7 @@ main #account-page.page{max-width:32rem;margin-inline:auto}
 #account-page .account-stats dd{margin:0;font-weight:var(--fw-bold);font-size:var(--fs-body)}
 #account-page .account-section,#account-page .my-orders{margin:0 0 .75rem;padding:1.1rem 1.15rem;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-xl)}
 #account-page .account-section h2,#account-page .my-orders h2{font-size:var(--fs-body);margin:0 0 .35rem}
-#account-page .account-class-list a{border-bottom:0;padding:.5rem 0}
+#account-page .account-class-list .account-class-link{border-bottom:0;padding:.5rem 0}
 #account-page .account-class-list strong{font-size:var(--fs-body)}
 #account-page .account-progress{height:8px;border-radius:var(--radius-xs);max-width:none}
 #account-page .account-progress::-webkit-progress-value,#account-page .account-progress::-moz-progress-bar{border-radius:var(--radius-xs)}
@@ -3058,3 +3058,22 @@ html:has(dialog[open]){overflow:hidden}
 .ws-curriculum :is(select,textarea),#curriculum-editor select{max-width:100%}
 #manage-page #ws-overview > .ws-block{min-width:0}
 @media(max-width:55.999rem){#manage-page #ws-overview{grid-template-columns:minmax(0,1fr)}}
+
+/* Account cards share one rhythm while class rows keep a separate grid. */
+.site-header .mobile-staff-link{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding-inline:.65rem;color:var(--color-text);font-size:var(--fs-meta);font-weight:var(--fw-bold);text-decoration:none}
+@media(min-width:48rem){.site-header .mobile-staff-link{display:none}}
+#account-page{--account-card-pad:clamp(1.15rem,4vw,1.5rem);--account-gap:1.25rem}
+#account-page .account-hero{gap:.75rem;margin-block:0 1.75rem}
+#account-page :is(.account-section,.my-orders,.account-settings,.account-stats){margin-block:0 var(--account-gap)}
+#account-page :is(.account-section,.my-orders){display:grid;gap:.85rem;padding:var(--account-card-pad);min-width:0}
+#account-page :is(.account-section,.my-orders) h2{margin:0;font-size:var(--fs-item);line-height:1.35}
+#account-page :is(.account-section,.my-orders) :is(p,ul){margin:0}
+#account-page :is(.account-section,.my-orders) a.ui-text-link{display:inline-flex;align-items:center;min-height:2.75rem}
+#account-page :is(.account-edit,#my-orders-refresh,#account-coach-link){min-height:2.75rem;justify-self:start}
+#account-page #my-orders-status:empty,#account-page #my-order-list:empty{display:none}
+#account-page #account-coach{background:var(--surface-warm)}
+#account-page #account-coach p{color:var(--muted)}
+#account-page #account-coach-link{gap:.5rem;text-align:left}
+#account-page .account-settings{padding-inline:var(--account-card-pad)}
+#manage-page :is(#deposit-orders,#paid-orders,#notification-panel) > .ops-heading{margin-block:0 .75rem}
+#manage-page :is(#refresh-operation-payments,#notification-refresh){min-height:2.75rem}
