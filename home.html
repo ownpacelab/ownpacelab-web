@@ -756,6 +756,10 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
           <span id="member-operator-state"></span>
           <button id="member-operator-toggle" class="secondary-action" type="button" hidden></button>
         </div>
+        <form id="member-coach-transfer" class="member-operator-row" hidden>
+          <label>담당 수업을 받을 코치 <select id="member-transfer-coach" required></select></label>
+          <button class="secondary-action" type="submit">담당 수업 이관</button>
+        </form>
         <p id="member-role-status" class="section-note" role="status"></p>
       </section>
       <div id="operations-classes" hidden>
@@ -885,6 +889,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
               <h2 id="plan-form-title">새 수업안</h2>
               <blockquote class="plan-carry" id="plan-carry" hidden><strong>지난 수업에서 바꾸기로 한 것</strong><span id="plan-carry-text"></span></blockquote>
               <label>제목<input name="title" maxlength="120" required placeholder="예: 2주 원투와 백스텝"></label>
+              <label>담당 수업<select name="class_id" required></select></label>
               <div class="plan-form-row">
                 <label>과정<input name="course" maxlength="60" required list="plan-courses" placeholder="예: 기본기 12주"></label>
                 <label>수업일<input name="run_on" type="date"></label>
@@ -1350,50 +1355,44 @@ function showOperationsQueue(classes, seasons, sessions, listings) {
   get('operations-queue').hidden = false;
 }
 
-// 오늘 수업 card: each session row shows its own 수업안 (public.class_plan_sessions, db/class_plan_sessions.sql).
-// Not linked yet: a select of plans to pick from. Picking also sets the plan's 수업일 when it has none, so feedback still asks after class.
-// Before the SQL is run, it falls back to the plan whose 수업일 matches the class day.
-async function showSessionPlan(row, started, box) {
-  const day = koreaDate.format(new Date(row.starts_at));
+// A plan belongs to a class and can be attached to an explicit session.
+async function showSessionPlan(row, classId, started, box) {
+  const linked = await db.from('class_plan_sessions').select('plan_id').eq('session_id',row.id).maybeSingle();
+  if (linked.error) {
+    box.replaceChildren(textNode('span','연결한 수업안을 확인하지 못했어요. 다시 열어 주세요.'));
+    return;
+  }
   const link = (text, href, primary) => {
     const a = textNode('a',text);
     a.href = href;
     if (primary) a.className = 'is-primary';
     return a;
   };
-  const linked = await db.from('class_plan_sessions').select('plan_id').eq('session_id',row.id).maybeSingle();
-  let plan = null;
-  if (linked.error) {
-    const {data} = await db.from('class_plans').select('id,title,status,blocks').eq('run_on',day).order('updated_at',{ascending:false}).limit(1);
-    plan = data?.[0] || null;
-  } else if (linked.data) {
-    const {data} = await db.from('class_plans').select('id,title,status,blocks').eq('id',linked.data.plan_id).maybeSingle();
-    plan = data;
-  }
-  if (plan) {
-    const page = './manage?' + new URLSearchParams({tab:'plans',plan:plan.id});
-    const parts = [link('수업안: ' + plan.title,page)];
-    if (started && plan.status !== 'done') parts.push(link('피드백 남기기',page + '#after',true));
-    else if (!started && Array.isArray(plan.blocks) && plan.blocks.length) {
-      parts.push(link('타이머 시작',planTimerLink(plan.id),true));
-      parts.at(-1).target = '_blank';
-    }
-    if (!linked.error) {
+  if (linked.data) {
+    const {data:plan} = await db.from('class_plans').select('id,title,status,blocks').eq('id',linked.data.plan_id).eq('class_id',classId).maybeSingle();
+    if (plan) {
+      const page = './manage?' + new URLSearchParams({tab:'plans',plan:plan.id});
+      const parts = [link('수업안: ' + plan.title,page)];
+      if (started && plan.status !== 'done') parts.push(link('피드백 남기기',page + '#after',true));
+      else if (!started && Array.isArray(plan.blocks) && plan.blocks.length) {
+        parts.push(link('타이머 시작',planTimerLink(plan.id),true));
+        parts.at(-1).target = '_blank';
+      }
       const change = textNode('button','변경');
       change.type = 'button';
-      change.addEventListener('click',() => pickSessionPlan(row,box,started));
-      parts.push(change);
+      change.addEventListener('click',() => pickSessionPlan(row,classId,started,box,true));
+      box.replaceChildren(...parts,change);
+      return;
     }
-    box.replaceChildren(...parts);
-    return;
   }
-  if (linked.error) { box.replaceChildren(textNode('span','수업안 없음'),link('수업안 고르기','./manage?tab=plans')); return; }
-  pickSessionPlan(row,box,started);
+  await pickSessionPlan(row,classId,started,box,Boolean(linked.data));
 }
 
-async function pickSessionPlan(row, box, started) {
-  const {data,error} = await db.from('class_plans').select('id,title,course,week_label,status,run_on').neq('status','done').order('updated_at',{ascending:false});
-  if (error) return;
+async function pickSessionPlan(row, classId, started, box, linked) {
+  const {data,error} = await db.from('class_plans').select('id,title,week_label,run_on').eq('class_id',classId).neq('status','done').order('updated_at',{ascending:false});
+  if (error) { box.replaceChildren(textNode('span','수업안을 불러오지 못했어요. 다시 열어 주세요.')); return; }
+  const status = textNode('span','');
+  status.setAttribute('role','status');
   const select = document.createElement('select');
   select.setAttribute('aria-label','이 회차 수업안');
   select.append(new Option('수업안 고르기',''),...data.map(plan => new Option([plan.title,plan.week_label].filter(Boolean).join(' '),plan.id)));
@@ -1401,14 +1400,24 @@ async function pickSessionPlan(row, box, started) {
     if (!select.value) return;
     select.disabled = true;
     const {error:saveError} = await db.from('class_plan_sessions').upsert({session_id:row.id,plan_id:select.value,updated_at:new Date().toISOString()});
-    if (saveError) { select.disabled = false; return; }
+    if (saveError) { select.disabled = false; status.textContent = '수업안을 연결하지 못했어요. 다시 골라 주세요.'; return; }
     const plan = data.find(item => item.id === select.value);
-    if (plan && !plan.run_on) await db.from('class_plans').update({run_on:koreaDate.format(new Date(row.starts_at))}).eq('id',plan.id);
-    showSessionPlan(row,started,box);
+    if (plan && !plan.run_on) await db.from('class_plans').update({run_on:koreaDate.format(new Date(row.starts_at))}).eq('id',plan.id).is('run_on',null);
+    await showSessionPlan(row,classId,started,box);
   });
-  const parts = [select];
-  if (!data.length) parts.splice(0,1,textNode('span','준비 중인 수업안이 없어요.'));
-  parts.push(Object.assign(textNode('a','새 수업안'),{href:'./manage?tab=plans'}));
+  const parts = [data.length ? select : textNode('span','이 수업에 준비한 수업안이 없어요.')];
+  if (linked) {
+    const unlink = textNode('button','연결 해제');
+    unlink.type = 'button';
+    unlink.addEventListener('click',async () => {
+      unlink.disabled = true;
+      const {error:unlinkError} = await db.from('class_plan_sessions').delete().eq('session_id',row.id);
+      if (unlinkError) { unlink.disabled = false; status.textContent = '연결을 해제하지 못했어요. 다시 눌러 주세요.'; return; }
+      await showSessionPlan(row,classId,started,box);
+    });
+    parts.push(unlink);
+  }
+  parts.push(Object.assign(textNode('a','새 수업안'),{href:'./manage?' + new URLSearchParams({tab:'plans',plan:'new',class_id:classId})}),status);
   box.replaceChildren(...parts);
 }
 
@@ -1678,7 +1687,7 @@ function showPlan(plan) {
   };
 }
 
-function openPlanForm(plan, carry = '') {
+async function openPlanForm(plan, carry = '') {
   const form = get('plan-form');
   const fields = get('plan-block-fields');
   const status = get('plan-status');
@@ -1691,6 +1700,16 @@ function openPlanForm(plan, carry = '') {
   get('plan-carry').hidden = !carry;
   get('plan-carry-text').textContent = carry;
   try { get('plan-courses').replaceChildren(...[...new Set(['기본기 12주','준코너',...JSON.parse(sessionStorage.getItem('ownpace-plan-courses') || '[]')])].map(value => new Option(value))); } catch {}
+  const classInput = form.elements.class_id;
+  const submit = form.querySelector('[type=submit]');
+  submit.disabled = true;
+  classInput.replaceChildren(new Option('담당 수업을 불러오는 중이에요.',''));
+  const {data:classChoices,error:classError} = await db.rpc('class_plan_class_choices');
+  if (classError) { status.textContent = '담당 수업을 불러오지 못했어요. 다시 열어 주세요.'; return; }
+  classInput.replaceChildren(new Option('담당 수업을 골라 주세요.',''),...classChoices.map(row => new Option([row.name,row.organization_name].filter(Boolean).join(' · '),row.id)));
+  classInput.value = plan?.class_id || params.get('class_id') || '';
+  if (!classInput.value && classChoices.length === 1) classInput.value = classChoices[0].id;
+  submit.disabled = false;
   const body = planSplit(plan?.body_md,PLAN_BODY_SECTIONS,'memo');
   form.elements.title.value = plan?.title || '';
   form.elements.course.value = plan?.course || '';
@@ -1781,6 +1800,7 @@ function openPlanForm(plan, carry = '') {
     const values = Object.fromEntries(PLAN_BODY_SECTIONS.map(([key]) => [key,form.elements[key].value.replace(/\r/g,'').trim()]));
     const row = {
       title:form.elements.title.value.trim(),course:form.elements.course.value.trim(),run_on:form.elements.run_on.value || null,
+      class_id:form.elements.class_id.value,
       run_note:form.elements.run_note.value.trim() || null,body_md:planJoin(values,PLAN_BODY_SECTIONS,'memo'),
       status:plan?.status || 'draft',blocks,transition_seconds:transition
     };
@@ -1793,7 +1813,7 @@ function openPlanForm(plan, carry = '') {
       ? await db.from('class_plans').update(row).eq('id',id).select('*').maybeSingle()
       : await db.from('class_plans').insert({...row,id}).select('*').maybeSingle();
     button.disabled = false;
-    if (error || !data) { status.textContent = '저장하지 못했어요. 운영 화면 SQL(class_plans_editor.sql)이 적용됐는지 확인해주세요.'; return; }
+    if (error || !data) { status.textContent = error?.code === '23514' ? '기존 회차 연결을 먼저 해제한 뒤 수업을 바꿔 주세요.' : '수업안을 저장하지 못했어요. 다시 눌러 주세요.'; return; }
     status.textContent = '저장했어요.';
     history.replaceState(null,'','./manage?' + new URLSearchParams({tab:'plans',plan:data.id}));
     showPlan(data);
@@ -1861,7 +1881,7 @@ function renderNextSessions(rows, isToday, courses, bySeason, listings) {
     const planLine = document.createElement('p');
     planLine.className = 'ops-class-timer next-plan';
     main.append(planLine);
-    showSessionPlan(row,started,planLine).catch(() => {});
+    showSessionPlan(row,season.class_id,started,planLine).catch(() => {});
     if (isToday) {
       const check = textNode('a','출석 체크');
       check.className = 'ui-button ui-primary next-action';
@@ -3993,7 +4013,13 @@ function openOrder(row, item = {kind:'class', row}) {
 // Back from the Toss payment window (account.html?toss=success&paymentKey=…&orderId=…&amount=…).
 async function finishTossReturn() {
   const status = params.get('toss');
-  if (!status) return;
+  if (!status) {
+    if (tossAvailable()) {
+      const {data} = await db.functions.invoke('toss-confirm',{body:{recover:true}});
+      if (data?.recovered) get('account-status').textContent = '결제를 확인했어요. 아래 주문 내역을 확인해 주세요.';
+    }
+    return;
+  }
   const note = get('account-status');
   const clean = () => history.replaceState(null,'','./account');
   if (status === 'fail') {
@@ -4004,6 +4030,10 @@ async function finishTossReturn() {
   note.textContent = '결제를 확인하고 있어요.';
   const {data,error} = await db.functions.invoke('toss-confirm',{body:{paymentKey:params.get('paymentKey'),orderId:params.get('orderId'),amount:Number(params.get('amount'))}});
   clean();
+  if (!error && data?.status === 'pending') {
+    note.textContent = '결제 내역을 아직 확인 중이에요. 마이페이지를 다시 열면 한 번 더 확인해요.';
+    return;
+  }
   if (error || data?.status !== 'paid') {
     note.textContent = '결제를 확인하지 못했어요. 카드에서 돈이 빠져나갔다면 카카오톡으로 알려주세요. 바로 확인해 드릴게요.';
     return;
@@ -4184,6 +4214,7 @@ function paintMemberRoles(memberId) {
 async function showMemberRoles(memberId, data) {
   memberRoleTarget = memberId;
   get('member-role-status').textContent = '';
+  get('member-coach-transfer').hidden = true;
   get('member-coach-toggle').hidden = get('member-operator-toggle').hidden = true;
   get('member-coach-state').textContent = get('member-operator-state').textContent = '';
   const {data:operator, error} = await db.rpc('operator_is_operator',{p_user:memberId});
@@ -4209,10 +4240,34 @@ function setupMemberRoles() {
   twoTap(get('member-coach-toggle'),() => memberRoleState.coach ? '클래스 페이지에서 빠져요, 해제' : '이 계정을 코치로, 지정',async () => {
     const on = !memberRoleState.coach;
     const {error} = await db.rpc('operator_set_coach',{p_user:memberRoleTarget,p_on:on});
+    if (error?.code === '23514' && !on) {
+      const member = memberRoleTarget;
+      const {data, error: choicesError} = await db.rpc('operator_coach_choices',{p_exclude:member});
+      if (member !== memberRoleTarget || choicesError) return '담당 수업을 다른 코치에게 먼저 이관해 주세요.';
+      if (!data.length) return '수업을 받을 회원을 먼저 코치로 지정한 뒤 다시 와 주세요.';
+      get('member-transfer-coach').replaceChildren(new Option('코치를 골라 주세요',''),...data.map(row => new Option(row.name,row.id)));
+      get('member-coach-transfer').hidden = false;
+      return '맡고 있는 수업이 있어요. 다른 코치에게 이관한 뒤 코치 해제를 눌러 주세요.';
+    }
     if (error) return /Nickname/.test(error.message || '') ? '이 회원이 마이페이지에서 닉네임을 먼저 정해야 해요.' : '바꾸지 못했어요. 다시 눌러주세요.';
+    get('member-coach-transfer').hidden = true;
     memberRoleState.coach = on;
     coachPicks = null;
     return on ? '코치로 지정했어요. 클래스 모집 설정의 참여 코치에서 고를 수 있어요.' : '코치에서 뺐어요.';
+  });
+  get('member-coach-transfer').addEventListener('submit',async event => {
+    event.preventDefault();
+    const member = memberRoleTarget;
+    const button = event.submitter;
+    const to = get('member-transfer-coach').value;
+    if (!to || !window.confirm('이 코치가 맡은 수업을 모두 옮길까요?')) return;
+    button.disabled = true;
+    const {data,error} = await db.rpc('operator_transfer_classes',{p_from:member,p_to:to});
+    button.disabled = false;
+    if (member !== memberRoleTarget) return;
+    if (error) { status.textContent = '수업을 옮기지 못했어요. 받을 코치가 지정돼 있는지 확인해 주세요.'; return; }
+    get('member-coach-transfer').hidden = true;
+    status.textContent = data + '개 수업을 옮겼어요. 이제 코치 해제를 누를 수 있어요.';
   });
   twoTap(get('member-operator-toggle'),() => memberRoleState.operator ? '해제할게요' : '모든 회원 정보를 보게 돼요, 지정',async () => {
     const on = !memberRoleState.operator;
@@ -4417,6 +4472,7 @@ async function showDepositOrders() {
     const confirm = textNode('button','입금 확인');
     confirm.type = 'button';
     confirm.className = 'ui-button ui-primary';
+    confirm.hidden = row.expired;
     const drop = textNode('button','취소');
     drop.type = 'button';
     drop.className = 'order-text-action';
@@ -4425,7 +4481,7 @@ async function showDepositOrders() {
       const {error} = await call();
       if (error) {
         confirm.disabled = drop.disabled = false;
-        status.textContent = '처리하지 못했어요. 다시 눌러주세요.';
+        status.textContent = error.code === '23514' ? error.message : '처리하지 못했어요. 다시 눌러주세요.';
         return;
       }
       item.remove();
@@ -5698,7 +5754,7 @@ try {
       if (staff && protectedPage) document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 
       if (!staff && !isOperator) get('manage-status').textContent = '이 계정에는 수업 운영 권한이 없어요.';
-      if (route === 'manage' && !staff && isOperator && !viewingMembers) {
+      if (route === 'manage' && !staff && isOperator && !viewingMembers && !viewingPlans) {
         location.replace('./manage?tab=members');
         return;
       }
@@ -5707,15 +5763,16 @@ try {
       if (route === 'account') setupAccountHome(user,{classes:classes.data,seasons:seasons.data,sessions:sessions.data,enrolledSeasons}).catch(() => {});
       get('manage-heading').hidden = get('create-heading').hidden = get('create-back').hidden = !staff;
       get('profile-manage').hidden = get('staff-link').hidden = !(staff || isOperator);
-      get('operations-letters-link').hidden = get('operations-payments-link').hidden = get('operations-plans-link').hidden = get('operations-reviews-link').hidden = !staff;
-      get('manage').hidden = viewingMembers ? !isOperator : !staff;
+      get('operations-letters-link').hidden = get('operations-payments-link').hidden = get('operations-reviews-link').hidden = !staff;
+      get('operations-plans-link').hidden = !(staff || isOperator);
+      get('manage').hidden = viewingMembers ? !isOperator : !(staff || (isOperator && viewingPlans));
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
-      get('manage-status').hidden = viewingMembers ? isOperator : staff;
+      get('manage-status').hidden = viewingMembers ? isOperator : (staff || (isOperator && viewingPlans));
       if (viewingMembers) {
         if (isOperator) setupMemberDirectory();
         else get('manage-status').textContent = '이 계정에는 회원 관리 권한이 없어요.';
       }
-      if (staff && route === 'manage' && !viewingMembers) {
+      if ((staff || (isOperator && viewingPlans)) && route === 'manage' && !viewingMembers) {
         // Money lives on its own tab. The daily screen only gets a one-line nudge while deposits wait.
         const listView = !selectedSeasonId && !classWorkspace && !editingClass;
         if (listView && viewingLetters) setupLetterImport();

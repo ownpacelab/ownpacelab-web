@@ -63,19 +63,32 @@ function message(to: string, d: Pick<Due, "name" | "course" | "title" | "slug">)
   return m;
 }
 
-// Returns the phone numbers Solapi refused (empty when all were accepted).
-async function send(messages: Record<string, unknown>[]): Promise<{ failed: Set<string>; error?: string }> {
+type Result = { status: "accepted" | "failed" | "retry" | "unknown"; failed: Set<string>; error?: string };
+async function send(messages: Record<string, unknown>[]): Promise<Result> {
   const env = Deno.env.toObject();
-  const res = await fetch("https://api.solapi.com/messages/v4/send-many/detail", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: await solapiAuth(env.SOLAPI_API_KEY, env.SOLAPI_API_SECRET) },
-    body: JSON.stringify({ messages }),
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) return { failed: new Set(messages.map((m) => m.to as string)), error: `${res.status} ${body?.errorMessage ?? body?.message ?? ""}`.trim() };
-  const failed = new Set<string>((body?.failedMessageList ?? []).map((f: { to?: string }) => f.to ?? ""));
-  const reason = (body?.failedMessageList ?? [])[0]?.statusMessage;
-  return { failed, error: reason };
+  try {
+    const res = await fetch("https://api.solapi.com/messages/v4/send-many/detail", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: await solapiAuth(env.SOLAPI_API_KEY, env.SOLAPI_API_SECRET) },
+      body: JSON.stringify({ messages }),
+      signal: AbortSignal.timeout(12_000),
+    });
+    const body = await res.json().catch(() => null);
+    if (res.status === 429) return { status: "retry", failed: new Set(), error: "provider rate limit" };
+    if ([400, 401, 403, 422].includes(res.status)) return { status: "failed", failed: new Set(), error: "provider rejected " + res.status };
+    if (!res.ok || !Array.isArray(body?.failedMessageList) || !body?.groupInfo?.groupId) {
+      return { status: "unknown", failed: new Set(), error: "provider acceptance not confirmed" };
+    }
+    const failed = new Set<string>(body.failedMessageList.map((f: { to?: string }) => krPhone(f.to ?? "") ?? ""));
+    const numbers = new Set(messages.map(m => m.to));
+    if ([...failed].some(phone => !numbers.has(phone)) ||
+        messages.some(m => failed.has(m.to as string) && messages.filter(other => other.to === m.to).length > 1)) {
+      return { status: "unknown", failed: new Set(), error: "provider results could not be matched" };
+    }
+    return { status: "accepted", failed, error: "recipient rejected by provider" };
+  } catch {
+    return { status: "unknown", failed: new Set(), error: "provider acceptance not confirmed" };
+  }
 }
 
 Deno.serve(async (req) => {
@@ -91,7 +104,8 @@ Deno.serve(async (req) => {
     const to = krPhone(input.test_to);
     if (!to) return json(400, { error: "bad phone" });
     const r = await send([message(to, { name: "테스트", course: "기본기", title: "테스트 레터", slug: "straight-week-1" })]);
-    return json(r.failed.size ? 502 : 200, { test: true, ok: !r.failed.size, error: r.error });
+    const accepted = r.status === "accepted" && !r.failed.size;
+    return json(accepted ? 200 : 502, { test: true, ok: accepted, error: accepted ? undefined : r.error });
   }
 
   const db = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
@@ -103,34 +117,49 @@ Deno.serve(async (req) => {
     return json(200, { dry_run: true, would_send: due.length, letters: [...new Set(due.map((d) => d.slug))] });
   }
 
-  const report: Record<string, { sent: number; failed: number; skipped: number }> = {};
+  const stale = await db.rpc("letter_notify_mark_stale");
+  if (stale.error) return json(500, { error: "could not reconcile stale send attempts" });
+
+  const report: Record<string, Record<string, number>> = {};
   const bySlug = new Map<string, Due[]>();
-  for (const d of due) bySlug.set(d.slug, [...(bySlug.get(d.slug) ?? []), d]);
-
+  for (const d of due) {
+    if (!bySlug.has(d.slug)) bySlug.set(d.slug, []);
+    bySlug.get(d.slug)!.push(d);
+  }
+  // Keep each run bounded and leave remaining recipients unclaimed for the next run.
+  let remaining = 500;
   for (const [slug, rows] of bySlug) {
-    const r = (report[slug] = { sent: 0, failed: 0, skipped: 0 });
-    // Claim first so an overlapping run or a retry never sends twice.
-    const { data: claimed, error: ce } = await db.rpc("letter_notify_claim", { p_slug: slug, p_users: rows.map((x) => x.user_id) });
-    if (ce) return json(500, { error: ce.message, report });
-    const mine = new Set((claimed ?? []) as string[]);
-    const todo = rows.filter((x) => mine.has(x.user_id));
-
-    const bad = todo.filter((x) => !krPhone(x.phone));
-    if (bad.length) {
-      await db.rpc("letter_notify_done", { p_slug: slug, p_users: bad.map((x) => x.user_id), p_status: "skipped", p_error: "phone" });
-      r.skipped += bad.length;
+    for (let i = 0; i < rows.length && remaining > 0; i += 100) {
+      const slice = rows.slice(i, i + Math.min(100, remaining));
+      remaining -= slice.length;
+      const { data: claimed, error: ce } = await db.rpc("letter_notify_claim", { p_slug: slug, p_users: slice.map(x => x.user_id) });
+      if (ce) return json(500, { error: "could not claim notifications", report });
+      const mine = new Set((claimed ?? []) as string[]);
+      const todo = slice.filter(x => mine.has(x.user_id));
+      const bad = todo.filter(x => !krPhone(x.phone));
+      const ready = todo.filter(x => krPhone(x.phone));
+      const counts = report[slug] ??= {};
+      const done = async (items: Due[], status: string, reason?: string) => {
+        if (!items.length) return true;
+        const result = await db.rpc("letter_notify_done", { p_slug: slug, p_users: items.map(x => x.user_id), p_status: status, p_error: reason });
+        if (result.error) return false;
+        counts[status] = (counts[status] ?? 0) + items.length;
+        return true;
+      };
+      if (!await done(bad, "skipped", "phone")) return json(500, { error: "could not record result", report });
+      if (!ready.length) continue;
+      const result = await send(ready.map(x => message(krPhone(x.phone)!, x)));
+      if (result.status !== "accepted") {
+        if (!await done(ready, result.status, result.error)) return json(500, { error: "could not record result", report });
+        continue;
+      }
+      const sent = ready.filter(x => !result.failed.has(krPhone(x.phone)!));
+      const failed = ready.filter(x => result.failed.has(krPhone(x.phone)!));
+      if (!await done(sent, "sent") || !await done(failed, "failed", result.error)) {
+        return json(500, { error: "could not record result", report });
+      }
     }
-    const ok = todo.filter((x) => krPhone(x.phone));
-    for (let i = 0; i < ok.length; i += 500) {
-      const chunk = ok.slice(i, i + 500);
-      const res = await send(chunk.map((x) => message(krPhone(x.phone)!, x)));
-      const failedRows = chunk.filter((x) => res.failed.has(krPhone(x.phone)!));
-      const sentRows = chunk.filter((x) => !res.failed.has(krPhone(x.phone)!));
-      if (sentRows.length) await db.rpc("letter_notify_done", { p_slug: slug, p_users: sentRows.map((x) => x.user_id), p_status: "sent" });
-      if (failedRows.length) await db.rpc("letter_notify_done", { p_slug: slug, p_users: failedRows.map((x) => x.user_id), p_status: "failed", p_error: res.error ?? "solapi" });
-      r.sent += sentRows.length;
-      r.failed += failedRows.length;
-    }
+    if (remaining === 0) break;
   }
   return json(200, { report });
 });

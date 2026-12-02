@@ -14,10 +14,4 @@ create policy class_plan_sessions_coach on public.class_plan_sessions
 revoke all on public.class_plan_sessions from anon;
 grant select, insert, update, delete on public.class_plan_sessions to authenticated;
 
--- 이미 수업일로 맞춰 둔 수업안은 그날 회차에 연결해 둬요.
-insert into public.class_plan_sessions (session_id, plan_id)
-select distinct on (s.id) s.id, p.id
-from public.class_plans p
-join public.pilot_sessions s on (s.starts_at at time zone 'Asia/Seoul')::date = p.run_on
-order by s.id, p.updated_at desc
-on conflict (session_id) do nothing;
+-- Link each session explicitly from 운영. A calendar date cannot identify a class.
