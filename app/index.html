@@ -131,7 +131,7 @@ progress { width:100%; height:.45rem; accent-color:var(--color-accent); margin:1
 .drills li + li {margin-top:.85rem}
 .drills p {margin:.2rem 0 0}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-45">
+<link rel="stylesheet" href="./shell.css?v=ds-46">
 <style>
 /* Round timer. Loaded after shell.css so these rules win without touching the shared sheet. */
 main .letter-timer .eyebrow{font-variant-numeric:tabular-nums}
@@ -1073,7 +1073,8 @@ if (page === 'timer') {
 
   let plan, total, rounds, work, rest;
   // ?plan=<id>: a 수업안 from 운영 > 수업안 (coaches only), played block by block.
-  const planId = /^[a-z0-9-]{3,80}$/.test(query.get('plan') || '') ? query.get('plan') : null;
+  const curriculumSession = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(query.get('session') || '') ? query.get('session') : null;
+  const planId = curriculumSession || (/^[a-z0-9-]{3,80}$/.test(query.get('plan') || '') ? query.get('plan') : null);
   let planBlocks = null, planTransition = 30, planTitle = '';
   let elapsed = 0, running = false, epoch = 0, base = 0, previous = 0, interval = null, started = false;
   let audio = null, buffers = {}, preparing = null, wake = null, lastSaved = 0;
@@ -1387,7 +1388,9 @@ if (page === 'timer') {
     });
     $('plan-next').addEventListener('click', () => { const p = phaseAt(now()); if (p) jump(p.end); });
     $('timer-options').hidden = true;
-    back.href = './manage?' + new URLSearchParams({ tab: 'plans', plan: planId }) + '#after';
+    back.href = curriculumSession
+      ? './manage?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:query.get('class') || '',season_id:query.get('group') || ''})
+      : './manage?' + new URLSearchParams({ tab: 'plans', plan: planId }) + '#after';
     back.textContent = '수업안으로 돌아가기';
     back.previousElementSibling?.remove();
     toggle.disabled = true;
@@ -1399,7 +1402,10 @@ if (page === 'timer') {
     const load = async db => {
       const { data: { session } } = await db.auth.getSession();
       if (!session) return fail('코치 계정으로 로그인한 뒤 다시 열어주세요.');
-      const { data, error } = await db.from('class_plans').select('title,blocks,transition_seconds').eq('id', planId).maybeSingle();
+      const result = curriculumSession ? await db.rpc('operation_session_curriculum',{p_session:curriculumSession})
+        : await db.from('class_plans').select('title,blocks,transition_seconds').eq('id', planId).maybeSingle();
+      const {error} = result;
+      const data = curriculumSession ? result.data?.content : result.data;
       const blocks = Array.isArray(data?.blocks) ? data.blocks.filter(b => b && b.rounds >= 1 && b.work > 0) : [];
       if (error || !data) return fail('코치 계정으로 로그인했는지 확인해주세요.');
       if (!blocks.length) return fail('수업안에 구간을 먼저 넣어주세요.');

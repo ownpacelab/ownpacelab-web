@@ -164,7 +164,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
 .weekdays input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
 #class-form select{min-height:2.75rem;font:inherit;padding:.4rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface)}
 </style>
-<link rel="stylesheet" href="./shell.css?v=ds-45">
+<link rel="stylesheet" href="./shell.css?v=ds-46">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@700&amp;family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
 </head>
 <body>
@@ -690,6 +690,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
       <a id="operations-payments-link" href="./manage?tab=payments" hidden>결제<span id="ops-pay-badge" class="ops-badge" hidden></span></a>
       <a id="operations-waitlist-link" href="./manage?tab=recruitment">모집</a>
       <a id="operations-members-link" href="./manage?tab=members" hidden>회원</a>
+      <a id="operations-notifications-link" href="./manage?tab=notifications" hidden>알림톡</a>
       <a id="operations-letters-link" href="./manage?tab=letters" hidden>레터</a>
       <a id="operations-reviews-link" href="./manage?tab=reviews" hidden>후기</a>
     </nav>
@@ -699,6 +700,22 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
     </div>
     <p id="manage-status" class="section-note">이 페이지를 보려면 권한이 있는 계정으로 로그인해주세요.</p>
     <div id="manage" hidden>
+      <section id="notification-panel" aria-labelledby="notification-title" hidden>
+        <h2 id="notification-title" class="ops-heading">알림톡 발송 현황</h2>
+        <p class="section-note">예정 목록은 현재 수신 동의와 열람 권한을 기준으로 보여드려요. 이름과 연락처는 현재 회원 정보예요. 발송 완료는 솔라피 접수가 확인된 상태예요.</p>
+        <label for="notification-filter">발송 상태</label>
+        <select id="notification-filter"><option value="planned">발송 예정·진행 중</option><option value="sent">발송 완료</option><option value="failed">발송 실패·확인 필요</option></select>
+        <button type="button" class="ui-button ui-outline" id="notification-refresh">새로고침</button>
+        <p class="section-note" id="notification-status" role="status"></p>
+        <div class="waitlist-table-scroll" role="region" aria-label="알림톡 발송 목록" tabindex="0">
+          <table class="waitlist-table">
+            <thead><tr><th scope="col">이름</th><th scope="col">연락처</th><th scope="col">레터</th><th scope="col">시각 (한국)</th><th scope="col">상태</th><th scope="col">실패 사유</th><th scope="col">다시 보내기</th></tr></thead>
+            <tbody id="notification-rows"></tbody>
+          </table>
+        </div>
+        <button type="button" class="ui-button ui-outline" id="notification-prev" hidden>이전 목록</button>
+        <button type="button" class="ui-button ui-outline" id="notification-next" hidden>다음 목록</button>
+      </section>
       <section id="deposit-orders" class="deposit-orders" aria-labelledby="deposit-orders-title" hidden>
         <h2 id="deposit-orders-title" class="ops-heading">입금 확인</h2>
         <p class="section-note">통장에서 입금자명과 금액을 확인한 뒤 눌러 주세요. 현금영수증은 신청에 적힌 번호로 따로 발급해 주세요.</p>
@@ -915,6 +932,7 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
             <p class="section-note" id="plan-status" role="status"></p>
           </article>
         </section>
+        <section id="curriculum-editor" class="class-plans" hidden></section>
         <section id="site-stats" class="site-stats" aria-labelledby="site-stats-title" hidden>
           <div class="site-stats-heading"><h2 id="site-stats-title">지난 7일 방문과 신청 활동</h2><p class="section-note">항목마다 방문 세션을 따로 세요. 실제 입금 여부는 <a href="./manage?tab=payments">결제</a>에서 확인해요.</p></div>
           <ol id="site-stats-funnel" class="site-stats-funnel"></ol>
@@ -979,7 +997,16 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
                 <button type="button" id="ws-share" class="ui-button ui-outline">수강생 초대 링크 복사</button>
                 <p class="section-note" id="ws-share-status" role="status"></p>
                 <textarea id="ws-share-fallback" class="ops-share-fallback" aria-label="수강생 초대 링크" rows="3" readonly hidden></textarea>
-                <details id="ws-roster" class="ws-roster" hidden><summary>명단 보기</summary><ul id="ws-roster-list"></ul></details>
+                <section id="ws-roster" aria-label="수강생 명단">
+                  <p id="ws-roster-status" class="section-note" role="status">명단을 불러오는 중이에요.</p>
+                  <div class="ws-roster-scroll" tabindex="0" aria-label="수강생 명단 표">
+                    <table class="ws-roster-table">
+                      <thead><tr><th scope="col">이름과 닉네임</th><th scope="col">몸 상태</th><th scope="col">오늘 출석</th><th scope="col">연락처</th><th scope="col">운동 경험</th><th scope="col">결제</th><th scope="col">누적 출석</th><th scope="col">현금영수증</th></tr></thead>
+                      <tbody id="ws-roster-list"></tbody>
+                    </table>
+                  </div>
+                </section>
+                <section id="ws-curriculum" class="ws-curriculum" hidden></section>
               </section>
               <section class="ws-block ws-settings" aria-labelledby="ws-settings-title">
                 <h3 id="ws-settings-title">설정</h3>
@@ -1074,6 +1101,15 @@ body{font-family:"Noto Sans KR",system-ui,sans-serif}
         <fieldset id="season-schedule-fields" class="form-group" hidden disabled>
         <legend>그룹 일정</legend>
         <label><span id="season-name-label">그룹 이름</span><input name="season" required maxlength="60" placeholder="예: 봄 시즌"></label>
+        <label>공통 수업안 연결<select id="create-curriculum" name="curriculum"><option value="">기존 일정으로 만들어요</option></select></label>
+        <fieldset id="curriculum-schedule" hidden disabled>
+          <legend>시즌 연결 범위</legend>
+          <label>수업 횟수<select name="curriculum_sessions"><option value="12">12회 · 시즌 전체</option><option value="4">4회 · 1개월</option></select></label>
+          <label id="curriculum-start-label" hidden>시작 주차<select name="curriculum_start" disabled>
+          <option value="1">1주차</option><option value="2">2주차</option><option value="3">3주차</option><option value="4">4주차</option><option value="5">5주차</option><option value="6">6주차</option><option value="7">7주차</option><option value="8">8주차</option><option value="9">9주차</option>
+          </select></label>
+          <p class="section-note">첫 수업 날짜의 요일에 매주 한 번씩 수업을 열어요.</p>
+        </fieldset>
         <p id="copied-schedule" class="section-note" hidden></p>
         <div class="schedule-fields">
           <label>첫 수업 날짜<input type="date" name="date" required></label>
@@ -1261,6 +1297,7 @@ const editingClass = managingClasses && params.get('view') === 'edit-class';
 const classWorkspace = managingClasses && params.get('view') === 'workspace';
 const viewingRecruitment = managingClasses && ['recruitment','waitlist'].includes(params.get('tab'));
 const viewingMembers = managingClasses && params.get('tab') === 'members';
+const viewingNotifications = managingClasses && params.get('tab') === 'notifications';
 const viewingLetters = managingClasses && params.get('tab') === 'letters';
 const viewingPayments = managingClasses && params.get('tab') === 'payments';
 const viewingPlans = managingClasses && params.get('tab') === 'plans';
@@ -1572,11 +1609,297 @@ async function setupReviews() {
   }));
 }
 
+function formField(caption, tag, name, value = '') {
+  const label = textNode('label',caption);
+  const input = document.createElement(tag);
+  input.name = name;
+  input.value = value;
+  label.append(input);
+  return label;
+}
+function operationButton(label, handler) {
+  const button = textNode('button',label);
+  button.type = 'button';
+  button.className = 'ui-button ui-outline';
+  button.addEventListener('click',handler);
+  return button;
+}
+
+async function showCurriculumEditor() {
+  const panel = get('curriculum-editor');
+  panel.hidden = false;
+  const status = textNode('p','과정을 불러오는 중이에요.');
+  status.setAttribute('role','status');
+  const chooser = formField('과정 시즌','select','curriculum');
+  const seasons = chooser.lastChild;
+  const content = document.createElement('div');
+  panel.replaceChildren(textNode('h2','12주 통합 수업안'),chooser,status,content);
+  const reload = async selected => {
+    const {data,error} = await db.rpc('operation_curricula');
+    if (error) { status.textContent = '과정을 불러오지 못했어요. 다시 열어 주세요.'; return; }
+    seasons.replaceChildren(new Option('시즌을 골라 주세요',''),...data.map(row => new Option(row.title,row.id)));
+    seasons.value = selected || '';
+    if (seasons.value) await open(seasons.value);
+    else status.textContent = data.length ? '수업안을 볼 시즌을 골라 주세요.' : '아직 등록한 과정이 없어요.';
+  };
+  async function open(id) {
+    content.replaceChildren();
+    if (!id) return;
+    status.textContent = '주차별 수업안을 불러오는 중이에요.';
+    const [weeks, letters] = await Promise.all([db.rpc('operation_curriculum_weeks',{p_curriculum:id}),db.rpc('operation_curriculum_letters',{p_curriculum:id})]);
+    if (seasons.value !== id) return;
+    if (weeks.error || letters.error) { status.textContent = '수업안을 불러오지 못했어요. 다시 골라 주세요.'; return; }
+    if (!weeks.data.length) { status.textContent = '이 과정의 담당 반을 개설하면 수업안을 열 수 있어요.'; return; }
+    status.textContent = '';
+    const weekField = formField('주차','select','week');
+    const weekSelect = weekField.lastChild;
+    weekSelect.replaceChildren(...weeks.data.map(row => new Option(row.week+'주차',row.week)));
+    const editor = document.createElement('div');
+    if (isOperator) {
+      const choices = await db.rpc('class_plan_class_choices');
+      if (seasons.value !== id) return;
+      if (!choices.error && choices.data.length) {
+        const courseField = formField('이 시즌으로 그룹을 만들 클래스','select','allowed_class');
+        const field = courseField.lastChild;
+        field.replaceChildren(...choices.data.map(item=>new Option(item.name,item.id)));
+        content.append(courseField,operationButton('이 클래스에 시즌을 연결해요',async event=>{
+          const button=event.currentTarget;
+          button.disabled=true;
+          const {error}=await db.rpc('operation_allow_curriculum',{p_curriculum:id,p_class:field.value});
+          button.disabled=false;
+          status.textContent=error?'클래스를 연결하지 못했어요.':'이 클래스의 담당 코치가 이 시즌으로 그룹을 만들 수 있어요.';
+        }));
+      }
+    }
+    content.append(weekField,editor);
+    const render = () => renderCurriculumWeek(id,weeks.data.find(row => row.week===Number(weekSelect.value)),letters.data,editor,status);
+    weekSelect.value = params.get('week') && weeks.data.some(row=>row.week===Number(params.get('week'))) ? params.get('week') : '1';
+    weekSelect.addEventListener('change',render);
+    render();
+  }
+  seasons.addEventListener('change',()=>open(seasons.value));
+  if (isOperator) {
+    const create = document.createElement('form');
+    create.className = 'plan-form';
+    const course = formField('과정','select','course');
+    course.lastChild.replaceChildren(new Option('호신복싱','basics'),new Option('준코너','juns-corner'));
+    const number = formField('시즌 번호','select','number');
+    number.lastChild.replaceChildren(...[1,2,3,4].map(n=>new Option('시즌 '+n,n)));
+    const title = formField('시즌 이름','input','title');
+    title.lastChild.required = true;
+    title.lastChild.maxLength = 100;
+    const make = textNode('button','12주 시즌 만들어요');
+    make.className = 'ui-button ui-outline';
+    create.append(course,number,title,make);
+    create.addEventListener('submit',async event => {
+      event.preventDefault();
+      make.disabled = true;
+      const {data,error} = await db.rpc('operation_create_curriculum',{p_course:create.elements.course.value,p_season:Number(create.elements.number.value),p_title:create.elements.title.value});
+      make.disabled = false;
+      if (error) { status.textContent = '시즌을 만들지 못했어요. 같은 과정의 시즌 번호가 이미 있는지 확인해 주세요.'; return; }
+      create.reset();
+      await reload(data);
+    });
+    panel.prepend(create);
+  }
+  await reload(params.get('curriculum'));
+}
+
+function renderCurriculumWeek(id,row,letters,editor,status) {
+  const form = document.createElement('form');
+  form.className = 'plan-form';
+  const title = formField('수업안 제목','input','title',row.content.title);
+  title.lastChild.required = true;
+  title.lastChild.maxLength = 120;
+  const body = formField('공통 수업 흐름','textarea','body',row.content.body);
+  body.lastChild.rows = 7;
+  body.lastChild.maxLength = 40000;
+  const letter = formField('이 주차의 복습 레터','select','letter');
+  letter.lastChild.replaceChildren(new Option('레터를 골라 주세요',''),...letters.map(item=>new Option(item.title,item.slug)));
+  letter.lastChild.value = row.letter_slug || '';
+  const variations = document.createElement('table');
+  variations.className = 'ws-roster-table';
+  variations.createTHead().insertRow().append(...['대상·특성','추천 변형','강도·시간','주의점',''].map(key=>textNode('th',key)));
+  const variationRows = variations.createTBody();
+  const addVariation = (value = {}) => {
+    const tr = variationRows.insertRow();
+    for (const [key,label] of [['target','대상'],['change','추천 변형'],['intensity','강도와 시간'],['caution','주의점']]) {
+      const input = document.createElement('input');
+      input.dataset.key=key;
+      input.setAttribute('aria-label',label);
+      input.value = value[key] || '';
+      input.maxLength = 400;
+      tr.insertCell().append(input);
+    }
+    tr.insertCell().append(operationButton('줄을 지워요',()=>tr.remove()));
+  };
+  for (const item of row.content.variations || []) addVariation(item);
+  const variationScroll = document.createElement('div');
+  variationScroll.className = 'ws-roster-scroll';
+  variationScroll.append(variations);
+  const blocks = document.createElement('div');
+  const addBlock = (value = {}) => {
+    const block = document.createElement('fieldset');
+    block.className = 'plan-form-row';
+    const name = formField('구간 이름','input','name',value.name || '');
+    name.lastChild.required = true;
+    name.lastChild.maxLength = 100;
+    const memo = formField('구간 메모','input','memo',value.memo || '');
+    memo.lastChild.maxLength = 600;
+    block.append(name,memo);
+    for (const [key,label,fallback,min,max] of [['rounds','라운드 수',1,1,30],['work','운동 시간(초)',180,5,3600],['rest','휴식 시간(초)',60,0,600]]) {
+      const field = formField(label,'input',key,value[key] ?? fallback);
+      Object.assign(field.lastChild,{type:'number',min,max,required:true,inputMode:'numeric'});
+      block.append(field);
+    }
+    block.append(operationButton('구간을 지워요',()=>block.remove()));
+    blocks.append(block);
+  };
+  for (const block of row.content.blocks || []) addBlock(block);
+  const transition = formField('구간 사이 준비 시간(초)','input','transition',row.content.transition_seconds ?? 30);
+  Object.assign(transition.lastChild,{type:'number',min:0,max:600,required:true,inputMode:'numeric'});
+  const save = textNode('button','수업안 저장해요');
+  save.className = 'ui-button ui-primary';
+  form.append(title,letter,body,textNode('h3','대상별 변형'),variationScroll,operationButton('변형 줄을 추가해요',()=>addVariation()),
+    textNode('h3','타이머 구간'),transition,blocks,operationButton('구간을 추가해요',()=>addBlock()),save);
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const items = [...variationRows.rows].map(tr=>Object.fromEntries([...tr.querySelectorAll('input')].map(input=>[input.dataset.key,input.value.trim()]))).filter(row=>Object.values(row).some(Boolean));
+    const payload = {
+      title:form.elements.title.value,body:form.elements.body.value,variations:items,
+      transition_seconds:Number(transition.lastChild.value),
+      blocks:[...blocks.children].map(block=>Object.fromEntries([...block.querySelectorAll('input')].map(input=>[input.name,input.type==='number'?Number(input.value):input.value])))
+    };
+    save.disabled = true;
+    const p_letter = letter.lastChild.value || null;
+    const {data,error} = await db.rpc('operation_save_curriculum_week',{p_curriculum:id,p_week:row.week,p_revision:row.revision,p_content:payload,p_letter});
+    save.disabled = false;
+    if (error) { status.textContent = error.code === '40001' ? '다른 분이 먼저 저장했어요. 주차를 다시 열어 주세요.' : '수업안을 저장하지 못했어요. 제목과 레터 연결을 확인해 주세요.'; return; }
+    row.revision=data;row.content=payload;row.letter_slug=p_letter;
+    status.textContent = '저장했어요. 연결된 반에 바로 반영돼요.';
+  });
+  const history = document.createElement('div');
+  const showHistory = operationButton('이전 버전을 봐요',async ()=>{
+    const {data,error} = await db.rpc('operation_curriculum_versions',{p_curriculum:id,p_week:row.week});
+    if (error || !history.isConnected) { if (error) status.textContent = '이력을 불러오지 못했어요.'; return; }
+    history.replaceChildren(...data.map(item=>{
+      const entry = document.createElement('details');
+      entry.append(textNode('summary','버전 '+item.revision+' · '+deadlineFormat.format(new Date(item.saved_at))),
+        textNode('p',item.content.title),textNode('p',item.content.body),
+        textNode('p','변형 '+(item.content.variations?.length || 0)+'개, 구간 '+(item.content.blocks?.length || 0)+'개'));
+      if (item.content.variations?.length) {
+        const list = document.createElement('ul');
+        list.append(...item.content.variations.map(v=>textNode('li',[v.target,v.change,v.intensity,v.caution].filter(Boolean).join(' / '))));
+        entry.append(list);
+      }
+      if (item.content.blocks?.length) {
+        const list = document.createElement('ul');
+        list.append(...item.content.blocks.map(b=>textNode('li',[b.name,b.rounds+'라운드',b.work+'초',b.memo].filter(Boolean).join(' / '))));
+        entry.append(list);
+      }
+      entry.append(operationButton('이 버전으로 되돌려요',async event=>{
+        if (!window.confirm('이 버전을 지금 수업안으로 바꿀까요? 지금 내용도 이력에 남아요.')) return;
+        const button = event.currentTarget;
+        button.disabled = true;
+        const {data,error} = await db.rpc('operation_restore_curriculum_week',{p_curriculum:id,p_week:row.week,p_revision:row.revision,p_version:item.revision});
+        if (error) { button.disabled = false; status.textContent='복구하지 못했어요. 최신 수업안과 레터를 확인해 주세요.'; return; }
+        row.revision=data;row.content=item.content;row.letter_slug=item.letter_slug;
+        status.textContent='이전 수업안으로 되돌렸어요.';
+        renderCurriculumWeek(id,row,letters,editor,status);
+      }));
+      return entry;
+    }));
+    if (!data.length) history.append(textNode('p','아직 이전 버전이 없어요.'));
+  });
+  editor.replaceChildren(form,showHistory,history);
+}
+
+async function showWorkspaceCurriculum(season,rows) {
+  const panel = get('ws-curriculum');
+  if (!season.curriculum_id || !rows.some(row=>row.curriculum_week)) { panel.hidden=true; return; }
+  panel.hidden = false;
+  const pick = formField('준비할 회차','select','session');
+  const choice = pick.lastChild;
+  const available = rows.filter(row=>row.curriculum_week || isOperator);
+  choice.replaceChildren(...available.map(row=>new Option((row.curriculum_week ? row.curriculum_week+'주차 ' : '연결하지 않은 회차 ')+sessionDate.format(new Date(row.starts_at)),row.id)));
+  choice.value = (available.find(row=>koreaDate.format(new Date(row.starts_at))===koreaDate.format(new Date()))
+    || available.find(row=>Date.parse(row.starts_at)>=Date.now()) || available.at(-1)).id;
+  const detail = document.createElement('div');
+  const status = textNode('p','');
+  status.setAttribute('role','status');
+  panel.replaceChildren(textNode('h3','회차별 수업 준비'),pick,detail,status);
+  const render = async () => {
+    const selected = available.find(row=>row.id===choice.value);
+    if (!selected.curriculum_week) {
+      const field = formField('보강으로 연결할 주차','select','makeup');
+      field.lastChild.replaceChildren(...Array.from({length:12},(_,i)=>new Option((i+1)+'주차',i+1)));
+      detail.replaceChildren(field,operationButton('보강 회차를 연결해요',async event=>{
+        const button=event.currentTarget;
+        button.disabled=true;
+        const week=Number(field.lastChild.value);
+        const {error}=await db.rpc('operation_link_makeup_week',{p_session:selected.id,p_week:week});
+        if (error) {button.disabled=false;status.textContent='보강 회차를 연결하지 못했어요.';return;}
+        selected.curriculum_week=week;
+        choice.selectedOptions[0].textContent=week+'주차 '+sessionDate.format(new Date(selected.starts_at));
+        await render();
+      }));
+      return;
+    }
+    const {data,error} = await db.rpc('operation_session_curriculum',{p_session:selected.id});
+    if (choice.value!==selected.id) return;
+    if (error || !data) { status.textContent='수업 준비를 불러오지 못했어요. 다시 골라 주세요.'; return; }
+    status.textContent='';
+    const dayPlan = Object.assign(textNode('p',data.content.body || '아직 공통 수업 흐름을 적지 않았어요.'),{className:'cls-prewrap'});
+    const links = document.createElement('div');
+    links.className='ws-curriculum-actions';
+    links.append(arrowLink('이 회차 출석부 보기',attendanceLink(selected)+'&from=workspace','ui-text-link'),
+      arrowLink('통합 수업안 편집','./manage?'+new URLSearchParams({tab:'plans',curriculum:data.curriculum_id,week:data.week}),'ui-text-link'),
+      arrowLink('회차 타이머 열기','./timer?'+new URLSearchParams({session:selected.id,group:season.id,class:season.class_id}),'ui-text-link'));
+    if (data.letter_slug) links.append(arrowLink('연결된 복습 레터 보기','./letter.html?'+new URLSearchParams({letter:data.letter_slug}),'ui-text-link'));
+    const adaptations = document.createElement('ul');
+    adaptations.append(...(data.content.variations || []).map(v=>textNode('li',[v.target,v.change,v.intensity,v.caution].filter(Boolean).join(' / '))));
+    const feedback = document.createElement('form');
+    feedback.className='plan-after-form';
+    feedback.append(textNode('h4','이 반의 수업 후 피드백'));
+    for(const [label,key] of [['잘 된 것','good'],['막힌 것','stuck'],['다음에 바꿀 것','next']]) {
+      const field = formField(label,'textarea',key,data[key] || '');
+      field.lastChild.maxLength=2000;
+      feedback.append(field);
+    }
+    const complete = document.createElement('input');
+    complete.type='checkbox';
+    complete.checked=Boolean(data.completed_at);
+    complete.disabled=Boolean(data.completed_at);
+    const completeLabel = textNode('label',data.completed_at ? '수업을 마쳤어요. 이 회차에 사용한 수업안은 그대로 남아요.' : '수업을 마쳤어요. 공개된 복습 레터를 열어줘요.');
+    completeLabel.prepend(complete);
+    const save = textNode('button','피드백을 저장해요');
+    save.className='ui-button ui-primary';
+    save.disabled=Date.parse(selected.starts_at)>Date.now();
+    feedback.append(completeLabel,save);
+    feedback.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if (complete.checked && !data.completed_at && !window.confirm('이 회차를 완료 처리할까요? 공개된 레터는 열람 조건에 맞는 수강생에게 열려요.')) return;
+      save.disabled=true;
+      const {error} = await db.rpc('operation_save_session_feedback',{p_session:selected.id,p_good:feedback.elements.good.value,
+        p_stuck:feedback.elements.stuck.value,p_next:feedback.elements.next.value,p_complete:complete.checked});
+      if (error) { save.disabled=false;status.textContent='피드백을 저장하지 못했어요. 회차를 다시 확인해 주세요.';return; }
+      await render();
+      status.textContent='이 반의 회차에 피드백을 저장했어요.';
+    });
+    detail.replaceChildren(textNode('h4',data.content.title),links,dayPlan);
+    if (data.previous) detail.append(textNode('p','지난번에 바꾸기로 한 것: '+data.previous));
+    if (adaptations.children.length) detail.append(textNode('h4','대상별 변형'),adaptations);
+    detail.append(feedback);
+  };
+  choice.addEventListener('change',render);
+  await render();
+}
+
 async function setupClassPlans() {
   get('class-plans').hidden = false;
   const status = get('plan-status');
   const planId = params.get('plan');
-  if (!planId) return showPlanList();
+  if (!planId) { await Promise.all([showPlanList(),showCurriculumEditor()]); return; }
   get('plan-list-view').hidden = true;
   get('plan-detail').hidden = false;
   get('manage-heading').hidden = true;
@@ -2118,6 +2441,7 @@ function showSeasonDetail(course, season, rows, listing) {
 
 async function showWorkspaceOverview(course, season, rows) {
   get('ws-overview').hidden = false;
+  showWorkspaceCurriculum(season,rows).catch(() => {});
   get('season-detail-title').hidden = true;
   get('ws-link-schedule').href = workspacePage(course.id,season.id,'schedule');
   get('ws-link-recruitment').href = seasonPage(season.id,true);
@@ -2151,7 +2475,7 @@ async function showWorkspaceOverview(course, season, rows) {
     const present = counts.get(row.id);
     if (isToday) state.textContent = '출석 체크';
     else if (!started(row)) state.textContent = '예정';
-    else state.textContent = total == null ? '기록 보기' : '출석 ' + (present || 0) + ' / ' + total;
+    else state.textContent = total == null ? '기록 보기' : '출석 ' + (present || 0) + '명';
     link.append(when,state);
     if (isToday) link.className = 'ui-button ui-primary ws-today';
     li.append(link);
@@ -2167,26 +2491,77 @@ async function showWorkspaceOverview(course, season, rows) {
   render();
 
   try {
-    const [enrolled, records] = await Promise.all([
-      db.from('pilot_enrollments').select('student_id,display_name').eq('season_id',season.id).order('display_name'),
-      db.from('pilot_attendance').select('session_id,status').in('session_id',rows.map(row => row.id)).eq('status','present')
+    const [roster, records, listing] = await Promise.all([
+      db.rpc('operation_group_roster',{p_group:season.id}),
+      db.from('pilot_attendance').select('session_id,student_id,status').in('session_id',rows.map(row => row.id)),
+      db.from('pilot_recruitment').select('capacity').eq('season_id',season.id).maybeSingle()
     ]);
-    if (enrolled.error) throw enrolled.error;
-    total = enrolled.data.length;
-    get('ws-students-title').textContent = '수강생 ' + total + '명';
-    if (total) {
-      get('ws-roster-list').replaceChildren(...enrolled.data.map(member => {
-        const item = textNode('li',member.display_name);
-        item.dataset.member = member.student_id;
-        return item;
-      }));
-      showMemberDetails(enrolled.data.map(member => member.student_id));
-      get('ws-roster').hidden = false;
-    }
-    if (!records.error) for (const record of records.data) counts.set(record.session_id,(counts.get(record.session_id) || 0) + 1);
+    if (roster.error) throw roster.error;
+    const active = roster.data.filter(member => member.enrolled);
+    total = active.length;
+    const pending = roster.data.filter(member => member.payment_status === 'pending').length;
+    const attendance = new Map((records.data || []).filter(record => record.session_id===current[0]?.id).map(record => [record.student_id,record.status]));
+    get('ws-students-title').textContent = '수강 중 ' + total + '명' + (listing.data?.capacity ? ' / 정원 ' + listing.data.capacity + '명' : '');
+    get('ws-roster-status').textContent = roster.data.length ? '입금 대기 ' + pending + '명 · 오늘 출석 ' + active.filter(member => attendance.get(member.student_id)==='present').length + '명' : '아직 신청하거나 등록한 분이 없어요.';
+    get('ws-roster-list').replaceChildren(...roster.data.map(member => {
+      const row = document.createElement('tr');
+      const name = textNode('th',[member.display_name,member.nickname !== member.display_name ? member.nickname : ''].filter(Boolean).join(' / '));
+      name.scope = 'row';
+      const care = textNode('td','');
+      if (member.needs_care) {
+        const detail = document.createElement('details');
+        detail.append(textNode('summary','몸 상태 확인해요'));
+        const message = textNode('p','불러오는 중이에요.');
+        detail.append(message);
+        detail.addEventListener('toggle',async () => {
+          if (!detail.open) { message.textContent = ''; return; }
+          message.textContent = '불러오는 중이에요.';
+          const {data,error} = await db.rpc('operation_health_note',{p_group:season.id,p_student:member.student_id});
+          if (detail.open) message.textContent = error ? '몸 상태를 확인하지 못했어요.' : data || '공유된 몸 상태가 없어요.';
+        });
+        care.append(detail);
+      }
+      if (season.curriculum_id && member.enrolled) {
+        const details = document.createElement('details');
+        details.append(textNode('summary',member.first_week <= 12 ? member.first_week+'주차부터 참여해요' : '참여할 회차를 골라 주세요'));
+        const week = document.createElement('select');
+        week.setAttribute('aria-label','합류 회차');
+        week.replaceChildren(...Array.from({length:12},(_,i)=>new Option((i+1)+'주차',i+1)));
+        week.value = String(Math.min(member.first_week,12));
+        details.append(week,operationButton('합류 회차 저장해요',async event=>{
+          const button = event.currentTarget;
+          button.disabled=true;
+          const {error} = await db.rpc('operation_set_join_week',{p_group:season.id,p_student:member.student_id,p_week:Number(week.value)});
+          if (error) {button.disabled=false;get('ws-roster-status').textContent='합류 회차를 저장하지 못했어요. 이전 출석을 확인해 주세요.';return;}
+          await showWorkspaceOverview(course,season,rows);
+        }));
+        if (isOperator && member.first_week>1) {
+          const earlier = document.createElement('select');
+          earlier.setAttribute('aria-label','합류 전 레터 주차');
+          earlier.replaceChildren(...Array.from({length:member.first_week-1},(_,i)=>new Option((i+1)+'주차 레터',i+1)));
+          const permit = open => async event=>{
+            const button=event.currentTarget;
+            button.disabled=true;
+            const {error} = await db.rpc('operation_set_letter_exception',{p_group:season.id,p_student:member.student_id,p_week:Number(earlier.value),p_open:open});
+            button.disabled=false;
+            get('ws-roster-status').textContent=error?'레터 연결과 합류 회차를 확인해 주세요.':open?'공개된 이전 레터를 열어드렸어요.':'이전 레터 열람 허용을 해제했어요.';
+          };
+          details.append(earlier,operationButton('이전 레터를 열어줘요',permit(true)),operationButton('열람 허용을 해제해요',permit(false)));
+        }
+        name.append(details);
+      }
+      row.append(name,care,textNode('td',({present:'출석',absent:'결석'})[attendance.get(member.student_id)] || '—'),
+        textNode('td',member.phone ? memberPhone(member.phone) : '—'),
+        textNode('td',experienceLabels[member.experience] || '—'),
+        textNode('td',({paid:'입금 확인',pending:'입금 대기',canceled:'취소',refunded:'환불 완료',manual:'별도 등록'})[member.payment_status] || '—'),
+        textNode('td',member.attended + '회'),
+        textNode('td',({pending:'발급 대기',issued:'발급 완료',cancel_required:'취소 확인 필요',cancelled:'취소 확인 완료'})[member.receipt_status] || '—'));
+      return row;
+    }));
+    if (!records.error) for (const record of records.data.filter(record=>record.status==='present')) counts.set(record.session_id,(counts.get(record.session_id) || 0) + 1);
     render();
   } catch {
-    // The session links still work without counts.
+    get('ws-roster-status').textContent = '명단을 불러오지 못했어요. 잠시 후 다시 열어 주세요.';
   }
 }
 
@@ -3159,7 +3534,7 @@ function fillClassSchedule(item, rows, selected) {
     aside.replaceChildren(deadlineBadge(facts),heading,start);
     if (rows.length > 1) aside.append(timePicker());
     // Newcomers decide on the first class more easily than on the whole month: the trial leads.
-    const trial = offersTrial(selected);
+    const trial = offersTrial(selected) && params.get('regular') !== '1';
     aside.append(meta);
     const trust = document.createElement('div');
     trust.className = 'cls-apply-links';
@@ -3174,7 +3549,7 @@ function fillClassSchedule(item, rows, selected) {
       aside.append(applyLink(selected,'정규반 바로 신청하기','ui-button ui-outline is-block'));
       aside.append(Object.assign(textNode('p','체험 후 이 그룹에 등록하면 체험비만큼 빼 드려요.'),{className:'cls-note'}));
     } else {
-      aside.append(applyLink(selected,'클래스 신청하기','ui-button ui-primary is-block'));
+      aside.append(applyLink(selected,params.get('regular') === '1' ? '정규반 신청하기' : '클래스 신청하기','ui-button ui-primary is-block'));
     }
     if (!center && selected.pay_on_site === true && Number.isFinite(selected.fee_krw) && selected.fee_krw > 0) {
       aside.append(Object.assign(textNode('p','신청하면 입금 계좌를 안내해 드려요. 입금 확인 후 등록이 확정돼요.'),{className:'cls-note'}));
@@ -3865,7 +4240,7 @@ function openOrder(row, item = {kind:'class', row}) {
   }
   form.append(summary);
   // A paid trial for this group comes off the fee on the server; show it here too.
-  if (item.kind === 'class' && currentUserId) Promise.resolve(db.from('orders').select('amount_krw').eq('season_id',row.season_id).eq('is_trial',true).eq('status','paid'))
+  if (item.kind === 'class' && currentUserId) Promise.resolve(db.from('orders').select('amount_krw').eq('user_id',currentUserId).eq('season_id',row.season_id).eq('is_trial',true).eq('status','paid'))
     .then(({data}) => {
       const credit = (data || []).reduce((sum,order) => sum + order.amount_krw,0);
       if (credit > 0) price.textContent = won(Math.max(row.fee_krw - credit,0)) + ' (체험비 ' + won(credit) + ' 차감)';
@@ -4090,7 +4465,7 @@ async function finishTossReturn() {
 }
 
 async function showMyOrders() {
-  const {data,error} = await db.from('orders').select('id,kind,item_name,amount_krw,status,method,depositor_name,expires_at,created_at').order('created_at',{ascending:false}).limit(10);
+  const {data,error} = await db.from('orders').select('id,kind,is_trial,season_id,item_name,amount_krw,status,method,depositor_name,expires_at,created_at').eq('user_id',currentUserId).order('created_at',{ascending:false}).limit(10);
   if (error || !data.length) return;
   const labels = {paid:'입금 확인됨',canceled:'취소됨',refunded:'환불됨'};
   get('my-order-list').replaceChildren(...data.map(order => {
@@ -4119,10 +4494,13 @@ async function showMyOrders() {
         }
         cancel.disabled = true;
         const {error} = await db.rpc('cancel_my_order',{p_order:order.id});
-        if (error) { cancel.disabled = false; return; }
+        if (error) { cancel.disabled = false; warning.textContent = '이미 입금했거나 상태가 바뀌었어요. 주문을 다시 확인해 주세요.'; return; }
         item.replaceChildren(textNode('p',order.item_name + ' 신청을 취소했어요.'));
       });
       item.append(warning,cancel);
+    } else if (order.status === 'paid' && order.is_trial && order.season_id) {
+      item.append(textNode('p','같은 반에 정규 등록하면 낸 체험비를 빼 드려요.'),
+        arrowLink('같은 반 정규 등록 보기','./classes?'+new URLSearchParams({listing:order.season_id,regular:'1'}),'ui-text-link'));
     } else if (order.status === 'canceled' || (order.status === 'pending' && !open)) {
       const note = textNode('p','이미 입금하셨다면 카카오톡으로 알려주세요. 확인 후 등록해 드리거나 3영업일 안에 돌려드려요.');
       note.className = 'section-note';
@@ -4140,30 +4518,50 @@ async function showMyOrders() {
 }
 
 async function showPaidOrders() {
-  const since = new Date(Date.now() - 60 * 864e5).toISOString();
-  const {data, error} = await db.from('orders').select('id,kind,item_name,amount_krw,depositor_name,method,paid_at').eq('status','paid').gte('paid_at',since).order('paid_at',{ascending:false}).limit(50);
+  const {data, error} = await db.rpc('operation_paid_orders');
   if (error || !data.length) return;
   const status = get('paid-order-status');
   get('paid-order-list').replaceChildren(...data.map(row => {
     const item = document.createElement('li');
     const text = textNode('p','');
     text.append(textNode('strong',(row.depositor_name || '카드 결제') + ' ' + won(row.amount_krw)),textNode('span',row.item_name + ', ' + deadlineFormat.format(new Date(row.paid_at))));
-    const refund = textNode('button','환불');
+    if (row.method === 'bank-transfer') {
+      const receipt = {pending:'현금영수증 발급 대기',issued:'현금영수증 발급 완료',cancel_required:'현금영수증 취소 확인 필요',cancelled:'현금영수증 취소 확인 완료'};
+      text.append(textNode('span',receipt[row.cash_receipt_status] || ''));
+    }
+    const refund = textNode('button','환불해요');
     refund.type = 'button';
     refund.className = 'order-text-action';
     refund.addEventListener('click',async () => {
       if (refund.dataset.armed !== '1') {
         refund.dataset.armed = '1';
-        refund.textContent = row.method === 'toss' ? '카드 취소했어요, 처리' : '돈을 보냈어요, 처리';
+        refund.textContent = row.method === 'toss' ? '카드 취소를 확인했어요' : '환불 송금을 확인했어요';
+        status.textContent = row.is_trial ? '체험 주문만 환불해요. 별도로 등록한 정규반은 유지돼요.'
+          : row.kind === 'class' ? '이 주문의 수강 자격이 종료돼요. 지난 출석은 남아요.' : '이 주문의 멤버십 기간을 조정해요.';
         return;
       }
       refund.disabled = true;
       const {error} = await db.rpc('close_order',{p_order:row.id,p_status:'refunded'});
-      if (error) { refund.disabled = false; status.textContent = '환불 처리를 하지 못했어요. 다시 눌러주세요.'; return; }
+      if (error) { refund.disabled = false; status.textContent = error.code === '23514' ? error.message : '환불을 기록하지 못했어요. 다시 눌러 주세요.'; return; }
       item.remove();
-      status.textContent = (row.depositor_name || '회원') + ' 님 환불을 기록했어요. ' + (row.kind === 'class' ? '수업 등록이 풀렸어요.' : '멤버십 기간이 줄었어요.');
+      status.textContent = (row.depositor_name || '회원') + ' 님 환불을 기록했어요. ' + (row.is_trial ? '정규반 등록은 유지돼요.' : row.kind === 'class' ? '이 주문으로 생긴 수강 자격을 정리했어요.' : '멤버십 기간을 조정했어요.');
     });
-    item.append(text,refund);
+    item.append(text);
+    if (isOperator && row.method === 'bank-transfer' && ['pending','cancel_required'].includes(row.cash_receipt_status)) {
+      const next = row.cash_receipt_status === 'pending' ? 'issued' : 'cancelled';
+      const receipt = textNode('button',next === 'issued' ? '영수증 발급했어요' : '영수증 취소를 확인했어요');
+      receipt.type = 'button';
+      receipt.className = 'secondary-action';
+      receipt.addEventListener('click',async () => {
+        receipt.disabled = true;
+        const {error} = await db.rpc('operation_set_receipt',{p_order:row.id,p_status:next});
+        if (error) { receipt.disabled = false; status.textContent = '영수증 상태를 저장하지 못했어요.'; return; }
+        await showPaidOrders();
+        status.textContent = '영수증 상태를 기록했어요.';
+      });
+      item.append(receipt);
+    }
+    if (row.status === 'paid') item.append(refund);
     return item;
   }));
   get('paid-orders').hidden = false;
@@ -4551,6 +4949,76 @@ async function showDepositOrders() {
 
 // Letter bodies are copyrighted, so they never live in the public repository. A coach picks the
 // private JSON file here and it goes straight into letters / letter_contents under coach RLS.
+function setupLetterNotifications() {
+  const filter = get('notification-filter');
+  const rows = get('notification-rows');
+  const status = get('notification-status');
+  const prev = get('notification-prev');
+  const next = get('notification-next');
+  const date = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'});
+  const labels = {planned:'발송 대기',scheduled:'공개 예약',retry:'자동 재시도 대기',manual_retry:'재발송 대기',
+    sending:'발송 중',sent:'솔라피 접수 완료',failed:'발송 실패',skipped:'발송 건너뜀',unknown:'접수 확인 필요'};
+  const reasons = {
+    'phone':'연락처 형식을 확인해 주세요.',
+    'provider rate limit':'솔라피가 잠시 요청을 제한했어요.',
+    'recipient rejected by provider':'솔라피가 이 수신자의 요청을 거절했어요.',
+    'provider acceptance not confirmed':'솔라피에서 접수 여부를 확인해 주세요.',
+    'provider results could not be matched':'솔라피에서 수신자별 결과를 확인해 주세요.'
+  };
+  let offset = 0;
+  let request = 0;
+  get('notification-panel').hidden = false;
+  async function load(message = '') {
+    const version = ++request;
+    rows.replaceChildren();
+    prev.hidden = next.hidden = true;
+    status.textContent = '알림톡 현황을 불러오는 중이에요.';
+    try {
+      const {data,error} = await db.rpc('operation_letter_notifications',{p_filter:filter.value,p_offset:offset});
+      if (version !== request) return;
+      if (error) throw error;
+      for (const entry of data.slice(0,50)) {
+        const row = document.createElement('tr');
+        const reason = reasons[entry.error] || (entry.error?.startsWith('provider rejected')
+          ? '솔라피가 발송 요청을 거절했어요.' : entry.error ? '솔라피에서 실패 사유를 확인해 주세요.' : '—');
+        for (const value of [entry.name,entry.phone,entry.title,entry.event_at && date.format(new Date(entry.event_at)),labels[entry.status],reason]) {
+          row.append(textNode('td',value || '—'));
+        }
+        const action = textNode('td','—');
+        if (['failed','skipped'].includes(entry.status)) {
+          const button = textNode('button','다시 보내기');
+          button.type = 'button';
+          button.className = 'ui-button ui-outline';
+          button.addEventListener('click',async () => {
+            button.disabled = true;
+            try {
+              const result = await db.rpc('operation_retry_letter_notification',{p_slug:entry.slug,p_user:entry.user_id});
+              if (result.error) throw result.error;
+              if (version === request) await load('다음 10분 예약 실행에서 다시 보낼 수 있도록 등록했어요.');
+            } catch {
+              if (version === request) status.textContent = '재발송을 등록하지 못했어요. 수신 동의와 레터 열람 권한을 확인해 주세요.';
+              button.disabled = false;
+            }
+          });
+          action.replaceChildren(button);
+        }
+        row.append(action);
+        rows.append(row);
+      }
+      prev.hidden = offset === 0;
+      next.hidden = data.length <= 50;
+      status.textContent = message || (data.length ? '' : '이 상태의 알림톡이 없어요.');
+    } catch {
+      if (version === request) status.textContent = '알림톡 현황을 불러오지 못했어요. 다시 열어 주세요.';
+    }
+  }
+  filter.addEventListener('change',() => { offset = 0; load(); });
+  get('notification-refresh').addEventListener('click',() => load());
+  prev.addEventListener('click',() => { offset -= 50; load(); });
+  next.addEventListener('click',() => { offset += 50; load(); });
+  load();
+}
+
 function setupLetterImport() {
   const input = get('letter-import-file');
   const status = get('letter-import-status');
@@ -4814,20 +5282,6 @@ async function setupMemberDetails(user) {
 }
 
 const experienceLabels = {none:'처음',some:'조금 해봄',regular:'꾸준히 해옴'};
-async function showMemberDetails(ids) {
-  if (!ids.length) return;
-  let {data,error} = await db.from('member_details').select('user_id,real_name,phone,birth_year,gender,experience,health_note').in('user_id',ids);
-  if (error) ({data,error} = await db.from('member_details').select('user_id,phone,birth_year,gender,experience,health_note').in('user_id',ids));
-  if (error) return;
-  for (const row of data) {
-    const item = get('ws-roster-list').querySelector('[data-member="' + row.user_id + '"]');
-    if (!item) continue;
-    const facts = [row.real_name,row.birth_year && row.birth_year + '년생',{female:'여',male:'남'}[row.gender],'경험 ' + experienceLabels[row.experience],row.phone].filter(Boolean);
-    item.append(textNode('small',facts.join(', ')));
-    if (row.health_note) item.append(textNode('small','몸 상태: ' + row.health_note));
-  }
-}
-
 // Coach invite links (account.html#coach_invite=<token>) survive the Kakao login round trip in sessionStorage.
 function pendingCoachInvite() {
   try {
@@ -5314,11 +5768,12 @@ async function setupRecruitmentEditor(classes) {
   }
   if (!classWorkspace && !selectedSeasonId) {
     get('operations-navigation').hidden = false;
-    get('admin-create-class').hidden = viewingRecruitment || viewingLetters || viewingPayments || viewingPlans || viewingReviews || params.get('tab') === 'tests';
-    get(viewingReviews ? 'operations-reviews-link' : viewingPlans ? 'operations-plans-link' : viewingPayments ? 'operations-payments-link' : viewingLetters ? 'operations-letters-link' : viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
+    get('admin-create-class').hidden = viewingRecruitment || viewingNotifications || viewingLetters || viewingPayments || viewingPlans || viewingReviews || params.get('tab') === 'tests';
+    get(viewingNotifications ? 'operations-notifications-link' : viewingReviews ? 'operations-reviews-link' : viewingPlans ? 'operations-plans-link' : viewingPayments ? 'operations-payments-link' : viewingLetters ? 'operations-letters-link' : viewingRecruitment ? 'operations-waitlist-link' : 'operations-classes-link').setAttribute('aria-current','page');
     get('operations-members-link').hidden = !isOperator;
-    get('manage-heading').textContent = viewingReviews ? '후기' : viewingPlans ? '수업안' : viewingPayments ? '결제' : viewingLetters ? '레터' : viewingRecruitment ? '모집' : '수업';
+    get('manage-heading').textContent = viewingNotifications ? '알림톡' : viewingReviews ? '후기' : viewingPlans ? '수업안' : viewingPayments ? '결제' : viewingLetters ? '레터' : viewingRecruitment ? '모집' : '수업';
     if (viewingRecruitment) document.title = '모집 현황 | 오운랩';
+    if (viewingNotifications) document.title = '알림톡 발송 현황 | 오운랩';
     if (viewingLetters) document.title = '레터 관리 | 오운랩';
     if (viewingPayments) document.title = '결제 | 오운랩';
     if (viewingPlans) document.title = '수업안 | 오운랩';
@@ -5333,7 +5788,7 @@ async function setupRecruitmentEditor(classes) {
   status.textContent = '그룹 정보를 불러오는 중이에요.';
   const [seasons, sessions, listings] = await Promise.all([
     db.from('pilot_seasons').select('*').in('class_id',classes.map(row => row.id)).order('name'),
-    db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at').order('starts_at'),
+    db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,curriculum_week').order('starts_at'),
     db.from('pilot_recruitment').select('*')
   ]);
   if (seasons.error || sessions.error || listings.error) {
@@ -5383,7 +5838,7 @@ async function setupRecruitmentEditor(classes) {
   }
   if (!selectedSeasonId) {
     editor.hidden = true;
-    if (viewingLetters || viewingPayments || viewingPlans || viewingReviews) return;
+    if (viewingNotifications || viewingLetters || viewingPayments || viewingPlans || viewingReviews) return;
     if (viewingRecruitment) {
       // Less frequent: how recruitment is going. Kept off the daily screen.
       showOperationsSummary(classes,seasons.data,saved,koreaDate.format(new Date()),sessions.data).catch(() => {});
@@ -5813,9 +6268,9 @@ try {
     const operatorCheck = db.rpc('am_operator').then(({data}) => data === true, () => false);
     const [classes, sessions, enrollments, seasons] = await Promise.all([
       db.from('pilot_classes').select('id,name,coach_id,organization_name,description,default_poster_url'),
-      db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at'),
+      db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path,curriculum_week').order('starts_at'),
       db.from('pilot_enrollments').select('season_id').eq('student_id',user.id),
-      db.from('pilot_seasons').select('id,class_id,name,schedule_months,schedule_weekdays')
+      db.from('pilot_seasons').select('id,class_id,name,schedule_months,schedule_weekdays,curriculum_id')
     ]);
     if (classes.error || sessions.error || enrollments.error || seasons.error) {
       notice.textContent = '연결된 수업 정보를 불러오지 못했어요. 잠시 후 다시 열어주세요.';
@@ -5829,7 +6284,7 @@ try {
       if (staff && protectedPage) document.title = get(route + '-page').querySelector('h1').textContent + ' | 오운랩';
 
       if (!staff && !isOperator) get('manage-status').textContent = '이 계정에는 수업 운영 권한이 없어요.';
-      if (route === 'manage' && !staff && isOperator && !viewingMembers && !viewingPlans && !viewingReviews) {
+      if (route === 'manage' && !staff && isOperator && !viewingMembers && !viewingPlans && !viewingReviews && !viewingPayments && !viewingNotifications && !classWorkspace) {
         location.replace('./manage?tab=members');
         return;
       }
@@ -5838,41 +6293,54 @@ try {
       if (route === 'account') setupAccountHome(user,{classes:classes.data,seasons:seasons.data,sessions:sessions.data,enrolledSeasons}).catch(() => {});
       get('manage-heading').hidden = get('create-heading').hidden = get('create-back').hidden = !staff;
       get('profile-manage').hidden = get('staff-link').hidden = !(staff || isOperator);
-      get('operations-letters-link').hidden = get('operations-payments-link').hidden = !staff;
+      get('operations-letters-link').hidden = !staff;
+      get('operations-notifications-link').hidden = !isOperator;
+      get('operations-payments-link').hidden = !(staff || isOperator);
       get('operations-reviews-link').hidden = !(staff || isOperator);
       if (!staff && isOperator && route === 'manage') {
         get('operations-classes-link').hidden = get('operations-waitlist-link').hidden = true;
       }
-      if (!staff && isOperator && route === 'manage' && (viewingPlans || viewingReviews)) {
+      if (!staff && isOperator && route === 'manage' && (viewingNotifications || viewingPlans || viewingReviews || viewingPayments)) {
         get('operations-navigation').hidden = false;
         get('operations-members-link').hidden = false;
         get('manage-heading').hidden = false;
-        get('manage-heading').textContent = viewingReviews ? '후기' : '수업안';
-        get(viewingReviews ? 'operations-reviews-link' : 'operations-plans-link').setAttribute('aria-current','page');
+        get('manage-heading').textContent = viewingNotifications ? '알림톡' : viewingReviews ? '후기' : viewingPayments ? '결제' : '수업안';
+        get(viewingNotifications ? 'operations-notifications-link' : viewingReviews ? 'operations-reviews-link' : viewingPayments ? 'operations-payments-link' : 'operations-plans-link').setAttribute('aria-current','page');
       }
       get('operations-plans-link').hidden = !(staff || isOperator);
-      get('manage').hidden = viewingMembers ? !isOperator : !(staff || (isOperator && (viewingPlans || viewingReviews)));
+      get('manage').hidden = viewingMembers ? !isOperator : !(staff || (isOperator && (viewingNotifications || viewingPlans || viewingReviews || viewingPayments || classWorkspace)));
       get('profile-classes').hidden = get('my-class-link').hidden = get('open-class').hidden = get('mobile-my-classes').hidden = !registered;
-      get('manage-status').hidden = viewingMembers ? isOperator : (staff || (isOperator && (viewingPlans || viewingReviews)));
+      get('manage-status').hidden = viewingMembers ? isOperator : (staff || (isOperator && (viewingNotifications || viewingPlans || viewingReviews || viewingPayments || classWorkspace)));
+      if (viewingNotifications && !isOperator) {
+        get('manage-status').hidden = false;
+        get('manage-status').textContent = '운영자만 알림톡 발송 현황을 볼 수 있어요.';
+      }
       if (viewingMembers) {
         if (isOperator) setupMemberDirectory();
         else get('manage-status').textContent = '이 계정에는 회원 관리 권한이 없어요.';
       }
-      if ((staff || (isOperator && (viewingPlans || viewingReviews))) && route === 'manage' && !viewingMembers) {
+      if ((staff || (isOperator && (viewingNotifications || viewingPlans || viewingReviews || viewingPayments || classWorkspace))) && route === 'manage' && !viewingMembers) {
         // Money lives on its own tab. The daily screen only gets a one-line nudge while deposits wait.
         const listView = !selectedSeasonId && !classWorkspace && !editingClass;
-        if (listView && viewingLetters) setupLetterImport();
+        if (listView && viewingNotifications) { if (isOperator) setupLetterNotifications(); }
+        else if (listView && viewingLetters) setupLetterImport();
         else if (listView && viewingPlans) setupClassPlans();
         else if (listView && viewingReviews) setupReviews();
         else if (listView && viewingPayments) { showDepositOrders().catch(() => {}); showPaidOrders().catch(() => {}); }
         else if (listView && !viewingRecruitment) showDepositAlert().catch(() => {});
       }
-      if (staff && route === 'manage' && managingClasses && !viewingMembers) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id));
+      if ((staff || (isOperator && classWorkspace)) && route === 'manage' && managingClasses && !viewingMembers) await setupRecruitmentEditor(classes.data.filter(row => row.coach_id === user.id || isOperator));
       get('creation').hidden = get('save-class').hidden = !staff;
       get('creation-status').hidden = staff;
       if (!staff) get('creation-status').textContent = '이 계정에는 클래스 개설 권한이 없어요. 담당 강사 계정인지 확인해주세요.';
       if (staff && route === 'create' && params.has('class_id')) {
         continuingClass = classes.data.find(row => row.id === params.get('class_id') && row.coach_id === user.id);
+        if (continuingClass) {
+          const option = get('create-curriculum');
+          db.rpc('operation_class_curricula',{p_class:continuingClass.id}).then(({data,error})=>{
+            if (!error) for (const row of data) option.append(new Option(row.title,row.id));
+          });
+        }
         if (!continuingClass) {
           canCreateClass = false;
           get('creation').hidden = get('save-class').hidden = true;
@@ -5962,10 +6430,23 @@ try {
     createPhoto.nextElementSibling.textContent = '다른 사진 고르기';
   });
   function updateScheduleSummary() {
+    const linked = Boolean(get('create-curriculum').value);
+    const range = get('curriculum-schedule');
+    range.hidden = range.disabled = !linked;
+    const segment = linked && form.elements.curriculum_sessions.value === '4';
+    get('curriculum-start-label').hidden = form.elements.curriculum_start.disabled = !segment;
+    form.querySelector('.weekdays').hidden = form.querySelector('.weekdays').disabled = linked;
+    form.elements.months.closest('label').hidden = form.elements.months.disabled = linked;
     const fields = new FormData(form);
     const days = fields.getAll('weekday').map(day => weekdayNames[Number(day) % 7]);
     const starts = new Date(fields.get('date') + 'T' + fields.get('time') + ':00+09:00');
     const first = Number.isFinite(starts.getTime()) ? '첫 수업 ' + sessionDate.format(starts) + ' / ' : '';
+    if (linked) {
+      const count = Number(fields.get('curriculum_sessions'));
+      const start = Number(fields.get('curriculum_start') || 1);
+      get('schedule-summary').textContent = first + '시즌 ' + start + '~' + (start + count - 1) + '주차의 수업안과 복습 레터를 연결해요.';
+      return;
+    }
     get('schedule-summary').textContent = days.length ? first + '매주 ' + days.join(', ') + ' / ' + fields.get('months') + '개월' : '';
   }
   form.addEventListener('input',updateScheduleSummary);
@@ -6003,13 +6484,14 @@ try {
     }
     const starts = new Date(fields.get('date') + 'T' + fields.get('time') + ':00+09:00');
     const result = get('create-status');
+    const curriculum = fields.get('curriculum');
     const weekdays = fields.getAll('weekday').map(Number);
     if (!Number.isFinite(starts.getTime()) || starts.getTime() <= Date.now()) {
       result.textContent = '첫 수업은 앞으로 열릴 날짜와 시간으로 선택해주세요.';
       return;
     }
     const startDay = new Date(fields.get('date') + 'T12:00:00Z').getUTCDay() || 7;
-    if (!weekdays.includes(startDay)) {
+    if (!curriculum && !weekdays.includes(startDay)) {
       result.textContent = '첫 수업 날짜와 같은 요일을 수업 요일에 포함해주세요.';
       return;
     }
@@ -6036,7 +6518,11 @@ try {
         p_request:requestId, p_season:fields.get('season'), p_starts_at:starts.toISOString(),
         p_weekdays:weekdays, p_months:Number(fields.get('months'))
       };
-      const {data,error} = await db.rpc('pilot_open_next_season',{...schedule,p_class:continuingClass.id});
+      const {data,error} = curriculum
+        ? await db.rpc('operation_open_curriculum_group',{p_request:requestId,p_class:continuingClass.id,
+          p_season:fields.get('season'),p_starts_at:starts.toISOString(),p_curriculum:curriculum,
+          p_start_week:Number(fields.get('curriculum_start') || 1),p_session_count:Number(fields.get('curriculum_sessions'))})
+        : await db.rpc('pilot_open_next_season',{...schedule,p_class:continuingClass.id});
       if (error) throw error;
       const link = get('new-class-link');
       link.href = workspacePage(continuingClass.id,data);
@@ -6062,7 +6548,7 @@ try {
       }
       form.reset();
       toggleRecruitment();
-      get('schedule-summary').textContent = '';
+      updateScheduleSummary();
       requestId = undefined;
     } catch {
       result.textContent = '클래스를 개설하지 못했어요. 입력값과 강사 권한을 확인해주세요.';

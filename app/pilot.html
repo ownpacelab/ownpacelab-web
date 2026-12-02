@@ -61,7 +61,7 @@ font:400 .75rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabul
 [hidden]{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ds-45">
+<link rel="stylesheet" href="./shell.css?v=ds-46">
 </head>
 <body>
 <!-- site-header -->
@@ -331,12 +331,13 @@ async function showAccount() {
   if (!coachView) showReviewPrompt();
   const [classes, seasons, available, enrollments] = await Promise.all([
     data(db.from('pilot_classes').select('id,name,coach_id')),
-    data(db.from('pilot_seasons').select('id,class_id,name')),
-    data(db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at')),
-    data(db.from('pilot_enrollments').select('season_id').eq('student_id',user.id))
+    data(db.from('pilot_seasons').select('id,class_id,name,canceled_at')),
+    data(db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path,curriculum_week').order('starts_at')),
+    data(db.from('pilot_enrollments').select('season_id,first_curriculum_week').eq('student_id',user.id))
   ]);
   get('profile-manage').hidden = get('staff-link').hidden = !classes.some(row => row.coach_id === user.id);
   const enrolledSeasons = new Set(enrollments.map(row => row.season_id));
+  const startWeeks = new Map(enrollments.map(row=>[row.season_id,row.first_curriculum_week]));
   get('profile-classes').hidden = get('my-class-link').hidden = get('mobile-my-classes').hidden = !enrolledSeasons.size;
   if (invitedSeason && !enrolledSeasons.has(invitedSeason)) {
     get('no-class').hidden = false;
@@ -364,8 +365,8 @@ async function showAccount() {
   const classById = new Map(classes.map(row => [row.id,row]));
   sessions = available.map(row => {
     const season = seasonById.get(row.season_id);
-    return {...row, seasonName: season?.name, course: classById.get(season?.class_id)};
-  }).filter(row => row.course && (coachView ? row.course.coach_id === user.id && (!selectedSeason || row.season_id === selectedSeason) : enrolledSeasons.has(row.season_id) && (!invitedSeason || row.season_id === invitedSeason)));
+    return {...row, canceled: Boolean(season?.canceled_at), seasonName: season?.name, course: classById.get(season?.class_id)};
+  }).filter(row => row.course && (coachView ? row.course.coach_id === user.id && (!selectedSeason || row.season_id === selectedSeason) : enrolledSeasons.has(row.season_id) && !row.canceled && (!row.curriculum_week || row.curriculum_week >= (startWeeks.get(row.season_id) || 1)) && (!invitedSeason || row.season_id === invitedSeason)));
   if (!sessions.length && coachView) {
     get('notice').textContent = '담당 수업에 등록된 회차가 없어요.';
     return;
@@ -781,7 +782,12 @@ async function showSession() {
     if (link.dataset.session === session.id) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
-  get('session-info').textContent = (coach ? dateFormat : longDateFormat).format(new Date(session.starts_at));
+  get('session-info').textContent = (coach ? dateFormat : longDateFormat).format(new Date(session.starts_at)) +
+    (session.curriculum_week ? ' · '+session.curriculum_week+'주차' : '');
+  if (!coach) {
+    const remaining = sessions.filter(row=>row.season_id===session.season_id && Date.parse(row.check_in_closes_at)>Date.now()).length;
+    get('session-info').textContent += ' · 남은 수업 '+remaining+'회';
+  }
   if (!coach) {
     const upcoming = nearestSession(sessions.filter(row => row.course.id === session.course.id));
     const ended = new Date(session.check_in_closes_at).getTime() <= Date.now();
@@ -817,7 +823,13 @@ async function showSession() {
     get('attendance-status').hidden = !get('attendance-status').textContent;
   }
   get(coach ? 'coach-panel' : 'student-panel').hidden = false;
-  showLetter(session.letter_path);
+  if (session.curriculum_week) {
+    showLetter(null);
+    const selected = session.id;
+    db.rpc('operation_session_letter',{p_session:selected}).then(({data,error})=>{
+      if (!error && data && get('session').value===selected) showLetter('./letter.html?'+new URLSearchParams({letter:data}));
+    });
+  } else showLetter(session.letter_path);
 }
 
 async function action(write, button) {

@@ -6,24 +6,37 @@
 <meta name="robots" content="noindex">
 <title>카카오 로그인 | 오운랩</title>
 <style>
-body{margin:0;background:#fff;color:#171717;font:1rem/1.6 "Noto Sans KR",system-ui,sans-serif}
-main{max-width:32rem;margin:auto;padding:2rem 1rem}
-a{color:#006248}
+:root{color-scheme:light;font-family:Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;background:#faf9f6;color:#242620}
+body{margin:0;min-height:100dvh;display:grid;place-items:center}
+main{box-sizing:border-box;width:min(100%,28rem);padding:2rem;text-align:center}
+.brand{margin:0;color:#1b4332;font-size:.8rem;font-weight:700;letter-spacing:.14em}
+h1{font-size:1.65rem;line-height:1.35;margin:1.2rem 0 .7rem;word-break:keep-all}
+p{line-height:1.65;word-break:keep-all}
+.spinner{display:block;margin:1.8rem auto 0;width:2rem;height:2rem;border:.2rem solid #dbe4db;border-top-color:#1b4332;border-radius:50%;animation:spin .85s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+a,button{display:inline-block;color:#1b4332;padding:.65rem .9rem;font:inherit;text-underline-offset:.2em}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <p id="status" role="status">카카오 로그인을 확인하고 있어요.</p>
-  <a href="../first-letter/home.html">오운랩 홈으로</a>
+  <p class="brand">OWN PACE LAB</p>
+  <span id="spinner" class="spinner" aria-hidden="true"></span>
+  <h1>카카오 로그인을 확인하고 있어요</h1>
+  <p id="status" role="status">확인이 끝나면 원래 화면으로 돌아가요.</p>
+  <div id="recovery" hidden>
+    <a id="retry" href="/">원래 화면에서 다시 로그인해요</a>
+    <p>카카오톡에서 계속 막히면 오른쪽 위 메뉴에서 외부 브라우저로 열고 다시 로그인해 주세요.</p>
+    <button id="copy" type="button">다시 열 주소를 복사해요</button>
+  </div>
+  <noscript><a href="/">오운랩 홈으로 가요</a></noscript>
 </main>
 <script src="./supabase.js"></script>
 <script>
 (async () => {
 const status = document.getElementById('status');
 const page = new URL(location.href);
-const timeout = setTimeout(() => {
-  status.textContent = '로그인 확인이 지연되고 있어요. 홈에서 카카오 로그인을 다시 시도해주세요.';
-}, 12000);
 const authFields = ['code', 'error', 'error_code', 'error_description'];
 const fragment = new URLSearchParams(page.hash.slice(1));
 const hasResponse = authFields.some(field => page.searchParams.has(field) || fragment.has(field));
@@ -48,26 +61,64 @@ if (destination === 'pilot' && pilotReturn) {
     if (value && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value)) next.searchParams.set(key,value);
   }
 }
+const fallback = new URL(next.href);
 try {
-  if (failed) {
-    next.searchParams.set('login', 'failed');
-  } else if (hasResponse) {
+  if (destination === 'account') {
+    const order = JSON.parse(sessionStorage.getItem('ownpace-membership-intent') || 'null');
+    if ([1,3].includes(order?.months) && Date.now() - order.at >= 0 && Date.now() - order.at < 30 * 60 * 1000) {
+      fallback.searchParams.set('buy','membership');
+      fallback.searchParams.set('months',String(order.months));
+    }
+  }
+  const saved = sessionStorage.getItem('ownpace-page-return');
+  if (saved?.startsWith('/') && !saved.startsWith('//')) {
+    const candidate = new URL(saved,page.origin);
+    if (candidate.origin === page.origin && candidate.pathname !== '/kakao/') fallback.href = candidate.href;
+  }
+} catch {}
+for (const key of ['code','state','error','error_code','error_description','login']) fallback.searchParams.delete(key);
+const external = new URL(fallback.href);
+external.hash = '';
+const recovery = document.getElementById('recovery');
+const retry = document.getElementById('retry');
+retry.href = fallback.href;
+document.getElementById('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(external.href);
+    status.textContent = '주소를 복사했어요. 외부 브라우저에 붙여 넣고 다시 로그인해 주세요.';
+  } catch {
+    status.textContent = '주소를 복사하지 못했어요. 원래 화면으로 돌아간 뒤 외부 브라우저에서 열어 주세요.';
+  }
+};
+function showRecovery(message, terminal = false) {
+  status.textContent = message;
+  recovery.hidden = false;
+  if (terminal) document.getElementById('spinner').hidden = true;
+}
+const timer = setTimeout(() => showRecovery('확인이 조금 늦어지고 있어요.'), 8000);
+let loadingLimit;
+try {
+  if (failed) throw new Error('callback');
+  if (hasResponse) {
     const auth = {flowType:'pkce'};
-    if (navigator.locks && window.supabase.navigatorLock) {
+    if (navigator.locks && window.supabase?.navigatorLock) {
       auth.lock = (name, wait, run) => window.supabase.navigatorLock(name, wait < 0 ? 8000 : wait, run);
     }
     const db = window.supabase.createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth});
-    const {data,error} = await db.auth.getSession();
-    if (error || !data.session) next.searchParams.set('login', 'failed');
-  } else if (destination !== 'home') {
-    next.searchParams.set('login', 'failed');
-  }
+    const {data,error} = await Promise.race([
+      db.auth.getSession(),
+      new Promise((_, reject) => { loadingLimit = setTimeout(() => reject(new Error('timeout')),15000); })
+    ]);
+    if (error || !data.session) throw new Error('session');
+  } else if (destination !== 'home') throw new Error('callback');
+  location.replace(next.href);
 } catch {
-  next.searchParams.set('login', 'failed');
+  history.replaceState(null,'',page.pathname);
+  showRecovery('로그인이 완료되지 않았어요. 원래 화면에서 다시 시도해 주세요.',true);
 } finally {
-  clearTimeout(timeout);
+  clearTimeout(timer);
+  clearTimeout(loadingLimit);
 }
-location.replace(next.href);
 })();
 </script>
 </body>

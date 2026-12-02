@@ -1,24 +1,36 @@
--- Runs letter-notify every 10 minutes. Run once, after letters_notify.sql and after the
--- letter-notify function is deployed with its secrets.
--- Before running: replace PASTE_THE_SAME_SECRET with the LETTER_NOTIFY_SECRET value you set on
--- the function. It is stored in Supabase Vault, not in this file or the repo.
-create extension if not exists pg_cron;
+-- Save letter_notify_secret in Vault before installing this schedule.
+begin;
 create extension if not exists pg_net;
 
-select vault.create_secret('PASTE_THE_SAME_SECRET', 'letter_notify_secret')
-where not exists (select 1 from vault.secrets where name = 'letter_notify_secret');
+create table if not exists ops_private.letter_notify_runs (
+  request_id bigint primary key,
+  queued_at timestamptz not null default now()
+);
+alter table ops_private.letter_notify_runs enable row level security;
+revoke all on ops_private.letter_notify_runs from public,anon,authenticated;
 
-select cron.unschedule('letter-notify') where exists (select 1 from cron.job where jobname = 'letter-notify');
-select cron.schedule('letter-notify', '*/10 * * * *', $$
+create or replace function ops_private.enqueue_letter_notify()
+returns bigint language plpgsql set search_path='' as $$
+declare v_secret text;
+declare v_request bigint;
+begin
+  select v.decrypted_secret into v_secret from vault.decrypted_secrets v where v.name='letter_notify_secret';
+  if nullif(v_secret,'') is null then raise exception '알림톡 비밀값을 Vault에 저장해 주세요.'; end if;
   select net.http_post(
-    url := 'https://eaizxggeubggjzqidmcj.supabase.co/functions/v1/letter-notify',
-    headers := jsonb_build_object(
-      'Content-Type', 'application/json',
-      'x-notify-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'letter_notify_secret')
-    ),
-    body := '{}'::jsonb
-  );
-$$);
-
--- To stop sending: select cron.unschedule('letter-notify');
--- Who got what: select * from letters_private.letter_notifications order by created_at desc;
+    url:='https://eaizxggeubggjzqidmcj.supabase.co/functions/v1/letter-notify',
+    headers:=jsonb_build_object('Content-Type','application/json','x-notify-secret',v_secret),
+    body:='{"scheduled":true}'::jsonb, timeout_milliseconds:=120000
+  ) into v_request;
+  delete from ops_private.letter_notify_runs where queued_at<now()-interval '7 days';
+  insert into ops_private.letter_notify_runs(request_id) values(v_request);
+  return v_request;
+end;
+$$;
+revoke all on function ops_private.enqueue_letter_notify() from public,anon,authenticated;
+do $$begin
+  if not exists(select from vault.secrets where name='letter_notify_secret') then
+    raise exception '알림톡 비밀값을 Vault에 저장해 주세요.';
+  end if;
+end$$;
+select cron.schedule('letter-notify','*/10 * * * *','select ops_private.enqueue_letter_notify()');
+commit;

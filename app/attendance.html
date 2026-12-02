@@ -21,7 +21,7 @@ gtag('config', 'G-HFFSDF2K3Q', {send_page_view:false, page_location: (() => {
 <meta name="robots" content="noindex">
 <title>출석 체크 | 오운랩</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ds-45">
+<link rel="stylesheet" href="./shell.css?v=ds-46">
 <style>
 /* Coach attendance check. One column at the 40rem focus width, built for one thumb on a phone. */
 body.att-page{margin:0;background:var(--color-bg);color:var(--color-text);font:1rem/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
@@ -257,6 +257,7 @@ function renderRow(member) {
     badge.title = '오늘이 ' + nth + '번째 출석이에요';
     name.append(badge);
   }
+  if (member.needs_care) name.append(element('span','몸 상태 확인','att-milestone'));
   info.append(name);
   const detail = subline(member);
   if (detail.text) {
@@ -465,10 +466,18 @@ window.addEventListener('beforeunload',event => {
   event.preventDefault();
   event.returnValue = '';
 });
-document.addEventListener('visibilitychange',async () => {
+async function refreshAttendance() {
   if (document.visibilityState !== 'visible' || !session || saving || demo) return;
-  try { await loadRecords(); render(); } catch {}
-});
+  try {
+    const updated = await data(db.rpc('operation_group_roster',{p_group:session.season_id,p_session:session.id}));
+    const active = new Set(updated.map(member=>member.student_id));
+    for (const id of draft.keys()) if (!active.has(id)) draft.delete(id);
+    roster = updated;
+    await Promise.all([loadRecords(),loadPriorPresent()]);
+    render();
+  } catch {}
+}
+document.addEventListener('visibilitychange',refreshAttendance);
 
 async function start() {
   if (demo) {
@@ -540,9 +549,10 @@ async function start() {
     back.href = './manage?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:chosen.course.id,season_id:chosen.season_id});
     back.lastChild.textContent = ' ' + chosen.course.name;
   }
-  roster = await data(db.from('pilot_enrollments').select('student_id,display_name').eq('season_id',chosen.season_id).order('display_name'));
+  roster = await data(db.rpc('operation_group_roster',{p_group:chosen.season_id,p_session:chosen.id}));
   await Promise.all([loadRecords(),loadPriorPresent()]);
   showSession(chosen.course,chosen.season,rows.filter(row => row.season_id === chosen.season_id),todayRows);
+  setInterval(refreshAttendance,15000);
 }
 
 start().catch(() => gate('출석부를 불러오지 못했어요. 연결을 확인하고 페이지를 다시 열어주세요.'));
