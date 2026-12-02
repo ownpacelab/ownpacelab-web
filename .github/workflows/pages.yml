@@ -34,6 +34,9 @@ jobs:
         run: |
           for attempt in {1..12}; do
             if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT" --jq '.total_count' | grep -qx 1; then
+              # deploy-pages reads from the Actions artifact service, which can
+              # lag behind the REST artifact listing.
+              sleep 20
               exit 0
             fi
             sleep 3
