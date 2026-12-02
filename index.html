@@ -1,0 +1,1513 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HFFSDF2K3Q"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+try { if (localStorage.getItem('ownpace-staff')) window['ga-disable-G-HFFSDF2K3Q'] = true; } catch {}
+gtag('config', 'G-HFFSDF2K3Q', {page_location: (() => {
+  const u = new URL(location.href);
+  for (const k of ['paymentKey','orderId','amount','code','state','token','invite','toss','error','error_description']) u.searchParams.delete(k);
+  u.hash = '';
+  return u.href;
+})()});
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B4332'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23FAF9F6' stroke-width='7'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#FAF9F6">
+<meta name="description" content="오운랩 복싱. 수업에서 배운 움직임을 내 페이스로 다시 연습해요.">
+<title>오운랩 | OWN PACE LAB</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans+KR:wght@400;600;700&display=swap');
+:root { --paper:var(--color-bg); --ink:var(--color-text); --green:var(--color-accent); --dark-green:var(--color-accent); --line:var(--color-border); --muted:var(--color-text-muted) }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.75 "Noto Sans KR",sans-serif; word-break:keep-all }
+a { color:inherit }
+a:focus-visible,button:focus-visible { outline:3px solid var(--dark-green); outline-offset:5px }
+header,main,footer {  margin-inline:auto }
+header { padding:1.4rem 0; display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--line) }
+.wordmark,.eyebrow { font-family:Montserrat,sans-serif; font-weight:var(--fw-bold); letter-spacing:.08em }
+.wordmark { text-decoration:none; line-height:1.25; font-size:1rem }
+.wordmark span { color:var(--dark-green) }
+nav a,.back { font-size:var(--fs-small); text-underline-offset:.35em }
+h1,h2,p { margin:0 }
+h1 { font-size:var(--fs-title); line-height:1.21; letter-spacing:var(--ls-tight) }
+h2 { font-size:var(--fs-section); letter-spacing:var(--ls-tight); line-height:1.45 }
+.eyebrow { font-size:var(--fs-meta); color:var(--dark-green); margin-bottom:1rem }
+.hero { padding:clamp(3rem,9vw,7rem) 0 clamp(3rem,7vw,5rem); }
+.hero p:not(.eyebrow) { margin-top:1.3rem; color:var(--muted) }
+.button { display:inline-flex; justify-content:center; align-items:center; background:var(--color-text); color:var(--color-on-accent); text-decoration:none; font:inherit; font-weight:var(--fw-bold); border:1px solid transparent; padding:.65rem 1.3rem; min-height:3rem; border-radius:var(--radius-pill); cursor:pointer }
+.button:hover { background:#303030 }
+.hero .button { margin-top:1.7rem }
+.feature { border-block:1px solid var(--line); padding:1.65rem 0; display:flex; justify-content:space-between; gap:1rem; align-items:center }
+.feature p { color:var(--muted); margin-bottom:.35rem }
+.feature a { font-weight:var(--fw-bold); text-underline-offset:.3em }
+footer { margin-top:3rem; padding:1.4rem 0; border-top:1px solid var(--line); color:var(--muted); font-size:var(--fs-meta) }
+.feature + footer { border:none }
+.reading {  margin:auto; padding-top:2rem }
+.reading h1 { font-size:var(--fs-title); margin:.35rem 0 1.2rem }
+.reading .eyebrow { margin:2.1rem 0 .5rem }
+.reading p + p { margin-top:1rem }
+.reading section { margin-top:1.8rem }
+.reading section h2 { margin-bottom:.6rem }
+.practice { background:transparent; border-top:1px solid var(--line); padding:1.1rem 0 }
+.practice .button { margin-top:1rem }
+.timer {  margin:2rem auto 0 }
+.reading {  font-size:var(--fs-lead); line-height:1.85 }
+.reading h1 { max-width:17ch; margin-bottom:1.3rem }
+.reading .lead { font-size:var(--fs-lead); line-height:1.65 }
+.reading .reading-copy { margin-top:1.4rem }
+.reading blockquote { margin:1.5rem 0; padding:0 0 0 1rem; border-left:3px solid var(--green); font-weight:var(--fw-bold) }
+.practice ol { margin:.7rem 0; padding-left:1.5rem }
+.practice .duration { color:var(--muted); font-size:var(--fs-small) }
+.dial { --remaining:100%; width:min(100%, 15rem); aspect-ratio:1; margin:1.25rem auto; border-radius:50%;
+  background:radial-gradient(closest-side, var(--paper) 92%, transparent 93%),
+  conic-gradient(var(--green) var(--remaining), var(--line) 0); display:grid; place-items:center }
+.timer-panel #detail { min-height:3.5em }
+.next-up { border-top:1px solid var(--muted); margin:.85rem 0; padding-top:.8rem; color:var(--line) }
+.controls { margin-top:.7rem }
+.prep { margin-top:1rem }
+.demo { margin-top:1.25rem; padding:1rem 0; border-block:1px solid var(--line) }
+.demo summary { cursor:pointer; font-weight:var(--fw-bold) }
+.demo iframe { display:block; width:min(100%, 15rem); height:auto; aspect-ratio:9/16; margin:.85rem 0; border:0 }
+.demo ul { list-style:none; padding:0; margin:0 }
+.letter-figure { margin:1.75rem 0 }
+.letter-figure img { display:block; width:100%; height:auto; border-radius:var(--radius-md); background:var(--color-panel) }
+.letter-figure figcaption { margin-top:.5rem; font-size:var(--fs-meta); color:var(--color-text-muted,var(--color-text-muted)) }
+.letter-figure figcaption small { display:block; margin-top:.15rem; font-size:var(--fs-caption) }
+.letter-video { margin:1.75rem 0 }
+.letter-video iframe { display:block; width:100%; height:auto; aspect-ratio:16/9; border:0; border-radius:var(--radius-md); background:var(--color-panel) }
+.letter-video iframe.is-short { width:min(100%, 15rem); aspect-ratio:9/16 }
+.letter-video figcaption { margin-top:.5rem; font-size:var(--fs-meta); color:var(--color-text-muted,var(--color-text-muted)) }
+.reading-copy a { color:var(--color-accent); text-underline-offset:.2em }
+.demo .demo-label { margin:1rem 0 0; font-weight:var(--fw-medium) }
+.demo iframe.is-wide { width:100%; aspect-ratio:16/9; border-radius:var(--radius-md) }
+.demo iframe.is-short { border-radius:var(--radius-md) }
+.demo a { text-underline-offset:.25em }
+.timer-panel { margin-top:1.25rem; padding:clamp(1.3rem,5vw,2.5rem); background:transparent; color:var(--ink) }
+.timer-panel .eyebrow { color:var(--muted) }
+.clock { font:700 clamp(3.3rem,14vw,6rem)/1.2 Montserrat,sans-serif; font-variant-numeric:tabular-nums; margin:.45rem 0 }
+progress { width:100%; height:.45rem; accent-color:var(--color-accent); margin:1rem 0 }
+.controls { display:flex; gap:.6rem; flex-wrap:wrap }
+.secondary { background:transparent; border-color:var(--line); color:var(--ink) }
+.secondary:hover { background:var(--surface-warm) }
+.sound { display:flex; min-height:2.75rem; gap:.6rem; align-items:center; margin-top:.6rem }
+.sound input { width:1.1rem; height:1.1rem; accent-color:var(--green) }
+.account { margin:2rem 0; display:grid; justify-items:start; gap:.75rem }
+.account p { color:var(--muted) }
+.kakao { background:var(--color-text); color:var(--color-on-accent) }
+.kakao:hover { background:#303030 }
+.kakao:disabled { opacity:.65; cursor:wait }
+[hidden] { display:none !important }
+@media(max-width:35rem) { .feature { flex-direction:column; align-items:flex-start } }
+.reading h1 {max-width:none;font-size:var(--fs-title);letter-spacing:var(--ls-tight)}
+.reading .lead {margin-bottom:.6rem;color:var(--muted)}
+.reading .reading-copy {margin-top:2rem}
+.reading-copy p + p {margin-top:1.15rem}
+.reading .practice {background:none;border:0;border-top:1px solid var(--line);padding:1.6rem 0 0;margin-top:2.2rem}
+.practice li + li {margin-top:.45rem}
+.practice details {margin:1rem 0}
+.practice .duration {margin-top:1rem}
+.timer-panel {text-align:center}
+.timer-panel .controls {justify-content:center}
+.timer-panel .sound {justify-content:center}
+.letter-jumps {display:flex;flex-wrap:wrap;gap:.5rem 1.1rem;margin-top:1rem}
+.letter-jumps a {color:var(--dark-green);font-weight:var(--fw-bold);text-underline-offset:.25em}
+.practice h2 {scroll-margin-top:1.25rem}
+.practice-action {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:1.15rem}
+.practice-action .button,.practice-action .duration {margin:0}
+@media(max-width:35rem) {.practice-action .button {width:100%}}
+.review-jump {display:inline-block;color:var(--dark-green);text-underline-offset:.25em}
+.reading-copy h2 {margin:1.75rem 0 .6rem}
+.visually-hidden {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#practice {scroll-margin-top:1rem}
+#inline-timer .timer {margin:1rem 0 0}
+#inline-timer .timer-panel {margin-top:0}
+.drills {margin:1rem 0;padding-left:1.4rem}
+.drills li + li {margin-top:.85rem}
+.drills p {margin:.2rem 0 0}
+</style>
+<link rel="stylesheet" href="./shell.css?v=ds-44">
+<style>
+/* Round timer. Loaded after shell.css so these rules win without touching the shared sheet. */
+main .letter-timer .eyebrow{font-variant-numeric:tabular-nums}
+main .letter-timer #timer-title{margin:.35rem 0 0;font-size:var(--fs-section);line-height:1.4;letter-spacing:-.03em;color:var(--color-inverse-text);text-wrap:balance}
+main .letter-timer .dial{width:min(100%,17rem,40svh);margin:1.5rem auto 1.25rem;transition:background .3s}
+main .letter-timer .clock{margin:0;font-size:clamp(3.6rem,17vw,5.4rem);letter-spacing:-.02em}
+main .letter-timer[data-phase=rest] .dial,main .letter-timer[data-phase=prep] .dial{
+  background:radial-gradient(closest-side,var(--color-inverse-bg) calc(100% - 6px),transparent calc(100% - 6px)),
+    conic-gradient(var(--color-inverse-muted) var(--remaining),#ffffff26 0)}
+main .letter-timer[data-phase=rest] .eyebrow{color:var(--color-inverse-muted)!important}
+main .letter-timer .next-up{min-height:1.75em;margin:0 auto;padding-top:.8rem;max-width:20rem}
+main .letter-timer .controls{display:flex;justify-content:center;gap:.6rem;margin-top:1.4rem}
+main #timer .letter-timer .controls #reset{background:transparent;color:var(--color-inverse-text);border:1px solid #ffffff40;min-width:6.5rem}
+main #timer .letter-timer .controls #reset::after{content:none}
+main #timer .letter-timer .controls #reset:hover:not(:disabled){background:#ffffff14}
+main #timer .controls #reset:disabled{opacity:.4;cursor:default}
+main #timer .letter-timer .controls #toggle{min-width:9rem}
+.timer-options{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.25rem 1.5rem;margin-top:1rem}
+.timer-options .sound{margin:0}
+.timer-select{display:flex;align-items:center;gap:.5rem;min-height:2.75rem;color:var(--color-inverse-muted)}
+.timer-select select{min-height:2.25rem;padding:.2rem .5rem;border:1px solid #ffffff40;border-radius:var(--radius-md);background:transparent;color:var(--color-inverse-text);font:inherit}
+.timer-select select option{color:var(--ink)}
+.timer-select select:disabled{opacity:.5}
+.timer-restore{display:block;margin:1rem auto 0;padding:.6rem 1rem;border:1px solid #ffffff40;border-radius:var(--radius-pill);background:transparent;color:var(--color-inverse-text);font:inherit;font-weight:var(--fw-bold);cursor:pointer}
+.timer-hint{margin:1rem auto 0!important;max-width:22rem;color:var(--color-inverse-muted);font-size:var(--fs-meta);line-height:1.6}
+.timer-letter-link{margin-top:1.5rem;text-align:center}
+/* Class plan mode (?plan=): the coach runs a 수업안 block by block. */
+.plan-cue{max-width:24rem;margin:.75rem auto 0!important;color:var(--color-inverse-muted);font-size:var(--fs-small);line-height:1.6;white-space:pre-line}
+.plan-skip{display:flex;justify-content:center;gap:.5rem;margin-top:.9rem}
+.plan-skip button{min-height:2.75rem;padding:0 1rem;border:0;border-radius:var(--radius-pill);background:transparent;color:var(--color-inverse-muted);font:inherit;font-size:var(--fs-small);cursor:pointer}
+.plan-skip button:hover:not(:disabled){color:var(--color-inverse-text);background:#ffffff14}
+.plan-skip button:disabled{opacity:.35;cursor:default}
+.timer-letter-link a{color:var(--color-accent);font-weight:var(--fw-bold)}
+.timer-letter-link span{color:var(--color-text-muted,var(--color-text-muted))}
+@media(max-width:35rem){.timer-letter-link span{display:block}}
+/* The shared footer's layout rule lives inline in home.html; repeat it so the business info does not run together here. */
+.site-footer nav,.site-footer address{display:flex;gap:.5rem 1rem;flex-wrap:wrap;font-style:normal}
+/* On the timer page the shared letter header should point at 타이머, not 복습 레터. */
+.letter-page.timer-page .site-header .desktop-navigation [data-desktop-nav=letters]:not(:hover){background:transparent;color:inherit;border-bottom-color:transparent}
+/* On phones shell.css pins the controls to the bottom of the screen, on the light page background. */
+@media(max-width:47.999rem){
+  main #timer .letter-timer .controls #reset{color:var(--ink);border-color:var(--line)}
+  main #timer .letter-timer .controls #toggle{flex:1;max-width:20rem}
+}
+/* End of letter: one shared block that opens the timer with this letter's drills. */
+.letter-timer-block{padding:1.25rem 0 0}
+.letter-timer-copy{color:var(--color-text-muted)}
+.letter-timer-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.letter-timer-actions .ui-button{flex-wrap:wrap;gap:.15rem .5rem}
+.letter-timer-detail{font-weight:var(--fw-medium);opacity:.8}
+main .letter-timer-actions .ui-secondary::after{content:none}
+@media(max-width:35rem){.letter-timer-actions .ui-button{width:100%}}
+.letter-coach{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin:0;padding:.85rem 0;border-bottom:1px solid var(--color-border)}
+.letter-coach-state{font-size:var(--fs-meta);color:var(--color-text-muted,var(--color-text-muted))}
+.letter-coach-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.letter-coach-schedule{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem}
+.letter-coach-schedule input{font:inherit;font-size:var(--fs-small);padding:.55rem .7rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);min-height:2.75rem}
+.letter-coach-note{margin:0;font-size:var(--fs-meta);color:var(--color-text-muted,var(--color-text-muted))}
+.letter-coach-note:empty{display:none}
+.letter-coach-link{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-meta);color:var(--color-accent);text-decoration:underline;text-underline-offset:.25em;cursor:pointer;justify-self:start}
+.letter-editor{display:grid;gap:1.1rem;margin-top:1.5rem}
+.letter-editor label{display:grid;gap:.35rem;font-weight:var(--fw-bold,700);font-size:var(--fs-small)}
+.letter-editor :is(input,textarea){font:inherit;font-size:var(--fs-body);font-weight:var(--fw-regular,400);padding:.65rem .75rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);width:100%;box-sizing:border-box}
+.letter-editor textarea[name=body_md]{line-height:1.7}
+.letter-editor-image{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .75rem;margin-top:-.5rem}
+.letter-editor-numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:.75rem}
+.letter-editor select{font:inherit;font-size:var(--fs-body);padding:.65rem .75rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);width:100%}
+body.letter-page > main,body > main{padding-bottom:clamp(4rem,10vw,6rem)}
+.letter-editor fieldset{display:grid;gap:.6rem;margin:0;padding:0;border:0}
+.letter-editor legend{font-weight:var(--fw-bold,700);font-size:var(--fs-small);margin-bottom:.35rem}
+.letter-editor-body{display:grid;gap:.5rem}
+.letter-editor-body-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:var(--fw-bold,700);font-size:var(--fs-small)}
+.letter-editor-tabs{display:inline-flex;gap:.25rem;padding:.25rem;background:#F3F1EC;border-radius:10px}
+.letter-editor-tabs button{min-height:2.1rem;padding:0 .95rem;border:0;border-radius:8px;background:none;color:#666;font:inherit;font-size:var(--fs-small);font-weight:var(--fw-medium,500);cursor:pointer}
+.letter-editor-tabs button[aria-pressed=true]{background:#fff;color:#171717;font-weight:var(--fw-bold,700);box-shadow:0 1px 2px rgba(23,23,23,.08)}
+main .letter-editor .letter-editor-preview{margin:0!important;padding:1rem 1.1rem!important;border:1px solid #E5E2DC!important;border-radius:.5rem;background:#fff;min-height:12rem;font-size:var(--fs-body)!important;line-height:1.85!important}
+main .letter-editor .letter-editor-preview > *{opacity:1!important;transform:none!important}
+main .letter-editor .letter-editor-preview > p:first-child::first-letter{float:none;font:inherit;color:inherit;margin:0}
+.letter-editor-pairs{display:grid;gap:.75rem}
+.letter-editor-pair{display:grid;gap:.4rem}
+.letter-sub-badge{display:flex;width:fit-content;align-items:center;gap:.3rem;margin:0 0 .75rem;padding:.2rem .6rem;border-radius:var(--radius-pill);background:var(--color-accent-tint);color:var(--color-accent);font-size:.85rem;font-weight:var(--fw-bold,700)}
+.letter-sub-badge svg{width:.85rem;height:.85rem;fill:none;stroke:currentColor;stroke-width:1.5}
+.letter-sub-badge + h1{margin-top:0}
+.letter-fade{display:grid;gap:.85rem;margin-top:.4rem;filter:blur(3px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+.letter-fade span{display:block;height:.8rem;border-radius:var(--radius-sm);background:var(--color-border)}
+.letter-fade .is-gap{height:.2rem;background:transparent}
+.letter-lock{margin:1.5rem 0 2rem;text-align:center}
+.letter-lock h2{margin:0 0 .6rem}
+.letter-lock p{color:var(--color-text-muted,var(--color-text-muted))}
+.letter-lock .letter-lock-note{font-size:.95rem;margin-top:.9rem}
+.letter-lock-actions{display:flex;flex-direction:column;align-items:center;gap:.9rem;margin-top:1.5rem}
+.letter-lock .letter-lock-cta{min-width:min(100%,18rem);min-height:3.25rem;font-size:1.05rem;justify-content:center}
+.letter-lock .letter-lock-login{background:none;border:0;padding:0;font:inherit;font-size:.95rem;color:var(--color-text-muted,var(--color-text-muted));text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+.letter-membership-form{display:grid;gap:.75rem;max-width:22rem;margin-top:1rem}
+.letter-membership-form label{display:grid;gap:.3rem;font-size:.95rem;font-weight:var(--fw-medium)}
+.letter-membership-form .letter-membership-agree{display:flex;gap:.5rem;align-items:flex-start;font-weight:var(--fw-regular);color:var(--color-text-muted,var(--color-text-muted))}
+.letter-membership-form input,.letter-membership-form select{font:inherit;padding:.65rem .75rem;border:1px solid var(--color-border,var(--color-border));border-radius:var(--radius-md);background:var(--color-surface)}
+.letter-deposit-guide{display:grid;gap:.4rem;margin:0}
+.letter-deposit-guide div{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.75rem}
+.letter-deposit-guide dt{color:var(--color-text-muted,var(--color-text-muted))}
+.letter-deposit-guide dd{margin:0;font-weight:var(--fw-medium)}
+@media(max-width:35rem){.letter-lock .letter-lock-cta{width:100%}.letter-lock-actions .ui-button,.letter-membership-form .ui-button{width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <a class="wordmark" href="./">OWN <span>PACE</span> LAB</a>
+  <span class="back">복습 레터</span>
+</header>
+<main>
+  <div id="home">
+    <section class="hero">
+      <p class="eyebrow">오운랩 복싱</p>
+      <h1>복싱을 배우고,<br>즐기고, 오래 이어갑니다.</h1>
+      <p>수업에서 배운 움직임을 집에서도 내 페이스로 다시 연습해요.</p>
+      <a class="button" href="?page=letter">복습 레터 보기</a>
+    </section>
+    <section class="feature" aria-labelledby="featured">
+      <div><p>오운랩 복습 레터</p><h2 id="featured">원투를 하고도 다시 움직일 수 있나요?</h2></div>
+      <a href="?page=letter">레터 읽기</a>
+    </section>
+  </div>
+  <section class="reading" id="letter-unavailable" hidden><h1>레터를 찾을 수 없어요</h1><a href="./letters?level=basics">복습 레터 목록</a></section>
+  <article id="letter" class="reading" hidden>
+    <a class="back" href="./">홈으로</a>
+    <h1>원투를 하고도 다시 움직일 수 있나요?</h1>
+    <p class="lead letter-subtitle">한 걸음 옮긴 뒤에도 편하게 설 수 있으면, 원투를 하고도 다시 움직일 수 있어요. 이번 수업은 그 자세를 찾는 풋워크부터 시작했어요.</p>
+    <div class="letter-meta">
+      <span class="letter-avatar" aria-hidden="true">은</span>
+      <span><strong>오운랩 코치</strong><span>호신복싱 1주차 복습 레터, 3분 분량</span></span>
+    </div>
+    <div class="reading-copy">
+      <p>워밍업이 끝나고 풋워크부터 시작했어요. 먼저 편하게 선 뒤 한 발을 뒤로 뺐어요. 두 발은 일자로 모으지 않고, 무릎은 살짝 풀었어요. 이렇게 움직이기 전에 잡는 기본 자세가 스탠스예요.</p>
+      <p>그 자세에서 앞으로 한 걸음, 다시 뒤로 한 걸음 갔어요. 앞으로는 앞발부터, 뒤로는 뒷발부터. 따라오는 발은 처음 간격까지만 가져와요. 한 걸음 간 뒤에도 처음처럼 편하게 설 수 있는지 보면, 내 보폭이 너무 컸는지 알 수 있어요.</p>
+      <p>이제 같은 자세에서 잽을 뻗어봐요. 발이 편한 자리에 있으면 손을 내기 전에 자세를 다시 고칠 일이 줄어요. 수업에서 원투에 앞서 발부터 움직인 이유예요.</p>
+      <h2>투에 몸을 실어도 다음 발이 나와야 해요</h2>
+      <p>잽을 뻗고 앞손을 볼 옆으로 거두면서 투를 이어요. 이때 뒷발 뒤꿈치가 돌아가고 몸통과 어깨가 따라오면서 뒷손이 나가요. 수업에서 말한 ‘몸을 싣는다’는 건 몸을 앞으로 던지는 느낌보다, 발에서 시작한 회전을 펀치에 이어주는 감각에 가까워요.</p>
+      <p>잘됐는지 확인하는 방법은 간단해요. 투를 거둔 뒤 가드를 잡고, 그 자리에서 편하게 뒤로 한 걸음 갈 수 있나요? 먼저 몸을 세워야 발이 떨어진다면, 다음 반복에서는 회전을 조금 작게 해보세요.</p>
+      <h2>방어는 복싱의 절반이에요</h2>
+      <p>이번 수업에서는 원투를 하고 백스텝으로 한 걸음 물러나 자세를 되찾은 뒤, 다시 원투를 해봤어요. 상대가 움직이면 거리도 달라져요. 주먹을 뻗은 뒤 가드를 되찾고 한 걸음으로 거리를 바꿔보면, 왜 펀치가 끝난 자리에서도 균형이 필요한지 느껴져요.</p>
+      <p>처음에는 원투, 백스텝, 다시 원투 사이에 잠깐 멈춰도 좋아요. 오늘은 몇 번 했는지보다 <strong>펀치 뒤에 다시 움직일 수 있었는지</strong> 한 가지만 기억해보세요.</p>
+    </div>
+    <section class="practice letter-practice" id="practice" aria-labelledby="practice-heading">
+      <p class="letter-practice-kicker">오늘의 복습</p>
+      <h2 id="practice-heading">타이머 켜고 따라 해요</h2>
+      <p class="letter-practice-intro">영상으로 동작을 먼저 보고, 라운드마다 하나씩 해봐요.</p>
+      <div class="demo">
+        <ul>
+          <li><p class="demo-label">기본 풋워크 시범</p><iframe class="is-short" src="https://www.youtube-nocookie.com/embed/MK4tJfENXU8?rel=0&amp;playsinline=1" title="기본 풋워크 시범" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></li>
+          <li><p class="demo-label">원투 시범</p><iframe class="is-short" src="https://www.youtube-nocookie.com/embed/HagHCZVGAtU?rel=0&amp;playsinline=1" title="원투 시범" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></li>
+        </ul>
+      </div>
+      <ol class="drills">
+        <li><strong>앞뒤 풋워크와 펜듈럼</strong><p>앞뒤로 한 걸음씩 움직이며 발 간격을 확인해요. 익숙해지면 앞뒤로 세 걸음씩 옮기고, 멈춘 자리마다 펜듈럼을 세 번 해요.</p></li>
+        <li><strong>제자리 원투</strong><p>잽을 가드로 거두면서 뒷발과 몸통을 돌려 투를 이어요. 두 손은 가드로 돌아와요.</p></li>
+        <li><strong>원투, 백스텝, 다시 원투</strong><p>한 걸음 물러나 균형을 되찾고 다시 원투를 해요. 처음엔 동작 사이에 잠깐 멈춰도 좋아요.</p></li>
+      </ol>
+    </section>
+    <aside class="letter-next" aria-label="다음으로">
+      <nav class="letter-pager" aria-label="이전 다음 레터" hidden></nav>
+      <div class="letter-class">
+        <p class="letter-next-copy">혼자 하다 막히는 동작은, 수업에서 코치와 함께 바로잡아요.</p>
+        <a class="letter-class-card letter-next-cta" href="./classes?class=self-defense">
+          <span class="letter-class-photo" hidden><img alt="" loading="lazy" referrerpolicy="no-referrer"></span>
+          <span class="letter-class-text">
+            <span class="letter-class-meta" hidden></span>
+            <strong class="letter-class-name">호신 복싱</strong>
+            <span class="letter-class-facts">처음이라면 여기서 시작해요.</span>
+            <span class="letter-class-go">수업 일정 보기</span>
+          </span>
+        </a>
+      </div>
+      <a class="letter-list-link" href="./letters?level=basics">복습 레터 목록</a>
+    </aside>
+    <section class="account" aria-label="오운랩 계정">
+      <p>오운랩 계정으로 로그인하거나 처음 가입할 수 있어요.</p>
+      <button type="button" class="button kakao" id="kakao-login">카카오로 시작하기</button>
+      <button type="button" class="button" id="kakao-logout" hidden>로그아웃</button>
+      <p id="auth-status" role="status"></p>
+    </section>
+  </article>
+  <section id="timer" class="timer" hidden aria-labelledby="timer-heading">
+    <h1 id="timer-heading" class="visually-hidden">라운드 타이머</h1>
+    <div class="timer-panel letter-timer" id="timer-panel" data-phase="ready">
+      <p class="eyebrow" id="round-label">ROUND 1 / 3</p>
+      <h2 id="timer-title">준비</h2>
+      <div id="dial" class="dial"><div id="clock" class="clock" role="timer" aria-label="현재 구간 남은 시간">3:00</div></div>
+      <p id="next-up" class="next-up" aria-live="polite">시작하면 10초 뒤 1라운드가 시작돼요</p>
+      <p id="plan-cue" class="plan-cue" hidden></p>
+      <div class="controls">
+        <button id="reset" class="button ui-button" type="button" disabled>처음으로</button>
+        <button id="toggle" class="button ui-button ui-primary" type="button">시작</button>
+      </div>
+      <div class="plan-skip" id="plan-skip" hidden>
+        <button id="plan-prev" type="button">이전 구간</button>
+        <button id="plan-next" type="button">다음 구간</button>
+      </div>
+      <div class="timer-options" id="timer-options">
+        <label class="timer-select">라운드 길이
+          <select id="length"><option value="1">1분</option><option value="2">2분</option><option value="3" selected>3분</option></select>
+        </label>
+        <label class="timer-select">라운드 수
+          <select id="rounds"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option></select>
+        </label>
+        <label class="sound"><input id="sound" type="checkbox" checked> 타이머 알림 소리</label>
+      </div>
+      <button id="audio-restore" class="timer-restore" type="button" hidden>소리가 멈췄어요. 눌러서 다시 켜기</button>
+      <p class="timer-hint" id="timer-hint"></p>
+    </div>
+    <p class="timer-letter-link" id="timer-return"><span>혼자 연습하다 막히면, 수업에서 코치와 함께 바로잡아요.</span> <a href="./classes">오운랩 수업 보기</a></p>
+  </section>
+</main>
+<footer>오운랩 <a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a> <a href="mailto:ownpacelab@gmail.com">이메일</a></footer>
+<noscript><p style="margin:1rem">레터와 타이머를 이용하려면 브라우저에서 JavaScript를 켜주세요.</p></noscript>
+<script>
+// Anonymous funnel events for the operations dashboard. No personal data, no cookies.
+// Writes to site_events in Supabase; any failure is ignored so pages never depend on it.
+(() => {
+  let staffBrowser = false;
+  try { staffBrowser = Boolean(localStorage.getItem('ownpace-staff')); } catch {}
+  if (staffBrowser || ['localhost','127.0.0.1'].includes(location.hostname)) { window.ownpaceTrack = () => {}; return; }
+  const endpoint = 'https://eaizxggeubggjzqidmcj.supabase.co/rest/v1/site_events';
+  const key = 'sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm';
+  const keep = (name, make) => {
+    try {
+      let value = sessionStorage.getItem(name);
+      if (value === null) { value = make(); sessionStorage.setItem(name, value); }
+      return value;
+    } catch { return make(); }
+  };
+  const query = new URLSearchParams(location.search);
+  const session = keep('ownpace-session', () => (crypto.randomUUID ? crypto.randomUUID() : ''));
+  const origin = JSON.parse(keep('ownpace-origin', () => {
+    let referrer = '';
+    try { const from = document.referrer && new URL(document.referrer); if (from && from.host !== location.host) referrer = from.host; } catch {}
+    return JSON.stringify({utm_source:query.get('utm_source') || '',utm_medium:query.get('utm_medium') || '',utm_campaign:query.get('utm_campaign') || '',referrer_host:referrer});
+  }));
+  const cut = (value, size) => value ? String(value).slice(0, size) : null;
+  window.ownpaceTrack = (event, target, page) => {
+    const row = {
+      event, page:cut(page || document.body.dataset.page || location.pathname.split('/').pop() || 'index', 40), target:cut(target, 120),
+      session_id:session || null, utm_source:cut(origin.utm_source, 60), utm_medium:cut(origin.utm_medium, 60),
+      utm_campaign:cut(origin.utm_campaign, 80), referrer_host:cut(origin.referrer_host, 120)
+    };
+    try {
+      fetch(endpoint, {method:'POST', keepalive:true, headers:{apikey:key, 'Content-Type':'application/json', Prefer:'return=minimal'}, body:JSON.stringify(row)}).catch(() => {});
+    } catch {}
+    // The same funnel events go to GA4 too (page_view is GA's own, so it is not repeated).
+    if (event !== 'page_view') try { window.gtag?.('event', event, target ? {target:String(target).slice(0, 100)} : {}); } catch {}
+  };
+  document.addEventListener('click', event => {
+    const link = event.target.closest?.('a,button');
+    if (!link) return;
+    if (link.matches('a.recruitment-card')) window.ownpaceTrack('class_card_click', link.search || link.getAttribute('href'));
+    else if (link.closest('.public-class-actions') && link.classList.contains('cta')) window.ownpaceTrack('apply_click', new URLSearchParams(location.search).get('listing'));
+    else if (link.matches('a[href*="pf.kakao.com"]')) window.ownpaceTrack('kakao_click');
+  }, {capture:true});
+})();
+</script>
+<script>
+const query = new URLSearchParams(location.search);
+// ownpacelab.com/timer serves this page as timer.html (see the Pages workflow on main).
+// /letter.html opens the letter without ?page=letter (older links with it keep working).
+const page = query.get('page') || (/\/timer(\.html)?$/.test(location.pathname) ? 'timer' : /\/letter(\.html)?$/.test(location.pathname) ? 'letter' : null);
+const letterId = query.get('letter') || 'straight-week-1';
+const staticLetter = letterId === 'straight-week-1';
+// Other letters live in the database (public.letters); the server decides whether the body comes back.
+const dbLetter = !staticLetter && /^[a-z0-9-]{3,80}$/.test(letterId);
+const letterMissing = page === 'letter' && !staticLetter && !dbLetter;
+if (letterMissing) {
+  document.getElementById('home').hidden = true;
+  document.getElementById('letter-unavailable').hidden = false;
+  document.title = '복습 레터 | 오운랩';
+}
+if (!page && location.pathname.includes('/preview/first-letter/')) location.replace('./home.html');
+window.ownpaceTrack?.('page_view', letterId, page || 'index');
+if (page === 'letter' && staticLetter) window.ownpaceTrack?.('letter_view', letterId, 'letter');
+if (!letterMissing && (page === 'letter' || page === 'timer')) {
+  document.getElementById('home').hidden = true;
+  document.getElementById(page).hidden = false;
+  document.title = (page === 'letter' ? '복습 레터' : '라운드 타이머') + ' | 오운랩';
+}
+if (page === 'timer') {
+  document.body.classList.add('timer-page');
+  document.querySelector('[data-desktop-nav="timer"]')?.setAttribute('aria-current', 'page');
+}
+function addPracticeLinks() {
+  // One shared practice block at the end of every letter: opens the round timer with this letter's drills.
+  document.querySelectorAll('#letter .letter-timer-block').forEach(block => block.remove());
+  document.querySelectorAll('#letter .letter-practice').forEach(practice => {
+    const count = practice.querySelectorAll('.drills > li').length || 3;
+    const total = length => { const m = count * length + (count - 1) * (length === 3 ? 1 : .5); return m % 1 ? Math.floor(m) + '분 30초' : m + '분'; };
+    const href = length => {
+      const url = new URL(location.href);
+      url.search = new URLSearchParams({ page: 'timer', letter: letterId, length, rounds: count }).toString();
+      url.hash = '';
+      return url.pathname + url.search;
+    };
+    const heading = practice.querySelector('#practice-heading');
+    if (heading) heading.textContent = count + '라운드, 타이머 켜고 따라 해요';
+    const block = document.createElement('div');
+    block.className = 'letter-timer-block';
+    block.innerHTML = '<a class="ui-button ui-primary letter-timer-start" href="' + href(3) + '">타이머 켜고 시작하기' +
+      ' <span class="letter-timer-detail">3분씩 ' + count + '라운드, ' + total(3) + '</span></a>' +
+      '<a class="letter-timer-short" href="' + href(1) + '">시간이 없다면 1분씩 짧게 (' + total(1) + ')</a>';
+    practice.append(block);
+  });
+}
+// The end of a letter: where to go next.
+function finishLetter({ author, course, no, took, db }) {
+  const article = document.getElementById('letter');
+  // The coach is named once, under the title; no second sign-off block at the end.
+  article.querySelector('.letter-sign')?.remove();
+  const next = article.querySelector('.letter-next');
+  const level = course === 'juns-corner' ? 'juns-corner' : 'basics';
+  next.querySelector('.letter-list-link').href = './letters?level=' + level;
+  // Class takers already have a class; the invitation is for everyone else.
+  next.querySelector('.letter-class').hidden = !!took;
+  if (!took) fillClassCard(next.querySelector('.letter-class'), level, db);
+  const pager = next.querySelector('.letter-pager');
+  if (!db || !no) return;
+  const unit = course === 'basics' ? '주차' : '호';
+  db.from('letters').select('slug,title,issue_no,week_no').eq('course', course).in('issue_no', [no - 1, no + 1]).then(({ data }) => {
+    const rows = Array.isArray(data) ? data : [];
+    const prev = rows.find(r => r.issue_no === no - 1);
+    const after = rows.find(r => r.issue_no === no + 1);
+    const item = (row, side, n) => {
+      const box = document.createElement(row ? 'a' : 'p');
+      box.className = 'letter-pager-' + side;
+      const small = document.createElement('small');
+      small.textContent = (side === 'prev' ? '이전 레터' : '다음 레터') + ' ' + n + unit;
+      const title = document.createElement('span');
+      if (row) {
+        box.href = '?letter=' + encodeURIComponent(row.slug);
+        title.textContent = row.title;
+      } else title.textContent = '다음 수업을 마치면 열려요';
+      box.append(small, title);
+      return box;
+    };
+    const parts = [];
+    if (prev) parts.push(item(prev, 'prev', no - 1));
+    if (after || took) parts.push(item(after, 'next', no + 1));
+    pager.replaceChildren(...parts);
+    pager.hidden = !parts.length;
+  }, () => {});
+}
+// Letter ending class card: the class this letter belongs to, with its open group's place, times and trial fee.
+const letterClasses = {
+  basics: { id: 'self-defense', name: '호신 복싱', match: /호신복싱/, href: './classes?class=self-defense', short: '처음이라면 여기서 시작해요.' },
+  'juns-corner': { id: 'juns-corner', name: '준코너', match: /준코너|jun[’']?scorner/i, href: './classes?class=juns-corner', short: '스파링과 대회 준비까지, 배운 기본기를 실전에서 써봐요.' }
+};
+const seoulDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' });
+const seoulClock = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const seoulStart = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short' });
+const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+function fillClassCard(box, level, db) {
+  const target = letterClasses[level] || letterClasses.basics;
+  const card = box.querySelector('.letter-class-card');
+  const meta = card.querySelector('.letter-class-meta');
+  const facts = card.querySelector('.letter-class-facts');
+  const go = card.querySelector('.letter-class-go');
+  const photo = card.querySelector('.letter-class-photo');
+  card.href = target.href;
+  card.querySelector('.letter-class-name').textContent = target.name;
+  facts.textContent = target.short;
+  if (!db || box.dataset.filled === level) return;
+  box.dataset.filled = level;
+  const today = seoulDay.format(new Date());
+  Promise.all([
+    db.from('pilot_recruitment').select('title,venue,first_session,weekly_days,poster_url,pay_on_site,trial_fee_krw')
+      .lte('opens_on', today).or('closes_on.is.null,closes_on.gte.' + today),
+    db.from('program_photos').select('photo_url').eq('program_id', target.id)
+  ]).then(([groups, photos]) => {
+    if (box.dataset.filled !== level) return;
+    const rows = (groups.error ? [] : groups.data || []).filter(row => target.match.test((row.title || '').replace(/\s/g, '')));
+    const starts = rows.map(row => new Date(row.first_session)).filter(date => !Number.isNaN(date.getTime()));
+    const src = rows.find(row => /^https:\/\//.test(row.poster_url || ''))?.poster_url
+      || (photos.error ? '' : (photos.data || []).map(row => row.photo_url).find(url => /^https:\/\//.test(url || '')));
+    if (src) {
+      const img = photo.querySelector('img');
+      img.addEventListener('error', () => { photo.hidden = true; }, { once: true });
+      img.src = src;
+      photo.hidden = false;
+    }
+    if (!rows.length) {
+      if (groups.error) return;
+      facts.textContent = '다음 그룹을 준비하고 있어요.';
+      go.textContent = '오픈 알림 받기';
+      card.href = target.href + '#waitlist';
+      return;
+    }
+    // "양재역, 월요일 18:00, 20:00"
+    const days = [...new Set(rows.flatMap(row => row.weekly_days || []))].sort((a, b) => (a || 7) - (b || 7)).map(day => dayNames[day % 7]);
+    if (!days.length) days.push(...new Set(starts.map(date => seoulStart.formatToParts(date).find(part => part.type === 'weekday')?.value)));
+    const times = [...new Set(starts.map(date => seoulClock.format(date)))].sort();
+    const place = (rows[0].venue || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/^오운랩\s*/, '');
+    meta.textContent = [place, days.join(', ') + (days.length === 1 ? '요일' : '') + ' ' + times.join(', ')].filter(text => text.trim()).join(', ');
+    meta.hidden = false;
+    const first = starts.filter(date => date > new Date()).sort((a, b) => a - b)[0];
+    const trial = Math.min(...rows.filter(row => row.pay_on_site === true && row.trial_fee_krw > 0).map(row => row.trial_fee_krw));
+    const parts = [first && seoulStart.format(first) + ' 시작', Number.isFinite(trial) && '첫 수업 체험 ' + trial.toLocaleString('ko-KR') + '원'].filter(Boolean);
+    if (parts.length) facts.textContent = parts.join(', ');
+  }, () => {});
+}
+if (!letterMissing && page === 'letter' && staticLetter) {
+  addPracticeLinks();
+  const begin = db => finishLetter({ author: '은서', course: 'basics', no: 1, took: false, db });
+  if (window.ownpaceDb) begin(window.ownpaceDb); else { finishLetter({ author: '은서', course: 'basics', no: 1, took: false }); document.addEventListener('ownpace:db', event => begin(event.detail), { once: true }); }
+}
+if (page === 'letter' && dbLetter) {
+  const article = document.getElementById('letter');
+  const heading = article.querySelector('h1');
+  const subtitle = article.querySelector('.letter-subtitle');
+  const meta = article.querySelector('.letter-meta');
+  const copy = article.querySelector('.reading-copy');
+  const practice = article.querySelector('.letter-practice');
+  const next = article.querySelector('.letter-next');
+  const el = (tag, text, className) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  // Small Markdown subset: paragraphs, "## " headings, "- " lists, **bold**. Text only, never HTML.
+  // Small Markdown subset, rendered as text nodes (never HTML):
+  // "## " headings, "- " and "1. " lists, **bold**, [link](https://...), and block images
+  // ![caption](https://... "credit") from our own storage or Wikimedia only.
+  const inline = (node, text) => {
+    text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\(https:\/\/[^\s)]+\))/).forEach(part => {
+      const link = part.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/);
+      if (/^\*\*[^*]+\*\*$/.test(part)) node.append(el('strong', part.slice(2, -2)));
+      else if (link) {
+        const a = el('a', link[1]);
+        a.href = link[2];
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        node.append(a);
+      } else if (part) node.append(part);
+    });
+    return node;
+  };
+  // YouTube plays right in the letter (no tracking cookies). A start time (t=90, t=1m30s, start=90) jumps straight to the scene.
+  const youtubeFrame = (url, title) => {
+    const id = (url.match(/(?:youtu\.be\/|youtube\.com\/(?:shorts\/|embed\/|live\/|watch\?(?:.*&)?v=))([\w-]{11})/) || [])[1];
+    if (!id) return null;
+    const time = (url.match(/[?&#](?:t|start)=(?:(\d+)h)?(?:(\d+)m)?(\d+)?s?(?:&|$)/) || []);
+    const start = (+time[1] || 0) * 3600 + (+time[2] || 0) * 60 + (+time[3] || 0);
+    const frame = el('iframe');
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&playsinline=1' + (start ? '&start=' + start : '');
+    frame.title = title;
+    frame.loading = 'lazy';
+    frame.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.className = /\/shorts\//.test(url) ? 'is-short' : 'is-wide';
+    return frame;
+  };
+  const imageHosts = /^https:\/\/(eaizxggeubggjzqidmcj\.supabase\.co\/storage\/v1\/object\/public\/|upload\.wikimedia\.org\/)/;
+  const renderBody = markdown => markdown.replace(/\r/g, '').split(/\n{2,}/).map(block => block.trim()).filter(Boolean).map(block => {
+    const image = block.match(/^!\[([^\]]*)\]\((https:\/\/[^\s)]+)(?:\s+"([^"]*)")?\)$/);
+    if (image) {
+      if (!imageHosts.test(image[2])) return null;
+      const figure = el('figure', null, 'letter-figure');
+      const img = el('img');
+      img.src = image[2];
+      img.alt = image[1];
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      figure.append(img);
+      if (image[1] || image[3]) {
+        const caption = el('figcaption', image[1] || '');
+        if (image[3]) caption.append(el('small', image[3]));
+        figure.append(caption);
+      }
+      return figure;
+    }
+    // A YouTube link alone on its own line, bare or as [caption](url), plays in place.
+    const video = block.match(/^(?:\[([^\]]+)\]\((https:\/\/[^\s)]+)\)|(https:\/\/\S+))$/);
+    const frame = video && youtubeFrame(video[2] || video[3], video[1] || '영상');
+    if (frame) {
+      const figure = el('figure', null, 'letter-video');
+      figure.append(frame);
+      if (video[1]) figure.append(el('figcaption', video[1]));
+      return figure;
+    }
+    if (block.startsWith('## ')) return inline(el('h2'), block.slice(3).trim());
+    const lines = block.split('\n');
+    if (lines.every(line => /^- /.test(line))) {
+      const list = el('ul');
+      lines.forEach(line => list.append(inline(el('li'), line.slice(2).trim())));
+      return list;
+    }
+    if (lines.every(line => /^\d+\. /.test(line))) {
+      const list = el('ol');
+      lines.forEach(line => list.append(inline(el('li'), line.replace(/^\d+\. /, '').trim())));
+      return list;
+    }
+    return inline(el('p'), lines.join(' '));
+  }).filter(Boolean);
+  const courseInfo = {
+    basics: { name: '기본기', unit: '주차', cta: ['기본기 수업 일정 보기', './classes?class=self-defense'],
+      lock: '기본기 수업을 듣고 있다면 수업을 마친 회차의 레터가 무료로 열려요.' },
+    'juns-corner': { name: '준코너', unit: '호', cta: ['준코너 수업 보기', './classes?class=juns-corner'],
+      lock: '준코너를 듣고 있다면 수업을 마친 회차의 레터가 무료로 열려요.' }
+  };
+  document.getElementById('home').hidden = true;
+  article.hidden = false;
+  heading.textContent = '레터를 불러오는 중이에요';
+  for (const node of [subtitle, meta, copy, practice, next]) node.hidden = true;
+  const unavailable = () => {
+    article.hidden = true;
+    document.getElementById('letter-unavailable').hidden = false;
+    document.title = '복습 레터 | 오운랩';
+  };
+  const showLetter = (row, info) => {
+    document.title = row.title + ' | 오운랩 복습 레터';
+    heading.textContent = row.title;
+    subtitle.textContent = row.subtitle || '';
+    subtitle.hidden = !row.subtitle;
+    meta.querySelector('strong').textContent = row.author;
+    meta.querySelector('strong + span').textContent = info.name + ' ' + (row.week_no || row.issue_no) + info.unit + ' 복습 레터' + (row.read_minutes ? ', ' + row.read_minutes + '분 분량' : '');
+    meta.hidden = false;
+    next.querySelector('.letter-next-cta').href = info.cta[1];
+  };
+  const showBody = (row, content, me = {}, db) => {
+    copy.replaceChildren(...renderBody(content.body_md || ''));
+    copy.hidden = false;
+    const drills = Array.isArray(content.drills) ? content.drills.filter(item => item && item.name) : [];
+    const videos = Array.isArray(content.videos) ? content.videos.filter(item => item && /^https:\/\//.test(item.url || '')) : [];
+    practice.querySelector('.drills').replaceChildren(...drills.map(item => {
+      const li = el('li');
+      li.append(el('strong', item.name));
+      if (item.text) li.append(el('p', item.text));
+      return li;
+    }));
+    const demo = practice.querySelector('.demo');
+    // YouTube links play right in the letter (no tracking cookies); other links stay links.
+    demo.querySelector('ul').replaceChildren(...videos.slice(0, 3).map(item => {
+      const li = el('li');
+      const frame = youtubeFrame(item.url, item.label || '시범 영상');
+      if (frame) {
+        li.append(el('p', item.label || '시범 영상', 'demo-label'));
+        li.append(frame);
+      } else {
+        const link = el('a', item.label || '시범 영상');
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        li.append(link);
+      }
+      return li;
+    }));
+    demo.hidden = !videos.length;
+    const intro = practice.querySelector('.letter-practice-intro');
+    if (intro) intro.textContent = videos.length ? '영상으로 동작을 먼저 보고, 라운드마다 하나씩 해봐요.' : '라운드마다 하나씩 해봐요. 타이머가 순서대로 알려드려요.';
+    practice.hidden = !drills.length;
+    next.hidden = false;
+    try { sessionStorage.setItem('ownpace-letter-drills:' + row.slug, JSON.stringify(drills.map(item => item.name))); } catch {}
+    if (drills.length) addPracticeLinks();
+    finishLetter({ author: row.author, course: row.course, no: row.issue_no, took: (me.courses || []).includes(row.course) || me.is_coach, db });
+    window.ownpaceTrack?.('letter_view', row.slug, 'letter');
+  };
+  const lockIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+  // Locked letter: the first paragraph (served alone by letter_teaser), blank lines fading out,
+  // then the invitation. The rest of the body never reaches this page.
+  const showLock = (row, info, viewer, teaser) => {
+    const badge = el('span', '구독 레터', 'letter-sub-badge');
+    badge.insertAdjacentHTML('afterbegin', lockIcon);
+    heading.before(badge);
+    if (teaser) {
+      copy.replaceChildren(...renderBody(teaser));
+      copy.hidden = false;
+    }
+    const fade = el('div', null, 'letter-fade');
+    fade.setAttribute('aria-hidden', 'true');
+    for (const width of [100, 96, 98, 72, 0, 100, 94, 60]) {
+      const line = el('span', null, width ? null : 'is-gap');
+      if (width) line.style.width = width + '%';
+      fade.append(line);
+    }
+    const lock = el('section', null, 'letter-lock');
+    lock.setAttribute('aria-labelledby', 'letter-lock-title');
+    const title = el('h2', '여기서부터는 구독 레터예요');
+    title.id = 'letter-lock-title';
+    lock.append(title);
+    const took = (viewer.courses || []).includes(row.course);
+    const line = took && !viewer.active_member ? '마지막 수업 후 30일이 지나 잠겼어요.'
+      : took ? '이 회차 수업을 마치면 무료로 열려요.'
+      : '월 4,900원으로 모든 레터를 읽을 수 있어요.';
+    lock.append(el('p', line));
+    const actions = el('div', null, 'letter-lock-actions');
+    if (viewer.pending_request) {
+      const mine = el('a', '입금 안내 보기', 'ui-button ui-primary letter-lock-cta');
+      mine.href = './account';
+      actions.append(mine);
+    } else if (!viewer.signed_in) {
+      // Subscribing needs an account, so this signs in first and comes back here.
+      const start = el('button', '구독하고 이어 읽기', 'ui-button ui-primary letter-lock-cta');
+      start.type = 'button';
+      start.addEventListener('click', () => document.getElementById('login')?.click());
+      const member = el('button', '수강생이라면 로그인', 'letter-lock-login');
+      member.type = 'button';
+      member.addEventListener('click', () => document.getElementById('login')?.click());
+      actions.append(start, member);
+    } else {
+      const buy = el('a', '구독하고 이어 읽기', 'ui-button ui-primary letter-lock-cta');
+      buy.href = './account?buy=membership&months=1';
+      const three = el('a', '3개월 14,700원', 'letter-lock-login');
+      three.href = './account?buy=membership&months=3';
+      actions.append(buy, three);
+    }
+    lock.append(actions);
+    copy.after(fade, lock);
+  };
+  // Coaches edit and publish letters right here. RLS lets only coaches write these tables.
+  // Coaches schedule a letter: it stays hidden (title too) until that time, then opens by
+  // itself to whoever qualifies. "지금 공개" is the same with the current time.
+  const whenFormat = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  const localInput = date => { const d = new Date(date.getTime() - date.getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+  const showCoachTools = (row, content, db) => {
+    const bar = el('div', null, 'letter-coach');
+    const at = row.published_at ? new Date(row.published_at) : null;
+    const scheduled = row.status === 'published' && at && at > new Date();
+    const state = el('span', row.status !== 'published' ? '초안이라 코치에게만 보여요'
+      : scheduled ? whenFormat.format(at) + ' 공개 예약' : '공개 중', 'letter-coach-state');
+    const edit = el('button', '수정', 'ui-button ui-outline');
+    edit.type = 'button';
+    const note = el('p', '', 'letter-coach-note');
+    note.setAttribute('role', 'status');
+    const update = async (changes, button) => {
+      button.disabled = true;
+      const { error } = await db.from('letters').update(changes).eq('slug', row.slug);
+      if (error) { button.disabled = false; note.textContent = '바꾸지 못했어요. 다시 눌러주세요.'; return; }
+      location.reload();
+    };
+    edit.addEventListener('click', () => { bar.hidden = true; openEditor(row, content, db); });
+    const actions = el('div', null, 'letter-coach-actions');
+    actions.append(edit);
+    if (row.status === 'published' && !scheduled) {
+      const back = el('button', '초안으로 돌리기', 'ui-button ui-outline');
+      back.type = 'button';
+      back.addEventListener('click', () => update({ status: 'draft' }, back));
+      actions.append(back);
+    } else {
+      // Suggest tonight 9 PM (or tomorrow if it has passed), or keep the existing schedule.
+      const suggest = new Date();
+      suggest.setHours(21, 0, 0, 0);
+      if (suggest <= new Date()) suggest.setDate(suggest.getDate() + 1);
+      const when = el('input');
+      when.type = 'datetime-local';
+      when.value = localInput(scheduled ? at : suggest);
+      when.setAttribute('aria-label', '공개 시간');
+      const book = el('button', scheduled ? '시간 바꾸기' : '이 시간에 공개', 'ui-button ui-primary');
+      book.type = 'button';
+      book.addEventListener('click', () => {
+        const time = new Date(when.value);
+        if (Number.isNaN(time.getTime())) { note.textContent = '공개 시간을 골라주세요.'; return; }
+        update({ status: 'published', published_at: time.toISOString() }, book);
+      });
+      const now = el('button', '지금 공개', 'letter-coach-link');
+      now.type = 'button';
+      now.addEventListener('click', () => update({ status: 'published', published_at: new Date().toISOString() }, now));
+      const schedule = el('div', null, 'letter-coach-schedule');
+      schedule.append(when, book, now);
+      if (scheduled) {
+        const cancel = el('button', '예약 취소', 'letter-coach-link');
+        cancel.type = 'button';
+        cancel.addEventListener('click', () => update({ status: 'draft' }, cancel));
+        schedule.append(cancel);
+      }
+      bar.append(state, actions, schedule, note);
+      meta.after(bar);
+      return;
+    }
+    bar.append(state, actions, note);
+    meta.after(bar);
+  };
+  const openEditor = (row, content, db) => {
+    const form = el('form', null, 'letter-editor');
+    const field = (label, name, value, multiline) => {
+      const wrap = el('label', label);
+      const input = el(multiline ? 'textarea' : 'input');
+      input.name = name;
+      input.value = value || '';
+      if (multiline) input.rows = name === 'body_md' ? 18 : 3;
+      wrap.append(input);
+      return wrap;
+    };
+    const pairRows = (title, items, keys, labels, addLabel, max) => {
+      const box = el('fieldset');
+      box.append(el('legend', title));
+      const list = el('div', null, 'letter-editor-pairs');
+      const addRow = item => {
+        const rowBox = el('div', null, 'letter-editor-pair');
+        keys.forEach((key, i) => {
+          const input = el(i === 1 && key === 'text' ? 'textarea' : 'input');
+          input.dataset.key = key;
+          input.placeholder = labels[i];
+          input.setAttribute('aria-label', labels[i]);
+          input.value = (item && item[key]) || '';
+          if (input.tagName === 'TEXTAREA') input.rows = 2;
+          rowBox.append(input);
+        });
+        list.append(rowBox);
+      };
+      (items.length ? items : [null]).forEach(addRow);
+      const add = el('button', addLabel, 'letter-coach-link');
+      add.type = 'button';
+      add.addEventListener('click', () => { if (!max || list.children.length < max) addRow(null); add.hidden = Boolean(max) && list.children.length >= max; });
+      box.append(list, add);
+      box.fill = items => { list.replaceChildren(); (items.length ? items : [null]).forEach(addRow); };
+      box.read = () => [...list.children].map(rowBox => Object.fromEntries([...rowBox.querySelectorAll('[data-key]')].map(input => [input.dataset.key, input.value.trim()]))).filter(item => keys[0] === 'label' ? item.label && /^https:\/\//.test(item.url) : item.name);
+      return box;
+    };
+    const drills = pairRows('연습', Array.isArray(content.drills) ? content.drills : [], ['name', 'text'], ['연습 이름', '설명'], '연습 추가');
+    const videos = pairRows('시범 영상', Array.isArray(content.videos) ? content.videos : [], ['label', 'url'], ['영상 이름', '유튜브 링크 (쇼츠도 돼요)'], '영상 추가', 3);
+    const status = el('p', '', 'letter-coach-note');
+    status.setAttribute('role', 'status');
+    // Photos go to our own storage, then into the body where the cursor is.
+    // Use only photos we took or may use (licence and credit), never images copied from the web.
+    const imageTools = el('div', null, 'letter-editor-image');
+    const imagePick = el('input');
+    imagePick.type = 'file';
+    imagePick.accept = 'image/jpeg,image/png,image/webp';
+    imagePick.hidden = true;
+    const imageButton = el('button', '사진 넣기', 'letter-coach-link');
+    imageButton.type = 'button';
+    imageButton.addEventListener('click', () => imagePick.click());
+    imagePick.addEventListener('change', async () => {
+      const file = imagePick.files[0];
+      imagePick.value = '';
+      const formats = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+      if (!file || !formats[file.type] || file.size > 5 * 1024 * 1024) { status.textContent = '사진은 JPG, PNG, WebP로 5MB까지 올릴 수 있어요.'; return; }
+      status.textContent = '사진을 올리는 중이에요.';
+      const { data: { user } } = await db.auth.getUser();
+      const bucket = db.storage.from('class-posters');
+      const key = (user && user.id) + '/letters/' + crypto.randomUUID() + '.' + formats[file.type];
+      const { error } = user ? await bucket.upload(key, file, { contentType: file.type }) : { error: true };
+      if (error) { status.textContent = '사진을 올리지 못했어요. 다시 시도해주세요.'; return; }
+      const body = form.elements.body_md;
+      const at = body.selectionEnd ?? body.value.length;
+      const snippet = '\n\n![사진 설명](' + bucket.getPublicUrl(key).data.publicUrl + ' "사진: 출처")\n\n';
+      body.value = body.value.slice(0, at) + snippet + body.value.slice(at);
+      status.textContent = '사진을 넣었어요. 설명과 출처를 고쳐 써주세요.';
+    });
+    imageTools.append(imageButton, imagePick, el('span', '직접 찍었거나 사용 허락을 받은 사진만 올려주세요.', 'letter-coach-note'));
+
+    // 본문: 쓰기와 미리보기를 오가며 실제로 어떻게 보이는지 확인해요.
+    const bodyField = el('div', null, 'letter-editor-body');
+    const bodyInput = el('textarea');
+    bodyInput.name = 'body_md';
+    bodyInput.value = content.body_md || '';
+    bodyInput.rows = 18;
+    bodyInput.setAttribute('aria-label', '본문');
+    const bodyHead = el('div', null, 'letter-editor-body-head');
+    const bodyTabs = el('div', null, 'letter-editor-tabs');
+    bodyTabs.setAttribute('role', 'group');
+    bodyTabs.setAttribute('aria-label', '본문 보기 방식');
+    const bodyPreview = el('div', null, 'reading-copy letter-editor-preview');
+    bodyPreview.hidden = true;
+    const showPreview = on => {
+      writeTab.setAttribute('aria-pressed', String(!on));
+      previewTab.setAttribute('aria-pressed', String(on));
+      bodyInput.hidden = on;
+      bodyPreview.hidden = !on;
+      if (on) {
+        const text = form.elements.body_md.value;
+        bodyPreview.replaceChildren(...(text.trim() ? renderBody(text) : [el('p', '아직 본문이 없어요.', 'letter-coach-note')]));
+      }
+    };
+    const writeTab = el('button', '쓰기');
+    const previewTab = el('button', '미리보기');
+    for (const [tab, on] of [[writeTab, false], [previewTab, true]]) {
+      tab.type = 'button';
+      tab.addEventListener('click', () => showPreview(on));
+      bodyTabs.append(tab);
+    }
+    bodyHead.append(el('span', '본문'), bodyTabs);
+    bodyField.append(bodyHead, bodyInput, bodyPreview);
+    writeTab.setAttribute('aria-pressed', 'true');
+    previewTab.setAttribute('aria-pressed', 'false');
+
+    // Coach memo (never shown to members) and the AI editor that turns draft + memo into a final draft.
+    const memoField = field('수업 메모 (회원에게는 보이지 않아요)', 'memo', '', true);
+    const memoInput = memoField.querySelector('textarea');
+    memoInput.rows = 4;
+    memoInput.placeholder = '수업에서 있었던 장면, 자주 나온 실수, 회원 질문. 이름은 적지 않아요.';
+    let memoReady = false;
+    db.from('letter_notes').select('memo').eq('slug', row.slug).maybeSingle().then(({ data, error }) => {
+      if (error) { memoField.hidden = true; return; }
+      memoReady = true;
+      if (data && !memoInput.value) memoInput.value = data.memo;
+    });
+    const polish = el('button', 'AI로 다듬기', 'ui-button ui-outline');
+    polish.type = 'button';
+    polish.addEventListener('click', async () => {
+      polish.disabled = save.disabled = true;
+      status.textContent = 'AI 편집장이 다듬고 있어요. 1분쯤 걸려요.';
+      const current = Object.fromEntries(new FormData(form));
+      const { data, error } = await db.functions.invoke('letter-ai', { body: { slug: row.slug, memo: memoInput.value,
+        draft: { title: current.title, subtitle: current.subtitle, body_md: current.body_md, drills: drills.read() } } }).catch(error => ({ error }));
+      polish.disabled = save.disabled = false;
+      if (error || !data?.body_md) {
+        status.textContent = error?.context?.status === 404 || /not found|Failed to send/i.test(error?.message || '') ? 'AI 편집 기능이 아직 연결되지 않았어요.' : '다듬지 못했어요. 잠시 후 다시 눌러주세요.';
+        return;
+      }
+      form.elements.title.value = data.title;
+      form.elements.subtitle.value = data.subtitle;
+      form.elements.body_md.value = data.body_md;
+      if (Array.isArray(data.drills) && data.drills.length) drills.fill(data.drills);
+      status.textContent = 'AI 초안을 넣었어요. 읽어보고 고친 뒤 저장해주세요. ' + (data.editor_note || '');
+    });
+    const save = el('button', '저장', 'ui-button ui-primary');
+    save.type = 'submit';
+    const cancel = el('button', '취소', 'ui-button ui-outline');
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => location.reload());
+    const actions = el('div', null, 'letter-coach-actions');
+    actions.append(save, polish, cancel);
+    // Order and numbering: the tag reads "<course> <week>주차" (준코너: "<n>단계 <n>호"),
+    // the list is sorted by 순서, and 회차 decides when a class taker's letter opens.
+    const numbers = el('div', null, 'letter-editor-numbers');
+    const courseField = el('label', '과정');
+    const courseSelect = el('select');
+    courseSelect.name = 'course';
+    for (const [value, text] of [['basics', '기본기'], ['juns-corner', '준코너']]) {
+      const option = el('option', text);
+      option.value = value;
+      option.selected = row.course === value;
+      courseSelect.append(option);
+    }
+    courseField.append(courseSelect);
+    const numberField = (label, name, value, min, max) => {
+      const wrap = el('label', label);
+      const input = el('input');
+      input.type = 'number';
+      input.name = name;
+      input.min = min;
+      input.max = max;
+      input.inputMode = 'numeric';
+      input.value = value ?? '';
+      wrap.append(input);
+      return wrap;
+    };
+    const stageField = numberField('단계', 'stage', row.stage, 1, 6);
+    const syncStage = () => { stageField.hidden = courseSelect.value !== 'juns-corner'; };
+    courseSelect.addEventListener('change', syncStage);
+    syncStage();
+    numbers.append(courseField, numberField('회차', 'no', row.week_no || row.issue_no, 1, 999), stageField);
+    form.append(numbers, el('p', '회차가 목록 순서, 태그(예: 기본기 4주차), 수강생에게 열리는 시점을 함께 정해요. 이미 있는 회차를 넣으면 두 레터의 자리를 바꿔요.', 'letter-coach-note'),
+      memoField, field('제목', 'title', row.title), field('부제', 'subtitle', row.subtitle, true),
+      el('p', '빈 줄로 문단을 나눠요. ## 소제목, **굵게**, [링크 글](https://주소), 이미지는 ![설명](주소 "출처")로 써요. 유튜브 링크만 한 줄에 두면 그 자리에 영상이 나와요.', 'letter-coach-note'),
+      bodyField, imageTools, drills, videos, actions, status);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const values = Object.fromEntries(new FormData(form));
+      if (!values.title.trim() || !values.body_md.trim()) { status.textContent = '제목과 본문은 비워둘 수 없어요.'; return; }
+      save.disabled = true;
+      status.textContent = '저장 중이에요.';
+      const number = value => (value === '' || value == null ? null : Number(value));
+      const no = number(values.no) || row.issue_no;
+      const changes = { title: values.title.trim(), subtitle: values.subtitle.trim() || null, course: values.course,
+        issue_no: no, week_no: values.course === 'basics' ? no : null };
+      if ('stage' in row) changes.stage = values.course === 'juns-corner' ? number(values.stage) : null;
+      // One number orders the list, makes the tag and opens the letter for class takers.
+      // Taking a number another letter has swaps the two (via a spare number, since it must stay unique).
+      let other = null;
+      if (no !== row.issue_no || values.course !== row.course) {
+        const found = await db.from('letters').select('slug').eq('course', values.course).eq('issue_no', no).neq('slug', row.slug).maybeSingle();
+        other = found.data;
+        if (other && values.course !== row.course) {
+          save.disabled = false;
+          status.textContent = '그 과정에 ' + no + '회차 레터가 이미 있어요. 다른 회차를 넣어주세요.';
+          return;
+        }
+        if (other) {
+          const park = await db.from('letters').update({ issue_no: 999, week_no: null }).eq('slug', other.slug);
+          if (park.error) { save.disabled = false; status.textContent = '자리를 바꾸지 못했어요. 다시 눌러주세요.'; return; }
+        }
+      }
+      const head = await db.from('letters').update(changes).eq('slug', row.slug);
+      if (other && head.error) await db.from('letters').update({ issue_no: no, week_no: row.course === 'basics' ? no : null }).eq('slug', other.slug);
+      else if (other) await db.from('letters').update({ issue_no: row.issue_no, week_no: row.course === 'basics' ? row.issue_no : null }).eq('slug', other.slug);
+      const body = head.error ? head : await db.from('letter_contents').upsert({ slug: row.slug, body_md: values.body_md.replace(/\r/g, '').trim(), drills: drills.read(), videos: videos.read() }, { onConflict: 'slug' });
+      if (head.error || body.error) { save.disabled = false; status.textContent = '저장하지 못했어요. 다시 눌러주세요.'; return; }
+      if (memoReady) await db.from('letter_notes').upsert({ slug: row.slug, memo: memoInput.value.trim(), updated_at: new Date().toISOString() }, { onConflict: 'slug' });
+      location.reload();
+    });
+    for (const node of [heading, subtitle, copy, practice, next]) node.hidden = true;
+    article.querySelectorAll('.letter-fade, .letter-lock').forEach(node => node.remove());
+    meta.after(form);
+    form.querySelector('input').focus();
+  };
+  const load = async db => {
+    const [letter, content, viewer] = await Promise.all([
+      db.from('letters').select('*').eq('slug', letterId).maybeSingle(),
+      db.from('letter_contents').select('body_md,drills,videos').eq('slug', letterId).maybeSingle(),
+      db.rpc('letter_viewer')
+    ]);
+    if (letter.error || !letter.data) return unavailable();
+    const info = courseInfo[letter.data.course] || courseInfo.basics;
+    showLetter(letter.data, info);
+    // A coach previewing as a visitor sees only what a signed-out visitor would.
+    const asGuest = query.get('view') === 'guest' && !letter.data.is_free_preview;
+    const me = (viewer.data && viewer.data[0]) || {};
+    if (me.is_coach && !asGuest) showCoachTools(letter.data, content.data || { body_md: '', drills: [], videos: [] }, db);
+    if (content.data && !asGuest) showBody(letter.data, content.data, me, db);
+    else {
+      const teaser = await db.rpc('letter_teaser', { p_slug: letterId }).then(result => result.error ? null : result.data, () => null);
+      showLock(letter.data, info, asGuest ? {} : (viewer.data && viewer.data[0]) || {}, teaser);
+    }
+  };
+  let started = false;
+  const start = db => { if (!started) { started = true; load(db).catch(unavailable); } };
+  if (window.ownpaceDb) start(window.ownpaceDb);
+  document.addEventListener('ownpace:db', event => start(event.detail));
+  setTimeout(() => { if (!started) unavailable(); }, 8000);
+}
+if (page === 'timer') {
+  // Round timer: 10 seconds to get ready, then rounds with rests in between.
+  // Time is derived from Date.now(), so it stays correct when the tab sleeps.
+  const PREP = 10, STORE = 'ownpace-round-timer-v1';
+  // Same bell and countdown cue as the class timer (ownpace-timer). Bell: CC0, commons.wikimedia.org/wiki/File:Dingdingding.wav
+  const TIMER_CLIPS = {"bell": "data:audio/mpeg;base64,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", "warning": "data:audio/mpeg;base64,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"};
+  const $ = id => document.getElementById(id);
+  const panel = $('timer-panel'), label = $('round-label'), title = $('timer-title'), clock = $('clock'), dial = $('dial');
+  const nextUp = $('next-up'), toggle = $('toggle'), reset = $('reset'), sound = $('sound');
+  const roundsSelect = $('rounds'), lengthSelect = $('length'), restore = $('audio-restore'), hint = $('timer-hint');
+  let savedDrills = [];
+  if (dbLetter) try { savedDrills = JSON.parse(sessionStorage.getItem('ownpace-letter-drills:' + letterId) || '[]'); } catch {}
+  const fromLetter = query.has('letter') && !letterMissing && (staticLetter || savedDrills.length > 0);
+  const drills = !fromLetter ? [] : staticLetter ? [...document.querySelectorAll('#letter .drills > li > strong')].map(el => el.textContent.trim()) : savedDrills.map(String);
+  const back = $('timer-return').querySelector('a');
+  if (fromLetter) {
+    back.href = '?letter=' + encodeURIComponent(letterId) + '#practice';
+    back.textContent = '복습 레터로 돌아가기';
+    back.previousElementSibling?.remove();
+  }
+  // Without a letter, the last length and round count are remembered on this device.
+  const SETTINGS = 'ownpace-timer-settings-v1';
+
+  let plan, total, rounds, work, rest;
+  // ?plan=<id>: a 수업안 from 운영 > 수업안 (coaches only), played block by block.
+  const planId = /^[a-z0-9-]{3,80}$/.test(query.get('plan') || '') ? query.get('plan') : null;
+  let planBlocks = null, planTransition = 30, planTitle = '';
+  let elapsed = 0, running = false, epoch = 0, base = 0, previous = 0, interval = null, started = false;
+  let audio = null, buffers = {}, preparing = null, wake = null, lastSaved = 0;
+
+  const span = seconds => (seconds >= 60 ? Math.floor(seconds / 60) + '분' : '') + (seconds % 60 ? (seconds >= 60 ? ' ' : '') + seconds % 60 + '초' : '');
+  const fmt = s => { s = Math.max(0, Math.ceil(s - 1e-6)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const drillName = n => drills[n - 1] || '';
+  const roundName = n => n + '라운드' + (drillName(n) ? ', ' + drillName(n) : '');
+  const config = () => planId ? 'plan:' + planId + '|' + total : (fromLetter ? letterId : '') + '|' + work + '|' + rounds;
+
+  function build() {
+    if (planBlocks) return buildPlan();
+    rounds = Number(roundsSelect.value);
+    work = Number(lengthSelect.value) * 60;
+    rest = work >= 180 ? 60 : 30;
+    plan = [{ kind: 'prep', start: 0, end: PREP }];
+    let at = PREP;
+    for (let n = 1; n <= rounds; n++) {
+      plan.push({ kind: 'work', round: n, start: at, end: at + work });
+      at += work;
+      if (n < rounds) { plan.push({ kind: 'rest', round: n, start: at, end: at + rest }); at += rest; }
+    }
+    total = at;
+    hint.textContent = span(work) + ' 라운드 사이에 ' + span(rest) + '씩 쉬어요. 아이폰은 무음 모드를 끄면 소리가 나요.' +
+      ('wakeLock' in navigator ? '' : ' 연습하는 동안 화면이 꺼지지 않게 해주세요.');
+  }
+  function buildPlan() {
+    plan = [{ kind: 'prep', start: 0, end: PREP }];
+    let at = PREP;
+    const push = phase => { plan.push({ ...phase, start: at, end: at + phase.length }); at += phase.length; };
+    planBlocks.forEach((block, b) => {
+      for (let n = 1; n <= block.rounds; n++) {
+        push({ kind: 'work', block: b, round: n, length: block.work });
+        if (n < block.rounds && block.rest > 0) push({ kind: 'rest', block: b, round: n, length: block.rest });
+      }
+      if (b < planBlocks.length - 1 && planTransition > 0) push({ kind: 'rest', block: b, transition: true, length: planTransition });
+    });
+    total = at;
+    rounds = planBlocks.length;
+    work = plan[1]?.length || 0;
+    hint.textContent = '모두 ' + span(total - PREP) + '. 아이폰은 무음 모드를 끄면 소리가 나요.' + ('wakeLock' in navigator ? '' : ' 화면이 꺼지지 않게 해주세요.');
+  }
+  const planBlockName = b => planBlocks[b]?.name || '구간 ' + (b + 1);
+  const planWorkName = p => planBlockName(p.block) + (planBlocks[p.block].rounds > 1 ? ' ' + p.round + '라운드' : '');
+  const phaseAt = t => plan.find(p => t < p.end);
+
+  // Sound
+  async function unlock() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context || !sound.checked) return false;
+    try {
+      if (!audio) { audio = new Context(); audio.onstatechange = audioState; }
+      const resumed = audio.resume();
+      preparing ??= Promise.all(Object.entries(TIMER_CLIPS).map(async ([key, data]) => {
+        const raw = atob(data.split(',')[1]);
+        buffers[key] = await audio.decodeAudioData(Uint8Array.from(raw, c => c.charCodeAt(0)).buffer);
+      })).catch(() => {});
+      await resumed;
+      await preparing;
+    } catch {
+      // The visual timer keeps working without sound.
+    }
+    audioState();
+    return audio?.state === 'running';
+  }
+  function audioState() {
+    restore.hidden = !(running && sound.checked && audio && audio.state !== 'running');
+  }
+  function tone(freq, length, level = .18) {
+    const now = audio.currentTime, oscillator = audio.createOscillator(), gain = audio.createGain();
+    oscillator.type = 'triangle';
+    oscillator.frequency.value = freq;
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(level, now + .01);
+    gain.gain.exponentialRampToValueAtTime(.001, now + length);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(now);
+    oscillator.stop(now + length);
+  }
+  function play(cue) {
+    if (!sound.checked || !audio) return;
+    if (audio.state !== 'running') { audio.resume().catch(() => {}); audioState(); return; }
+    try {
+      if (buffers[cue]) {
+        const source = audio.createBufferSource(), gain = audio.createGain();
+        source.buffer = buffers[cue];
+        gain.gain.value = cue === 'bell' ? 1 : .8;
+        source.connect(gain).connect(audio.destination);
+        source.start();
+      } else if (cue === 'bell') tone(880, .6, .25);
+      else if (cue === 'warning') tone(660, .14);
+      else tone(990, .22);
+    } catch {}
+  }
+
+  // Keep the screen on while the timer runs (Android Chrome, iOS 16.4+).
+  async function lock() {
+    try {
+      if ('wakeLock' in navigator && !wake) {
+        wake = await navigator.wakeLock.request('screen');
+        wake.addEventListener('release', () => { wake = null; });
+      }
+    } catch {}
+  }
+  function release() { wake?.release().catch(() => {}); wake = null; }
+
+  function save() {
+    try {
+      if (elapsed > 0 && elapsed < total) localStorage.setItem(STORE, JSON.stringify({ config: config(), elapsed, at: Date.now() }));
+      else localStorage.removeItem(STORE);
+    } catch {}
+  }
+  const now = () => running ? Math.min(total, base + (Date.now() - epoch) / 1000) : elapsed;
+
+  function renderPlan(p, kind) {
+    const nextOf = phase => {
+      const upcoming = plan[plan.indexOf(phase) + 1];
+      if (!upcoming) return '마지막이에요';
+      if (upcoming.kind === 'work') return '다음은 ' + planWorkName(upcoming);
+      return upcoming.transition ? '다음은 전환 ' + span(upcoming.end - upcoming.start) + ', 이어서 ' + planBlockName(upcoming.block + 1) : '다음은 휴식 ' + span(upcoming.end - upcoming.start);
+    };
+    let eyebrow, heading, next, cue = '';
+    if (kind === 'done') {
+      eyebrow = '완료'; heading = '오늘 수업을 마쳤어요'; next = '수업 후 메모를 남겨두면 다음 수업안이 쉬워져요';
+    } else if (kind === 'ready') {
+      eyebrow = '구간 ' + planBlocks.length + '개'; heading = planTitle; next = '모두 ' + span(total - PREP) + ', 시작하면 10초 뒤 ' + planWorkName(plan[1]) + '부터 시작해요';
+    } else if (p.kind === 'prep') {
+      eyebrow = '준비'; heading = '준비'; next = '다음은 ' + planWorkName(plan[1]); cue = planBlocks[0].memo || '';
+    } else if (p.kind === 'work') {
+      const block = planBlocks[p.block];
+      eyebrow = block.rounds > 1 ? 'ROUND ' + p.round + ' / ' + block.rounds : '구간 ' + (p.block + 1) + ' / ' + planBlocks.length;
+      heading = block.name; next = nextOf(p); cue = block.memo || '';
+    } else if (p.transition) {
+      eyebrow = '전환'; heading = '다음 구간 준비'; next = '다음은 ' + planWorkName({ block: p.block + 1, round: 1 }); cue = planBlocks[p.block + 1].memo || '';
+    } else {
+      eyebrow = '휴식'; heading = '휴식'; next = nextOf(p); cue = planBlocks[p.block].memo || '';
+    }
+    label.textContent = eyebrow;
+    if (kind !== 'ready' && kind !== 'done') next += ', 남은 수업 ' + fmt(total - elapsed);
+    return [heading, next, cue];
+  }
+  function render() {
+    if (!plan) return;
+    const p = phaseAt(elapsed);
+    const kind = p ? (running || elapsed > 0 ? p.kind : 'ready') : 'done';
+    panel.dataset.phase = kind;
+    const current = p?.kind === 'work' ? p.round : p?.kind === 'rest' ? p.round + 1 : 1;
+    if (!planBlocks) label.textContent = kind === 'done' ? '완료' : p.kind === 'rest' ? '휴식' : 'ROUND ' + current + ' / ' + rounds;
+    let heading, next, cue = '';
+    if (planBlocks) {
+      [heading, next, cue] = renderPlan(p, kind);
+    } else if (kind === 'done') {
+      heading = rounds + '라운드를 마쳤어요';
+      next = fromLetter ? '다음 수업에서 코치와 함께 확인해봐요' : '오늘도 내 페이스대로 한 걸음 쌓았어요';
+    } else if (kind === 'ready') {
+      heading = fromLetter ? '오늘의 복습 ' + rounds + '라운드' : span(work) + ' ' + rounds + '라운드';
+      next = '모두 ' + span(total - PREP) + ', 시작하면 10초 뒤 1라운드가 시작돼요';
+    } else if (p.kind === 'prep') {
+      heading = '준비';
+      next = '다음은 ' + roundName(1);
+    } else if (p.kind === 'work') {
+      heading = drillName(p.round) || '라운드 ' + p.round;
+      next = p.round < rounds ? '다음은 휴식 ' + span(rest) : '마지막 라운드예요';
+    } else {
+      heading = '휴식';
+      next = '다음은 ' + roundName(p.round + 1);
+    }
+    if (!running && elapsed > 0 && kind !== 'done') next = '일시정지했어요. ' + next;
+    if (title.textContent !== heading) title.textContent = heading;
+    if (nextUp.textContent !== next) nextUp.textContent = next;
+    if (planBlocks) {
+      const cueNode = $('plan-cue');
+      if (cueNode.textContent !== cue) cueNode.textContent = cue;
+      cueNode.hidden = !cue;
+      $('plan-prev').disabled = elapsed <= 0;
+      $('plan-next').disabled = kind === 'done';
+    }
+    const left = kind === 'ready' ? work : p ? p.end - elapsed : 0;
+    const whole = kind === 'ready' ? work : p ? p.end - p.start : 1;
+    const text = fmt(left);
+    if (clock.textContent !== text) clock.textContent = text;
+    dial.style.setProperty('--remaining', (left / whole * 100).toFixed(2) + '%');
+    toggle.textContent = running ? '일시정지' : kind === 'done' ? '다시 시작' : elapsed > 0 ? '이어서' : '시작';
+    reset.disabled = running || elapsed === 0;
+    roundsSelect.disabled = lengthSelect.disabled = running || elapsed > 0;
+  }
+
+  function tick() {
+    if (!running) return;
+    elapsed = now();
+    // Cues only for live transitions, not when catching up after the tab slept.
+    if (elapsed - previous < 2) {
+      const before = phaseAt(previous), after = phaseAt(elapsed);
+      if (before !== after) {
+        if (after?.kind === 'work' || before?.kind === 'work') play('bell');
+      } else if (after) {
+        const half = after.start + (after.end - after.start) / 2;
+        if (after.kind === 'work' && (!planBlocks || after.end - after.start >= 120) && previous < half && elapsed >= half) play('half');
+        const was = Math.ceil(after.end - previous), is = Math.ceil(after.end - elapsed);
+        if (is <= 3 && is !== was) play('warning');
+      }
+    }
+    previous = elapsed;
+    if (elapsed >= total) { running = false; clearInterval(interval); interval = null; release(); }
+    if (Date.now() - lastSaved > 2000 || !running) { save(); lastSaved = Date.now(); }
+    render();
+  }
+
+  async function start() {
+    if (running || !plan) return;
+    if (elapsed >= total) elapsed = 0;
+    if (!started) window.ownpaceTrack?.('timer_start', planBlocks ? 'class-plan' : (fromLetter ? letterId : 'standalone') + ':' + work / 60 + 'm', 'timer');
+    started = running = true;
+    base = previous = elapsed;
+    epoch = Date.now();
+    interval = setInterval(tick, 200);
+    render();
+    lock();
+    await unlock();
+    if (!running) return;
+    const p = phaseAt(now());
+    if (p?.kind === 'work' && elapsed > p.start) play('bell');
+    audioState();
+  }
+  function pause() {
+    elapsed = now();
+    running = false;
+    clearInterval(interval);
+    interval = null;
+    release();
+    audioState();
+    save();
+    render();
+  }
+
+  toggle.addEventListener('click', () => running ? pause() : start());
+  reset.addEventListener('click', () => {
+    if (running) return;
+    elapsed = 0;
+    save();
+    render();
+    toggle.focus();
+  });
+  [roundsSelect, lengthSelect].forEach(select => select.addEventListener('change', () => {
+    build();
+    const url = new URL(location.href);
+    url.searchParams.set('length', lengthSelect.value);
+    url.searchParams.set('rounds', roundsSelect.value);
+    history.replaceState(history.state, '', url);
+    if (!fromLetter) try { localStorage.setItem(SETTINGS, JSON.stringify({ length: lengthSelect.value, rounds: roundsSelect.value })); } catch {}
+    render();
+  }));
+  sound.addEventListener('change', async () => {
+    if (sound.checked && await unlock()) play('warning');
+    audioState();
+  });
+  restore.addEventListener('click', async () => {
+    try { audio?.close(); } catch {}
+    audio = null; buffers = {}; preparing = null;
+    if (await unlock()) play('warning');
+  });
+  document.addEventListener('keydown', event => {
+    if (event.code !== 'Space' || event.repeat || event.target.closest('button,select,input,a')) return;
+    event.preventDefault();
+    running ? pause() : start();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (running) { elapsed = now(); save(); } return; }
+    if (!running) return;
+    tick();
+    lock();
+    if (audio && sound.checked) audio.resume().then(audioState, audioState);
+  });
+  window.addEventListener('pagehide', () => { elapsed = now(); save(); });
+
+  // Settings come from the link (?length=1|2|3&rounds=1-6); the letter's drill count is the default.
+  const pick = (select, value) => { if ([...select.options].some(option => option.value === value)) select.value = value; };
+  if (drills.length) pick(roundsSelect, String(Math.min(6, drills.length)));
+  if (!fromLetter && !query.has('length') && !query.has('rounds')) try {
+    const last = JSON.parse(localStorage.getItem(SETTINGS));
+    if (last) { pick(roundsSelect, String(last.rounds)); pick(lengthSelect, String(last.length)); }
+  } catch {}
+  pick(roundsSelect, query.get('rounds'));
+  pick(lengthSelect, query.get('length'));
+  // Pick up where the member left off if the page reloads mid-workout (kept for 2 hours, restored paused).
+  const resume = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE));
+      if (saved?.config === config() && Date.now() - saved.at < 7_200_000 && saved.elapsed > 0 && saved.elapsed < total) elapsed = saved.elapsed;
+    } catch {}
+  };
+  if (planId) {
+    // Skip to the start of the previous or next phase (round, rest or transition).
+    const jump = to => {
+      elapsed = Math.max(0, Math.min(total, to));
+      base = previous = elapsed;
+      epoch = Date.now();
+      save();
+      render();
+    };
+    $('plan-prev').addEventListener('click', () => {
+      const t = now(), p = phaseAt(t) || plan[plan.length - 1], i = plan.indexOf(p);
+      jump(t - p.start > 3 || i === 0 ? p.start : plan[i - 1].start);
+    });
+    $('plan-next').addEventListener('click', () => { const p = phaseAt(now()); if (p) jump(p.end); });
+    $('timer-options').hidden = true;
+    back.href = './manage?' + new URLSearchParams({ tab: 'plans', plan: planId }) + '#after';
+    back.textContent = '수업안으로 돌아가기';
+    back.previousElementSibling?.remove();
+    toggle.disabled = true;
+    title.textContent = '수업안을 불러오는 중이에요';
+    nextUp.textContent = '';
+    label.textContent = '';
+    clock.textContent = '0:00';
+    const fail = message => { title.textContent = '수업안을 열 수 없어요'; nextUp.textContent = message; label.textContent = ''; };
+    const load = async db => {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) return fail('코치 계정으로 로그인한 뒤 다시 열어주세요.');
+      const { data, error } = await db.from('class_plans').select('title,blocks,transition_seconds').eq('id', planId).maybeSingle();
+      const blocks = Array.isArray(data?.blocks) ? data.blocks.filter(b => b && b.rounds >= 1 && b.work > 0) : [];
+      if (error || !data) return fail('코치 계정으로 로그인했는지 확인해주세요.');
+      if (!blocks.length) return fail('수업안에 구간을 먼저 넣어주세요.');
+      planBlocks = blocks.map(b => ({ name: String(b.name || ''), rounds: Math.min(30, Math.round(b.rounds)), work: Math.round(b.work), rest: Math.max(0, Math.round(b.rest || 0)), memo: String(b.memo || '') }));
+      planTransition = Math.max(0, Number(data.transition_seconds ?? 30));
+      planTitle = data.title;
+      document.title = data.title + ' | 수업 타이머';
+      $('plan-skip').hidden = false;
+      toggle.disabled = false;
+      build();
+      resume();
+      render();
+    };
+    const begin = db => load(db).catch(() => fail('잠시 후 다시 열어주세요.'));
+    setTimeout(() => { if (!planBlocks && toggle.disabled && !label.textContent) fail('잠시 후 다시 열어주세요.'); }, 10000);
+    if (window.ownpaceDb) begin(window.ownpaceDb);
+    else document.addEventListener('ownpace:db', event => begin(event.detail), { once: true });
+  } else {
+    build();
+    resume();
+    render();
+  }
+}
+</script>
+<script type="module">
+const pageUrl = new URL(location.href);
+if (pageUrl.searchParams.get('page') === 'letter') {
+  const login = document.getElementById('kakao-login');
+  const logout = document.getElementById('kakao-logout');
+  const status = document.getElementById('auth-status');
+  const callbackFailed = ['error', 'error_code'].some(key =>
+    pageUrl.searchParams.has(key) || new URLSearchParams(pageUrl.hash.slice(1)).has(key)
+  );
+  login.disabled = true;
+  try {
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/+esm');
+    const auth = createClient(
+      'https://qduwdhjxflzijwpynakm.supabase.co',
+      'sb_publishable_kfq3we5ngcGm_V4a_56E7Q_wK97EXJK',
+      { auth: { flowType: 'pkce' } }
+    ).auth;
+
+    auth.onAuthStateChange((event, session) => {
+      login.hidden = Boolean(session);
+      logout.hidden = !session;
+      if (session) status.textContent = '오운랩 계정으로 로그인했어요.';
+      else if (event === 'SIGNED_OUT') status.textContent = '로그아웃했어요.';
+    });
+
+    const { data, error } = await auth.getSession();
+    if (callbackFailed || error || (pageUrl.searchParams.has('code') && !data.session)) {
+      status.textContent = '카카오 로그인에 실패했어요. 다시 시도해 주세요.';
+    }
+    if (callbackFailed || pageUrl.searchParams.has('code')) {
+      for (const key of ['code', 'error', 'error_code', 'error_description']) pageUrl.searchParams.delete(key);
+      pageUrl.hash = '';
+      history.replaceState(history.state, '', pageUrl);
+    }
+    login.disabled = false;
+
+    login.addEventListener('click', async () => {
+      login.disabled = true;
+      status.textContent = '카카오 로그인으로 이동 중이에요.';
+      try {
+        const redirectTo = new URL('?page=letter', location.href).href;
+        const { error } = await auth.signInWithOAuth({ provider: 'kakao', options: { redirectTo, queryParams: { scope: 'profile_nickname' } } });
+        if (error) throw error;
+      } catch {
+        status.textContent = '카카오 로그인을 시작할 수 없어요. 다시 시도해 주세요.';
+        login.disabled = false;
+      }
+    });
+
+    logout.addEventListener('click', async () => {
+      logout.disabled = true;
+      try {
+        const { error } = await auth.signOut({ scope: 'local' });
+        if (error) throw error;
+      } catch {
+        status.textContent = '로그아웃하지 못했어요. 다시 시도해 주세요.';
+      } finally {
+        logout.disabled = false;
+      }
+    });
+  } catch {
+    status.textContent = '로그인 기능을 불러오지 못했어요. 페이지를 새로 열어주세요.';
+  }
+}
+</script>
+<script>
+// Fade items up as they scroll into view. Items already on screen stay put (no flash).
+(() => {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const targets = '.letter-index > li, .recruitment-card, .level-card, .letter-level, .reading-copy > *, .letter-fade, .letter-lock, .letter-practice, .letter-next, .cls-section-title, .member-section-title, main section > h2';
+  const seen = new WeakSet();
+  const io = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('is-in'); io.unobserve(entry.target); }
+  }, {rootMargin: '0px 0px -8% 0px'});
+  const scan = () => {
+    for (const node of document.querySelectorAll(targets)) {
+      if (seen.has(node)) continue;
+      seen.add(node);
+      if (node.parentElement?.closest('.reveal') || node.getBoundingClientRect().top < innerHeight) continue;
+      node.classList.add('reveal');
+      io.observe(node);
+    }
+  };
+  let queued = false;
+  new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; scan(); }); } })
+    .observe(document.body, {childList: true, subtree: true});
+  addEventListener('DOMContentLoaded', scan);
+  scan();
+})();
+</script>
+</body>
+</html>

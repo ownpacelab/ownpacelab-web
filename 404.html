@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- GitHub Pages serves this file for any missing path, at any depth, so every link starts from the site root. -->
+<base href="/">
+<title>페이지를 찾을 수 없어요 | 오운랩</title>
+<script>
+// Forgiving addresses: common guesses and trailing-slash forms go to the real page, query and hash kept.
+{
+  const path = location.pathname.toLowerCase().replace(/\/+$/,'').replace(/\.html$/,'') || '/';
+  const target = {
+    '/class':'/classes','/classes':'/classes','/apply':'/classes','/signup':'/classes',
+    '/letters':'/letters','/letter':'/letter','/timer':'/timer',
+    '/account':'/account','/my':'/account','/mypage':'/account',
+    '/manage':'/manage','/admin':'/manage','/ops':'/manage',
+    '/my-class':'/my-classes','/myclass':'/my-classes',
+    '/home':'/','/index':'/'
+  }[path];
+  if (target) {
+    const next = new URL(target, location.origin);
+    for (const [key, value] of new URLSearchParams(location.search)) next.searchParams.set(key, value);
+    next.hash = location.hash;
+    if (next.href !== location.href) location.replace(next.href);
+  }
+}
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="/shell.css?v=ds-44">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:var(--color-text);line-height:var(--lh-body);word-break:keep-all}
+a{color:var(--color-accent);text-underline-offset:.2em}
+body main.not-found{width:min(100% - 2 * var(--page-gutter),var(--layout-focus));padding:clamp(3rem,12vw,6.5rem) 0 4rem}
+.not-found-code{margin:0 0 .75rem;color:var(--color-text-muted);font:var(--fw-bold) var(--fs-meta)/1 var(--number-font);letter-spacing:.08em}
+.not-found h1{margin:0;font-size:var(--fs-title);line-height:var(--lh-heading);letter-spacing:var(--ls-tight)}
+.not-found p{margin:1rem 0 0;color:var(--color-text-muted);font-size:var(--fs-lead);line-height:var(--lh-body)}
+.not-found-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;margin-top:2rem}
+.not-found-actions a{display:inline-flex;align-items:center;min-height:2.75rem;color:var(--color-text);font-weight:var(--fw-medium)}
+.not-found-actions .cta{padding:0 1.25rem;text-decoration:none}
+/* No sign-in script runs here, so the session controls stay out of the header. */
+.site-header :is(#login,#account){display:none}
+</style>
+</head>
+<body>
+<!-- site-header -->
+<main class="not-found">
+  <p class="not-found-code" lang="en">404</p>
+  <h1>찾으시는 페이지가 없어요</h1>
+  <p>주소가 바뀌었거나 잘못 입력됐을 수 있어요. 아래에서 다시 시작해 주세요.</p>
+  <div class="not-found-actions">
+    <a class="cta" href="/classes">클래스 보기</a>
+    <a href="/">홈으로</a>
+    <a href="https://pf.kakao.com/_xfrAFX">카카오톡 문의</a>
+  </div>
+</main>
+<!-- site-footer -->
+</body>
+</html>

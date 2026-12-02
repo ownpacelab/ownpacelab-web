@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HFFSDF2K3Q"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+try { if (localStorage.getItem('ownpace-staff')) window['ga-disable-G-HFFSDF2K3Q'] = true; } catch {}
+gtag('config', 'G-HFFSDF2K3Q', {page_location: (() => {
+  const u = new URL(location.href);
+  for (const k of ['paymentKey','orderId','amount','code','state','token','invite','toss','error','error_description']) u.searchParams.delete(k);
+  u.hash = '';
+  return u.href;
+})()});
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B4332'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23FAF9F6' stroke-width='7'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>내 수업 | 오운랩</title>
+<style>
+:root{--paper:#faf9f6;--ink:#171717;--green:#1B4332;--line:#E5E2DC;--muted:#666666}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.6 system-ui,sans-serif}
+main{margin:0 auto;padding:clamp(2rem,6vw,4rem) 0 3rem}
+header,section{padding:1.1rem 0;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0 0 .55rem}
+h1{font-size:var(--fs-title);letter-spacing:var(--ls-tight)}
+h2{font-size:var(--fs-section)}
+.brand{font-size:.85rem;font-weight:800;letter-spacing:.12em}
+.muted{color:var(--muted)}
+button,select,textarea{font:inherit}
+button{min-height:2.75rem;padding:.45rem .85rem;border:1px solid var(--green);border-radius:.35rem;background:transparent;color:var(--green);font-weight:var(--fw-bold);cursor:pointer}
+button.primary{background:var(--green);color:white}
+button:disabled{opacity:.65;cursor:wait}
+select,textarea{width:100%;padding:.45rem;border:1px solid #E5E2DC;border-radius:.35rem;background:#FFFFFF}
+textarea{margin:.35rem 0 .55rem}
+a{color:var(--green)}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+#notice{min-height:1.55em;margin-top:.65rem}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.65rem}
+.person{padding:.75rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+/* Attendance record: a quiet row of circles, no paper texture. Count + distance to the next milestone (10/30/50/100), no rewards. */
+.stamp-card{margin:var(--space-6,2rem) 0 0;padding-top:var(--space-5,1.5rem);border-top:1px solid var(--line)}
+.stamp-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 1rem}
+.stamp-card-head strong{font-size:var(--fs-item);font-weight:600}
+.stamp-card-head span{color:var(--color-text-muted,#666);font-size:var(--fs-meta);font-variant-numeric:tabular-nums}
+.stamp-list{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.5rem;margin:0;padding:0;list-style:none}
+@media(max-width:29.999rem){.stamp-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem .5rem}}
+.stamp-list li{display:grid;justify-items:center}
+.stamp-slot{position:relative;inline-size:100%;max-inline-size:3.25rem;aspect-ratio:1;box-sizing:border-box;border-radius:50%;display:grid;place-content:center;
+font:400 .75rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabular-nums;color:var(--color-text-subtle,#767676);border:1px dashed var(--color-border-strong,#D7D3C8)}
+.stamp-slot.is-stamped{border:0;color:transparent}
+.stamp-ink{position:absolute;inset:0;border-radius:50%;display:grid;place-content:center;background:var(--color-accent,#1B4332);color:#fff}
+.stamp-ink b{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.stamp-ink small{font:600 .6875rem/1 var(--font-ui,system-ui),sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+@media(prefers-reduced-motion:no-preference){.stamp-slot.is-new .stamp-ink{animation:stamp-in .45s cubic-bezier(.2,1.3,.4,1)}}
+@keyframes stamp-in{from{transform:scale(1.5);opacity:0}to{transform:none;opacity:1}}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="./shell.css?v=ds-44">
+</head>
+<body>
+<!-- site-header -->
+<main>
+  <div class="detail-heading"><a class="return-link" id="back-to-operations" href="./manage" hidden><span aria-hidden="true">‹</span> 수업 운영</a><h1 id="title">내 수업</h1></div>
+  <div id="pilot-skeleton" class="loading-skeleton" aria-hidden="true"></div>
+  <section id="invite-login" class="season-access" hidden>
+    <h2>센터에서 신청한 수업 확인</h2>
+    <p>카카오로 로그인하면 강사에게 받은 시즌의 일정을 확인할 수 있어요.</p>
+    <button class="primary" id="invite-sign-in" type="button">카카오로 내 수업 확인</button>
+  </section>
+  <div id="no-class" class="empty-state" hidden>
+    <p>아직 내 계정에 연결된 수업이 없어요.</p>
+    <p>이미 신청했다면 강사에게 받은 등록 링크를 열어주세요.</p>
+    <a href="./classes">클래스 둘러보기</a>
+  </div>
+  <section id="copy-result" class="season-access" hidden>
+    <p id="copy-status" role="status"></p>
+    <textarea id="copy-fallback" aria-label="복사할 정보" rows="3" readonly hidden></textarea>
+  </section>
+  <nav id="coach-tabs" class="letter-levels coach-tabs" aria-label="수업 운영" hidden>
+    <a href="./my-classes?view=coach" aria-current="page">출석 관리</a>
+    <a href="./manage?tab=classes">클래스 관리</a>
+  </nav>
+  <section id="session-panel" hidden>
+    <nav id="today-choices" class="today-choices" aria-label="오늘 담당 회차" hidden></nav>
+    <div class="session-summary">
+      <h2 id="session-course"></h2>
+      <nav id="class-tabs" class="class-tabs" aria-label="수업" hidden></nav>
+      <nav id="session-days" class="session-days" aria-label="수업 날짜" hidden></nav>
+      <p id="session-when" class="session-when" hidden></p>
+      <p id="session-info" class="muted" aria-live="polite"></p>
+      <p id="session-preview" class="session-preview" hidden></p>
+      <button id="share-season" type="button" hidden>자동 등록 링크 복사</button>
+    </div>
+    <div class="session-picker" aria-label="회차 변경">
+      <div class="session-filters">
+      <label id="course-filter" hidden>클래스<select id="course"></select></label>
+      <label id="season-filter" hidden>시즌<select id="season"></select></label>
+      <label>수업 월<select id="session-month"></select></label>
+    </div>
+      <label>수업 회차<select id="session"></select></label>
+    </div>
+  </section>
+  <section id="student-panel" class="ui-panel" hidden>
+    <h2 id="student-heading">수업에 오시나요?</h2>
+    <div id="rsvp" hidden>
+      <div class="actions rsvp-choices"><button id="going">갈 예정이에요</button><button id="not-going">이번엔 못 가요</button></div>
+      <p id="plan"></p>
+      <div id="reason-box" class="reason-box" hidden>
+        <label for="reason">코치에게 한마디 (선택)</label><textarea id="reason" maxlength="160" rows="2" placeholder="예: 야근이 있어요"></textarea>
+        <button id="save-reason" type="button">보내기</button>
+      </div>
+      <div id="reason-saved" class="reason-saved" role="status" hidden>
+        <p class="reason-saved-label"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>코치에게 전했어요</p>
+        <p id="reason-saved-text" class="reason-saved-text"></p>
+        <button id="edit-reason" type="button">수정</button>
+      </div>
+    </div>
+    <p id="attendance-status"></p><button class="primary" id="check-in" hidden>출석하기</button>
+    <div id="stamp" class="stamp-card" hidden>
+      <p class="stamp-card-head"><strong id="stamp-total"></strong><span id="stamp-count"></span></p>
+      <ol id="stamp-list" class="stamp-list"></ol>
+    </div>
+  </section>
+  <section id="coach-panel" hidden>
+    <h2 id="roster-heading">수강생 출석</h2>
+    <dl id="counts" class="roster-counts"></dl>
+    <div id="roster-toolbar" class="admin-toolbar" hidden>
+      <label><span>이름 검색</span><input id="roster-search" type="search" placeholder="수강생 이름"></label>
+      <label><span>상태</span><select id="roster-filter"></select></label>
+      <label><span>정렬</span><select id="roster-sort"><option value="default">기본 순서</option><option value="asc">이름 오름차순</option><option value="desc">이름 내림차순</option></select></label>
+    </div>
+    <p id="roster-filter-empty" class="empty-state" role="status" hidden>검색 조건에 맞는 수강생이 없어요.</p>
+    <table id="roster-table" class="attendance-table" aria-labelledby="roster-heading">
+      <thead><tr><th scope="col">수강생</th><th scope="col">상태</th><th scope="col" id="roster-actions-heading">변경</th></tr></thead>
+      <tbody id="roster"></tbody>
+    </table>
+    <p id="roster-empty" class="empty-state" hidden>이 그룹에 등록된 수강생이 없어요.</p>
+  </section>
+  <section id="letter-panel" hidden><a id="letter" class="ui-button ui-secondary">이 수업 복습 레터 읽기</a></section>
+  <p id="notice" role="status"></p>
+  <p id="review-line" class="review-line" hidden><button id="review-open" type="button" class="ui-text-link">후기 남기기</button></p>
+  <dialog id="review-dialog" class="sheet-dialog review-dialog" aria-labelledby="review-title">
+    <form id="review-form">
+      <h2 id="review-title">첫 수업 어떠셨어요?</h2>
+      <p id="review-class" class="review-class"></p>
+      <fieldset class="review-stars">
+        <legend>별점</legend>
+        <span id="review-star-row"></span>
+      </fieldset>
+      <label for="review-body" class="review-label">한 줄 소감</label>
+      <textarea id="review-body" rows="3" maxlength="300" required placeholder="예: 처음인데도 따라갈 수 있게 천천히 알려주셨어요"></textarea>
+      <label class="review-check"><input id="review-share" type="checkbox"> 수업 소개에 닉네임과 함께 실어도 좋아요</label>
+      <div class="review-actions">
+        <button class="ui-button ui-primary" type="submit">보내기</button>
+        <button id="review-later" class="secondary-action" type="button">나중에</button>
+      </div>
+      <p id="review-status" class="review-status" role="status"></p>
+    </form>
+  </dialog>
+  <div class="actions" id="session-actions" hidden><button id="refresh">새로고침</button></div>
+  <dialog id="roster-drawer" class="admin-drawer" aria-labelledby="roster-drawer-title">
+    <div class="admin-drawer-header">
+      <h2 id="roster-drawer-title">수강생 상세</h2>
+      <form method="dialog"><button type="submit" class="secondary-action" aria-label="상세 닫기">닫기</button></form>
+    </div>
+    <p id="roster-drawer-state"></p>
+    <div id="roster-drawer-actions"></div>
+  </dialog>
+</main>
+<!-- site-footer -->
+<script src="../kakao/supabase.js"></script>
+<script type="module">
+const get = id => document.getElementById(id);
+const page = new URL(location.href);
+const coachView = page.searchParams.get('view') === 'coach';
+const embedded = coachView && page.searchParams.get('embed') === 'attendance' && window.parent !== window;
+if (embedded) document.body.dataset.embedded = 'attendance';
+if (!coachView) {
+  document.body.dataset.view = 'member';
+  // Member view: the review letter sits with the class it belongs to, above the attendance record.
+  get('stamp').before(get('letter-panel'));
+}
+const selectedSeason = page.searchParams.get('season_id');
+const invitedSeason = coachView ? null : selectedSeason;
+let inviteToken = new URLSearchParams(page.hash.slice(1)).get('invite');
+const demoRoster = page.searchParams.get('demo') === 'roster';
+if (coachView || demoRoster) { const nav = document.querySelector('.mobile-nav'); if (nav) nav.hidden = true; }
+if (!coachView) document.querySelector('.mobile-nav [data-nav="pilot"]')?.setAttribute('aria-current','page');
+for (const menu of document.querySelectorAll('header details')) {
+  menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { menu.open = false; }));
+}
+const dateFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', hour:'numeric', minute:'2-digit'});
+const longDateFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'long', day:'numeric', weekday:'long', hour:'numeric', minute:'2-digit'});
+const dayFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', month:'numeric', day:'numeric', weekday:'short'});
+let attendedIds = new Set();
+const monthFormat = new Intl.DateTimeFormat('ko-KR', {timeZone:'Asia/Seoul', year:'numeric', month:'long'});
+const previewRoot = new URL('./', page);
+let db, user, sessions = [], active;
+let busy = false;
+let revision = 0;
+
+function element(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+
+async function data(request) {
+  const result = await request;
+  if (result.error) throw result.error;
+  return result.data;
+}
+
+function hideContent() {
+  for (const id of ['invite-login','no-class','copy-result','session-panel','student-panel','coach-panel','letter-panel','session-actions']) get(id).hidden = true;
+}
+
+// 수업 후기: after the first class (trial or first attendance) and after the 4th, the sheet opens once
+// on entry. "나중에" keeps it closed on this device; the line under the class stays. ?review opens it always.
+let reviewPrompt = null, reviewChecked = false, reviewRating = 0;
+const reviewTitles = {first:'첫 수업 어떠셨어요?', fourth:'4번 함께해보니 어떠세요?'};
+function reviewKey(row) { return 'ownpace-review-later:' + row.season_id + ':' + row.stage; }
+function paintStars() {
+  get('review-star-row').querySelectorAll('button').forEach((star,index) => {
+    star.setAttribute('aria-pressed',String(index < reviewRating));
+    star.classList.toggle('is-on',index < reviewRating);
+  });
+}
+function openReview() {
+  if (!reviewPrompt) return;
+  get('review-title').textContent = reviewPrompt.body ? '남긴 후기' : reviewTitles[reviewPrompt.stage];
+  get('review-class').textContent = reviewPrompt.title;
+  reviewRating = reviewPrompt.rating || 0;
+  get('review-body').value = reviewPrompt.body || '';
+  get('review-share').checked = Boolean(reviewPrompt.share_ok);
+  get('review-status').textContent = '';
+  paintStars();
+  get('review-dialog').showModal();
+}
+async function showReviewPrompt() {
+  if (reviewChecked) return;
+  reviewChecked = true;
+  let rows;
+  try { rows = await data(db.rpc('my_review_prompts')); } catch { return; }
+  if (!rows?.length) return;
+  reviewPrompt = rows.find(row => !row.body) || rows[0];
+  const line = get('review-line');
+  get('review-open').textContent = reviewPrompt.body ? '남긴 후기 보기' : (reviewPrompt.stage === 'first' ? '첫 수업 후기 남기기' : '4회 후기 남기기');
+  line.hidden = false;
+  let later = false;
+  try { later = localStorage.getItem(reviewKey(reviewPrompt)) === '1'; } catch {}
+  if (page.searchParams.has('review') || (!reviewPrompt.body && !later)) openReview();
+}
+function setupReview() {
+  get('review-star-row').replaceChildren(...[1,2,3,4,5].map(value => {
+    const star = element('button','★');
+    star.type = 'button';
+    star.className = 'review-star';
+    star.setAttribute('aria-label','별 ' + value + '개');
+    star.addEventListener('click',() => { reviewRating = value; paintStars(); });
+    return star;
+  }));
+  get('review-open').addEventListener('click',openReview);
+  get('review-later').addEventListener('click',() => {
+    try { localStorage.setItem(reviewKey(reviewPrompt),'1'); } catch {}
+    get('review-dialog').close();
+  });
+  get('review-form').addEventListener('submit',async event => {
+    event.preventDefault();
+    const status = get('review-status');
+    const text = get('review-body').value.trim();
+    if (!reviewRating) { status.textContent = '별점을 골라주세요.'; return; }
+    if (!text) { status.textContent = '한 줄만 남겨주세요.'; return; }
+    const button = event.submitter || get('review-form').querySelector('[type="submit"]');
+    button.disabled = true;
+    try {
+      await data(db.rpc('save_class_review',{p_season:reviewPrompt.season_id,p_stage:reviewPrompt.stage,p_rating:reviewRating,p_body:text,p_share:get('review-share').checked}));
+      Object.assign(reviewPrompt,{rating:reviewRating,body:text,share_ok:get('review-share').checked});
+      get('review-open').textContent = '남긴 후기 보기';
+      get('review-title').textContent = '✓ 코치에게 전했어요';
+      status.textContent = '';
+      setTimeout(() => get('review-dialog').close(),1200);
+    } catch {
+      status.textContent = '보내지 못했어요. 다시 시도해주세요.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+async function showAccount() {
+  hideContent();
+  const result = await db.auth.getUser();
+  user = result.data.user;
+  get('login').hidden = Boolean(user);
+  get('account').hidden = !user;
+  if (!user) {
+    get('invite-login').hidden = !invitedSeason;
+    return;
+  }
+  const nickname = user.user_metadata?.full_name || user.user_metadata?.name || '오운랩 회원';
+  get('profile-name').textContent = nickname;
+  get('profile-initial').textContent = Array.from(nickname.trim())[0] || 'O';
+  let returnTo;
+  try {
+    returnTo = sessionStorage.getItem('ownpace-login-return');
+    sessionStorage.removeItem('ownpace-login-return');
+  } catch {}
+  if (['create', 'manage', 'account'].includes(returnTo)) {
+    location.replace('./' + returnTo + '.html');
+    return;
+  }
+  if (invitedSeason && inviteToken) {
+    try {
+      await data(db.rpc('pilot_join_invited_season',{p_season:invitedSeason,p_token:inviteToken}));
+      const clean = new URL(location.href);
+      clean.hash = '';
+      inviteToken = null;
+      history.replaceState(history.state,'',clean);
+    } catch {
+      get('notice').textContent = '초대 링크가 만료됐거나 사용할 수 없어요. 강사에게 새 링크를 요청해주세요.';
+    }
+  }
+  get('session-actions').hidden = false;
+  if (!coachView) showReviewPrompt();
+  const [classes, seasons, available, enrollments] = await Promise.all([
+    data(db.from('pilot_classes').select('id,name,coach_id')),
+    data(db.from('pilot_seasons').select('id,class_id,name')),
+    data(db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').order('starts_at')),
+    data(db.from('pilot_enrollments').select('season_id').eq('student_id',user.id))
+  ]);
+  get('profile-manage').hidden = get('staff-link').hidden = !classes.some(row => row.coach_id === user.id);
+  const enrolledSeasons = new Set(enrollments.map(row => row.season_id));
+  get('profile-classes').hidden = get('my-class-link').hidden = get('mobile-my-classes').hidden = !enrolledSeasons.size;
+  if (invitedSeason && !enrolledSeasons.has(invitedSeason)) {
+    get('no-class').hidden = false;
+    return;
+  }
+  const isInstructor = classes.some(row => row.coach_id === user.id);
+  if (coachView && !isInstructor) {
+    get('session-actions').hidden = true;
+    get('notice').textContent = '담당 강사 계정에서 출석 관리를 열 수 있어요.';
+    return;
+  }
+  if (coachView) {
+    get('title').textContent = '수업 출석';
+    const back = get('back-to-operations');
+    back.hidden = false;
+    get('coach-tabs').hidden = Boolean(selectedSeason);
+    if (!selectedSeason) back.hidden = true;
+    if (selectedSeason) {
+      const returning = seasons.find(season => season.id === selectedSeason);
+      back.href = returning ? './manage?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:returning.class_id,season_id:selectedSeason}) : './manage?tab=classes';
+      back.lastChild.textContent = ' 시즌 정보';
+    }
+  }
+  const seasonById = new Map(seasons.map(row => [row.id,row]));
+  const classById = new Map(classes.map(row => [row.id,row]));
+  sessions = available.map(row => {
+    const season = seasonById.get(row.season_id);
+    return {...row, seasonName: season?.name, course: classById.get(season?.class_id)};
+  }).filter(row => row.course && (coachView ? row.course.coach_id === user.id && (!selectedSeason || row.season_id === selectedSeason) : enrolledSeasons.has(row.season_id) && (!invitedSeason || row.season_id === invitedSeason)));
+  if (!sessions.length && coachView) {
+    get('notice').textContent = '담당 수업에 등록된 회차가 없어요.';
+    return;
+  }
+  if (!sessions.length && enrolledSeasons.size) {
+    get('notice').textContent = '연결된 시즌에 등록된 수업 일정이 없어요.';
+    return;
+  }
+  if (!sessions.length) {
+    get('no-class').hidden = false;
+    return;
+  }
+  const courses = new Map(sessions.map(row => [row.course.id, row.course]));
+  get('course').replaceChildren(...Array.from(courses.values(), course => new Option(course.name, course.id)));
+  get('course-filter').hidden = !coachView && courses.size < 2;
+  get('course').disabled = courses.size < 2;
+  const sessionId = page.searchParams.get('session_id');
+  const exact = sessions.find(row => row.id === sessionId);
+  if (sessionId && !exact) {
+    get('notice').replaceChildren('이 회차를 열 수 없어요. ', Object.assign(element('a','수업 목록으로'),{href:coachView ? './manage' : './my-classes'}));
+    return;
+  }
+  const dateInSeoul = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'});
+  const today = dateInSeoul.format(new Date());
+  const todayRows = coachView ? sessions.filter(row => dateInSeoul.format(new Date(row.starts_at)) === today) : [];
+  const fastList = get('today-choices');
+  fastList.hidden = todayRows.length < 2;
+  fastList.replaceChildren(...todayRows.map(row => {
+    const link = element('a',row.course.name + ' / ' + dateFormat.format(new Date(row.starts_at)));
+    const url = new URL(page);
+    url.searchParams.set('session_id',row.id);
+    link.href = url.href;
+    link.dataset.session = row.id;
+    return link;
+  }));
+  const requested = sessions.filter(row => row.course.id === page.searchParams.get('class_id'));
+  const initial = sessions.find(row => row.id === active?.id) || exact || nearestSession(requested.length ? requested : todayRows.length ? todayRows : sessions);
+  get('course').value = initial.course.id;
+  showSeasons(initial);
+  get('session-panel').hidden = false;
+  await showSession();
+}
+
+function nearestSession(rows) {
+  return rows.find(row => new Date(row.check_in_closes_at).getTime() > Date.now()) || rows.at(-1);
+}
+
+function courseSessions() {
+  return sessions.filter(row => row.course.id === get('course').value);
+}
+
+function showSeasons(preferred) {
+  const rows = courseSessions();
+  const current = preferred || nearestSession(rows);
+  const choices = new Map(rows.map(row => [row.season_id,row.seasonName || '시즌']));
+  const select = get('season');
+  select.replaceChildren(...Array.from(choices,([id,name]) => new Option(name,id)));
+  select.value = current.season_id;
+  select.disabled = choices.size < 2;
+  get('season-filter').hidden = !coachView && choices.size < 2;
+  showMonths(current);
+}
+
+function seasonSessions() {
+  return courseSessions().filter(row => row.season_id === get('season').value);
+}
+
+function sessionMonth(row) {
+  return monthFormat.format(new Date(row.starts_at));
+}
+
+function showMonths(preferred) {
+  const rows = seasonSessions();
+  const initial = preferred || nearestSession(rows);
+  const months = new Set(rows.map(sessionMonth));
+  get('session-month').replaceChildren(...Array.from(months, month => new Option(month, month)));
+  get('session-month').value = sessionMonth(initial);
+  showMonthSessions(initial);
+}
+
+function showMonthSessions(preferred) {
+  const month = get('session-month').value;
+  const rows = seasonSessions().filter(row => sessionMonth(row) === month);
+  get('session').replaceChildren(...rows.map(row => {
+    const date = dateFormat.format(new Date(row.starts_at));
+    return new Option(row.seasonName ? date + ' / ' + row.seasonName : date, row.id);
+  }));
+  get('session').value = (preferred || nearestSession(rows)).id;
+}
+
+function showLetter(path) {
+  get('letter-panel').hidden = true;
+  if (!path) return;
+  const url = new URL(path, previewRoot);
+  if (url.origin !== previewRoot.origin || !url.pathname.startsWith(previewRoot.pathname)) return;
+  get('letter').href = url.href;
+  get('letter-panel').hidden = false;
+}
+
+
+const responseLabels = {yes:'참석 예정',no:'불참 예정',unknown:'미응답'};
+const attendanceLabels = {present:'출석',absent:'결석',unknown:'미확인'};
+let rosterTransition;
+
+document.addEventListener('click',event => {
+  for (const menu of document.querySelectorAll('.admin-row-menu[open]')) {
+    if (!menu.contains(event.target)) menu.open = false;
+  }
+});
+document.addEventListener('keydown',event => {
+  if (event.key !== 'Escape') return;
+  const menu = document.querySelector('.admin-row-menu[open]');
+  if (!menu) return;
+  menu.open = false;
+  menu.querySelector('summary').focus();
+});
+
+function showCoachRoster(session,records,roster,request) {
+  const starts = Date.parse(session.starts_at);
+  const before = Date.now() < starts;
+  const labels = before ? responseLabels : attendanceLabels;
+  const byStudent = new Map(records.map(record => [record.student_id,record]));
+  const stateOf = member => byStudent.get(member.student_id)?.[before ? 'rsvp' : 'status'] || 'unknown';
+  get('roster-heading').textContent = before ? '참석 응답' : '수강생 출석';
+  get('roster-empty').hidden = roster.length > 0;
+  get('counts').hidden = get('roster-table').hidden = !roster.length;
+  const drawer = get('roster-drawer');
+  if (drawer.open) drawer.close();
+  drawer.removeAttribute('aria-busy');
+  drawer.querySelector('button').disabled = false;
+  drawer.oncancel = event => {
+    if (drawer.getAttribute('aria-busy') === 'true') event.preventDefault();
+  };
+  const search = get('roster-search');
+  const filter = get('roster-filter');
+  const sort = get('roster-sort');
+  const selected = filter.value;
+  const filterOptions = Object.entries(labels);
+  filter.replaceChildren(new Option('모든 상태',''), ...filterOptions.map(([key,label]) => new Option(label,key)));
+  filter.value = filterOptions.some(([key]) => key === selected) ? selected : '';
+  get('roster-toolbar').hidden = !roster.length;
+  get('roster-actions-heading').textContent = '작업';
+
+  function updateCounts() {
+    const totals = {unknown:0};
+    for (const member of roster) {
+      const state = stateOf(member);
+      totals[state] = (totals[state] || 0) + 1;
+    }
+    get('counts').replaceChildren(...Object.entries(labels).map(([key,label]) => {
+      const group = element('div','');
+      group.append(element('dt',label),element('dd',(totals[key] || 0) + '명'));
+      return group;
+    }));
+  }
+
+  function updateView() {
+    const needle = search.value.trim().toLocaleLowerCase('ko-KR');
+    const visible = roster.filter(member => (!filter.value || stateOf(member) === filter.value) &&
+      member.display_name.toLocaleLowerCase('ko-KR').includes(needle));
+    const direction = sort.value === 'desc' ? -1 : 1;
+    if (sort.value !== 'default') visible.sort((a,b) => direction * a.display_name.localeCompare(b.display_name,'ko-KR'));
+    get('roster-filter-empty').hidden = !roster.length || visible.length > 0;
+    get('roster-table').hidden = !visible.length;
+    get('roster').replaceChildren(...visible.map(buildRow));
+  }
+
+  function buildRow(member) {
+    const row = element('tr','');
+    const heading = element('th','');
+    heading.scope = 'row';
+    const name = element('strong',member.display_name);
+    const status = element('span',labels[stateOf(member)] || labels.unknown);
+    status.className = 'roster-state';
+    status.dataset.state = stateOf(member);
+    heading.append(name);
+    const current = element('td','');
+    current.append(status);
+    row.append(heading,current);
+    const record = byStudent.get(member.student_id);
+    if (record?.rsvp === 'no' && record.reason) {
+      const reason = element('p','불참 사유: ' + record.reason);
+      reason.className = 'roster-reason';
+      heading.append(reason);
+    }
+    const editor = element('td','');
+    const choices = element('div','');
+    choices.className = 'attendance-choices';
+    const feedback = element('p','');
+    feedback.className = 'roster-feedback';
+    feedback.setAttribute('role','status');
+    const buttons = Object.entries({present:'출석',absent:'결석',unknown:'미확인'}).map(([value,label]) => {
+      const button = element('button',label);
+      button.type = 'button';
+      button.setAttribute('aria-label',member.display_name + ' ' + label + '으로 기록');
+      button.dataset.choice = value;
+      button.setAttribute('aria-pressed',String(stateOf(member) === value));
+      button.addEventListener('click',async () => {
+        for (const choice of buttons) choice.disabled = true;
+        const close = drawer.querySelector('button');
+        close.disabled = true;
+        drawer.setAttribute('aria-busy','true');
+        feedback.textContent = '저장 중이에요.';
+        try {
+          if (!demoRoster) await data(db.rpc('pilot_correct_attendance',{p_session:session.id,p_student:member.student_id,p_status:value}));
+          if (request !== revision) return;
+          byStudent.set(member.student_id,{...byStudent.get(member.student_id),status:value});
+          status.textContent = attendanceLabels[value];
+          status.dataset.state = value;
+          for (const choice of buttons) choice.setAttribute('aria-pressed',String(choice === button));
+          updateCounts();
+          get('roster-drawer-state').textContent = '현재 상태: ' + attendanceLabels[value];
+          feedback.textContent = '저장했어요.';
+        } catch {
+          if (request === revision) feedback.textContent = '저장하지 못했어요. 다시 시도해주세요.';
+        } finally {
+          for (const choice of buttons) choice.disabled = false;
+          if (request === revision) {
+            close.disabled = false;
+            drawer.removeAttribute('aria-busy');
+          }
+        }
+      });
+      return button;
+    });
+    choices.append(...buttons);
+    const menu = document.createElement('details');
+    menu.className = 'admin-row-menu';
+    const trigger = element('summary','⋯');
+    trigger.dataset.member = member.student_id;
+    trigger.setAttribute('aria-label',member.display_name + ' 작업');
+    const open = element('button',before ? '상세 보기' : '상세와 출석 변경');
+    open.type = 'button';
+    open.className = 'admin-row-action';
+    open.addEventListener('click', () => {
+      menu.open = false;
+      get('roster-drawer-title').textContent = member.display_name;
+      get('roster-drawer-state').textContent = '현재 상태: ' + (labels[stateOf(member)] || labels.unknown);
+      const actions = get('roster-drawer-actions');
+      actions.replaceChildren();
+      if (record?.rsvp === 'no' && record.reason) actions.append(element('p','불참 사유: ' + record.reason));
+      if (!before) actions.append(choices,feedback);
+      drawer.addEventListener('close', () => {
+        if (request !== revision) return;
+        updateView();
+        const target = [...get('roster').querySelectorAll('summary')].find(item => item.dataset.member === member.student_id);
+        (target || search).focus();
+      }, {once:true});
+      drawer.showModal();
+    });
+    menu.append(trigger,open);
+    editor.append(menu);
+    row.append(editor);
+    return row;
+  }
+  search.oninput = updateView;
+  filter.onchange = updateView;
+  sort.onchange = updateView;
+  updateView();
+  updateCounts();
+  if (before) {
+    rosterTransition = setTimeout(() => {
+      if (request !== revision) return;
+      showSession().catch(() => {get('notice').textContent = '출석 상태를 불러오지 못했어요. 새로고침해주세요.';});
+    },Math.min(Math.max(0,starts - Date.now()),2147483647));
+  }
+}
+
+// Stamp card, coffee-card style: every attendance in any class is one stamp, ten to a card.
+// Counted from attendance records, so past classes count too. No coupons or points (user decision 2026-11-30).
+const STAMPS_PER_CARD = 10;
+const textNode = (tag, text) => Object.assign(document.createElement(tag),{textContent:text});
+const stampDay = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'});
+let stampSeen = null; // stamps counted at the first draw, so only a fresh check-in animates
+async function showStampCard(session, record) {
+  const card = get('stamp');
+  let rows = [];
+  try {
+    rows = await data(db.from('pilot_attendance').select('session_id').eq('student_id',user.id).eq('status','present'));
+  } catch {
+    rows = record?.status === 'present' ? [{session_id:session.id}] : [];
+  }
+  if (active !== session) return;
+  const starts = new Map(sessions.map(row => [row.id,row.starts_at]));
+  const stamps = rows.map(row => starts.get(row.session_id) || '').sort();
+  const total = stamps.length;
+  const filled = total % STAMPS_PER_CARD;
+  const fresh = stampSeen !== null && total > stampSeen;
+  // A full card stays visible right after the tenth stamp; otherwise the card shows the stamps since the last full one.
+  const showFull = fresh && filled === 0 && total > 0;
+  const onCard = showFull ? STAMPS_PER_CARD : filled;
+  const current = stamps.slice(total - onCard);
+  attendedIds = new Set(rows.map(row => row.session_id));
+  showSessionDays();
+  // Records, not rewards: the count so far and the distance to the next milestone (10, 30, 50, 100), same as the home card.
+  const next = [10,30,50,100].find(step => step > total) || Math.ceil((total + 1) / 50) * 50;
+  get('stamp-total').textContent = total ? '출석 ' + total + '번' : '출석 기록';
+  get('stamp-count').textContent = total ? next + '번까지 ' + (next - total) + '번' : '출석하면 하나씩 채워져요';
+  get('stamp-list').replaceChildren(...Array.from({length:STAMPS_PER_CARD},(_,index) => {
+    const item = document.createElement('li');
+    const slot = document.createElement('span');
+    slot.className = 'stamp-slot';
+    if (index < onCard) {
+      slot.classList.add('is-stamped');
+      // Hand-stamped look: each stamp lands a little rotated and off-centre, the same way every time.
+      const seed = (total - onCard + index + 1) * 2654435761 % 997;
+      slot.style.setProperty('--tilt',(seed % 17) - 8 + 'deg');
+      slot.style.setProperty('--dx',((seed >> 2) % 5) - 2 + 'px');
+      slot.style.setProperty('--dy',((seed >> 4) % 5) - 2 + 'px');
+      const day = current[index] ? stampDay.format(new Date(current[index])) : '';
+      const ink = document.createElement('span');
+      ink.className = 'stamp-ink';
+      ink.append(textNode('b','출석'));
+      if (day) ink.append(textNode('small',day));
+      slot.append(String(index + 1),ink);
+      if (fresh && index === onCard - 1) slot.classList.add('is-new');
+      item.setAttribute('aria-label',(index + 1) + '번째 도장' + (day ? ' ' + day : ''));
+    } else {
+      slot.textContent = String(index + 1);
+      item.setAttribute('aria-label',(index + 1) + '번째 빈 칸');
+    }
+    item.append(slot);
+    return item;
+  }));
+  stampSeen = total;
+  card.hidden = false;
+}
+
+// One line about what the next class covers: the title of the letter it will open.
+// Review stays review-only; the body opens after class (db/next_letter_preview.sql).
+async function showPreview(session, upcoming) {
+  const line = get('session-preview');
+  line.hidden = true;
+  if (!upcoming) return;
+  let title = null;
+  try { title = await data(db.rpc('next_letter_preview',{p_session:session.id})); } catch { return; }
+  if (active !== session || !title) return;
+  line.textContent = '이번 시간: ' + title;
+  line.hidden = false;
+}
+
+// Member view with two or more classes: one text tab per class, the dates below follow it.
+function showClassTabs() {
+  const tabs = get('class-tabs');
+  const courses = [...new Map(sessions.map(row => [row.course.id,row.course])).values()];
+  tabs.hidden = coachView || courses.length < 2;
+  get('session-course').hidden = !tabs.hidden && !coachView;
+  if (tabs.hidden) return;
+  tabs.replaceChildren(...courses.map(course => {
+    const tab = textNode('button',course.name);
+    tab.type = 'button';
+    if (course.id === active?.course.id) tab.setAttribute('aria-current','true');
+    tab.addEventListener('click',() => {
+      if (course.id === active?.course.id) return;
+      get('notice').textContent = '';
+      get('course').value = course.id;
+      showSeasons();
+      showSession().catch(() => {get('notice').textContent = '수업 정보를 불러오지 못했어요.';});
+    });
+    return tab;
+  }));
+}
+
+// Member view: every class date in one row, tap to switch. Replaces the month and session dropdowns (kept hidden as the state).
+function showSessionDays() {
+  const nav = get('session-days');
+  if (coachView || !active) { nav.hidden = true; return; }
+  const now = Date.now();
+  showClassTabs();
+  const rows = courseSessions();
+  nav.replaceChildren(...rows.map(row => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const parts = Object.fromEntries(dayFormat.formatToParts(new Date(row.starts_at)).map(part => [part.type,part.value]));
+    button.append(textNode('small',parts.weekday),textNode('span',parts.month + '.' + parts.day));
+    const past = new Date(row.check_in_closes_at).getTime() <= now;
+    if (past) button.classList.add('is-past');
+    if (attendedIds.has(row.id)) button.classList.add('is-attended');
+    button.setAttribute('aria-label',longDateFormat.format(new Date(row.starts_at)) + (attendedIds.has(row.id) ? ', 출석' : ''));
+    if (row.id === active.id) button.setAttribute('aria-current','date');
+    button.addEventListener('click',() => {
+      if (row.id === active?.id) return;
+      get('notice').textContent = '';
+      get('course').value = row.course.id;
+      showSeasons(row);
+      showSession().catch(() => {get('notice').textContent = '회차 정보를 불러오지 못했어요.';});
+    });
+    return button;
+  }));
+  nav.hidden = rows.length < 2;
+  const current = nav.querySelector('[aria-current]');
+  if (current) nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+}
+
+async function showSession() {
+  clearTimeout(rosterTransition);
+  const request = ++revision;
+  const session = sessions.find(row => row.id === get('session').value);
+  if (!session) return;
+  const coach = coachView && session.course.coach_id === user.id;
+  get('session-course').textContent = invitedSeason && session.seasonName ? session.course.name + ' / ' + session.seasonName : session.course.name;
+  get('share-season').hidden = !coach;
+  get('student-panel').hidden = true;
+  get('coach-panel').hidden = true;
+  const calls = [data(db.from('pilot_attendance').select('student_id,rsvp,reason,status').eq('session_id',session.id))];
+  if (coach) calls.push(data(db.from('pilot_enrollments').select('student_id,display_name').eq('season_id',session.season_id).order('display_name')));
+  const [records, roster] = await Promise.all(calls);
+  if (request !== revision) return;
+  active = session;
+  get('title').textContent = coach ? '수업 출석' : '내 수업';
+  get('back-to-operations').hidden = !coach || !selectedSeason;
+  for (const link of get('today-choices').children) {
+    if (link.dataset.session === session.id) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  get('session-info').textContent = (coach ? dateFormat : longDateFormat).format(new Date(session.starts_at));
+  if (!coach) {
+    const upcoming = nearestSession(sessions.filter(row => row.course.id === session.course.id));
+    const ended = new Date(session.check_in_closes_at).getTime() <= Date.now();
+    get('session-when').textContent = session.id === upcoming?.id && !ended ? '다음 수업' : ended ? '지난 수업' : '예정된 수업';
+    get('session-when').hidden = false;
+    showSessionDays();
+    showPreview(session, Date.now() < new Date(session.starts_at).getTime());
+  }
+  if (coach) {
+    showCoachRoster(session,records,roster,request);
+  } else {
+    const record = records.find(row => row.student_id === user.id);
+    const now = Date.now();
+    const before = now < new Date(session.starts_at).getTime();
+    const open = !before && now < new Date(session.check_in_closes_at).getTime();
+    get('student-heading').textContent = before ? '수업에 오시나요?' : '내 출석';
+    get('rsvp').hidden = !before;
+    get('plan').textContent = record?.rsvp === 'yes' ? '코치에게 참석한다고 알렸어요.' : record?.rsvp === 'no' ? '코치에게 못 간다고 알렸어요.' : '';
+    get('plan').hidden = !record?.rsvp;
+    // The reason is asked only after "이번엔 못 가요", not up front.
+    // After 못 가요: an empty note asks for one line; a saved note reads back as sent, with 고치기.
+    const note = record?.rsvp === 'no' ? (record.reason || '').trim() : '';
+    get('reason-saved-text').textContent = note;
+    get('reason-saved').hidden = !note;
+    get('reason-box').hidden = record?.rsvp !== 'no' || Boolean(note);
+    get('going').setAttribute('aria-pressed',String(record?.rsvp === 'yes'));
+    get('not-going').setAttribute('aria-pressed',String(record?.rsvp === 'no'));
+    get('reason').value = record?.reason || '';
+    get('check-in').hidden = !open || Boolean(record?.status);
+    showStampCard(session,record);
+    // Few words: nothing before class (the buttons say it), one short line after.
+    get('attendance-status').textContent = record?.status === 'present' ? '출석했어요.' : record?.status === 'absent' ? '결석으로 기록됐어요. 변경은 코치에게 알려주세요.' : open ? '' : before ? '' : '출석 기록이 없어요.';
+    get('attendance-status').hidden = !get('attendance-status').textContent;
+  }
+  get(coach ? 'coach-panel' : 'student-panel').hidden = false;
+  showLetter(session.letter_path);
+}
+
+async function action(write, button) {
+  if (!active || busy) return;
+  busy = true;
+  if (button) {
+    button.disabled = true;
+    button.setAttribute('aria-busy','true');
+  }
+  try {
+    await write();
+    await showSession();
+    // Members see the change on the screen itself (pressed button, sent note); no status line.
+    get('notice').textContent = coachView ? '저장했어요.' : '';
+  } catch {
+    get('notice').textContent = '변경을 저장하지 못했어요. 새로고침 후 다시 확인해주세요.';
+  } finally {
+    busy = false;
+    if (button) {
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+    }
+  }
+}
+
+async function copyText(value, confirmation) {
+  const fallback = get('copy-fallback');
+  get('copy-result').hidden = false;
+  fallback.hidden = true;
+  try {
+    await navigator.clipboard.writeText(value);
+    get('copy-status').textContent = confirmation;
+  } catch {
+    get('copy-status').textContent = '아래 내용을 길게 눌러 복사해주세요.';
+    fallback.value = value;
+    fallback.hidden = false;
+    fallback.focus();
+    fallback.select();
+  }
+}
+
+if (demoRoster) {
+  get('title').textContent = '출석부 샘플';
+  get('notice').textContent = '테스트 학생 3명으로 버튼을 눌러볼 수 있어요. 변경은 이 화면에서만 보여요.';
+  get('coach-panel').hidden = false;
+  showCoachRoster({id:'demo',starts_at:new Date(Date.now()-60000).toISOString()},
+    [{student_id:'a',status:'present'},{student_id:'b',rsvp:'no',reason:'개인 일정'}],
+    [{student_id:'a',display_name:'테스트 학생 A'},{student_id:'b',display_name:'테스트 학생 B'},{student_id:'c',display_name:'테스트 학생 C'}],revision);
+} else try {
+  const {createClient} = window.supabase;
+  db = createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
+  get('login').addEventListener('click',async () => {
+    get('login').disabled = true;
+    try {
+      sessionStorage.setItem('ownpace-login-return', 'pilot');
+      const context = new URLSearchParams();
+      if (coachView) context.set('view','coach');
+      for (const key of ['session_id','class_id','season_id']) {
+        if (page.searchParams.has(key)) context.set(key,page.searchParams.get(key));
+      }
+      if (invitedSeason && inviteToken) context.set('invite',inviteToken);
+      sessionStorage.setItem('ownpace-pilot-return',context.toString());
+      await data(db.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:new URL('../kakao/?page=letter',page).href,queryParams:{scope:'profile_nickname'}}}));
+    } catch {
+      try { sessionStorage.removeItem('ownpace-login-return'); } catch {}
+      get('notice').textContent = '카카오 로그인을 시작할 수 없어요.';
+      get('login').disabled = false;
+    }
+  });
+  get('invite-sign-in').addEventListener('click',() => get('login').click());
+  get('share-season').addEventListener('click',async () => {
+    if (!coachView || active?.course.coach_id !== user.id) return;
+    const button = get('share-season');
+    const season = active.season_id;
+    button.disabled = true;
+    try {
+      const token = await data(db.rpc('pilot_season_invite',{p_season:season}));
+      const url = new URL('./my-classes',page);
+      url.searchParams.set('season_id',season);
+      url.hash = new URLSearchParams({invite:token}).toString();
+      await copyText(url.href,'7일 동안 쓸 수 있는 자동 등록 링크를 복사했어요.');
+    } catch {
+      get('notice').textContent = '초대 링크를 만들지 못했어요. 다시 시도해주세요.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+  get('header-logout').addEventListener('click',async () => {
+    try {await data(db.auth.signOut({scope:'local'})); location.reload();}
+    catch {get('notice').textContent = '로그아웃하지 못했어요. 다시 시도해주세요.';}
+  });
+  const refresh = async () => {
+    try {get('notice').textContent = ''; await showAccount();}
+    catch {get('notice').textContent = '수업 정보를 불러오지 못했어요.';}
+  };
+  get('refresh').addEventListener('click',refresh);
+  if (!coachView) setupReview();
+  for (const id of ['course', 'season', 'session-month', 'session']) {
+    get(id).addEventListener('change', async () => {
+      if (id === 'course') showSeasons();
+      if (id === 'season') showMonths();
+      if (id === 'session-month') showMonthSessions();
+      try {await showSession();} catch {get('notice').textContent = '회차 정보를 불러오지 못했어요.';}
+    });
+  }
+  for (const [id,plan] of [['going','yes'],['not-going','no']]) {
+    get(id).addEventListener('click', () => action(() => data(db.rpc('pilot_save_rsvp',{p_session:active.id,p_plan:plan,p_reason:plan === 'no' ? get('reason').value.trim() : null})),get(id)));
+  }
+  get('save-reason').addEventListener('click', () => action(() => data(db.rpc('pilot_save_rsvp',{p_session:active.id,p_plan:'no',p_reason:get('reason').value.trim()})),get('save-reason')));
+  get('edit-reason').addEventListener('click', () => {
+    get('reason-saved').hidden = true;
+    get('reason-box').hidden = false;
+    get('reason').focus();
+  });
+  get('check-in').addEventListener('click', () => action(() => data(db.rpc('pilot_check_in',{p_session:active.id})),get('check-in')));
+  await refresh();
+  if (page.searchParams.get('login') === 'failed') get('notice').textContent = '로그인이 완료되지 않았어요. 다시 시도해주세요.';
+} catch {
+  get('notice').textContent = '출석 화면을 불러오지 못했어요. 페이지를 다시 열어주세요.';
+}
+get('pilot-skeleton').hidden = true;
+</script>
+</body>
+</html>

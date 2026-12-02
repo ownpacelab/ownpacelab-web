@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HFFSDF2K3Q"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+try { if (localStorage.getItem('ownpace-staff')) window['ga-disable-G-HFFSDF2K3Q'] = true; } catch {}
+gtag('config', 'G-HFFSDF2K3Q', {send_page_view:false, page_location: (() => {
+  const u = new URL(location.href);
+  for (const k of ['paymentKey','orderId','amount','code','state','token','invite','toss','error','error_description']) u.searchParams.delete(k);
+  u.hash = '';
+  return u.href;
+})()});
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B4332'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23FAF9F6' stroke-width='7'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>출석 체크 | 오운랩</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="./shell.css?v=ds-44">
+<style>
+/* Coach attendance check. One column at the 40rem focus width, built for one thumb on a phone. */
+body.att-page{margin:0;background:var(--color-bg);color:var(--color-text);font:1rem/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
+body.att-page main{padding:1rem 0 calc(6.5rem + env(safe-area-inset-bottom))}
+.att-page h1,.att-page h2,.att-page p{margin:0}
+.att-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3rem;border-bottom:1px solid var(--color-border);margin-bottom:1.5rem}
+.att-top a{display:inline-flex;align-items:center;min-height:44px;color:var(--color-accent);font-weight:var(--fw-bold);text-decoration:none}
+.att-top span{color:var(--color-text-muted);font-size:var(--fs-meta)}
+.att-page h1{font-size:var(--fs-title);line-height:1.3;letter-spacing:var(--ls-tight);overflow-wrap:anywhere}
+.att-when{margin-top:.35rem;font-size:var(--fs-item);font-weight:var(--fw-bold)}
+.att-muted{color:var(--color-text-muted);font-size:var(--fs-small)}
+.att-today{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.att-today a{display:inline-flex;align-items:center;min-height:40px;padding:.25rem .9rem;border:1px solid var(--color-border);border-radius:var(--radius-pill);color:var(--color-text);text-decoration:none;font-size:var(--fs-small);background:#fff}
+.att-today a[aria-current=page]{border-color:var(--color-accent);color:var(--color-accent);font-weight:var(--fw-bold)}
+.att-other{margin-top:.75rem}
+.att-other summary{display:inline-flex;align-items:center;min-height:44px;color:var(--color-accent);font-weight:var(--fw-bold);font-size:var(--fs-small);cursor:pointer}
+.att-other label{display:grid;gap:.3rem;margin-top:.25rem;font-size:var(--fs-small);font-weight:var(--fw-medium)}
+.att-other select{min-height:48px;padding:.4rem .6rem;font:inherit;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:#fff;color:var(--color-text)}
+.att-summary{margin-top:1.5rem;padding:1rem 0 .25rem;border-top:1px solid var(--color-border)}
+.att-summary dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.att-summary dl div + div{padding-left:1rem;border-left:1px solid var(--color-border)}
+.att-summary dt{color:var(--color-text-muted);font-size:var(--fs-meta)}
+.att-summary dd{margin:0;font-size:var(--fs-section);font-weight:var(--fw-bold);line-height:1.3;font-variant-numeric:tabular-nums}
+.att-summary dd[data-kind=present]{color:var(--color-accent)}
+.att-progress{height:4px;margin:1rem 0;border-radius:var(--radius-pill);background:var(--color-border);overflow:hidden}
+.att-progress span{display:block;height:100%;width:0;background:var(--color-accent);transition:width .2s ease}
+.att-summary-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
+.att-summary-actions small{color:var(--color-text-muted);font-size:var(--fs-meta)}
+.att-note{margin-top:1rem;color:var(--color-text-muted);font-size:var(--fs-small)}
+.att-note:empty{display:none}
+.att-list{list-style:none;margin:1rem 0 0;padding:0;border-bottom:1px solid var(--color-border)}
+.att-row{display:grid;grid-template-columns:2.5rem minmax(0,1fr) auto;align-items:center;gap:.75rem;min-height:4.25rem;padding:.6rem 0;border-top:1px solid var(--color-border)}
+.att-avatar{display:grid;place-items:center;width:2.5rem;aspect-ratio:1;border-radius:50%;background:var(--color-panel);color:var(--color-text);font-weight:var(--fw-bold)}
+.att-row[data-state=present] .att-avatar{background:var(--color-accent-tint);color:var(--color-accent)}
+.att-name{font-weight:var(--fw-bold);overflow-wrap:anywhere}
+.att-sub{color:var(--color-text-muted);font-size:var(--fs-meta);overflow-wrap:anywhere}
+.att-sub[data-unsaved]{color:var(--color-accent)}
+.att-milestone{display:inline-block;margin-left:.4rem;padding:.05rem .45rem;border-radius:999px;background:#E8F0EC;color:var(--color-accent);font-size:var(--fs-caption);font-weight:var(--fw-medium);vertical-align:.1em;white-space:nowrap}
+.att-toggle{display:flex;gap:.35rem}
+.att-toggle button{min-width:3.6rem;min-height:44px;padding:.3rem .8rem;border:1px solid var(--color-border);border-radius:var(--radius-pill);background:#fff;color:var(--color-text-muted);font:inherit;font-size:var(--fs-small);font-weight:var(--fw-bold);cursor:pointer}
+.att-toggle button[data-value=present][aria-pressed=true]{background:var(--color-accent);border-color:var(--color-accent);color:#fff}
+.att-toggle button[data-value=absent][aria-pressed=true]{background:var(--color-text);border-color:var(--color-text);color:#fff}
+.att-toggle button:disabled{opacity:.5;cursor:default}
+.att-empty{margin-top:1.25rem;padding:1.25rem 0;border-block:1px solid var(--color-border)}
+.att-empty p + p{margin-top:.35rem;color:var(--color-text-muted);font-size:var(--fs-small)}
+.att-empty .ui-button{margin-top:1rem}
+.att-fallback{width:100%;margin-top:.6rem;padding:.6rem;font:inherit;font-size:var(--fs-meta);border:1px solid var(--color-border);border-radius:var(--radius-sm);background:#fff}
+.att-letter{display:inline-flex;align-items:center;min-height:44px;margin-top:1.25rem;color:var(--color-accent);font-weight:var(--fw-bold);text-decoration:none}
+.att-gate{padding:1rem 0}
+.att-gate p{margin-top:.5rem;color:var(--color-text-muted)}
+.att-gate .ui-button{margin-top:1.25rem}
+.att-loading{color:var(--color-text-muted);padding:2rem 0}
+.att-bar{position:fixed;inset:auto 0 0;z-index:9;padding:.65rem var(--page-gutter) calc(.65rem + env(safe-area-inset-bottom));background:var(--color-bg);border-top:1px solid var(--color-border)}
+.att-bar-inner{display:flex;align-items:center;gap:1rem;width:min(100%,var(--layout-focus));margin-inline:auto}
+.att-bar-text{flex:1;min-width:0}
+.att-bar-text strong{display:block;font-size:var(--fs-body);font-variant-numeric:tabular-nums}
+.att-bar-text span{display:block;color:var(--color-text-muted);font-size:var(--fs-meta);overflow-wrap:anywhere}
+.att-bar .ui-button{flex:none;min-width:8.5rem;min-height:50px}
+.att-bar .ui-button:disabled{opacity:.45;cursor:default}
+#att-status{margin-top:1rem;color:var(--color-text-muted);font-size:var(--fs-small)}
+#att-status:empty{display:none}
+@media(max-width:23rem){
+  .att-row{grid-template-columns:2.25rem minmax(0,1fr)}
+  .att-toggle{grid-column:2}
+  .att-avatar{width:2.25rem}
+}
+</style>
+</head>
+<body class="standalone-attendance att-page">
+<main>
+  <div class="att-top">
+    <a id="att-back" href="./manage"><span aria-hidden="true">‹</span>&nbsp;운영</a>
+    <span id="att-mode" hidden>샘플 화면</span>
+  </div>
+  <p id="att-loading" class="att-loading" role="status">출석부를 불러오는 중이에요.</p>
+
+  <section id="att-gate" class="att-gate" hidden>
+    <h1>출석 체크</h1>
+    <p id="att-gate-text"></p>
+    <button id="att-login" class="ui-button ui-primary" type="button" hidden>카카오로 로그인</button>
+    <a id="att-gate-link" class="ui-button ui-outline" href="./manage" hidden>운영 화면으로 가기</a>
+  </section>
+
+  <div id="att-app" hidden>
+    <h1 id="att-class"></h1>
+    <p id="att-when" class="att-when"></p>
+    <p id="att-place" class="att-muted"></p>
+    <nav id="att-today" class="att-today" aria-label="오늘 다른 수업" hidden></nav>
+    <details id="att-other" class="att-other" hidden>
+      <summary>다른 회차</summary>
+      <label>회차<select id="att-session"></select></label>
+    </details>
+
+    <section class="att-summary" id="att-summary" aria-label="출석 현황">
+      <dl>
+        <div><dt>출석</dt><dd id="n-present" data-kind="present">0</dd></div>
+        <div><dt>결석</dt><dd id="n-absent">0</dd></div>
+        <div><dt>미체크</dt><dd id="n-unset">0</dd></div>
+      </dl>
+      <div class="att-progress" id="att-progress" role="progressbar" aria-label="체크 진행률" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><span id="att-progress-bar"></span></div>
+      <div class="att-summary-actions">
+        <button id="att-all" class="ui-button ui-outline" type="button">남은 사람 모두 출석</button>
+      </div>
+    </section>
+    <p id="att-timing" class="att-note"></p>
+
+    <ul id="att-list" class="att-list" aria-label="수강생"></ul>
+    <section id="att-empty" class="att-empty" hidden>
+      <p><strong>아직 수강생이 없어요.</strong></p>
+      <p>링크를 보내면 로그인한 수강생이 여기에 들어와요.</p>
+      <button id="att-invite" class="ui-button ui-primary" type="button">수강생 초대 링크 복사</button>
+      <textarea id="att-invite-fallback" class="att-fallback" aria-label="수강생 초대 링크" rows="3" readonly hidden></textarea>
+    </section>
+    <a id="att-letter" class="att-letter" hidden>이 회차 복습 레터 <span aria-hidden="true">→</span></a>
+  </div>
+  <p id="att-status" role="status" aria-live="polite"></p>
+</main>
+
+<div id="att-bar" class="att-bar" hidden>
+  <div class="att-bar-inner">
+    <p class="att-bar-text"><strong id="att-bar-count">0/0 체크 완료</strong><span id="att-bar-hint"></span></p>
+    <button id="att-save" class="ui-button ui-primary" type="button" hidden>다시 저장</button>
+  </div>
+</div>
+
+<script src="../kakao/supabase.js"></script>
+<script type="module">
+const get = id => document.getElementById(id);
+const page = new URL(location.href);
+const demo = page.searchParams.get('demo') === '1';
+const dateLabel = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short',hour:'numeric',minute:'2-digit'});
+const timeLabel = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});
+const dayKey = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'});
+
+let db, session, roster = [];
+// Present count per student before this session; a 10/30/50/100th attendance shows a mark so the coach can say it in person.
+const MILESTONES = [10,30,50,100];
+const priorPresent = new Map();
+// Saved state from the server, and the coach's unsaved marks. A mark is 'present', 'absent' or null (not checked).
+const saved = new Map();
+const draft = new Map();
+const records = new Map();
+let saving = false;
+let startTimer;
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+async function data(request) {
+  const result = await request;
+  if (result.error) throw result.error;
+  return result.data;
+}
+
+function say(text) { get('att-status').textContent = text; }
+
+function gate(text, {login = false, link = true} = {}) {
+  get('att-loading').hidden = true;
+  get('att-app').hidden = true;
+  get('att-bar').hidden = true;
+  get('att-gate').hidden = false;
+  get('att-gate-text').textContent = text;
+  get('att-login').hidden = !login;
+  get('att-gate-link').hidden = !link;
+}
+
+const draftKey = () => 'ownpace-attendance-draft:' + session.id;
+function storeDraft() {
+  try {
+    if (draft.size) localStorage.setItem(draftKey(),JSON.stringify(Object.fromEntries(draft)));
+    else localStorage.removeItem(draftKey());
+  } catch {}
+}
+function restoreDraft() {
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(draftKey()) || '{}') || {}; } catch {}
+  const known = new Set(roster.map(member => member.student_id));
+  for (const [id,value] of Object.entries(stored)) {
+    if (known.has(id) && [null,'present','absent'].includes(value) && value !== (saved.get(id) ?? null)) draft.set(id,value);
+  }
+  return draft.size;
+}
+
+const stateOf = id => draft.has(id) ? draft.get(id) : saved.get(id) ?? null;
+// Coaches can save from 30 minutes before class (db/pilot_attendance_early_save.sql).
+const SAVE_LEAD_MS = 30 * 60000;
+const saveOpensAt = () => Date.parse(session.starts_at) - SAVE_LEAD_MS;
+const started = () => Date.now() >= saveOpensAt();
+
+// Every tap saves by itself shortly after, so there is no save button to forget.
+let flushTimer;
+let failedIds = [];
+// Values being sent right now. A tap during a save compares against what is on its way,
+// so 출석 then 미체크 before the first save returns is not dropped.
+const inFlight = new Map();
+function mark(id, value) {
+  const base = inFlight.has(id) ? inFlight.get(id) : (saved.get(id) ?? null);
+  if (value === base) draft.delete(id);
+  else draft.set(id,value);
+  storeDraft();
+  say('');
+  render();
+  clearTimeout(flushTimer);
+  if (started()) flushTimer = setTimeout(save,500);
+}
+
+function subline(member) {
+  const record = records.get(member.student_id) || {};
+  const parts = [];
+  if (draft.has(member.student_id)) return {text:failedIds.includes(member.student_id) ? '저장 안 됨' : started() ? '저장 중' : '수업 30분 전에 저장돼요', unsaved:true};
+  if (record.status === 'present' && record.checked_in_at && !record.corrected_at) parts.push('직접 출석');
+  if (record.rsvp === 'yes') parts.push('참석 예정');
+  if (record.rsvp === 'no') parts.push(record.reason ? '불참 예정: ' + record.reason : '불참 예정');
+  return {text:parts.join(', ')};
+}
+
+function renderRow(member) {
+  const id = member.student_id;
+  const state = stateOf(id);
+  const row = element('li',null,'att-row');
+  row.dataset.state = state || 'unset';
+  const avatar = element('span',Array.from(member.display_name.trim())[0] || '?','att-avatar');
+  avatar.setAttribute('aria-hidden','true');
+  const info = element('div');
+  const name = element('p',member.display_name,'att-name');
+  const nth = (priorPresent.get(id) || 0) + 1;
+  if (MILESTONES.includes(nth)) {
+    const badge = element('span',nth + '번째','att-milestone');
+    badge.title = '오늘이 ' + nth + '번째 출석이에요';
+    name.append(badge);
+  }
+  info.append(name);
+  const detail = subline(member);
+  if (detail.text) {
+    const sub = element('p',detail.text,'att-sub');
+    if (detail.unsaved) sub.dataset.unsaved = '';
+    info.append(sub);
+  }
+  const toggle = element('div',null,'att-toggle');
+  toggle.setAttribute('role','group');
+  toggle.setAttribute('aria-label',member.display_name + ' 출석 상태');
+  for (const [value,label] of [['present','출석'],['absent','결석']]) {
+    const button = element('button',label);
+    button.type = 'button';
+    button.dataset.value = value;
+    button.setAttribute('aria-pressed',String(state === value));
+    button.setAttribute('aria-label',member.display_name + ' ' + label + (state === value ? ', 다시 누르면 미체크' : ''));
+    button.addEventListener('click',() => {
+      mark(id,state === value ? null : value);
+      get('att-list').querySelector('[data-student="' + id + '"] [data-value="' + value + '"]')?.focus();
+    });
+    toggle.append(button);
+  }
+  row.dataset.student = id;
+  row.append(avatar,info,toggle);
+  return row;
+}
+
+function render() {
+  const total = roster.length;
+  const counts = {present:0,absent:0,unset:0};
+  for (const member of roster) counts[stateOf(member.student_id) || 'unset']++;
+  const checked = counts.present + counts.absent;
+  get('n-present').textContent = counts.present;
+  get('n-absent').textContent = counts.absent;
+  get('n-unset').textContent = counts.unset;
+  const progress = get('att-progress');
+  progress.setAttribute('aria-valuemax',String(total));
+  progress.setAttribute('aria-valuenow',String(checked));
+  get('att-progress-bar').style.width = total ? (checked / total * 100) + '%' : '0';
+  get('att-all').disabled = !counts.unset;
+  get('att-list').replaceChildren(...roster.map(renderRow));
+  get('att-list').hidden = !total;
+  get('att-empty').hidden = total > 0;
+  get('att-summary').hidden = !total;
+
+  get('att-bar-count').textContent = checked + ' / ' + total + '명 체크';
+  const open = started();
+  const retry = get('att-save');
+  retry.hidden = !failedIds.length || saving;
+  get('att-bar-hint').textContent = !open && draft.size
+    ? timeLabel.format(new Date(saveOpensAt())) + '에 자동 저장돼요'
+    : saving || draft.size && !failedIds.length ? '저장 중' : failedIds.length ? '저장하지 못했어요' : checked ? '저장됨' : '';
+  get('att-bar').hidden = !total;
+}
+
+function showTiming() {
+  const note = get('att-timing');
+  clearTimeout(startTimer);
+  if (!started()) {
+    note.textContent = '';
+    startTimer = setTimeout(() => { showTiming(); render(); save(); },Math.min(2147483647,Math.max(0,saveOpensAt() - Date.now() + 500)));
+  } else if (Date.now() < Date.parse(session.check_in_closes_at)) {
+    note.textContent = '';
+  } else {
+    note.textContent = '';
+  }
+}
+
+async function loadPriorPresent() {
+  priorPresent.clear();
+  const ids = roster.map(member => member.student_id);
+  if (!ids.length) return;
+  // Counts what this coach's account can read; failures only hide the mark.
+  try {
+    const rows = await data(db.from('pilot_attendance').select('student_id,session_id').in('student_id',ids).eq('status','present').neq('session_id',session.id));
+    for (const row of rows) priorPresent.set(row.student_id,(priorPresent.get(row.student_id) || 0) + 1);
+  } catch {}
+}
+
+async function loadRecords() {
+  if (demo) return;
+  const rows = await data(db.from('pilot_attendance').select('student_id,rsvp,reason,status,checked_in_at,corrected_at').eq('session_id',session.id));
+  records.clear();
+  saved.clear();
+  for (const row of rows) {
+    records.set(row.student_id,row);
+    if (row.status) saved.set(row.student_id,row.status);
+  }
+  for (const [id,value] of [...draft]) if (value === (saved.get(id) ?? null)) draft.delete(id);
+  storeDraft();
+}
+
+async function save() {
+  if (!draft.size || !started()) return;
+  if (saving) { clearTimeout(flushTimer); flushTimer = setTimeout(save,500); return; }
+  saving = true;
+  failedIds = [];
+  render();
+  const changes = [...draft];
+  for (const [id,value] of changes) inFlight.set(id,value);
+  const failed = [];
+  for (let index = 0; index < changes.length; index += 5) {
+    await Promise.all(changes.slice(index,index + 5).map(async ([id,value]) => {
+      try {
+        if (!demo) await data(db.rpc('pilot_correct_attendance',{p_session:session.id,p_student:id,p_status:value || 'unknown'}));
+        if (value) saved.set(id,value); else saved.delete(id);
+        inFlight.delete(id);
+        if (draft.get(id) === value) draft.delete(id);
+      } catch {
+        inFlight.delete(id);
+        // A tap back to the sent value cleared the draft; keep the unsaved value so it is retried.
+        if (!draft.has(id) && value !== (saved.get(id) ?? null)) draft.set(id,value);
+        failed.push(id);
+      }
+    }));
+  }
+  storeDraft();
+  failedIds = failed;
+  saving = false;
+  render();
+  if (failed.length) say('인터넷 연결을 확인하고 다시 저장을 눌러주세요.');
+  else if (draft.size) flushTimer = setTimeout(save,300);
+}
+
+async function copyInvite() {
+  const button = get('att-invite');
+  const fallback = get('att-invite-fallback');
+  if (button.disabled || demo) return;
+  button.disabled = true;
+  fallback.hidden = true;
+  try {
+    const token = await data(db.rpc('pilot_season_invite',{p_season:session.season_id}));
+    const url = new URL('./my-classes',page);
+    url.searchParams.set('season_id',session.season_id);
+    url.hash = new URLSearchParams({invite:token}).toString();
+    try {
+      await navigator.clipboard.writeText(url.href);
+      say('초대 링크를 복사했어요. 단톡방에 붙여 넣어 주세요.');
+    } catch {
+      say('아래 링크를 길게 눌러 복사해주세요.');
+      fallback.value = url.href;
+      fallback.hidden = false;
+      fallback.select();
+    }
+  } catch {
+    say('링크를 만들지 못했어요. 다시 시도해주세요.');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function showLetter(path) {
+  const link = get('att-letter');
+  link.hidden = true;
+  if (!path) return;
+  const root = new URL('./',page);
+  let url;
+  try { url = new URL(path,root); } catch { return; }
+  if (url.origin !== root.origin || !url.pathname.startsWith(root.pathname)) return;
+  link.href = url.href;
+  link.hidden = false;
+}
+
+function showSession(course, season, siblings, todayRows) {
+  document.title = '출석 체크 | ' + course.name;
+  get('att-class').textContent = course.name;
+  get('att-when').textContent = dateLabel.format(new Date(session.starts_at));
+  get('att-place').textContent = [course.organization_name,season?.name].filter(Boolean).join(', ');
+  const today = get('att-today');
+  today.hidden = true; // one session per screen; coaches pick sessions on the class page
+  today.replaceChildren(...todayRows.map(row => {
+    const link = element('a',row.course.name + ' ' + timeLabel.format(new Date(row.starts_at)));
+    const url = new URL(page);
+    url.searchParams.set('session_id',row.id);
+    link.href = url.href;
+    if (row.id === session.id) link.setAttribute('aria-current','page');
+    return link;
+  }));
+  const other = get('att-other');
+  const select = get('att-session');
+  other.hidden = true;
+  select.replaceChildren(...siblings.map(row => new Option(dateLabel.format(new Date(row.starts_at)),row.id)));
+  select.value = session.id;
+  select.onchange = () => {
+    const url = new URL(page);
+    url.searchParams.set('session_id',select.value);
+    location.assign(url.href);
+  };
+  showLetter(session.letter_path);
+  showTiming();
+  const restored = restoreDraft();
+  if (restored && started()) save();
+  get('att-loading').hidden = true;
+  get('att-app').hidden = false;
+  render();
+}
+
+get('att-all').addEventListener('click',() => {
+  for (const member of roster) if (!stateOf(member.student_id)) mark(member.student_id,'present');
+  say('');
+});
+get('att-save').addEventListener('click',save);
+get('att-invite').addEventListener('click',copyInvite);
+window.addEventListener('beforeunload',event => {
+  if (!draft.size) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
+document.addEventListener('visibilitychange',async () => {
+  if (document.visibilityState !== 'visible' || !session || saving || demo) return;
+  try { await loadRecords(); render(); } catch {}
+});
+
+async function start() {
+  if (demo) {
+    get('att-mode').hidden = false;
+    const starts = new Date(Date.now() - 5 * 60000);
+    session = {id:'demo',season_id:'demo',starts_at:starts.toISOString(),check_in_closes_at:new Date(starts.getTime() + 3 * 3600000).toISOString()};
+    roster = ['김서연','이지민','박하은','최유진','정민지','강수아','윤다인','한소희'].map((name,index) => ({student_id:'demo-' + index,display_name:name}));
+    records.set('demo-1',{status:'present',checked_in_at:starts.toISOString()});
+    records.set('demo-4',{rsvp:'no',reason:'야근'});
+    records.set('demo-2',{rsvp:'yes'});
+    saved.set('demo-1','present');
+    priorPresent.set('demo-3',9);
+    showSession({name:'호신복싱 월 18시 그룹',organization_name:'양재'},{name:'12월 정규반'},[session],[]);
+    say('샘플 화면이에요. 눌러 보고 저장해도 실제로 기록되지 않아요.');
+    return;
+  }
+  if (!window.supabase) throw new Error('Supabase unavailable');
+  db = window.supabase.createClient('https://eaizxggeubggjzqidmcj.supabase.co','sb_publishable_VFj0Es3n1ZTTvDGjvw1gcQ_UVvkrnvm',{auth:{flowType:'pkce'}});
+  const {data:{user}} = await db.auth.getUser();
+  if (!user) {
+    gate('담당 강사 계정으로 로그인하면 출석부를 열 수 있어요. 로그인 후 운영 화면에서 다시 열어주세요.',{login:true,link:false});
+    get('att-login').onclick = async () => {
+      get('att-login').disabled = true;
+      try {
+        sessionStorage.setItem('ownpace-login-return','manage');
+        await data(db.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:new URL('../kakao/?page=letter',page).href,queryParams:{scope:'profile_nickname'}}}));
+      } catch {
+        get('att-login').disabled = false;
+        say('카카오 로그인을 시작할 수 없어요.');
+      }
+    };
+    return;
+  }
+  const classes = await data(db.from('pilot_classes').select('id,name,organization_name,coach_id').eq('coach_id',user.id));
+  if (!classes.length) {
+    gate('이 계정에는 담당 수업이 없어요. 강사 계정인지 확인해주세요.');
+    return;
+  }
+  const seasons = await data(db.from('pilot_seasons').select('id,class_id,name').in('class_id',classes.map(row => row.id)));
+  const sessions = seasons.length ? await data(db.from('pilot_sessions').select('id,season_id,starts_at,check_in_closes_at,letter_path').in('season_id',seasons.map(row => row.id)).order('starts_at')) : [];
+  const classById = new Map(classes.map(row => [row.id,row]));
+  const seasonById = new Map(seasons.map(row => [row.id,row]));
+  const rows = sessions.map(row => ({...row,season:seasonById.get(row.season_id),course:classById.get(seasonById.get(row.season_id)?.class_id)})).filter(row => row.course);
+  if (!rows.length) {
+    gate('담당 수업에 등록된 회차가 없어요. 운영 화면에서 일정을 먼저 만들어주세요.');
+    return;
+  }
+  const requested = page.searchParams.get('session_id');
+  const today = dayKey.format(new Date());
+  const todayRows = rows.filter(row => dayKey.format(new Date(row.starts_at)) === today);
+  let chosen = requested ? rows.find(row => row.id === requested) : null;
+  if (requested && !chosen) {
+    gate('이 회차를 열 수 없어요. 담당 수업의 회차인지 확인해주세요.');
+    return;
+  }
+  const now = Date.now();
+  chosen ||= todayRows.find(row => Date.parse(row.check_in_closes_at) > now) || todayRows.at(-1) ||
+    rows.find(row => Date.parse(row.starts_at) > now) || rows.at(-1);
+  session = chosen;
+  const back = get('att-back');
+  if (page.searchParams.get('from') === 'workspace') {
+    back.href = './manage?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:chosen.course.id,season_id:chosen.season_id});
+    back.lastChild.textContent = ' ' + chosen.course.name;
+  }
+  roster = await data(db.from('pilot_enrollments').select('student_id,display_name').eq('season_id',chosen.season_id).order('display_name'));
+  await Promise.all([loadRecords(),loadPriorPresent()]);
+  showSession(chosen.course,chosen.season,rows.filter(row => row.season_id === chosen.season_id),todayRows);
+}
+
+start().catch(() => gate('출석부를 불러오지 못했어요. 연결을 확인하고 페이지를 다시 열어주세요.'));
+</script>
+</body>
+</html>
