@@ -2541,7 +2541,7 @@ body:has(:is(#manage-page,#create-page):not([hidden])) main{padding-bottom:3rem}
 #manage-page .ws-groups{display:inline-flex;gap:.25rem;padding:.25rem;margin:0 0 1.25rem;background:var(--ops-soft);border-radius:var(--radius-lg)}
 #manage-page .ws-groups a{min-height:2.25rem;padding:0 .9rem;display:inline-flex;align-items:center;border:0;border-radius:var(--radius-md);background:none;color:var(--color-text-muted);font-size:var(--fs-small);font-weight:var(--fw-medium);text-decoration:none;box-shadow:none}
 #manage-page .ws-groups a[aria-current=page]{background:var(--color-surface);color:var(--color-text);font-weight:var(--fw-bold);box-shadow:var(--shadow-sm)}
-#manage-page #ws-overview{display:grid;gap:1.25rem}
+#manage-page #ws-overview{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem}
 #manage-page #ws-overview .ws-block{margin:0;padding:1.1rem 1.15rem;background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius)}
 #manage-page #ws-overview .ws-block h3{margin:0 0 .6rem;font-size:var(--fs-body);font-weight:var(--fw-bold)}
 #manage-page #ws-sessions{margin:0;padding:0;list-style:none}
@@ -2555,10 +2555,6 @@ body:has(:is(#manage-page,#create-page):not([hidden])) main{padding-bottom:3rem}
 #manage-page .ws-settings li:first-child{border-top:0}
 #manage-page .ws-settings li a{display:flex;justify-content:space-between;align-items:center;min-height:2.75rem;color:var(--color-text);text-decoration:none;font-size:var(--fs-small)}
 #manage-page .ws-settings li a::after{content:"›";color:var(--color-text-subtle)}
-@media (min-width:56rem){
-  #manage-page #ws-overview{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
-  #manage-page #ws-overview > .ws-block:first-child{grid-row:span 2}
-}
 /* Schedule panel facts as a panel too. */
 #manage-page #workspace-settings{padding:1.1rem 1.15rem;background:var(--ops-panel);border:1px solid var(--ops-line);border-radius:var(--ops-radius)}
 #manage-page #workspace-settings-heading{margin:0 0 .5rem;font-size:var(--fs-body)}
@@ -3057,7 +3053,21 @@ html:has(dialog[open]){overflow:hidden}
 #curriculum-editor .ws-roster-table input{min-width:7rem}
 .ws-curriculum :is(select,textarea),#curriculum-editor select{max-width:100%}
 #manage-page #ws-overview > .ws-block{min-width:0}
-@media(max-width:55.999rem){#manage-page #ws-overview{grid-template-columns:minmax(0,1fr)}}
+#ws-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:0 .75rem}
+#ws-actions :is(a,button){min-inline-size:0;white-space:normal}
+#ws-session-flow{min-inline-size:0}
+#ws-roster .ws-roster-table :is(th,td){overflow-wrap:anywhere}
+@media(max-width:55.999rem){
+  #ws-roster .ws-roster-scroll{overflow:visible}
+  #ws-roster .ws-roster-table{display:block;position:relative}
+  #ws-roster .ws-roster-table thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+  #ws-roster-list{display:grid;gap:.75rem}
+  #ws-roster-list tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .75rem;padding:.75rem;border:1px solid var(--ops-line);border-radius:var(--ops-radius)}
+  #ws-roster-list :is(th,td){display:block;min-inline-size:0;padding:.2rem 0;border:0}
+  #ws-roster-list th{grid-column:1/-1;font-size:var(--fs-body)}
+  #ws-roster-list td::before{content:attr(data-label);display:block;color:var(--color-text-muted);font-size:var(--fs-caption);font-weight:var(--fw-bold)}
+  #ws-roster-list :is(details,select){min-inline-size:0;max-inline-size:100%}
+}
 
 /* Account cards share one rhythm while class rows keep a separate grid. */
 .site-header .mobile-staff-link{display:inline-flex;align-items:center;justify-content:center;min-height:2.75rem;padding-inline:.65rem;color:var(--color-text);font-size:var(--fs-meta);font-weight:var(--fw-bold);text-decoration:none}
@@ -3077,3 +3087,32 @@ html:has(dialog[open]){overflow:hidden}
 #account-page .account-settings{padding-inline:var(--account-card-pad)}
 #manage-page :is(#deposit-orders,#paid-orders,#notification-panel) > .ops-heading{margin-block:0 .75rem}
 #manage-page :is(#refresh-operation-payments,#notification-refresh){min-height:2.75rem}
+
+/* A chosen session anchors the workspace and its return links. */
+#ws-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin-block:.75rem 1.15rem}
+#ws-actions a{min-height:3rem;justify-content:center;text-align:center}
+#ws-session-flow{scroll-margin-top:6rem}
+#ws-curriculum,.ws-plan-detail{display:grid;gap:.85rem;margin:0}
+#ws-curriculum :is(h3,h4,p){margin:0}
+#ws-curriculum .section-note:empty{display:none}
+#ws-curriculum .plan-after-form{margin-block:.5rem}
+#ws-session-flow .ws-variations{table-layout:fixed;overflow-wrap:anywhere}
+#ws-session-flow .ws-variations th{white-space:normal}
+#manage-page #ws-sessions li a{display:grid;grid-template-columns:minmax(11rem,max-content) minmax(0,1fr) max-content;gap:.35rem .9rem;align-items:center}
+#manage-page .ws-session a[aria-current=true]{background:var(--surface-warm);font-weight:var(--fw-bold)}
+#manage-page :is(#ws-share,#ws-settings a){min-height:2.75rem}
+@media(max-width:38rem){
+  #ws-actions a{padding-inline:.35rem;font-size:var(--fs-meta)}
+  #manage-page #ws-sessions li a{grid-template-columns:minmax(0,1fr) max-content}
+  #manage-page .ws-session-plan{grid-column:1;grid-row:2}
+  #manage-page .ws-session-state{grid-column:2;grid-row:1 / span 2}
+}
+
+/* Keep grouped controls and nearby headings on the same spacing rhythm. */
+#home-page .reference-hero-actions,
+#classes-page .cls-apply-links,
+#letters-page .letter-levels{flex-wrap:wrap;gap:.65rem}
+#classes-page .cls-apply{padding:clamp(1.1rem,3.5vw,1.5rem);gap:.85rem}
+#letters-page .letters-masthead{margin-block-end:var(--space-4)}
+#manage-page :is(.admin-page-header,.workspace-heading){gap:.75rem}
+#manage-page .season-detail-actions:not(:has(> :not([hidden]))){display:none}

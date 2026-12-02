@@ -21,7 +21,7 @@ gtag('config', 'G-HFFSDF2K3Q', {send_page_view:false, page_location: (() => {
 <meta name="robots" content="noindex">
 <title>출석 체크 | 오운랩</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&amp;display=swap">
-<link rel="stylesheet" href="./shell.css?v=ds-46">
+<link rel="stylesheet" href="./shell.css?v=ds-48">
 <style>
 /* Coach attendance check. One column at the 40rem focus width, built for one thumb on a phone. */
 body.att-page{margin:0;background:var(--color-bg);color:var(--color-text);font:1rem/1.6 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all}
@@ -546,8 +546,8 @@ async function start() {
   session = chosen;
   const back = get('att-back');
   if (page.searchParams.get('from') === 'workspace') {
-    back.href = './manage?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:chosen.course.id,season_id:chosen.season_id});
-    back.lastChild.textContent = ' ' + chosen.course.name;
+    back.href = './manage?' + new URLSearchParams({tab:'classes',view:'workspace',class_id:chosen.course.id,season_id:chosen.season_id,session_id:chosen.id}) + '#ws-session-flow';
+    back.lastChild.textContent = ' 회차 수업 준비로 돌아가기';
   }
   roster = await data(db.rpc('operation_group_roster',{p_group:chosen.season_id,p_session:chosen.id}));
   await Promise.all([loadRecords(),loadPriorPresent()]);
