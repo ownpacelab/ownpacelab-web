@@ -2,18 +2,7 @@ name: Deploy website to GitHub Pages
 on:
   push:
     branches: [main]
-  workflow_run:
-    workflows: [Prepare letter preview]
-    branches: [feat/first-review-letter]
-    types: [completed]
   workflow_dispatch:
-    inputs:
-      app_sha:
-        description: App commit SHA for a reproducible manual deployment
-        type: string
-      kakao_sha:
-        description: Kakao callback commit SHA
-        type: string
 permissions:
   contents: read
   actions: read
@@ -24,147 +13,16 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-      - name: Resolve immutable deployment sources
-        id: sources
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PREVIEW_SHA: ${{ github.event.workflow_run.head_sha }}
-          REQUESTED_APP_SHA: ${{ inputs.app_sha }}
-          KAKAO_SHA: ${{ inputs.kakao_sha || '3ef466b9b73bf7180c4f6355fd38e190cb140e20' }}
+      - name: Build and verify the static site
         run: |
-          set -euo pipefail
-          app_sha="${PREVIEW_SHA:-${REQUESTED_APP_SHA:-}}"
-          if [[ -z "$app_sha" ]]; then
-            app_sha="$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/review-preview.yml/runs" \
-              -f branch=feat/first-review-letter -f status=success -F per_page=1 \
-              --jq '.workflow_runs[0].head_sha // empty')"
-          fi
-          if [[ ! "$app_sha" =~ ^[0-9a-f]{40}$ || ! "$KAKAO_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo 'Both source references must be full Git commit SHAs.' >&2
-            exit 1
-          fi
-          printf 'app=%s\nkakao=%s\n' "$app_sha" "$KAKAO_SHA" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ steps.sources.outputs.kakao }}
-          path: kakao-preview-source
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ steps.sources.outputs.app }}
-          path: review-letter-source
-      - name: Build the site at the domain root
-        run: |
-          set -euo pipefail
-          S=review-letter-source
-          mkdir -p site/kakao
-          cp legacy-letter.html site/
-          python3 -c 'import json,sys; print(json.dumps(dict(zip(("main","app","kakao"),sys.argv[1:],strict=True))))' "$(git rev-parse HEAD)" "$(git -C review-letter-source rev-parse HEAD)" "$(git -C kakao-preview-source rev-parse HEAD)" > site/release.json
-          for f in home.html pilot.html attendance.html shell.css letter-header.js; do cp "$S/$f" "site/$f"; done
-          # Policy pages (/privacy, /terms, /refund) are the same shell; it picks the screen from the file name.
-          for page in classes letters account manage create privacy terms refund; do cp "$S/home.html" "site/${page}.html"; done
-          # Custom 404, robots.txt and sitemap.xml ship from the app branch once it has them.
-          for f in 404.html robots.txt sitemap.xml; do if [ -f "$S/$f" ]; then cp "$S/$f" "site/$f"; fi; done
-          # The letter reader and its timer live at /letter.html (the shell owns /).
-          sed '/<section class="account"/,/<\/section>/d; /<script type="module">/,/<\/script>/d; s|href="\./"|href="./home.html"|g; /<head>/a <meta name="robots" content="noindex">' "$S/index.html" > site/letter.html
-          # Kakao login comes back to /kakao/, then on to the page that started it.
-          sed 's|\.\./first-letter/|../|g' kakao-preview-source/index.html > site/kakao/index.html
-          curl --fail --silent --show-error --location --retry 2 --max-time 30 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js' -o site/kakao/supabase.js
-          echo '095640c157e0463ca9676055d983d32d1236ac1f3d33e20b654f741f7d363402  site/kakao/supabase.js' | sha256sum --check
-      - name: Assemble shared header, footer and the home entry
-        run: |
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
-          root = Path('site')
-          shell = (root / 'home.html').read_text()
-          # / is the home shell; ?page=letter and ?page=timer links (used across the app) open the reader.
-          route = """<script>
-          {
-            const current = new URL(location.href);
-            if (['letter', 'timer'].includes(current.searchParams.get('page'))) {
-              const reader = new URL('./letter.html', current);
-              reader.search = current.search;
-              reader.hash = current.hash;
-              location.replace(reader.href);
-            }
-          }
-          </script>"""
-          public_home = shell.replace('<head>', '<head>\n' + route, 1)
-          public_home = public_home.replace('<meta name="robots" content="noindex">', '', 1)
-          public_home = public_home.replace('<body>', '<body data-root-home>', 1)
-          (root / 'index.html').write_text(public_home)
-
-          pilot = root / 'pilot.html'
-          content = pilot.read_text()
-          for tag in ('header', 'footer'):
-              markup = re.search(r'<'+tag+r' class="site-'+tag+r'">.*?</'+tag+r'>', shell, re.S).group()
-              content = content.replace('<!-- site-'+tag+' -->', markup)
-          pilot.write_text(content)
-          # The member class view is published as /my-classes; /pilot.html stays as a forwarding page below.
-          (root / 'my-classes.html').write_text(content)
-
-          # The 404 page gets the same header and footer (it sets <base href="/"> so links work at any depth).
-          missing = root / '404.html'
-          if missing.exists():
-              content = missing.read_text()
-              for tag in ('header', 'footer'):
-                  markup = re.search(r'<'+tag+r' class="site-'+tag+r'">.*?</'+tag+r'>', shell, re.S).group()
-                  content = content.replace('<!-- site-'+tag+' -->', markup)
-              missing.write_text(content)
-
-          letter = root / 'letter.html'
-          content = letter.read_text()
-          header = re.search(r'<header class="site-header">.*?</header>', shell, re.S).group()
-          content = re.sub(r'<header>.*?</header>', lambda _: header, content, count=1, flags=re.S)
-          config = re.search(r"createClient\('([^']+)','([^']+)'", shell)
-          auth = '<p id="letter-auth-status" role="status"></p><script src="./kakao/supabase.js"></script>'
-          auth += '<script src="./letter-header.js" data-url="' + config[1] + '" data-key="' + config[2] + '"></script>'
-          content = content.replace('</body>', auth + '</body>', 1)
-          content = content.replace('<body>', '<body class="letter-page">', 1)
-          content = content.replace('class="back" href="./home.html">홈으로', 'class="back" href="./letters.html">복습 레터 목록')
-          old = "location.pathname.includes('/preview/first-letter/')"
-          if old in content:
-              content = content.replace(old, "/\\/letter(\\.html)?$/.test(location.pathname)", 1)
-          footer = re.search(r'<footer class="site-footer">.*?</footer>', shell, re.S).group()
-          footer = re.sub(r'<nav class="mobile-nav".*?</nav>', '', footer, flags=re.S)
-          content = re.sub(r'<footer>.*?</footer>', lambda _: footer, content, count=1, flags=re.S)
-          letter.write_text(content)
-
-          # ownpacelab.com/timer: the same page, open to everyone and indexable. Pages serves timer.html at /timer.
-          timer = content.replace('<meta name="robots" content="noindex">\n', '', 1)
-          timer = re.sub(r'<title>.*?</title>', '<title>라운드 타이머 | 오운랩</title>', timer, count=1)
-          description = '복싱 3분 라운드 타이머. 라운드 사이 휴식, 종소리, 마지막 3초 알림까지. 집에서 혼자 연습할 때 무료로 써요.'
-          timer = re.sub(r'<meta name="description" content="[^"]*">', lambda _: '<meta name="description" content="' + description + '">', timer, count=1)
-          share = ('<link rel="canonical" href="https://ownpacelab.com/timer">'
-                   '<meta property="og:type" content="website"><meta property="og:url" content="https://ownpacelab.com/timer">'
-                   '<meta property="og:title" content="라운드 타이머 | 오운랩"><meta property="og:description" content="' + description + '">')
-          timer = timer.replace('</head>', share + '\n</head>', 1)
-          (root / 'timer.html').write_text(timer)
-
-          # Old addresses (/preview/first-letter/..., /preview/kakao/) move to the new ones, query and hash kept.
-          def stub(path, target):
-              path.parent.mkdir(parents=True, exist_ok=True)
-              path.write_text('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
-                  '<title>오운랩</title><script>{const u=new URL(' + repr(target) + ',location.href);'
-                  'u.search=location.search;u.hash=location.hash;location.replace(u.href)}</script></head>'
-                  '<body><a href="' + target + '">오운랩으로 이동</a></body></html>')
-          old_dir = root / 'preview' / 'first-letter'
-          stub(old_dir / 'index.html', '../../letter.html')
-          for name in ('home', 'classes', 'letters', 'account', 'manage', 'create', 'attendance'):
-              stub(old_dir / (name + '.html'), '../../' + name + '.html')
-          stub(old_dir / 'pilot.html', '../../my-classes')
-          stub(root / 'pilot.html', './my-classes')
-          stub(root / 'preview' / 'kakao' / 'index.html', '../../kakao/')
-          PY
+          curl --fail --silent --show-error --location --retry 2 --max-time 30 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.js' -o "$RUNNER_TEMP/supabase.js"
+          python3 scripts/build_site.py --sdk "$RUNNER_TEMP/supabase.js"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
