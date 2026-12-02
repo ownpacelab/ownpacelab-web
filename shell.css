@@ -3034,3 +3034,8 @@ body[data-home-role] main #home-page #class-discovery-title{font-size:var(--fs-d
 .ops-reviews .ops-review-state{font-size:var(--fs-meta);font-weight:var(--fw-bold)}
 .ops-reviews .ops-review-state.is-shown{color:var(--color-accent)}
 #review-dialog .review-check input{display:inline-block;inline-size:auto;flex:none}
+/* v2.10: on mobile the round clock took too much room; hide it and show the one-line timer link instead. PC unchanged. */
+@media(max-width:47.999rem){
+  body main #home-page .home-hero.hero-graphic .home-hero-photo.is-graphic{display:none}
+  body main #home-page .home-hero.hero-graphic .hero-timer-link{display:block}
+}
