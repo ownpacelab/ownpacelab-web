@@ -6116,7 +6116,10 @@ function openLogin(reason, listing, kind) {
 login.addEventListener('click', () => openLogin('account'));
 get('account-login').addEventListener('click', () => openLogin('account'));
 kakaoContinue.addEventListener('click',() => startKakaoLogin());
-if (params.get('login') === 'email') showLoginDialog();
+if (params.get('login') === 'email') {
+  loginDialog.querySelector('.email-login').open = true;
+  showLoginDialog();
+}
 // Email and password: for accounts a coach created in Supabase (e.g. the payment review account).
 // There is no public email sign-up; members join with Kakao.
 get('email-login-form').addEventListener('submit',async event => {
@@ -6129,11 +6132,19 @@ get('email-login-form').addEventListener('submit',async event => {
     if (!db) throw new Error('Supabase client unavailable');
     const {error} = await db.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value});
     if (error) throw error;
-    if (requestedListing) {
-      const destination = new URL('./classes',document.baseURI);
+    const destination = new URL(location.href);
+    destination.searchParams.delete('login');
+    if (requestedListing && requestedKind && route === 'classes') {
+      try {
+        sessionStorage.setItem('ownpace-apply-intent',JSON.stringify({
+          listing:requestedListing,kind:requestedKind,at:Date.now()
+        }));
+      } catch {}
+    } else if (requestedListing) {
+      destination.pathname = new URL('./classes',document.baseURI).pathname;
       destination.searchParams.set('listing',requestedListing);
-      location.assign(destination.href);
-    } else location.reload();
+    }
+    location.replace(destination.href);
   } catch {
     loginStatus.textContent = '이메일이나 비밀번호가 맞지 않아요.';
     button.disabled = false;
